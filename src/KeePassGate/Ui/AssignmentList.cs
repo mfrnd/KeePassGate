@@ -8,7 +8,7 @@ using KeePassGate.Diagnostics;
 
 namespace KeePassGate.Ui
 {
-    /// <summary>Which column groups the lines of the Assignments page.</summary>
+    /// <summary>The column that groups the lines of the Assignments page.</summary>
     public enum AssignmentGrouping
     {
         /// <summary>A group for each client, its profiles under it.</summary>
@@ -30,7 +30,7 @@ namespace KeePassGate.Ui
             Key = key;
         }
 
-        /// <summary>How the page is to be grouped.</summary>
+        /// <summary>The grouping the page is asked to show.</summary>
         public AssignmentGrouping Grouping { get; private set; }
 
         /// <summary>The group to select: a client key, or a profile's name.</summary>
@@ -54,7 +54,7 @@ namespace KeePassGate.Ui
         public string ClientKey { get; private set; }
 
         /// <summary>
-        /// What the page calls the client: its name, with the start of its client key where
+        /// The client as the page names it: its name, with the start of its client key where
         /// another client listed goes by the same name.
         /// </summary>
         public string Client { get; private set; }
@@ -93,9 +93,9 @@ namespace KeePassGate.Ui
     /// choice and need not be unique, so two clients under one name are two groups, each named with
     /// the start of its client key, "agent (3f2a9c1e)". The Clients page has the key in its tooltip.
     ///
-    /// **The group's key is on its first line only**, so that where one group ends is seen down
-    /// the column, and a line is drawn under each group so that it is seen across it as well. What
-    /// the empty cells leave out is kept for the pointer and for a screen reader: every line's
+    /// **The group's key is on its first line only**, so that where one group ends is seen down the
+    /// column, and a line is drawn under each group so that it is seen across it as well. The key
+    /// missing from the empty cells is kept for the pointer and for a screen reader: every line's
     /// tooltip and the accessible name of each of its cells carry both halves of its pair.
     ///
     /// **Filled by the host from the same reading the Clients page is filled from**, through the
@@ -111,13 +111,13 @@ namespace KeePassGate.Ui
         /// <summary>The grid's name.</summary>
         public const string ListName = "KpgAssignmentGrid";
 
-        /// <summary>What a screen reader calls the grid.</summary>
+        /// <summary>The name a screen reader announces for the grid.</summary>
         public const string ListLabel = "Profiles admitted clients hold";
 
         /// <summary>The line under the grid, by name.</summary>
         public const string NoteName = "KpgAssignmentNote";
 
-        /// <summary>What the page states when no admitted client holds a profile.</summary>
+        /// <summary>The text shown when no admitted client holds a profile.</summary>
         public const string EmptyText = "No admitted client holds a profile.";
 
         /// <summary>The same while something held in the dialog waits for OK, as `ClientList.EmptiedText`.</summary>
@@ -138,7 +138,7 @@ namespace KeePassGate.Ui
         /// <summary>The menu, by name.</summary>
         public const string MenuName = "KpgAssignmentMenu";
 
-        /// <summary>What a screen reader calls the menu.</summary>
+        /// <summary>The name a screen reader announces for the menu.</summary>
         public const string MenuLabel = "Grouping of clients and profiles";
 
         public const string ByClientItemName = "KpgAssignmentsByClient";
@@ -153,7 +153,7 @@ namespace KeePassGate.Ui
 
         public const string ReverseText = "&Reverse order";
 
-        /// <summary>What each heading shows under the pointer: the two ways to group from it.</summary>
+        /// <summary>The tooltip of each heading: the two ways to group from it.</summary>
         public static readonly string HeaderTip = Tooltips.Wrapped(
             "Click a heading to group by its column, and again to reverse the order. Shift+F10 or the "
             + "menu key on the list does the same from the keyboard.");
@@ -252,7 +252,7 @@ namespace KeePassGate.Ui
             get { return _rows; }
         }
 
-        /// <summary>Which column groups the lines.</summary>
+        /// <summary>The column that groups the lines.</summary>
         public AssignmentGrouping Grouping
         {
             get { return _grouping; }
@@ -299,8 +299,8 @@ namespace KeePassGate.Ui
         /// </remarks>
         /// <param name="listing">The admissions, or null for none.</param>
         /// <param name="reaches">
-        /// How far each admission's certificate gets with the gate before its admission is looked
-        /// at, by admission key, as the Clients page is given it. A certificate with no answer is
+        /// The gate's verdict on each admission's certificate before it looks at the admission, by
+        /// admission key, as the Clients page is given it. A certificate without a verdict is
         /// counted as no client, which is the side a count of clients errs on.
         /// </param>
         /// <param name="named">
@@ -370,7 +370,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a click on a heading does: groups by that heading's column, or, where that column
+        /// Carries out a click on a heading: groups by that heading's column, or, where that column
         /// groups already, reverses the order of the groups.
         /// </summary>
         public void GroupBy(AssignmentGrouping grouping)
@@ -390,10 +390,10 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Groups by a column, the groups in their own order, and selects a group, brought into
-        /// view: what a double-click on a count on the Clients or the Profiles page opens. Where the
-        /// list already groups by that column, the order stays as the operator left it. A group
-        /// the list does not hold selects nothing, and the line under the list tells that until
-        /// the list is drawn again.
+        /// view: what a double-click on a count on the Clients or the Profiles page opens. If the
+        /// list already groups by that column, the order stays as the operator left it. A group the
+        /// list does not hold selects nothing, and the line under the list reports it until the
+        /// list is drawn again.
         /// </summary>
         /// <param name="grouping">The column to group by.</param>
         /// <param name="key">The group: a client key, or a profile's name.</param>
@@ -587,7 +587,9 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>What a line shows: the group's key on its first line alone.</summary>
+        /// <summary>
+        /// The cells of a line, with the group's key on the group's first line alone.
+        /// </summary>
         private object[] Cells(AssignmentRow row)
         {
             if (_grouping == AssignmentGrouping.Client)

@@ -17,8 +17,8 @@ namespace KeePassGate.Ui
         Store.IGateStore Store { get; }
 
         /// <summary>
-        /// What this database is called, for a screen that has to say which one it is talking
-        /// about. Empty when there is nothing to call it.
+        /// The name of this database, for a screen that has to show which database it is about.
+        /// Empty when there is nothing to call it.
         /// </summary>
         string Name { get; }
 
@@ -31,15 +31,15 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// The most history items the database keeps of each entry, as its settings hold it,
-        /// 0 for none; null where it keeps every item. What the Store page warns of below
+        /// 0 for none; null where it keeps every item. The Store page warns of a limit below
         /// KeePass's own default, `STORE.md` §622 and §636.
         /// </summary>
         int? HistoryLimit { get; }
 
         /// <summary>
-        /// The most bytes of history the database keeps of each entry, as its settings hold it,
-        /// 0 for none; null where it keeps any size. What the Store page holds against the store's
-        /// largest entry, `STORE.md` §622 and §636.
+        /// The most bytes of history the database keeps of each entry, as its settings hold it, 0
+        /// for none; null where it keeps any size. The Store page compares this limit with the
+        /// store's largest entry, `STORE.md` §622 and §636.
         /// </summary>
         long? HistorySizeLimit { get; }
 

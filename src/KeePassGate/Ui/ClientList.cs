@@ -14,14 +14,14 @@ namespace KeePassGate.Ui
     /// gesture that revokes a client.
     /// </summary>
     /// <remarks>
-    /// **What a client may reach is counted beside its name**, in the same row the revoke gesture
-    /// acts on, and named whole in the row's tooltip and on the Assignments page, which a
+    /// **The profiles a client holds are counted beside its name**, in the same row the revoke
+    /// gesture acts on, and named whole in the row's tooltip and on the Assignments page, which a
     /// double-click on the count opens at the client. This reverses a cell that listed every
     /// profile a line at a time, which was argued as one place to look rather than two: the
-    /// operator ruled in December 2026 that a row growing a line per profile cost the list more rows
-    /// than it bought, and that the pairs of client and profile are a list of their own, read
-    /// either way round. What stays is the argument's point, that a revocation is never a guess
-    /// about what goes with it: the count is on the row the X is on.
+    /// operator ruled in December 2026 that a row growing a line per profile cost the list more
+    /// rows than it bought, and that the pairs of client and profile are a list of their own, read
+    /// either way round. The argument's point still holds: a revocation is never a guess about what
+    /// goes with it, because the count is on the row the X is on.
     ///
     /// **A client's certificates are a group of rows**, `STORE.md` §648. The rows are grouped by
     /// client key, the certificate admitted last first. The first row of a group is the client's
@@ -39,16 +39,16 @@ namespace KeePassGate.Ui
     /// **Revoking a client is a mark on its own row**, in the last column, rather than a button
     /// somewhere else that acts on whatever is selected. A button off to one side has to be read
     /// together with the selection to know what it would do, and the row it would act on is the one
-    /// thing it does not tell. The X revokes the client whole, every certificate it holds,
+    /// thing it does not show. The X revokes the client whole, every certificate it holds,
     /// `STORE.md` §615, and every row of the group goes at once.
     ///
-    /// **Where the store takes no write in the session, no row offers a command on it**: no row
+    /// **If the store takes no write in the session, no row offers a command on it**: no row
     /// carries the X, and a client's own row offers Allow renewal alone, which lifts an answer for
     /// this session and refuses a stored answer with the reason, `STORE.md` §636.
     ///
-    /// **It waits for the dialog's OK, like everything else here.** What settled it is that a tab
-    /// cannot carry two models: whichever one an operator assumes on the page they are not looking
-    /// at is the one that costs them something.
+    /// **It waits for the dialog's OK, like everything else here.** A tab cannot carry two models,
+    /// and that settled it: whichever one an operator assumes on the page they are not looking at
+    /// is the one that costs them something.
     ///
     /// A grid rather than a list view, because one column is a thing to press. Nothing else here is
     /// editable: every text column is read only and the grid adds no row of its own.
@@ -78,7 +78,7 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class ClientList : UserControl
     {
-        /// <summary>What the control is called, for the tests that drive it.</summary>
+        /// <summary>The name of the control, for the tests that drive it.</summary>
         public const string ControlName = "KpgClientList";
 
         /// <summary>The column that revokes a client, by name.</summary>
@@ -88,7 +88,7 @@ namespace KeePassGate.Ui
         public const string ListName = "KpgClientListView";
 
         /// <summary>
-        /// What a screen reader calls the grid, which has no caption of its own to be called by.
+        /// The name a screen reader announces for the grid, which has no caption of its own.
         /// </summary>
         /// <remarks>
         /// A phrase to be read aloud rather than a lookup name, which is the whole distinction
@@ -97,7 +97,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string ListLabel = "Clients admitted to this database";
 
-        /// <summary>What is said when the database has admitted nobody.</summary>
+        /// <summary>The text shown when the database has admitted nobody.</summary>
         public const string NobodyText = "No client has been admitted to this database.";
 
         /// <summary>
@@ -110,11 +110,11 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string EmptiedText = "No clients once OK is pressed.";
 
-        /// <summary>What is said when the admitted clients could not be listed at all.</summary>
+        /// <summary>The text shown when the admitted clients could not be listed at all.</summary>
         public const string UnreadableText =
             "The admitted clients could not be read. This list is not what the database holds.";
 
-        /// <summary>Said beside a certificate that is past its dates.</summary>
+        /// <summary>Shown beside a certificate that is past its dates.</summary>
         public const string ExpiredText = "expired";
 
         /// <summary>
@@ -124,7 +124,7 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// In place of the date rather than beside it, because the date is the one thing about
         /// such a row that is not true: the gate pins the anchor before it looks at anything else,
-        /// so a certificate that chains somewhere else is refused whatever its own dates say. A
+        /// so a certificate that chains somewhere else is refused whatever its own dates are. A
         /// row reading `2034-01-01` there is a row promising access nobody has.
         ///
         /// The row stays: it is still an admission, and revoking its client is still the
@@ -133,18 +133,17 @@ namespace KeePassGate.Ui
         public const string StrangerText = "not this authority";
 
         /// <summary>
-        /// Said beside a certificate this authority issued for something other than a client.
+        /// Shown beside a certificate this authority issued for something other than a client.
         /// </summary>
         /// <remarks>
         /// In place of the date, for the reason <see cref="StrangerText"/> is: the gate asks for
-        /// client authentication before it looks at the dates, and refuses a certificate issued
-        /// for the host whatever they say. Only a file written by hand or merged from another
-        /// copy holds such an admission, since pairing admits only the client certificates it
-        /// issues.
+        /// client authentication before it looks at the dates, and refuses a certificate issued for
+        /// the host whatever its dates are. Only a file written by hand or merged from another copy
+        /// holds such an admission, since pairing admits only the client certificates it issues.
         /// </remarks>
         public const string NotForClientsText = "not for client use";
 
-        /// <summary>Said beside a certificate whose first valid moment has not come yet.</summary>
+        /// <summary>Shown beside a certificate whose first valid moment has not come yet.</summary>
         /// <remarks>
         /// The gate honors `notBefore` exactly and refuses the certificate until then, so a date a
         /// year away beside it read as a client that works. Reached by a clock that is wrong on
@@ -153,13 +152,13 @@ namespace KeePassGate.Ui
         public const string NotYetValidText = "not yet valid";
 
         /// <summary>
-        /// Shown where the date would be beside a certificate that several admissions in force
-        /// name, which none of them admits, `STORE.md` §615 (S24).
+        /// Shown in place of the date beside a certificate that several admissions in force name,
+        /// which none of them admits, `STORE.md` §615 (S24).
         /// </summary>
         public const string ListedTwiceText = "listed twice";
 
         /// <summary>
-        /// Shown where the date would be beside a record of kind `client` that does not read as an
+        /// Shown in place of the date beside a record of kind `client` that does not read as an
         /// admission, which admits nobody, `STORE.md` §615.
         /// </summary>
         /// <remarks>
@@ -169,12 +168,10 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string NotCountedText = "not counted";
 
-        /// <summary>
-        /// What a further row of a group reads where the client's own row reads its name.
-        /// </summary>
+        /// <summary>Shown in place of the client's name on a further row of its group.</summary>
         public const string EarlierText = "earlier certificate";
 
-        /// <summary>What the last column says, and what pressing it means.</summary>
+        /// <summary>The mark in the last column, which revokes the client when pressed.</summary>
         public const string RevokeMark = "X";
 
         /// <summary>
@@ -188,12 +185,14 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string RevokeHeading = "Revoke";
 
-        /// <summary>What an X does, as its own cell and the column's heading show it.</summary>
+        /// <summary>
+        /// The tooltip of an X and of its column's heading, stating what the X does.
+        /// </summary>
         private static readonly string RevokeTip =
             Tooltips.Wrapped("Revokes this client, with every certificate it holds, when OK is pressed.");
 
         /// <summary>
-        /// Said after a profile a client holds that the database no longer names.
+        /// Shown after a profile a client holds that the database no longer names.
         /// </summary>
         /// <remarks>
         /// An admission keeps every name it was approved for, and the gate grants a client only
@@ -208,8 +207,8 @@ namespace KeePassGate.Ui
         public const string ProfilesHeader = "Profiles";
 
         /// <summary>
-        /// What the heading of the profiles column shows under the pointer: what the count holds,
-        /// and where the profiles are named.
+        /// The tooltip of the profiles column's heading: what the count holds, and where the
+        /// profiles are named.
         /// </summary>
         public static readonly string ProfilesTip = Tooltips.Wrapped(
             "The profiles this certificate holds that grant, then in parentheses how many more it holds that "
@@ -217,8 +216,8 @@ namespace KeePassGate.Ui
             + "count, or press Space on it, to see the client's profiles on the Assignments page.");
 
         /// <summary>
-        /// What the profiles column shows of a certificate: how many of its profiles the database
-        /// names, and, where it holds any the database no longer names, how many more in
+        /// The count the profiles column shows for a certificate: how many of its profiles the
+        /// database names and, where it holds any the database no longer names, how many more in
         /// parentheses, "2 (+1)".
         /// </summary>
         /// <remarks>
@@ -262,21 +261,22 @@ namespace KeePassGate.Ui
         /// <summary>The menu's Take certificate away, by name.</summary>
         public const string TakeAwayItemName = "KpgTakeAwayItem";
 
-        /// <summary>What lifts a standing answer, with its access key.</summary>
+        /// <summary>The command that lifts a standing answer, with its access key.</summary>
         public const string AllowRenewalText = "&Allow renewal";
 
         /// <summary>
-        /// What revokes the client from the menu, as the X does, with its access key.
+        /// The command that revokes the client from the menu, as the X does, with its access key.
         /// </summary>
         public const string RevokeText = "&Revoke";
 
         /// <summary>
-        /// What takes the row's certificate away alone, kind `withdrawn`, with its access key.
+        /// The command that takes the row's certificate away alone, kind `withdrawn`, with its
+        /// access key.
         /// </summary>
         public const string TakeAwayText = "&Take certificate away";
 
         /// <summary>
-        /// What a screen reader calls the row's menu, which has no caption of its own.
+        /// The name a screen reader announces for the row's menu, which has no caption of its own.
         /// </summary>
         public const string MenuLabel = "Client actions";
 
@@ -301,8 +301,9 @@ namespace KeePassGate.Ui
         private readonly ToolStripMenuItem _allowItem;
 
         /// <summary>
-        /// What the list was last filled with, so that a certificate taken away can be drawn as
-        /// gone with the rest of its group as the listing groups it.
+        /// The listing of the last fill. When a certificate is taken away, the rows are drawn again
+        /// from it without that certificate, so the rest of the group stays as the listing groups
+        /// it.
         /// </summary>
         private AdmissionListing _listing;
 
@@ -311,7 +312,7 @@ namespace KeePassGate.Ui
         /// <summary>The row the menu was opened on, as it was then.</summary>
         private ClientListRow _menuRow;
 
-        /// <summary>What was chosen while the menu was open, acted on once it has closed.</summary>
+        /// <summary>The item chosen while the menu was open, acted on once it has closed.</summary>
         private ToolStripItem _chosen;
 
         /// <summary>
@@ -320,10 +321,14 @@ namespace KeePassGate.Ui
         private readonly Dictionary<string, ClientAnswer> _standing =
             new Dictionary<string, ClientAnswer>(StringComparer.Ordinal);
 
-        /// <summary>The profiles the database names, or null when nobody said.</summary>
+        /// <summary>
+        /// The profiles the database names, or null when the caller did not give them.
+        /// </summary>
         private ICollection<string> _named;
 
-        /// <summary>What the last gesture said, kept because the label also says other things.</summary>
+        /// <summary>
+        /// The message of the last gesture, kept because the label also shows other messages.
+        /// </summary>
         private string _said = string.Empty;
 
         /// <summary>The rows, in the order the grid shows them.</summary>
@@ -345,7 +350,7 @@ namespace KeePassGate.Ui
         private readonly Label _reappeared;
 
         /// <summary>
-        /// How many refused clients a merge brought back, as the last listing counted.
+        /// The number of refused clients a merge brought back, as counted by the last listing.
         /// </summary>
         private int _cameBack;
 
@@ -459,15 +464,15 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("a client's menu could not be closed", () => OnMenuClosed(sender, e));
             _grid.MenuAsked = ShowMenu;
 
-            // **One line under the grid rather than two.** What the last gesture did wins where
-            // it and the line stating nobody is admitted would collide, because it is the newer
-            // answer and it is the one the operator is waiting for; that the list is now empty is
+            // **One line under the grid rather than two.** If the result of the last gesture and
+            // the line stating that nobody is admitted would collide, the result wins, because it
+            // is newer and is the answer the operator is waiting for. That the list is now empty is
             // in front of them anyway, in the empty grid above.
             //
-            // Under the grid rather than over it. An empty grid still has its headings, which say
-            // what would be listed here, and a message covering them says less. Keeping the grid on
-            // screen also keeps it laid out: a hidden control is never given a width, so its columns
-            // keep whatever they were built with until somebody is admitted.
+            // Under the grid rather than over it. An empty grid still has its headings, which show
+            // what would be listed here, and a message covering them would tell the operator less.
+            // Keeping the grid on screen also keeps it laid out: a hidden control is never given a
+            // width, so its columns keep whatever they were built with until somebody is admitted.
             _note = new TextLabel
             {
                 Name = ResultLabelName,
@@ -540,14 +545,14 @@ namespace KeePassGate.Ui
             });
         }
 
-        /// <summary>What the last gesture said, by name.</summary>
+        /// <summary>The line with the message of the last gesture, by name.</summary>
         public const string ResultLabelName = "KpgClientResultLabel";
 
         /// <summary>The line counting refused clients a merge brought back, by name.</summary>
         public const string ReappearedLabelName = "KpgClientReappearedLabel";
 
         /// <summary>
-        /// What is shown under the list while admissions that a decision refuses are back in the
+        /// The line shown under the list while admissions that a decision refuses are back in the
         /// database.
         /// </summary>
         /// <remarks>
@@ -566,8 +571,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the line under the list states about refused clients a merge brought back, or null
-        /// when it says nothing.
+        /// The line under the list about refused clients a merge brought back, or null when there
+        /// are none.
         /// </summary>
         public string Reappeared
         {
@@ -603,7 +608,7 @@ namespace KeePassGate.Ui
             get { return _rows.Where(row => row.Unread != null).Select(row => row.Unread).ToList(); }
         }
 
-        /// <summary>What the last gesture said, or null when it has said nothing.</summary>
+        /// <summary>The message of the last gesture, or null when it left none.</summary>
         public string Result
         {
             get { return _said.Length == 0 ? null : _said; }
@@ -625,16 +630,18 @@ namespace KeePassGate.Ui
             return index < 0 || index >= _rows.Count ? null : Standing(_rows[index]);
         }
 
-        /// <summary>What the line of a lost answer adds in the row's tooltip.</summary>
+        /// <summary>Shown under the line of a lost answer in the row's tooltip.</summary>
         public const string LostDetail =
             "An answer to renewals was deleted from this database. Allow renewal lifts the refusal.";
 
-        /// <summary>What the line of an answer that does not read adds in the row's tooltip.</summary>
+        /// <summary>
+        /// Shown under the line of an answer that does not read in the row's tooltip.
+        /// </summary>
         public const string UnreadableDetail =
             "An answer to renewals in this database does not read. Allow renewal lifts the refusal.";
 
         /// <summary>
-        /// What the row, its tooltip and its menu say about a standing answer, or null for none.
+        /// The text for a standing answer in the row, its tooltip and its menu, or null for none.
         /// </summary>
         /// <remarks>
         /// **The day of an until-date is the operator's own**, read in this computer's zone, where
@@ -642,8 +649,8 @@ namespace KeePassGate.Ui
         /// answer ends where that day begins, so the day chosen is the one to give back: the same
         /// moment in UTC would name the evening before for anybody east of Greenwich.
         ///
-        /// **Of versions made apart the strictest is told**, as the gate answers it: the single act
-        /// is Allow renewal, which lifts every version the page shows.
+        /// **Of versions made apart the strictest is shown**, as the gate answers it: the single
+        /// act is Allow renewal, which lifts every version the page shows.
         /// </remarks>
         public static string AnswerText(ClientAnswer standing)
         {
@@ -675,8 +682,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the row's tooltip tells under the answer's line, for an answer lost or unreadable,
-        /// or null.
+        /// The detail the row's tooltip shows under the line of a lost or unreadable answer, or
+        /// null for any other.
         /// </summary>
         public static string AnswerDetail(ClientAnswer standing)
         {
@@ -689,7 +696,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the menu's first line states about the certificate of a row: the start of its
+        /// The menu's first line, which identifies the certificate of a row: the start of its
         /// admission key, and when it was admitted where the admission reads.
         /// </summary>
         public static string CertificateText(ClientListRow row)
@@ -771,7 +778,7 @@ namespace KeePassGate.Ui
             return Done();
         }
 
-        /// <summary>What the line under the list begins with where Allow renewal was refused.</summary>
+        /// <summary>The start of the line under the list when Allow renewal was refused.</summary>
         public const string StaysRefusedText = "Renewal stays refused: ";
 
         /// <summary>
@@ -896,10 +903,10 @@ namespace KeePassGate.Ui
         /// which does something else entirely and would be reached by accident.
         /// </summary>
         /// <param name="reaches">
-        /// How far each admission's certificate gets with the gate before its admission is looked
-        /// at, by admission key, or null when nothing is known about that. Decided by the caller
-        /// rather than here, because answering it means reading the authority out of the database
-        /// and this control reads nothing: it is a list.
+        /// The gate's verdict on each admission's certificate before it looks at the admission, by
+        /// admission key, or null when that is unknown. Decided by the caller rather than here,
+        /// because answering it means reading the authority out of the database and this control
+        /// reads nothing: it is a list.
         /// </param>
         /// <param name="named">
         /// The profiles the database names, so that one a client holds and the database no longer
@@ -947,9 +954,9 @@ namespace KeePassGate.Ui
                 _rows.Clear();
                 _standing.Clear();
 
-                // Taken as a listing rather than as admissions, because the difference between a
-                // database that admitted nobody and one that would not say is invisible in the
-                // rows and is the whole of what this page is for.
+                // Taken as a listing rather than as admissions, because the rows cannot show the
+                // difference between a database that admitted nobody and one that gave no answer,
+                // and that difference is the whole of what this page is for.
                 _readable = listing == null || listing.Complete;
 
                 _cameBack = listing == null ? 0 : listing.Waiting;
@@ -1125,7 +1132,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a row reads where its date would be when the listing judges that its admission
+        /// The text shown in place of a row's date when the listing judges that its admission
         /// admits nobody, `STORE.md` §615, or null where the listing has it admit.
         /// </summary>
         /// <remarks>
@@ -1346,10 +1353,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a row shows when the pointer rests on it: the client's whole name, why it admits
-        /// nobody where it does not, the standing answer, when one stands, each profile it holds,
-        /// marked where the database no longer names it, then the client key and the certificate's
-        /// own key, each whole on a line.
+        /// The tooltip of a row: the client's whole name, why it admits nobody where it does not,
+        /// the standing answer, when one stands, each profile it holds, marked where the database
+        /// no longer names it, then the client key and the certificate's own key, each whole on a
+        /// line.
         /// </summary>
         /// <remarks>
         /// Broken into lines here, the sentences folded, which `Tooltips.Laid` leaves as they are,
@@ -1384,25 +1391,29 @@ namespace KeePassGate.Ui
             return string.Join(Environment.NewLine, lines);
         }
 
-        /// <summary>Why a certificate listed twice admits nobody, in its row's tooltip.</summary>
+        /// <summary>
+        /// The reason a certificate listed twice admits nobody, in its row's tooltip.
+        /// </summary>
         public const string ListedTwiceReason =
             "More than one admission names this certificate, so none of them admits it.";
 
-        /// <summary>Why a record that does not read admits nobody, in its row's tooltip.</summary>
+        /// <summary>
+        /// The reason a record that does not read admits nobody, in its row's tooltip.
+        /// </summary>
         public const string UnreadReason =
             "This record does not read as an admission, so it admits nobody.";
 
         /// <summary>
-        /// Why a renewal that does not count admits nobody, in its row's tooltip: what fails may be
-        /// the row's own origin or a certificate further back along its chain.
+        /// The reason a renewal that does not count admits nobody, in its row's tooltip: what fails
+        /// may be the row's own origin or a certificate further back along its chain.
         /// </summary>
         public const string UncountedReason =
             "Renewed, directly or further back, from a certificate that was taken away without naming "
             + "the renewal made from it, or that no single admission admits, so it admits nobody.";
 
         /// <summary>
-        /// What a row of a record that does not read shows when the pointer rests on it, with the
-        /// answer about its client's renewals where it is the client's own row and one refuses.
+        /// The tooltip of a row whose record does not read, with the answer about its client's
+        /// renewals where it is the client's own row and one refuses.
         /// </summary>
         internal static string Unidentified(UnreadAdmission unread, string answer = null)
         {
@@ -1596,7 +1607,7 @@ namespace KeePassGate.Ui
         /// it. Straight through when there is no window yet, which is how a test reaches the same
         /// path.
         /// </remarks>
-        /// <param name="what">What a defect in the work is recorded as.</param>
+        /// <param name="what">The words a defect in the work is recorded under.</param>
         /// <param name="work">The work.</param>
         private void Later(string what, Action work)
         {
@@ -1659,8 +1670,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What to call a client. The subject as issued, without the attribute that wraps it, since
-        /// every one of these reads `CN=` and a column of identical prefixes says nothing.
+        /// The name a client is shown under: the subject as issued, without the attribute that
+        /// wraps it, since every one of these reads `CN=` and a column of identical prefixes tells
+        /// the operator nothing.
         /// </summary>
         /// <remarks>
         /// Internal, because the warnings that name clients, on the Profiles page and on the
@@ -1727,8 +1739,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How many characters of a key are shown where it is shortened, unless two shown together
-        /// would then read the same.
+        /// The number of characters shown of a shortened key, unless two keys shown together would
+        /// then read the same.
         /// </summary>
         internal const int ShortKeyLength = 8;
 
@@ -1771,13 +1783,14 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How long this admission still reaches the database, or why it does not reach it at all.
+        /// The date until which this admission reaches the database, or the reason it does not
+        /// reach it at all.
         /// </summary>
         /// <remarks>
-        /// What the gate asks before the dates is answered before them, because that is the order
-        /// the gate asks in and because an answer about the dates of a certificate it refuses
-        /// anyway is an answer about the wrong thing: the anchor, then the usage, then whether the
-        /// certificate has begun. Its end is the date itself.
+        /// The answers come in the order the gate asks: the anchor, then the usage, then whether
+        /// the certificate has begun. An answer about the dates of a certificate the gate refuses
+        /// anyway would be an answer about the wrong thing. The certificate's end is the date
+        /// itself.
         /// </remarks>
         private static string Reach(
             AdmissionRecord record, IDictionary<string, ClientReach> reaches, DateTimeOffset now)
@@ -1805,7 +1818,7 @@ namespace KeePassGate.Ui
         /// When the certificate stops being usable, or that it already has.
         /// </summary>
         /// <remarks>
-        /// Said in the cell rather than only in a color, because a row that has expired and a row
+        /// Stated in the cell rather than only in a color, because a row that has expired and a row
         /// somebody revoked look the same from across a desk, and only one of them needs doing
         /// anything about.
         ///
@@ -1830,10 +1843,10 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfCryptography(error))
             {
-                // Every admission here parsed its certificate once already: an admission reads
-                // only where the bytes it stores are a certificate whose digest is its key. What
-                // this catches is the platform failing to parse the same bytes a second time, and
-                // then the row keeps its place, and shows nothing about dates it could not read.
+                // Every admission here parsed its certificate once already: an admission reads only
+                // where the bytes it stores are a certificate whose digest is its key. This catches
+                // the platform failing to parse the same bytes a second time. The row then keeps
+                // its place, and shows nothing about dates it could not read.
                 return string.Empty;
             }
         }
@@ -1852,8 +1865,8 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// Cut here rather than by whoever composed it, for the reason `Clipped` gives: a refused
-        /// revocation carries whatever the store said, which is not this plugin's to choose the
-        /// length of, and nothing on the page scrolls.
+        /// revocation carries whatever the store reported, at a length this plugin does not choose,
+        /// and nothing on the page scrolls.
         /// </remarks>
         private string Said(string what)
         {
@@ -1883,14 +1896,14 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Puts the one line under the grid, which is the newer of the two things it can say.
+        /// Writes the one line under the grid, the newer of the two messages it can show.
         /// </summary>
         private void Note()
         {
-            // What could not be read outranks the gesture, where everything else loses to it.
-            // `Revoked agent-x.` over a grid that is empty because nothing could be listed reads
-            // as though the revocation emptied it, which is the one wrong thing this page can
-            // say about who still has access.
+            // A listing that could not be read outranks the gesture, and everything else loses to
+            // the gesture. `Revoked agent-x.` over a grid that is empty because nothing could be
+            // listed reads as though the revocation emptied it, which is the one wrong statement
+            // this page can make about who still has access.
             var text = !_readable
                 ? UnreadableText
                 : _said.Length > 0
@@ -1908,12 +1921,12 @@ namespace KeePassGate.Ui
     }
 
     /// <summary>
-    /// What the clients page shows of the standing answer that refuses a client's renewals now.
+    /// The standing answer that refuses a client's renewals now, as the clients page shows it.
     /// </summary>
     public sealed class ClientAnswer
     {
         /// <summary>An answer that refuses now, with whether it is a lost version or a text out of form.</summary>
-        /// <param name="refusal">What refuses: forever, until a moment, or in this session.</param>
+        /// <param name="refusal">The refusal: forever, until a moment, or in this session.</param>
         /// <param name="lost">Whether a version of the stored answer is lost, which refuses forever.</param>
         /// <param name="unreadable">Whether a stored text does not read, which refuses forever.</param>
         public ClientAnswer(RenewalRefusal refusal, bool lost, bool unreadable)
@@ -1928,7 +1941,7 @@ namespace KeePassGate.Ui
             Unreadable = unreadable;
         }
 
-        /// <summary>What refuses the client's renewals.</summary>
+        /// <summary>The refusal of the client's renewals.</summary>
         public RenewalRefusal Refusal { get; private set; }
 
         /// <summary>Whether a version of the stored answer is lost, `STORE.md` §618.</summary>
@@ -1977,8 +1990,8 @@ namespace KeePassGate.Ui
         public bool Own { get; private set; }
 
         /// <summary>
-        /// What the admission comes to; admitted for a record that does not read, which shows its
-        /// own text.
+        /// The listing's judgment of the admission: admitted for a record that does not read, which
+        /// shows its own text.
         /// </summary>
         public AdmissionStanding Standing { get; private set; }
 
@@ -2007,7 +2020,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What tells this row from every other: its entry, or its certificate where it has none.
+        /// The identifier that tells this row from every other: its entry, or its certificate where
+        /// it has none.
         /// </summary>
         public string Id
         {
@@ -2020,8 +2034,8 @@ namespace KeePassGate.Ui
     }
 
     /// <summary>
-    /// How far an admission's certificate gets with the gate before the gate looks at the
-    /// admission, asked in the order the gate asks it.
+    /// The gate's verdict on an admission's certificate before it looks at the admission, reached
+    /// in the order the gate asks.
     /// </summary>
     /// <remarks>
     /// `ClientCredentials` pins the anchor, then asks for client authentication, then the dates,

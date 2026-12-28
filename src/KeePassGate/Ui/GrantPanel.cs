@@ -40,7 +40,9 @@ namespace KeePassGate.Ui
         private const int StateColumn = GrantTab.StateColumn;
         private const int ForgetColumn = GrantTab.ForgetColumn;
 
-        /// <summary>What the button in the last column reads. A single character, and it means remove.</summary>
+        /// <summary>
+        /// The caption of the buttons in the last column, a single character meaning remove.
+        /// </summary>
         private const string ForgetMark = "X";
 
         /// <summary>Every word the State column can show.</summary>
@@ -69,7 +71,7 @@ namespace KeePassGate.Ui
         private readonly Panel _air;
 
         /// <summary>
-        /// How tall the strip between the table and the box stands where the strip lends nothing,
+        /// The height of the strip between the table and the box where the strip lends nothing,
         /// scaled with the panel.
         /// </summary>
         private int _band = Spacing.Gap;
@@ -179,7 +181,7 @@ namespace KeePassGate.Ui
                 Padding = new Padding(0, 0, 0, Spacing.Gap),
                 ForeColor = RowTints.Warning(SystemInformation.HighContrast),
 
-                // **Nothing at all when there is nothing to say.** Hidden rather than empty: a
+                // **Nothing at all when there is nothing to warn of.** Hidden rather than empty: a
                 // docked control that is not visible is left out of the layout entirely, so the
                 // band it would take costs the table nothing on the visits where no rule is
                 // broken, which is most of them.
@@ -285,7 +287,10 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>What the tab is saying went wrong, or null. Never a database's own content.</summary>
+        /// <summary>
+        /// The warning the tab shows about what went wrong, or null. Never a database's own
+        /// content.
+        /// </summary>
         public string Warning
         {
             get { return _warning.Visible ? _warning.Text : null; }
@@ -362,7 +367,8 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// Public for the same reason the tab's other gestures are: `Button.PerformClick` does
         /// nothing on a form that was never shown, silently, so a test that pressed a button would
-        /// assert against a table nobody touched. What the panel does is reachable without a window.
+        /// assert against a table nobody touched. The gestures of the panel are reachable without a
+        /// window.
         /// </remarks>
         public string SetGrant(string profile, string mask)
         {
@@ -482,10 +488,11 @@ namespace KeePassGate.Ui
             // which holds no change where the choice gives what the store holds already.
             var confirmed = false;
 
-            // What it looked like when it opened. Clicking away is how a dropdown is usually
-            // left, and on an inherited row every box is already checked from the rule above, so
-            // without this a glance at one writes a local rule nobody asked for. That rule
-            // shadows the parent for good, so narrowing the parent later leaves this node wide.
+            // The mask checked in the picker when it opened. Clicking away is how a dropdown is
+            // usually left, and on an inherited row every box is already checked from the rule
+            // above, so without this a glance at one writes a local rule nobody asked for. That
+            // rule shadows the parent for good, so narrowing the parent later leaves this node
+            // wide.
             //
             // **Enter is no glance.** On a row this node's box refuses, the same check marks are
             // the only way to let the rule above through; on a lost row an empty rule is a rule
@@ -567,9 +574,10 @@ namespace KeePassGate.Ui
         /// exactly like one that works, so a single mistyped letter is a permission quietly not
         /// given, or worse, one the operator believes they have taken away.
         ///
-        /// What it offers is what is left: a profile already on the table, whether this node grants
-        /// it or a group above does, is not offered again. There is one row per profile, and the
-        /// way to change an inherited one is to choose a rule on the row that is already there.
+        /// The list offers only the profiles that are left: a profile already on the table, whether
+        /// this node grants it or a group above does, is not offered again. There is one row per
+        /// profile, and the way to change an inherited one is to choose a rule on the row that is
+        /// already there.
         /// </remarks>
         public void OpenProfilePicker(int rowIndex)
         {
@@ -709,7 +717,9 @@ namespace KeePassGate.Ui
         /// Starts a rule for a profile that has none here, exactly as choosing one from the list
         /// does: the profile arrives granting nothing and is opened deliberately.
         /// </summary>
-        /// <returns>Null when the rule is now on the table, or one sentence saying what is wrong.</returns>
+        /// <returns>
+        /// Null when the rule is now on the table, or one sentence stating what is wrong.
+        /// </returns>
         public string AddGrant(string profile)
         {
             if (_sheet.Shows(profile))
@@ -798,7 +808,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How a verb reads in the picker: its letter, then what it means.
+        /// The text of a verb in the picker: its letter, then what it means.
         /// </summary>
         /// <remarks>
         /// Each switch needs a sentence rather than a name, because its name is a noun and it is not
@@ -862,7 +872,9 @@ namespace KeePassGate.Ui
                 : Convert.ToString(value, CultureInfo.InvariantCulture).Trim();
         }
 
-        /// <summary>What the sheet shows on a line of the table, or null on the empty line.</summary>
+        /// <summary>
+        /// The row the sheet shows on a line of the table, or null on the empty line.
+        /// </summary>
         /// <remarks>
         /// Carried on the row, so that what is drawn and what a press is about cannot part: a
         /// profile can show on several rows, and each row of a group is a version of its own.
@@ -887,7 +899,7 @@ namespace KeePassGate.Ui
         /// While a `ToolStripDropDown` is up, `ToolStripManager.ModalMenuFilter` takes the message
         /// loop and routes keystrokes to the dropdown rather than to whatever is inside it, so a
         /// `KeyDown` handler on the list hears nothing until a click has moved the focus into it.
-        /// Which is exactly what it looked like: the letters worked, but only after checking
+        /// That is exactly what it looked like: the letters worked, but only after checking
         /// something with the pointer first.
         ///
         /// `ProcessCmdKey` is where the dropdown is offered them, so that is where they are
@@ -912,7 +924,7 @@ namespace KeePassGate.Ui
             public IDisposable Held { get; set; }
 
             /// <summary>
-            /// What one key does to this picker. True when it was taken.
+            /// Passes one key to this picker. True when it was taken.
             /// </summary>
             /// <remarks>
             /// Reachable without the message loop, because a test cannot type into a dropdown and
@@ -1279,7 +1291,7 @@ namespace KeePassGate.Ui
                     return _column.Width != before;
                 }
 
-                /// <summary>How wide the longest of the texts is in this font.</summary>
+                /// <summary>The width of the longest of the texts in this font.</summary>
                 private int Longest(Font font)
                 {
                     return _texts.Max(text => TextRenderer.MeasureText(text, font).Width);
@@ -1287,7 +1299,7 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>What a list has highlighted, or null when it has nothing.</summary>
+        /// <summary>The text a list has highlighted, or null when it has nothing.</summary>
         private static string Picked(ListBox list)
         {
             return list.SelectedItem == null
@@ -1570,7 +1582,9 @@ namespace KeePassGate.Ui
             forget.ToolTipText = string.Empty;
         }
 
-        /// <summary>Which row a profile is on, or -1 when the table has no row for it.</summary>
+        /// <summary>
+        /// The index of the row a profile is on, or -1 when the table has no row for it.
+        /// </summary>
         private int IndexOf(string profile)
         {
             foreach (DataGridViewRow row in _grid.Rows)
@@ -1585,10 +1599,13 @@ namespace KeePassGate.Ui
             return -1;
         }
 
-        /// <summary>What `Later` is told a picker's work does as the picker opens, for the log and the tab.</summary>
+        /// <summary>
+        /// The word that tells `Later` that a picker's work opens the picker, for the log and the
+        /// tab.
+        /// </summary>
         private const string Opened = "opened";
 
-        /// <summary>The same as the picker closes.</summary>
+        /// <summary>The same for work that closes the picker.</summary>
         private const string Closed = "closed";
 
         /// <summary>
@@ -1599,12 +1616,12 @@ namespace KeePassGate.Ui
         /// would be showing a window while another is being torn down.
         ///
         /// **Never at once, not even with no window to post to.** It ran straight through then, on
-        /// the belief that only a test came that way. What came that way was a picker closed after
-        /// its dialog had gone, whose work then disposed it inside its own `Closed`. A post refused
-        /// for want of a window is now written to the log, and `Finish` lets go of such a picker
-        /// itself.
+        /// the belief that only a test came that way. The picker that came that way had been closed
+        /// after its dialog had gone, and its work then disposed it inside its own `Closed`. A post
+        /// refused for want of a window is now written to the log, and `Finish` lets go of such a
+        /// picker itself.
         ///
-        /// **Guarded where it runs, and not only where it is posted.** Posted work runs later on
+        /// **Guarded as it runs, and not only as it is posted.** Posted work runs later on
         /// KeePass's message loop, after the try around the post has long returned, and a failure
         /// of a kind the user interface throws gets a sentence on this tab there, while anything
         /// else is a defect, which `WindowHandlers` records, since the work runs through it. Nothing
@@ -1612,9 +1629,9 @@ namespace KeePassGate.Ui
         /// depend on that.
         /// </remarks>
         /// <param name="done">
-        /// What the work does to a picker, "opened" or "closed", for the sentence a failure leaves:
-        /// both go through here, and a picker that would not close reported as a picker that would
-        /// not open sends the reader after the wrong half.
+        /// The word for what the work does to a picker, "opened" or "closed", for the sentence a
+        /// failure leaves: both go through here, and a picker that would not close reported as a
+        /// picker that would not open sends the reader after the wrong half.
         /// </param>
         private void Later(string done, Action work)
         {
@@ -1705,7 +1722,7 @@ namespace KeePassGate.Ui
                 ToolTipText = Tooltips.Wrapped(GrantTab.ProfileColumnHelp),
             };
 
-            // What the empty line at the bottom says. Set on the column rather than written into
+            // The text of the empty line at the bottom. Set on the column rather than written into
             // the row, because writing into the new row is what turns it into a real one.
             profile.DefaultCellStyle.NullValue = GrantTab.AddRowPrompt;
             profile.DefaultCellStyle.ForeColor = SystemColors.ControlText;
@@ -1715,20 +1732,20 @@ namespace KeePassGate.Ui
                 Name = GrantTab.MaskColumnName,
                 HeaderText = GrantTab.MaskColumnHeader,
 
-                // As wide as the widest thing in it, heading included. The heading is the longer
-                // of the two and is what the letters below it are explained by, so a column that
-                // left it out drew a word nobody could read over a column of masks nobody had a
-                // word for. What that costs the profile column beside it is the difference between
-                // "Permissions" and eight characters, which is tens of pixels rather than the
-                // stranded space leaving the heading out was avoiding.
+                // As wide as the widest thing in it, heading included. The heading is the longer of
+                // the two and is what the letters below it are explained by, so a column that left
+                // it out drew a word nobody could read over a column of masks nobody had a word
+                // for. That costs the profile column beside it the difference between "Permissions"
+                // and eight characters, which is tens of pixels rather than the stranded space
+                // leaving the heading out was avoiding.
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
 
                 // And no sorting here either, for a reason of its own: a mask is a set written
                 // down in a fixed order, so one is not more than another and putting them in
-                // order sorts by whichever verb happens to come first. Saying so also gets the
-                // width back that a sort glyph reserves beside the heading, which on this column
-                // is the difference between the heading fitting and the column being padded out
-                // to hold an arrow nobody can press.
+                // order sorts by whichever verb happens to come first. Turning sorting off also
+                // gets the width back that a sort glyph reserves beside the heading, which on this
+                // column is the difference between the heading fitting and the column being padded
+                // out to hold an arrow nobody can press.
                 SortMode = DataGridViewColumnSortMode.NotSortable,
 
                 // Never typed into. A mask is eight positions in a fixed order and typing one is
@@ -1777,7 +1794,7 @@ namespace KeePassGate.Ui
                 HeaderText = GrantTab.ForgetColumnHeader,
                 Text = ForgetMark,
 
-                // Off, so that a cell can say nothing. With it on, every button in the column
+                // Off, so that a cell can show nothing. With it on, every button in the column
                 // draws the column's own text whatever the cell holds, and the row that has
                 // nothing to remove offers to remove it anyway.
                 UseColumnTextForButtonValue = false,
@@ -1851,7 +1868,7 @@ namespace KeePassGate.Ui
         /// **Keyed on the mark rather than on which line it is**, because two lines have nothing
         /// to remove and they are unavailable for different reasons. The empty line has no rule
         /// yet; an inherited line has one that belongs to a group above, which is what its own
-        /// column heading says. The one thing they share is the thing this draws.
+        /// column heading states. The one thing they share is the thing this draws.
         /// </remarks>
         private void OnCellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
@@ -1967,12 +1984,13 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a press on one cell does, which is the whole of what this table can be told.
+        /// Carries out a press on one cell, which is the whole of what this table can be told.
         /// </summary>
         /// <remarks>
         /// Public for the reason the rest of the panel's gestures are: a click cannot be delivered
         /// to a control that was never drawn, so a test that tried would assert against a table
-        /// nobody touched. What each cell does is a decision, and decisions are reachable here.
+        /// nobody touched. The action behind each cell is a decision, and decisions are reachable
+        /// here.
         /// </remarks>
         public void Press(int rowIndex, int columnIndex)
         {
@@ -2118,14 +2136,13 @@ namespace KeePassGate.Ui
                 Tooltips.Set(_tips, _sealed, boxTip);
                 _sealed.AccessibleDescription = boxTip;
 
-                // The table stays enabled when nothing on it can be changed, because a disabled grid
-                // takes neither its scroll bar nor the wheel, and the rules past the rows that fit
-                // were out of reach on the very tabs that promise the rules stay readable: an
-                // entry's earlier version, several entries at once. What stops a change is what
-                // stops a change everywhere else, the sheet refusing, and neither picker opens on a
-                // sheet that cannot change. Nor is the empty line offered where the database names
-                // no profile, since no profile can be chosen on the line: the tab tells so over
-                // the table.
+                // The table stays enabled when nothing on it can be changed, because a disabled
+                // grid takes neither its scroll bar nor the wheel, and the rules past the rows that
+                // fit were out of reach on the very tabs that promise the rules stay readable: an
+                // entry's earlier version, several entries at once. A change is stopped where every
+                // change is, by the sheet refusing it, and neither picker opens on a sheet that
+                // cannot change. Nor is the empty line offered where the database names no profile,
+                // since no profile can be chosen on the line: a notice over the table explains it.
                 var choosing = editable && Any(_sheet.Offered);
                 _grid.AllowUserToAddRows = choosing;
 
@@ -2179,9 +2196,10 @@ namespace KeePassGate.Ui
         /// </remarks>
         private void Draw(GrantRow row, DataGridViewRow added, bool editable, GrantMarks marks)
         {
-            // The profile's whole name and nothing else, since a long name is cut in its column
-            // and a cell with a tip of its own never shows its cut value whole: two names sharing a
-            // long start drew as the same row. What a press on the cell does is the heading's.
+            // The profile's whole name and nothing else, since a long name is cut in its column and
+            // a cell with a tip of its own never shows its cut value whole: two names sharing a
+            // long start drew as the same row. The heading's tooltip explains what a press on the
+            // cell does.
             added.Cells[ProfileColumn].ToolTipText = Tooltips.Wrapped(row.Profile);
 
             var maskTip = GrantTab.MaskTip(row, editable);
@@ -2334,7 +2352,9 @@ namespace KeePassGate.Ui
             return new Padding(GrantMarks.Room(_grid.Font), 0, 0, 0);
         }
 
-        /// <summary>Where the keyboard is on the table, or null when it is nowhere on it.</summary>
+        /// <summary>
+        /// The place of the keyboard on the table, or null when it is not on the table.
+        /// </summary>
         private Place Where()
         {
             var current = _grid.CurrentCell;
@@ -2353,8 +2373,8 @@ namespace KeePassGate.Ui
         /// was, or as near there as the table still reaches.
         /// </summary>
         /// <remarks>
-        /// Only where it was on the table before, because a table the keyboard never reached has
-        /// nothing to be put back, and the grid gives itself a cell when it is first given the
+        /// Only if the keyboard was on the table before, because a table the keyboard never reached
+        /// has nothing to be put back, and the grid gives itself a cell when it is first given the
         /// focus. Its own try, because failing to do this must not cost the rest of the redraw.
         /// </remarks>
         private void Settle(string profile, Place was)
@@ -2390,7 +2410,7 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>Which rule the keyboard was on, recorded before a rebuild loses it.</summary>
+        /// <summary>The rule the keyboard was on, recorded before a rebuild loses it.</summary>
         private sealed class Place
         {
             public Place(string profile, int row, int column, bool newRow)
@@ -2421,7 +2441,9 @@ namespace KeePassGate.Ui
         /// </remarks>
         private sealed class RuleRow : SpokenRow
         {
-            /// <summary>What the line draws beyond its texts, or null on the empty line.</summary>
+            /// <summary>
+            /// The marks the line draws beyond its texts, or null on the empty line.
+            /// </summary>
             public GrantMarks Marks { get; set; }
 
             public override object Clone()

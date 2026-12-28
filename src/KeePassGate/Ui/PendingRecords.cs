@@ -25,10 +25,10 @@ namespace KeePassGate.Ui
     /// write now: a single summary entry more however many acts are held, and the room that
     /// write leaves.
     ///
-    /// **What the acts compose to is kept** until the store or the acts held change: each act is
-    /// composed once, over the live store with the acts composed before it planned together, and
-    /// a press composes its own act alone. A read of the buffer reads the live store to tell
-    /// whether it changed, and composes and plans nothing it kept.
+    /// **The composed acts are kept** until the store or the acts held change: each act is composed
+    /// once, over the live store with the acts composed before it planned together, and a press
+    /// composes its own act alone. A read of the buffer reads the live store to tell whether it
+    /// changed, and composes and plans nothing it kept.
     ///
     /// **At OK the acts are written in the order they were pressed**, through the live store and
     /// so through the writer, each held to the store as it stands then: an act whose ground went
@@ -59,7 +59,7 @@ namespace KeePassGate.Ui
         private readonly Func<IGateStore> _live;
         private readonly List<StoreAct> _acts = new List<StoreAct>();
 
-        // What the acts held composed to over the live store as last read, or null.
+        // The acts held, composed over the live store as last read, or null.
         private Composition _kept;
 
         /// <summary>A buffer over the database's own store, holding no act yet.</summary>
@@ -119,10 +119,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// The acts held, composed against the store as it stands now for the write at OK, in
-        /// the order pressed, with null in the place of an act with nothing left to write: see
-        /// <see cref="Composition"/>. What is composed here is let go by <see cref="Discard"/>,
-        /// with the acts held.
+        /// The acts held, composed against the store as it stands now for the write at OK, in the
+        /// order pressed, with null in the place of an act with nothing left to write: see
+        /// <see cref="Composition"/>. <see cref="Discard"/> lets go of the acts composed here
+        /// together with the acts held.
         /// </summary>
         public IReadOnlyList<StoreAct> Composed()
         {
@@ -133,10 +133,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the acts held compose to over this reading of the live store: what was kept where
-        /// neither the store nor the acts held changed since, and otherwise composed now, over
-        /// what was kept where the acts held begin with the acts it was composed for, and kept in
-        /// its place.
+        /// Composes the acts held over this reading of the live store. The composition kept is
+        /// returned where neither the store nor the acts held changed since. Otherwise the acts are
+        /// composed now, over the composition kept where the acts held begin with the acts it was
+        /// composed for, and the result is kept in its place.
         /// </summary>
         private Composition Kept(StoreReading live)
         {
@@ -309,18 +309,20 @@ namespace KeePassGate.Ui
         /// stands for it there, or null where nothing is left of it.
         /// </summary>
         /// <remarks>
-        /// Where the act retires an authority an act held made, the two leave the buffer, and an
-        /// act of what is left of both, under the made act's key and ground, takes the made act's
-        /// place: the made act's records less that authority, and the pressed act's less its
+        /// If the act retires an authority an act held made, the two leave the buffer, and an act
+        /// of what is left of both takes the made act's place, under the made act's key and ground.
+        /// It holds the made act's records less that authority, and the pressed act's less its
         /// retirement, every retirement left holding the store key where the retirement dropped
-        /// held it. It is named as the act pressed, but where the made act brings a new key, as
-        /// a Create on a database with no key and a store started again do: what is left then
-        /// brings it too, and is named as the made act. **A store started again stays a start**:
-        /// a Recreate pressed after it leaves the start with the authority the Recreate made,
+        /// held it. It is named as the act pressed, except where the made act brings a new key, as
+        /// a Create on a database with no key and a store started again do: the new act then brings
+        /// the key too, and is named as the made act. **A store started again stays a start**: a
+        /// Recreate pressed after it leaves the start with the authority the Recreate made,
         /// `STORE.md` §632, and a Delete is withheld before it is folded,
         /// <see cref="WithheldUnderStart"/>.
         /// </remarks>
-        /// <param name="letGo">Where the acts taken out are put, for the caller to let go once the press is held.</param>
+        /// <param name="letGo">
+        /// Receives the acts taken out, for the caller to let go once the press is held.
+        /// </param>
         private static StoreAct Fold(List<StoreAct> buffer, StoreAct act, ICollection<StoreAct> letGo)
         {
             // A compaction is written first, `STORE.md` §643, after a seal or a start only, which
@@ -465,9 +467,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why a press is withheld while a store started again waits, or null where it is not:
-        /// a press that retires the authority the start made and makes none in its place, as
-        /// Delete does, `STORE.md` §632.
+        /// The reason a press is withheld while a store started again waits, or null where it is
+        /// not. A press is withheld when it retires the authority the start made and makes none in
+        /// its place, as Delete does, `STORE.md` §632.
         /// </summary>
         /// <remarks>
         /// **The start's new key is held by the authority it makes**, and nothing else the start
@@ -505,7 +507,9 @@ namespace KeePassGate.Ui
             return record.Kind == StoreKinds.Retired && ids.Contains(record.Member(StoreKinds.AuthorityMember));
         }
 
-        /// <summary>Why the live store takes no write of the operator's in this session, or null.</summary>
+        /// <summary>
+        /// The reason the live store takes no write of the operator's in this session, or null.
+        /// </summary>
         public string Unwritable
         {
             get { return _live().Unwritable; }

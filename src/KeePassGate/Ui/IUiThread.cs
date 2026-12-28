@@ -13,9 +13,9 @@ namespace KeePassGate.Ui
     /// </summary>
     /// <remarks>
     /// Every write this plugin makes marshals synchronously, through this, and `DESIGN.md` §119
-    /// says why: a change and the save that keeps it are one call on the thread that owns the
-    /// windows, and the caller needs the answer rather than a promise. For pairing that answer is
-    /// what decides whether a certificate is handed over, which it must not be until the record
+    /// gives the reason: a change and the save that keeps it are one call on the thread that owns
+    /// the windows, and the caller needs the answer rather than a promise. For pairing that answer
+    /// is what decides whether a certificate is handed over, which it must not be until the record
     /// behind it is on disk.
     ///
     /// **The wait is bounded, and that is what keeps the deadlock case closed.** A connection thread
@@ -63,7 +63,8 @@ namespace KeePassGate.Ui
         bool Run(Action work, TimeSpan timeout);
 
         /// <summary>
-        /// Why work could not start on that thread now, or null when nothing is known to stop it.
+        /// The reason work could not start on that thread now, or null when nothing is known to
+        /// stop it.
         /// </summary>
         /// <remarks>
         /// Asked before work is queued, so that a caller is told at once what it would otherwise
@@ -135,7 +136,7 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class ControlUiThread : IUiThread, IReadHold, IDisposable
     {
-        /// <summary>How long a read waits for its turn before it is answered as busy.</summary>
+        /// <summary>The longest a read waits for its turn before it is answered as busy.</summary>
         /// <remarks>
         /// A turn normally comes round in under a millisecond, and with every connection the gate
         /// allows reading at once after the holds in front of it: a second for reads of an entry in
@@ -145,7 +146,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         public static readonly TimeSpan HoldWait = TimeSpan.FromSeconds(10);
 
-        /// <summary>How long KeePass's thread is held for one read before it is let go.</summary>
+        /// <summary>The longest a single read holds KeePass's thread before releasing it.</summary>
         /// <remarks>
         /// A bound on a defect rather than on a read: a listing of ten thousand entries holds the
         /// thread for some forty milliseconds, and for under a second at every ceiling the plugin
@@ -155,7 +156,9 @@ namespace KeePassGate.Ui
         /// </remarks>
         public static readonly TimeSpan HoldLimit = TimeSpan.FromSeconds(5);
 
-        /// <summary>How often a read is offered a turn inside a loop that never raises Idle.</summary>
+        /// <summary>
+        /// The interval at which a read is offered a turn inside a loop that never raises Idle.
+        /// </summary>
         private const int FallbackMilliseconds = 20;
 
         /// <summary>The log's words for a read that outlasted its hold.</summary>
@@ -164,7 +167,7 @@ namespace KeePassGate.Ui
         /// <summary>The class Windows gives a message box, a task dialog and a file dialog.</summary>
         private const string NativeDialog = "#32770";
 
-        /// <summary>How many holds the current thread is inside.</summary>
+        /// <summary>The number of holds the current thread is inside.</summary>
         [ThreadStatic]
         private static int t_holds;
 
@@ -282,10 +285,10 @@ namespace KeePassGate.Ui
                 // waiting, so the work never waits on the thread it is running on.
                 //
                 // It takes no turn, so neither the start on Idle nor the look for a merge
-                // applies to it: a post and a tick are delivered inside whatever KeePass is
-                // pumping in. What keeps that write out of an operation of KeePass's own, a
-                // merge included, is the writer's own question about KeePass, which takes
-                // the same look at the stack, `DatabaseWriter.Merging`.
+                // applies to it: a post and a tick are delivered inside whatever KeePass is pumping
+                // in. The writer's own question about KeePass keeps that write out of an operation
+                // of KeePass's own, a merge included: it takes the same look at the stack,
+                // `DatabaseWriter.Merging`.
                 work();
                 return true;
             }
@@ -332,7 +335,7 @@ namespace KeePassGate.Ui
             // then lasts until somebody presses OK, and whatever the save runs that is not KeePass's
             // own: the operator's triggers and other plugins' save handlers take as long as they
             // take. `DatabaseWriter.Asking` forestalls the three questions that can be seen coming,
-            // and `DESIGN.md` §119 says why the rest are left as they are.
+            // and `DESIGN.md` §119 explains why the rest are left as they are.
             turn.AwaitReady(Timeout.InfiniteTimeSpan);
             turn.Rethrow();
             return false;
@@ -454,7 +457,7 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>What work is told when KeePass closes before the work can begin.</summary>
+        /// <summary>The exception for work that cannot begin because KeePass is closing.</summary>
         private static ObjectDisposedException Closing()
         {
             return new ObjectDisposedException(
@@ -520,8 +523,8 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                // The window went between the check and the post, which is KeePass closing. What
-                // is queued is turned away by `Dispose`, or waits out its own clock.
+                // The window went between the check and the post, which is KeePass closing. A
+                // queued turn is turned away by `Dispose`, or waits out its own clock.
                 return false;
             }
         }
@@ -586,7 +589,7 @@ namespace KeePassGate.Ui
             // Asked with something waiting and never otherwise, since it reads the thread's whole
             // stack, and outside the lock, which a thread joining the queue should not wait on
             // for that long. On Idle as well as on the timer: a WinForms dialog shown from inside
-            // a merge raises Idle, inside the merge. What is waiting stays where it is, and the
+            // a merge raises Idle, inside the merge. A waiting turn stays where it is, and the
             // timer keeps ticking, so the round after the merge serves it.
             if (_merging != null && _merging())
             {

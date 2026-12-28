@@ -27,14 +27,14 @@ namespace KeePassGate.Ui
         private static Image _bin;
 
         /// <summary>
-        /// Which of KeePass's client icons. 29 is a terminal with a padlock on it, which is what
-        /// this plugin is: a way in, that is guarded.
+        /// The plugin's icon, as an index into KeePass's client icons. 29 is a terminal with a
+        /// padlock on it, which is what this plugin is: a way in, that is guarded.
         /// </summary>
         public const int Standard = 29;
 
         /// <summary>
-        /// Which of KeePass's client icons heads the columns that remove things. 43 is its own
-        /// waste bin, the one it draws on its recycle bin group.
+        /// The icon that heads the columns that remove things, as an index into KeePass's client
+        /// icons. 43 is KeePass's own waste bin, the one it draws on its recycle bin group.
         /// </summary>
         /// <remarks>
         /// **Borrowed rather than drawn, for the reason the tab icon is borrowed.** A bin drawn
@@ -47,7 +47,7 @@ namespace KeePassGate.Ui
         public const int TrashBin = 43;
 
         /// <summary>
-        /// How much width a column needs to show one of these with room around it.
+        /// The width a column needs to show one of these icons with room around it.
         /// </summary>
         /// <remarks>
         /// A column sized to its content asks its cells what they need, and a heading that paints

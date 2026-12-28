@@ -6,7 +6,7 @@ using System.Linq;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the grant editor's page and controls are called, and every sentence the page shows.
+    /// The names of the grant editor's page and controls, and every sentence the page shows.
     /// </summary>
     /// <remarks>
     /// Names rather than positions, for the same reason the KPG tab has them: the end to end tests
@@ -21,7 +21,7 @@ namespace KeePassGate.Ui
     /// a cell of the table may; no pronoun stands for a subject or an object, the noun is named; a
     /// state has a column of its own and is never joined to a name; and what a state means is in
     /// the tooltip of its cell, never printed under the table. A row or a box changed on the tab is
-    /// told by a line of its tooltip and by its accessible text, never by color alone.
+    /// marked by a line of its tooltip and by its accessible text, never by color alone.
     /// </remarks>
     public static class GrantTab
     {
@@ -32,7 +32,9 @@ namespace KeePassGate.Ui
 
         public const string PanelControlName = "KpgGrantPanel";
 
-        /// <summary>What a screen reader calls the tab's contents, which have no caption.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the tab's contents, which have no caption.
+        /// </summary>
         public const string PanelLabel = GateName.Product + " rules for this group or entry";
 
         /// <summary>The line at the top of the page, which differs by dialog.</summary>
@@ -46,7 +48,9 @@ namespace KeePassGate.Ui
 
         public const string GridControlName = "KpgGrantGrid";
 
-        /// <summary>What a screen reader calls the table, which has no text of its own.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the table, which has no text of its own.
+        /// </summary>
         public const string GridLabel = "Rules at this node";
 
         /// <summary>The list of verbs a rule is chosen from.</summary>
@@ -57,13 +61,17 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string RulePickerName = "KpgGrantRulePicker";
 
-        /// <summary>What a screen reader calls the rule picker, a list with no text of its own.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the rule picker, a list with no text of its own.
+        /// </summary>
         public const string RulePickerLabel = "Permissions of the profile here";
 
         /// <summary>The list of profiles a rule is added for.</summary>
         public const string ProfilePickerName = "KpgGrantProfilePicker";
 
-        /// <summary>What a screen reader calls the profile picker, for the same reason.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the profile picker, for the same reason.
+        /// </summary>
         public const string ProfilePickerLabel = "Profiles a rule can be chosen for";
 
         /// <summary>
@@ -75,10 +83,10 @@ namespace KeePassGate.Ui
         /// <summary>The dropdown either list is shown in.</summary>
         public const string PickerName = "KpgGrantPicker";
 
-        /// <summary>What holds a picker's list inside that dropdown.</summary>
+        /// <summary>The control that holds a picker's list inside that dropdown.</summary>
         public const string PickerHostName = "KpgGrantPickerHost";
 
-        /// <summary>Which column is which, in the order they are added.</summary>
+        /// <summary>The index of each column, in the order the columns are added.</summary>
         /// <remarks>
         /// Here rather than in the panel, because the tests point at cells by number, and a number
         /// a test writes down for itself is a number that can disagree.
@@ -95,18 +103,22 @@ namespace KeePassGate.Ui
 
         public const string ProfileColumnHeader = "Profile";
 
-        /// <summary>What the Profile column's heading tells the operator.</summary>
+        /// <summary>The tooltip of the Profile column's heading.</summary>
         public const string ProfileColumnHelp =
             "The profile of the rule, chosen from the profiles this database names. The profile of a "
             + "rule cannot be changed, only removed and chosen again.";
 
         /// <summary>
-        /// What the empty line at the bottom of the table reads, which is the whole of how a rule is
-        /// started. Without it that line reads as somewhere to type, and there is nothing to type.
+        /// The text of the empty line at the bottom of the table, which is the whole of how a rule
+        /// is started. Without it that line reads as somewhere to type, and there is nothing to
+        /// type.
         /// </summary>
         public const string AddRowPrompt = "Click to choose a profile";
 
-        /// <summary>What the Permissions cell of the empty line tells, which is why the cell is unavailable.</summary>
+        /// <summary>
+        /// The tooltip of the Permissions cell of the empty line, giving the reason the cell is
+        /// unavailable.
+        /// </summary>
         public const string MaskNeedsAProfile = "Choose a profile first. The list of permissions opens next.";
 
         /// <summary>
@@ -125,14 +137,16 @@ namespace KeePassGate.Ui
 
         public const string MaskColumnName = "KpgGrantMaskColumn";
 
-        /// <summary>What the Permissions column's heading tells the operator, where a rule can be chosen.</summary>
+        /// <summary>
+        /// The tooltip of the Permissions column's heading, where a rule can be chosen.
+        /// </summary>
         public const string MaskColumnHelp = "Click to choose the permissions of a profile here.";
 
         /// <summary>The same, on a tab where nothing can be changed.</summary>
         public const string MaskColumnReadOnlyHelp = "The permissions of a profile here.";
 
         /// <summary>
-        /// What the Permissions column is called on screen. The heading names what the column is
+        /// The name of the Permissions column on screen. The heading names what the column is
         /// for; the letters in it are what the mask means.
         /// </summary>
         public const string MaskColumnHeader = "Permissions";
@@ -141,7 +155,7 @@ namespace KeePassGate.Ui
 
         public const string StateColumnHeader = "State";
 
-        /// <summary>What the State column's heading tells the operator.</summary>
+        /// <summary>The tooltip of the State column's heading.</summary>
         public const string StateColumnHelp =
             "The origin of a rule, and anything that keeps the rule from being in force as shown.";
 
@@ -153,7 +167,7 @@ namespace KeePassGate.Ui
         /// </summary>
         public const string ForgetColumnHeader = "Remove rule";
 
-        /// <summary>What the last column's heading, a bin, tells the operator.</summary>
+        /// <summary>The tooltip of the last column's heading, a bin.</summary>
         public const string ForgetColumnHelp =
             "Removes the rule set at this node, or the rule of a copy on a row bound to other rows. On an "
             + AtMostWord + " row, lets the whole rule from above through.";
@@ -217,21 +231,26 @@ namespace KeePassGate.Ui
 
         public const string InheritedWord = "Inherited";
 
-        /// <summary>Where the rule of an inherited row comes from.</summary>
+        /// <summary>States where the rule of an inherited row comes from.</summary>
         /// <remarks>
-        /// **What a state is and what the gate grants are told apart**, every state's tooltip a
-        /// sentence of each: the second is left out on a row whose profile the database no longer
-        /// names, since a rule for such a profile grants nothing whatever the row shows.
+        /// **A state's meaning and the gate's grant are separate sentences** in every state's
+        /// tooltip. The second is left out on a row whose profile the database no longer names,
+        /// since a rule for such a profile grants nothing whatever the row shows.
         /// </remarks>
         public const string InheritedTip = "Inherited from a group above.";
 
-        /// <summary>What the gate grants a profile whose rule comes from a group above.</summary>
+        /// <summary>
+        /// States what the gate grants a profile whose rule comes from a group above.
+        /// </summary>
         public const string InheritedGrants = "The gate grants the permissions shown at this node.";
 
         /// <summary>The same, for an inherited rule this node cuts, shown above its At most row.</summary>
         public const string InheritedCutTip = "Inherited from a group above with the permissions shown.";
 
-        /// <summary>What the gate grants a profile this node cuts, on the inherited row above the At most row.</summary>
+        /// <summary>
+        /// States what the gate grants a profile this node cuts, on the inherited row above the At
+        /// most row.
+        /// </summary>
         public const string InheritedCutGrants =
             "The " + AtMostWord + " row under this row decides how much of the rule the gate grants at this node.";
 
@@ -242,30 +261,34 @@ namespace KeePassGate.Ui
         public const string NothingArrives =
             "No rule from a group above arrives at this node, so the gate grants nothing here.";
 
-        /// <summary>What a rule chosen on an inherited row does.</summary>
+        /// <summary>States what a rule chosen on an inherited row does.</summary>
         public const string InheritedChoice =
             "A rule chosen here replaces the inherited rule at this node and below.";
 
-        /// <summary>What a rule chosen on a row where nothing arrives does.</summary>
+        /// <summary>States what a rule chosen on a row where nothing arrives does.</summary>
         public const string NothingArrivesChoice = "A rule chosen here grants at this node.";
 
         /// <summary>
-        /// What the gate does for a profile this node's box refuses: a rule from above refused, and
-        /// the row an X leaves where nothing arrives.
+        /// The tooltip for a profile that this node's box refuses, both on the row of a refused
+        /// rule from above and on the row an X leaves where nothing arrives.
         /// </summary>
         public const string RefusedTip =
             "The box under the table refuses any profile not named here, so every rule from a group "
             + "above stops at this node and the gate grants nothing here.";
 
-        /// <summary>What a rule chosen on a row the box refuses does.</summary>
+        /// <summary>States what a rule chosen on a row the box refuses does.</summary>
         public const string RefusedChoice = "A rule chosen here grants at this node again.";
 
-        /// <summary>How far this node lets a grant from above through, on an At most row.</summary>
+        /// <summary>
+        /// States how far this node lets a grant from above through, on an At most row.
+        /// </summary>
         public const string AtMostTip =
             "The rule here was removed, or the box below cleared, when less arrived from above than "
             + "arrives now, so this node lets through at most the permissions shown.";
 
-        /// <summary>What the gate grants a profile this node cuts, on the At most row.</summary>
+        /// <summary>
+        /// States what the gate grants a profile this node cuts, on the At most row.
+        /// </summary>
         public const string AtMostGrants = "The gate grants the permissions that this row and the inherited row share.";
 
         /// <summary>The same, for a rule taken off while the node refused any profile it does not name.</summary>
@@ -273,7 +296,7 @@ namespace KeePassGate.Ui
             "The rule here was removed while this node refused any profile not named here, so nothing "
             + "from above passes this node and the gate grants nothing here.";
 
-        /// <summary>What the X on an At most row does.</summary>
+        /// <summary>States what the X on an At most row does.</summary>
         public const string AtMostRemoval = "The X lets the whole rule from above through.";
 
         /// <summary>A rule in several versions made in copies of the database, with the count of rows.</summary>
@@ -286,38 +309,53 @@ namespace KeePassGate.Ui
             "In a copy of this database this rule was removed, so this row lets a grant from above "
             + "through only as far as the permissions shown.";
 
-        /// <summary>What the gate grants a profile whose rule stands in several versions, with the mask.</summary>
+        /// <summary>
+        /// States what the gate grants a profile whose rule stands in several versions, with the
+        /// mask.
+        /// </summary>
         public const string GroupGrants =
             "Until a single rule is left, the gate grants {0} at this node, the permissions all the rows share.";
 
-        /// <summary>What the X on a row of a bound group does: that version goes, and every other row stays.</summary>
+        /// <summary>
+        /// States what the X on a row of a bound group does: that version goes, and every other row
+        /// stays.
+        /// </summary>
         public const string VersionRemoval = "The X removes this row.";
 
         /// <summary>
-        /// What the X on a row does in a group where no version could be left that reads: the rule
-        /// is taken off, every version with the rule.
+        /// States what the X does on a row of a group in which no version that reads would be left:
+        /// the rule is taken off, and every version with it.
         /// </summary>
         public const string EveryVersionRemoval = "The X removes the rule and every row of the rule.";
 
-        /// <summary>What a rule chosen on a row of such a group does.</summary>
+        /// <summary>States what a rule chosen on a row of such a group does.</summary>
         public const string EveryVersionChoice = "A rule chosen here replaces every row of the rule.";
 
-        /// <summary>What the gate does for a profile a version of whose rule was deleted, its content nowhere.</summary>
+        /// <summary>
+        /// The tooltip of a Missing row: a version of the profile's rule was deleted and its
+        /// content is gone, so the gate grants nothing.
+        /// </summary>
         public const string MissingTip =
             "The record of this row was deleted outside the plugin and the content of the record is "
             + "gone, so the gate grants nothing here.";
 
-        /// <summary>What a rule chosen on a Missing row does.</summary>
+        /// <summary>States what a rule chosen on a Missing row does.</summary>
         public const string MissingChoice = "A rule chosen here replaces the missing record.";
 
-        /// <summary>What the gate does for a profile a version of whose rule cannot be read.</summary>
+        /// <summary>
+        /// The tooltip of an Unreadable row: a version of the profile's rule cannot be read, so the
+        /// gate grants nothing.
+        /// </summary>
         public const string UnreadableTip =
             "The record of this row is there and cannot be read, so the gate grants nothing here.";
 
-        /// <summary>What a rule chosen on an Unreadable row does.</summary>
+        /// <summary>States what a rule chosen on an Unreadable row does.</summary>
         public const string UnreadableChoice = "A rule chosen here replaces the unreadable record.";
 
-        /// <summary>What the gate does for a rule whose profile the database no longer names.</summary>
+        /// <summary>
+        /// The tooltip of a rule whose profile the database no longer names, so that the rule
+        /// grants nothing.
+        /// </summary>
         public const string NoProfileTip =
             "This database no longer names this profile, so this rule grants nothing. Adding the profile "
             + "again on the " + GateName.OnATab + " tab of the database settings puts this rule back in force.";
@@ -333,39 +371,49 @@ namespace KeePassGate.Ui
             + "refuses the profile even once the profile is added again on the " + GateName.OnATab
             + " tab of the database settings.";
 
-        /// <summary>What a second rule chosen for a profile the table shows is answered with.</summary>
+        /// <summary>The answer to a second rule chosen for a profile the table shows.</summary>
         public const string AlreadyShown = "This profile has a row in the table already.";
 
         /// <summary>The answer to a rule chosen for a profile whose rule has several versions by then.</summary>
         public const string SeveralVersions = "This rule has several versions now. A rule can be chosen once a single row is left.";
 
-        /// <summary>What a rule chosen with no profile is answered with.</summary>
+        /// <summary>The answer to a rule chosen with no profile.</summary>
         public const string NameTheProfile = "Name the profile of the rule.";
 
-        /// <summary>What a rule chosen for a name the issuer could not issue is answered with.</summary>
+        /// <summary>The answer to a rule chosen for a name the issuer could not issue.</summary>
         public const string ProfileNameRule =
             "A profile name is up to 64 ASCII letters, digits, dashes and underscores.";
 
-        /// <summary>What a mask that is not a mask is answered with.</summary>
+        /// <summary>The answer to a mask that is not a mask.</summary>
         public static readonly string MaskRule =
             "A rule is " + Acl.VerbMask.Letters + ", with " + Acl.VerbMask.Absent + " for each permission not granted.";
 
-        /// <summary>What follows the name of a switch in the rule picker: a switch is no verb.</summary>
+        /// <summary>
+        /// The words after the name of a switch in the rule picker: a switch is no verb.
+        /// </summary>
         public const string SwitchApplies = "(apply checked permissions)";
 
-        /// <summary>What the tab shows where a choice could not be applied; the log holds why.</summary>
+        /// <summary>
+        /// The line on the tab where a choice could not be applied; the log holds the reason.
+        /// </summary>
         public const string ChoiceNotTaken = "The choice could not be applied. The log holds the reason.";
 
         /// <summary>The line on the tab where the table could not be drawn; the log holds the reason.</summary>
         public const string NotDrawn = "The table could not be drawn. Changes made still wait for OK. The log holds the reason.";
 
-        /// <summary>What the tab shows where a list of choices could not be opened; the log holds why.</summary>
+        /// <summary>
+        /// The line on the tab where a list of choices could not be opened; the log holds the
+        /// reason.
+        /// </summary>
         public const string PickerNotOpened = "The list could not be opened. The log holds the reason.";
 
-        /// <summary>What the tab shows where a list of choices could not be closed; the log holds why.</summary>
+        /// <summary>
+        /// The line on the tab where a list of choices could not be closed; the log holds the
+        /// reason.
+        /// </summary>
         public const string PickerNotClosed = "The list could not be closed. The log holds the reason.";
 
-        /// <summary>What the tab shows where a row has no room to open a picker under.</summary>
+        /// <summary>The line on the tab where a row has no room to open a picker under.</summary>
         public const string NoRoomForRow = "No room to show the rule. A taller dialog gives the table room.";
 
         /// <summary>
@@ -650,8 +698,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a press on a lost row, missing or unreadable, does: the choice of its state standing
-        /// alone, an X in a group.
+        /// The tooltip's sentence about a press on a lost row, missing or unreadable: the choice of
+        /// its state where the row stands alone, an X in a group.
         /// </summary>
         private static string LostPress(GrantRow row, string choice)
         {
@@ -669,8 +717,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a rule here does to the rule a group above grants the same profile, as the word
-        /// that starts the sentence telling of it.
+        /// The word for what a rule here does to the rule a group above grants the same profile.
+        /// The tooltip's line about the two rules opens with it.
         /// </summary>
         /// <remarks>
         /// Worked out rather than assumed. Nearest wins, so a rule here replaces the rule above in

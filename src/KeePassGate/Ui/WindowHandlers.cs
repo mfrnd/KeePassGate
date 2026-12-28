@@ -4,8 +4,8 @@ using KeePassGate.Diagnostics;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// How a handler on a window of this plugin's own runs: whatever it throws that it did not name
-    /// is caught here and recorded.
+    /// Runs a handler on a window of this plugin's own, and catches and records whatever the
+    /// handler throws that it did not name.
     /// </summary>
     /// <remarks>
     /// A kind of catch-all `DESIGN.md` §141 lists. WinForms runs these handlers from its own
@@ -16,16 +16,17 @@ namespace KeePassGate.Ui
     /// off while the gate goes on serving reads. So every handler on a window or a page of this
     /// plugin's own, their pickers and menus among them, runs through here.
     ///
-    /// What a handler names it still catches itself and puts on its window. What reaches here is a
-    /// defect, and the handler's work stops where the defect was, with the window left standing.
+    /// A handler itself still catches the failures it names, and shows them on its window. A
+    /// failure that reaches this class is a defect, and the handler's work stops where the defect
+    /// was, with the window left standing.
     ///
-    /// **Recorded where the plugin says**, which it sets as it starts and puts back as it ends, the
-    /// way `CaptureGuard.Wanted` is. With nothing set, as in a test that asks nothing about it,
-    /// nothing is caught, so the failure arrives where it was thrown.
+    /// **Recorded in `Incidents`**, which the plugin sets as it starts and puts back as it ends,
+    /// the way it does `CaptureGuard.Wanted`. With nothing set, as in a test that asks nothing
+    /// about it, nothing is caught, so the failure arrives where it was thrown.
     /// </remarks>
     internal static class WindowHandlers
     {
-        /// <summary>Where a failure is recorded, or null to catch nothing.</summary>
+        /// <summary>The incidents a failure is recorded in, or null to catch nothing.</summary>
         internal static GateIncidents Incidents { get; set; }
 
         /// <summary>

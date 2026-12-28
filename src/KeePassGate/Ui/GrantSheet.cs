@@ -46,7 +46,7 @@ namespace KeePassGate.Ui
         /// </summary>
         public string Mask { get; private set; }
 
-        /// <summary>What the row stands for.</summary>
+        /// <summary>The kind of the row: what the row stands for.</summary>
         public GrantRowKind Kind { get; private set; }
 
         /// <summary>The identifier of the version the row shows, or null for an inherited row and a limit row.</summary>
@@ -65,16 +65,16 @@ namespace KeePassGate.Ui
         public bool Changed { get; private set; }
 
         /// <summary>
-        /// What arrives at the node for the profile from the groups above, or null where nothing
-        /// above ends at a rule for the profile: on a rule of this node's own, what the rule
-        /// replaces.
+        /// The letters that arrive at the node for the profile from the groups above, or null where
+        /// nothing above ends at a rule for the profile. On a rule of this node's own, these are
+        /// the letters the rule replaces.
         /// </summary>
         public string InheritedMask { get; private set; }
 
         /// <summary>
-        /// How many rows of the profile are bound together with this row, the row among them: more
-        /// than a single row for the versions of a rule in several versions and for a limit under
-        /// its inherited row.
+        /// The number of rows of the profile that are bound together, this row among them. More
+        /// than one for the versions of a rule in several versions and for a limit under its
+        /// inherited row.
         /// </summary>
         public int Group { get; private set; }
 
@@ -129,7 +129,7 @@ namespace KeePassGate.Ui
         }
     }
 
-    /// <summary>What a row of the KPG tab's table stands for, `STORE.md` §657.</summary>
+    /// <summary>The kinds of row the KPG tab's table shows, `STORE.md` §657.</summary>
     public enum GrantRowKind
     {
         /// <summary>A rule set at this node, in a single version.</summary>
@@ -185,7 +185,7 @@ namespace KeePassGate.Ui
         Inherited,
     }
 
-    /// <summary>What the check box of the KPG tab shows, `STORE.md` §657.</summary>
+    /// <summary>The state the check box of the KPG tab shows, `STORE.md` §657.</summary>
     public enum GrantBox
     {
         /// <summary>Cleared: no version of the switch stands, or only versions that inherit.</summary>
@@ -206,7 +206,7 @@ namespace KeePassGate.Ui
     /// show as, and what each press on the tab asks OK to write.
     /// </summary>
     /// <remarks>
-    /// The table is the easy half. What is worth testing is what each row stands for, what each
+    /// The table is the easy half. The parts worth testing are what each row stands for, what each
     /// press is allowed on, and what OK is handed, so all of that lives here, where a test drives it
     /// without a message pump, and `GrantPanel` is the part that draws it.
     ///
@@ -265,15 +265,15 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <param name="rule">The node's rules, or null for a node the store holds nothing for.</param>
         /// <param name="above">
-        /// What arrives at the node from the groups above, or null for a node nothing arrives at,
-        /// the root group among them.
+        /// The rules that arrive at the node from the groups above, or null where none arrive,
+        /// as at the root group.
         /// </param>
         /// <param name="names">
         /// The profiles this database names, for the pick list and for marking a rule whose name
         /// the list no longer holds. Null asks nothing about the list and marks no row.
         /// </param>
         /// <param name="readOnlyReason">
-        /// Why a change here could not be written, or null when it can. Set, the rules stay
+        /// The reason a change here could not be written, or null when it can. Set, the rules stay
         /// readable, which is the point of opening the tab, and no press is taken.
         /// </param>
         public static GrantSheet Of(NodeRule rule, AclInheritance above, IEnumerable<string> names, string readOnlyReason)
@@ -281,7 +281,7 @@ namespace KeePassGate.Ui
             return new GrantSheet(rule, above, names, readOnlyReason);
         }
 
-        /// <summary>Why a change could not be written, or null.</summary>
+        /// <summary>The reason a change could not be written, or null.</summary>
         public string ReadOnlyReason { get; private set; }
 
         /// <summary>Whether anything here can be changed at all.</summary>
@@ -301,10 +301,10 @@ namespace KeePassGate.Ui
         /// the table already shows a row for.
         /// </summary>
         /// <remarks>
-        /// **A profile the table shows is not offered again**, whichever way the row got there:
-        /// a rule here, a rule from above, a limit, a version, a rule taken off on the tab and
-        /// shown until OK as the inherited rule in its place. What the operator wants for such a
-        /// profile is to change the row already there.
+        /// **A profile the table shows is not offered again**, whichever way the row got there: a
+        /// rule here, a rule from above, a limit, a version, a rule taken off on the tab and shown
+        /// until OK as the inherited rule in its place. For such a profile the operator wants to
+        /// change the row already there.
         /// </remarks>
         public IEnumerable<string> Available
         {
@@ -338,7 +338,7 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>What the check box shows.</summary>
+        /// <summary>The state the check box shows.</summary>
         public GrantBox Box
         {
             get
@@ -414,8 +414,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What OK writes: the press that decides each row changed and the last press on the box,
-        /// each with what the tab showed at it; <see cref="RuleChanges.None"/> where nothing
+        /// The changes OK writes: the press that decides each row changed and the last press on the
+        /// box, each with what the tab showed at it; <see cref="RuleChanges.None"/> where nothing
         /// changed or the tab takes no press.
         /// </summary>
         public RuleChanges Changes
@@ -675,9 +675,9 @@ namespace KeePassGate.Ui
         /// tab showed at it.
         /// </summary>
         /// <param name="readOnlyReason">
-        /// Why a change can no longer be written, or null. A reason given makes the tab read only
-        /// from here on, with every press kept on the table and nothing written at OK; a tab that
-        /// took no press never starts to take one.
+        /// The reason a change can no longer be written, or null. A reason given makes the tab read
+        /// only from here on, with every press kept on the table and nothing written at OK; a tab
+        /// that took no press never starts to take one.
         /// </param>
         public void Rebase(NodeRule rule, AclInheritance above, IEnumerable<string> names, string readOnlyReason)
         {
@@ -755,13 +755,18 @@ namespace KeePassGate.Ui
             return _named == null || _named.Contains(profile);
         }
 
-        /// <summary>What arrives for a profile from above, no letter where nothing does.</summary>
+        /// <summary>
+        /// The letters that arrive for a profile from above, no letter where nothing does.
+        /// </summary>
         private AclGrant Arriving(string profile)
         {
             return _above.For(profile) ?? AclGrant.Nothing;
         }
 
-        /// <summary>What the box's press that clears showed arriving for a profile, no letter where it showed none.</summary>
+        /// <summary>
+        /// The letters shown as arriving for a profile when the press cleared the box, no letter
+        /// where none was shown.
+        /// </summary>
         private AclGrant BoxArriving(string profile)
         {
             foreach (var pair in _box.Arriving)
@@ -786,8 +791,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the switch lets through for a profile once OK is written, or null where the box
-        /// refuses then: renewed with what a press recorded for the profile, or with what the
+        /// The letters the switch lets through for a profile once OK is written, or null where the
+        /// box refuses then: renewed with what a press recorded for the profile, or with what the
         /// box's press showed arriving where a press cleared the box.
         /// </summary>
         private AclGrant SwitchAfter(string profile, Press press)
@@ -973,7 +978,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>The rows of a profile whose row holds these versions, standing and lost, once OK is written.</summary>
-        /// <param name="switchAfter">What the switch lets through for the profile then, or null where the box refuses.</param>
+        /// <param name="switchAfter">
+        /// The letters the switch lets through for the profile then, or null where the box refuses.
+        /// </param>
         private IList<GrantRow> Shown(string profile, IReadOnlyList<Seen> standing, IReadOnlyList<string> lost, bool changed, AclGrant switchAfter)
         {
             var count = standing.Count + lost.Count;
@@ -1049,10 +1056,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the gate grants a profile at the node whose row holds these versions once OK is
-        /// written: nothing for a lost version or a text out of form, the letters every granting
-        /// version holds where all of them grant, and otherwise what arrives cut to what the node
-        /// lets through, nothing where the box refuses.
+        /// The letters the gate grants a profile at the node once OK is written, where the
+        /// profile's row holds these versions: nothing for a lost version or a text out of form,
+        /// the letters every granting version holds where all of them grant, and otherwise what
+        /// arrives cut to what the node lets through, nothing where the box refuses.
         /// </summary>
         private AclGrant Granted(string profile, IReadOnlyList<Seen> standing, IReadOnlyList<string> lost, AclGrant switchAfter)
         {

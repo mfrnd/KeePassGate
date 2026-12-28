@@ -184,10 +184,12 @@ namespace KeePassGate.Ui
     /// <summary>A store the operator could keep, or a store the plugin may not write.</summary>
     public sealed class StoreOption
     {
-        /// <summary>What the row of the store that stands alone shows in its state column.</summary>
+        /// <summary>The word in the state column for the store that stands alone.</summary>
         public const string Kept = "kept";
 
-        /// <summary>Why the store that stands alone is listed and not kept again.</summary>
+        /// <summary>
+        /// The refusal for the store that stands alone: it is listed, and not kept again.
+        /// </summary>
         internal static readonly KeepRefusal StandsAlone = new KeepRefusal(Kept, "the store under this key stands already");
 
         internal StoreOption(string name, bool setAside, KeepRefusal problem)
@@ -229,16 +231,19 @@ namespace KeePassGate.Ui
         /// <summary>The names on the store's list.</summary>
         public IReadOnlyList<string> Profiles { get; internal set; }
 
-        /// <summary>How many nodes the store's rules name for any profile.</summary>
+        /// <summary>The number of nodes the store's rules name for any profile.</summary>
         public int Rules { get; internal set; }
 
-        /// <summary>How many records count under the store's key.</summary>
+        /// <summary>The number of records that count under the store's key.</summary>
         public int Entries { get; internal set; }
 
         /// <summary>The clients the store admits, with when each was last seen, newest first.</summary>
         public IReadOnlyList<ChoiceClient> Clients { get; private set; }
 
-        /// <summary>Why the store cannot be kept, a phrase with no stop at its end, or null where it can.</summary>
+        /// <summary>
+        /// The reason the store cannot be kept, a phrase with no period at its end, or null where
+        /// it can.
+        /// </summary>
         public string Problem { get; private set; }
 
         /// <summary>
@@ -255,9 +260,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the row's state column holds: nothing for a store that can be kept, `set aside`
-        /// for a key a keep set aside, and otherwise the word of why it cannot be kept,
-        /// <see cref="Kind"/>.
+        /// The text of the row's state column: <see cref="Kind"/> for a store that cannot be kept,
+        /// `set aside` for a store that can be kept and whose key a keep set aside, and nothing for
+        /// any other store.
         /// </summary>
         public string State
         {
@@ -272,7 +277,7 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>How many clients the store admits, each once by its client key.</summary>
+        /// <summary>The number of clients the store admits, each once by its client key.</summary>
         public int ClientCount
         {
             get { return Clients.Select(client => client.ClientKey).Distinct(StringComparer.Ordinal).Count(); }

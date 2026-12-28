@@ -36,24 +36,28 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class StoreChooserForm : Form
     {
-        /// <summary>What happened, where the store is split.</summary>
+        /// <summary>Explains what happened, shown where the store is split.</summary>
         public const string SplitExplanation =
             "Records of the plugin's store stand under more than one store key, as a synchronize with a copy " +
             "that made a store of its own leaves them, or as the key of a store started again meets a key the " +
             "start set aside, brought back by a merge. Nothing is served until a store is kept.";
 
-        /// <summary>What happened, where the store is whole and keys were set aside.</summary>
+        /// <summary>
+        /// Explains what happened, shown where the store is whole and keys were set aside.
+        /// </summary>
         public const string AsideExplanation =
             "Records of stores set aside stay in this database. Keeping a store set aside sets the store that " +
             "stands aside in its turn.";
 
-        /// <summary>What keeping does, shown once and in full.</summary>
+        /// <summary>States once, in full, what keeping a store does.</summary>
         public const string Consequence =
             "Keeping a store sets every other store key aside, in this copy and in every copy that takes the " +
             "file in: the clients those stores admitted stop working and pair again, and the rules, profile " +
             "names and revocations of those stores count for nothing. The entries stay in the database, passed over.";
 
-        /// <summary>What answering on more than one copy does, shown before any of them is answered.</summary>
+        /// <summary>
+        /// States, before any copy is answered, what answering on more than one copy does.
+        /// </summary>
         public const string OneCopy =
             "Answer this on one copy of the database, and synchronize before answering on another: copies that " +
             "keep different stores are asked again once the copies meet, and nothing is served until then.";
@@ -404,8 +408,8 @@ namespace KeePassGate.Ui
         {
             if (_stores.SelectedItems.Count == 0)
             {
-                // A click between rows clears the list's selection. What was selected stays, so
-                // Keep never keeps something other than what the details below describe.
+                // A click between rows clears the list's selection. The store selected before stays
+                // the choice, so Keep never keeps anything but what the details below describe.
                 return;
             }
 
@@ -419,8 +423,8 @@ namespace KeePassGate.Ui
             _key.Text = option == null ? string.Empty : CertificateDigest.Shorten(option.Name) + Environment.NewLine + (option.Fingerprint ?? string.Empty);
             _keep.Enabled = option != null && option.CanKeep;
 
-            // Why this store cannot be kept, and nothing otherwise. The line is there either way,
-            // so that selecting a row does not make the dialog jump.
+            // Shows why the selected store cannot be kept, and nothing otherwise. The line is there
+            // either way, so that selecting a row does not make the dialog jump.
             _detail.Text = option != null && !option.CanKeep
                 ? Detail(option)
                 : string.Empty;

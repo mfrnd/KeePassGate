@@ -47,7 +47,9 @@ namespace KeePassGate.Ui
             QueryAccessibilityHelp += (sender, e) => e.HelpString = AccessibleDescription;
         }
 
-        /// <summary>What the box shows in gray while it holds nothing, which is never its text.</summary>
+        /// <summary>
+        /// The text drawn in gray while the box is empty, which is never the box's own text.
+        /// </summary>
         public string Placeholder
         {
             get

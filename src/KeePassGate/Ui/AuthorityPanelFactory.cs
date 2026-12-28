@@ -16,7 +16,8 @@ namespace KeePassGate.Ui
     /// <remarks>
     /// The dialog arrives rather than the database, because which database a settings dialog is
     /// editing is a KeePass question and `IGateDatabaseSource` is the only thing here that answers
-    /// it. A dialog with no database behind it still gets a tab, which says so.
+    /// it. A dialog with no database behind it still gets a tab, which shows that no database is
+    /// open.
     /// </remarks>
     public sealed class AuthorityPanelFactory : IGatePanelFactory
     {
@@ -49,12 +50,12 @@ namespace KeePassGate.Ui
         ///
         /// The audit is the gate's own, so that the operator's revocations sit in the file beside
         /// the client's requests they put an end to. **Required here**, because a factory given
-        /// none wrote nothing down and said nothing about it, so whether the operator's revocations
+        /// none wrote nothing down and gave no sign of it, so whether the operator's revocations
         /// reached the file was decided by one argument in the plugin's wiring that no test read.
         ///
         /// **The renewals refused in this session are the plugin's own too**, the set the renewal
         /// handler answers from, and required for the same reason: a tab given a set of its own
-        /// would show none of the gate's answers, lift none of them, and say nothing about it.
+        /// would show none of the gate's answers, lift none of them, and give no sign of it.
         ///
         /// **The approvals held for a retry are the plugin's own as well**, the book the pairing
         /// and renewal handlers hold approvals in, which the dialog's OK lets go of under an
@@ -107,8 +108,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Where the gate's audit is writing, handed to every panel for its authority chooser, or
-        /// null where there is no audit.
+        /// The path the gate's audit is writing to, handed to every panel for its authority
+        /// chooser, or null where there is no audit.
         /// </summary>
         public Func<string> AuditPath { get; set; }
 
@@ -125,9 +126,9 @@ namespace KeePassGate.Ui
         {
             var found = _databases.ForDialog(dialog);
 
-            // Held back until the dialog says so. Everything the pages do goes through this, so
-            // none of them has to know, and the dialog's own OK and Cancel come to mean what they
-            // say on a tab that used to write the moment a button was pressed.
+            // Held back until the dialog is accepted. Everything the pages do goes through this, so
+            // none of them has to know, and the dialog's own OK and Cancel come to do what they
+            // promise, on a tab that used to write the moment a button was pressed.
             var database = found == null ? null : new PendingDatabase(found, _log);
 
             // And so are the invitations made on it, which are the plugin's memory rather than the
@@ -178,13 +179,13 @@ namespace KeePassGate.Ui
         /// buffer is discarded, because a code still out is the one thing here a stranger can act
         /// on. Every answer that is not OK withdraws them: Cancel, the close box and Escape alike.
         ///
-        /// **What landed is said in the log**, which is the only place left to say it: the dialog
-        /// that could have is closing. And each revocation and each certificate taken away that
-        /// landed is written to the audit, which is the moment it takes effect: a line for each
-        /// certificate of the client a revocation ended, and a line for each certificate taken
-        /// away that no such line names, read from the live store just before OK applies the
-        /// buffer, since the write deletes the admissions it refuses, and only when either is
-        /// waiting.
+        /// **The log records what landed**, because nothing else is left to report it: the dialog
+        /// that could have is closing. Each revocation and each certificate taken away that landed
+        /// is also written to the audit, at the moment it takes effect. There is a line for each
+        /// certificate of the client a revocation ended, and a line for each certificate taken away
+        /// that no such line names. The certificates are read from the live store just before OK
+        /// applies the buffer, since the write deletes the admissions it refuses, and only when
+        /// either kind of act is waiting.
         ///
         /// **The answers lifted for this session are lifted whatever the buffer does.** They
         /// are the plugin's memory and not the database's, so nothing about the file decides them:
@@ -213,12 +214,13 @@ namespace KeePassGate.Ui
                     if (dialog.DialogResult == DialogResult.OK)
                     {
                         // The database's buffer first, revocations and certificates taken away
-                        // among it, whatever naming them for the audit did, since the names only
-                        // go into its lines: a failure naming them must not keep an act the clients
-                        // page has already shown gone from landing. What follows can only fail
-                        // closed: a lifted answer left standing refuses, and an invitation made on
-                        // the dialog is outstanding from the moment it was made, which accepting
-                        // the dialog only stops being taken back.
+                        // among it, even where naming them for the audit failed. The names only go
+                        // into the audit's lines, and the clients page already shows what these
+                        // acts end as gone, so that failure must not keep them from landing. The
+                        // steps that follow can only fail closed: a lifted answer left standing
+                        // refuses, and an invitation made on the dialog is outstanding from the
+                        // moment it was made, so accepting the dialog only stops it from being
+                        // taken back.
                         BeforeOk before = null;
                         IReadOnlyCollection<string> standing = null;
                         try
@@ -241,13 +243,13 @@ namespace KeePassGate.Ui
                             }
                             finally
                             {
-                                // The steps after the buffer, whatever its lines came to: the lifts
-                                // of standing answers the store's write landed told in the log, the
-                                // approvals held under an authority the write set aside let go, the
-                                // answers lifted for this session and their lines, and the
-                                // invitations kept. What was thrown above reaches the catch-all
-                                // below once these have run; where a step here throws as well, its
-                                // exception is the incident recorded.
+                                // The steps after the buffer, whether or not its lines could be
+                                // written. They log the lifts of standing answers the store's write
+                                // landed, let go of the approvals held under an authority the write
+                                // set aside, lift the answers for this session and log each, and
+                                // keep the invitations. An exception thrown above reaches the
+                                // catch-all below once these have run; where a step here throws as
+                                // well, its exception is the incident recorded.
                                 Lifted(database);
                                 SetAside(database, standing);
                                 foreach (var key in session.Apply().Except(Landed(database, AdmissionActs.RevokeName, StoreKinds.Revoked, StoreKinds.ClientMember)))
@@ -344,8 +346,8 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **When it lands, which is now.** A press on the Clients page waits in the dialog's
         /// buffer with everything else on the tab, and Cancel takes it away with nothing written
-        /// anywhere. What is written is what the store's write took, so an act the write refused
-        /// or left out is not written down at all.
+        /// anywhere. Only the acts the store's write took are written down. An act the write
+        /// refused or left out gets no line.
         ///
         /// The database is named by the authority it serves now, as the gate's own lines name it,
         /// or as nothing when it serves none. That is the authority served once OK is through, not
@@ -355,8 +357,8 @@ namespace KeePassGate.Ui
         /// member.
         /// </remarks>
         /// <param name="before">
-        /// What the live store held before OK, which <see cref="Before"/> read, or null where it
-        /// could not.
+        /// The certificates the live store admitted before OK, as <see cref="Before"/> read them,
+        /// or null where it could not.
         /// </param>
         private void Ended(IGateDatabase live, PendingDatabase database, BeforeOk before)
         {
@@ -545,9 +547,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the live store holds that the lines of a revocation and of a certificate taken
-        /// away name, read while either is still waiting in the buffer, or null when neither is or
-        /// the store could not be read.
+        /// Reads from the live store the admissions that the lines of a revocation and of a
+        /// certificate taken away name, while either act is still waiting in the buffer. Null when
+        /// neither is waiting or the store could not be read.
         /// </summary>
         /// <remarks>
         /// **Read before OK applies the buffer, because the write deletes the admissions it
@@ -592,7 +594,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the live store held before OK, as the lines of what OK ended name it.
+        /// The certificates the live store admitted before OK, with the client of each, from which
+        /// the lines name what OK ended.
         /// </summary>
         private sealed class BeforeOk
         {

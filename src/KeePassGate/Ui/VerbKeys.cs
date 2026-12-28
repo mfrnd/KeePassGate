@@ -3,7 +3,7 @@ using KeePassGate.Acl;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// Which verb a letter typed into the rule picker toggles.
+    /// Maps a letter typed into the rule picker to the verb it toggles.
     /// </summary>
     /// <remarks>
     /// **The letter is the verb's own first letter**, which is also the letter it occupies in a
@@ -20,7 +20,7 @@ namespace KeePassGate.Ui
     public static class VerbKeys
     {
         /// <summary>
-        /// Which position in the picker a letter toggles, or -1 when the letter means nothing.
+        /// The position in the picker that a letter toggles, or -1 when the letter means nothing.
         /// </summary>
         /// <remarks>
         /// A position rather than a verb, because the picker is a list of check boxes in the order

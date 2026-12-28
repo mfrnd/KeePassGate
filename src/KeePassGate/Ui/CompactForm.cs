@@ -19,20 +19,25 @@ namespace KeePassGate.Ui
     /// summary entry stays stopped, are what confirming relies on. No consequence of the
     /// compaction makes a security answer silently not hold, so no sentence of that kind is on it.
     ///
-    /// **What it shows is asked before it opens**, the compaction planned and applied in memory,
-    /// so that no dialog is shown over a compaction OK could not write.
+    /// **The numbers it shows are worked out before it opens**, by planning the compaction and
+    /// applying it in memory, so that no dialog is shown over a compaction OK could not write.
     /// </remarks>
     public sealed class CompactForm : Form
     {
         /// <summary>The dialog's title.</summary>
         public const string Title = "Compact the store";
 
-        /// <summary>What the compaction rests on, visible under what it moves.</summary>
+        /// <summary>
+        /// The two sentences on what the compaction rests on, shown under the line that counts what
+        /// it moves.
+        /// </summary>
         public const string Consequence =
             "Nothing a client reaches changes. A copy of this database that has not taken this file in reads as "
             + "before, and a copy that lost a summary entry stays stopped.";
 
-        /// <summary>What the line counting what moves begins with, the counts following it.</summary>
+        /// <summary>
+        /// The words the line counting what moves starts with, before its counts.
+        /// </summary>
         public const string MovedStart = "Moved into a record of their own: ";
 
         internal CompactForm(int before, int after, int moved, int versions, int statements)
@@ -41,11 +46,22 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>The same, built at a font other than the system's, as a scaled display builds it.</summary>
-        /// <param name="before">About how many changes the store has room for at the press.</param>
-        /// <param name="after">About how many it has room for once compacted.</param>
-        /// <param name="moved">How many summary entries replaced the compaction moves the names of into its ledger.</param>
-        /// <param name="versions">How many replaced versions it moves the names of into its ledger.</param>
-        /// <param name="statements">How many statements of certificates taken away it moves out of the summary entry into its ledger.</param>
+        /// <param name="before">
+        /// The approximate number of changes the store has room for at the press.
+        /// </param>
+        /// <param name="after">
+        /// The approximate number of changes it has room for once compacted.
+        /// </param>
+        /// <param name="moved">
+        /// The number of replaced summary entries whose names the compaction moves into its ledger.
+        /// </param>
+        /// <param name="versions">
+        /// The number of replaced versions whose names it moves into its ledger.
+        /// </param>
+        /// <param name="statements">
+        /// The number of statements of certificates taken away that it moves out of the summary
+        /// entry into its ledger.
+        /// </param>
         /// <param name="font">The font to build at, or null for the system's.</param>
         internal CompactForm(int before, int after, int moved, int versions, int statements, Font font)
         {

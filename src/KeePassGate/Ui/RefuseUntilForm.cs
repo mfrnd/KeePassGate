@@ -25,7 +25,7 @@ namespace KeePassGate.Ui
     /// </remarks>
     internal sealed class RefuseUntilForm : Form
     {
-        /// <summary>What choosing a day here does, said once.</summary>
+        /// <summary>States once what choosing a day here does.</summary>
         public const string Explanation =
             "Every renewal by this client is refused without asking until the day chosen " +
             "here begins, and asked about again from then on.";
@@ -166,8 +166,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How wide a line of the explanation is allowed to be: half the measure the renewal
-        /// dialog reads at, since this holds one sentence over a calendar rather than a page.
+        /// The greatest width of a line of the explanation: half the measure the renewal dialog
+        /// reads at, since this holds one sentence over a calendar rather than a page.
         /// </summary>
         private static int Wrap(Font font)
         {

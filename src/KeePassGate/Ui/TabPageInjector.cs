@@ -13,9 +13,9 @@ namespace KeePassGate.Ui
     /// Two properties matter more than the mechanics. It is idempotent, because a dialog can be
     /// announced more than once and a second KPG tab would be a defect a user sees. And every
     /// failure it names is logged rather than thrown, because this runs on the UI thread while a
-    /// KeePass dialog is being constructed. What it does not name is a defect and goes on, having
-    /// left nothing it made behind, to the host's handler of the window event, which catches
-    /// everything and counts it as an incident.
+    /// KeePass dialog is being constructed. A failure it does not name is a defect: nothing this
+    /// class made is left behind, and the failure goes on to the host's handler of the window
+    /// event, which catches everything and counts it as an incident.
     /// </remarks>
     public sealed class TabPageInjector : IFormDecorator
     {
@@ -72,9 +72,9 @@ namespace KeePassGate.Ui
 
         /// <summary>The same, reporting what its close handler catches to the incidents.</summary>
         /// <param name="incidents">
-        /// Where a failure in the handler of a decorated dialog's close is counted and raised
-        /// again, or null for a count of its own that nothing shows, which is what a test that asks
-        /// nothing about it wants.
+        /// Counts a failure in the handler of a decorated dialog's close and raises it again. Null
+        /// for a count of its own that nothing shows, which is what a test that asks nothing about
+        /// it wants.
         /// </param>
         public TabPageInjector(
             IGatePanelFactory panels,
@@ -99,7 +99,9 @@ namespace KeePassGate.Ui
             _incidents = incidents ?? new GateIncidents(_log);
         }
 
-        /// <summary>How many forms currently carry the tab. For tests and for shutdown assertions.</summary>
+        /// <summary>
+        /// The number of forms that currently carry the tab. For tests and for shutdown assertions.
+        /// </summary>
         public int AttachedCount
         {
             get
@@ -449,8 +451,8 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                // A tab without a picture on it is a tab. Said and not raised, because this runs
-                // while a KeePass dialog is being built.
+                // A tab without a picture on it is a tab. Logged rather than raised, because this
+                // runs while a KeePass dialog is being built.
                 _log.Warn("the " + _pageText + " tab could not be given an icon: " + error.Message);
             }
         }

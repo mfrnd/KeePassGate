@@ -8,12 +8,11 @@ namespace KeePassGate.Ui
     /// no stray key presses.
     /// </summary>
     /// <remarks>
-    /// <see cref="ApprovalDialog"/> gives the reason for Approve, and each chooser's own remark
-    /// for Keep. Three things an ordinary button does
-    /// are taken away:
-    /// a mnemonic, which a bare letter fires whenever a button has the focus, Alt or not; being
-    /// drawn as the default button once it has the focus; and the form's Enter, which the dialog
-    /// answers itself. What is left is a click, and Space while it has the focus.
+    /// <see cref="ApprovalDialog"/> gives the reason for Approve, and each chooser's own remark for
+    /// Keep. Three things an ordinary button does are taken away: a mnemonic, which a bare letter
+    /// fires whenever a button has the focus, Alt or not; being drawn as the default button once it
+    /// has the focus; and the form's Enter, which the dialog answers itself. That leaves a click,
+    /// and Space while it has the focus.
     /// </remarks>
     public sealed class ApproveButton : Button
     {

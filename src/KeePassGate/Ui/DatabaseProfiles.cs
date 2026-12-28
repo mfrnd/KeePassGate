@@ -27,7 +27,7 @@ namespace KeePassGate.Ui
     public sealed class DatabaseProfiles : IProfiles
     {
         /// <summary>
-        /// What an Add answers in a database whose store has no key: only an authority starts a
+        /// The answer to an Add in a database whose store has no key: only an authority starts a
         /// store, `STORE.md` §627.
         /// </summary>
         public const string NoAuthorityRefusal =
@@ -80,12 +80,13 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How many groups and entries hold a rule for each profile, whatever the rule grants: an
-        /// empty rule, which grants nothing from its node down, is a rule too, and a rule taken off
-        /// is none, nor a rule that refuses the profile at its node, a version lost or a text out
-        /// of form standing beside the version that grants. Counted rather than remembered, because
-        /// the rules are changed on other dialogs entirely, and arrive in a merge, and a number kept
-        /// here would be stale the moment somebody pressed OK on one of them.
+        /// The number of groups and entries that hold a rule for each profile, whatever the rule
+        /// grants. An empty rule, which grants nothing from its node down, counts as a rule. A rule
+        /// taken off does not, and neither does a rule that refuses the profile at its node,
+        /// because a version was lost or a text out of form stands beside the version that grants.
+        /// Counted rather than remembered, because the rules are changed on other dialogs entirely,
+        /// and arrive in a merge, and a number kept here would be stale the moment somebody pressed
+        /// OK on one of them.
         /// </summary>
         /// <remarks>
         /// **A node is counted once for a profile however many versions of its rule stand**, since
@@ -152,20 +153,20 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How many admitted clients hold each profile.
+        /// The number of admitted clients that hold each profile.
         /// </summary>
         /// <remarks>
         /// Counted rather than remembered, for the reason the rules are: a pairing writes an
         /// admission from somewhere else entirely while this dialog is open, so a number kept here
         /// would be wrong about the client the operator approved a moment ago.
         ///
-        /// **The admissions are what is read, not the certificates.** What a client may reach is
-        /// read from its admission rather than from its certificate everywhere else in this
-        /// plugin, and a count that disagreed with that would be a count of something else. **And
-        /// each client is counted once**, by the client key all its admissions carry:
-        /// a client that renewed holds two admissions until it gives the older up, and is one
-        /// client holding the profile if either of them does, while two programs that paired under
-        /// one name are two clients.
+        /// **The admissions are what is read, not the certificates.** Everywhere else in this
+        /// plugin, what a client may reach is read from its admission rather than from its
+        /// certificate, and a count that disagreed with that would be a count of something else.
+        /// **And each client is counted once**, by the client key all its admissions carry: a
+        /// client that renewed holds two admissions until it gives the older up, and is one client
+        /// holding the profile if either of them does, while two programs that paired under one
+        /// name are two clients.
         ///
         /// **Every profile from one reading of the admissions**, for the reason the rules are
         /// counted in one walk: each reading parses every admission's certificate, and the page
@@ -291,7 +292,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What adding this name would put back in force, or null when nothing would.
+        /// The warning about what adding this name would put back in force, or null when nothing
+        /// would come back.
         /// </summary>
         /// <remarks>
         /// Only a name the list does not hold can come back, and it brings back whatever still
@@ -407,8 +409,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a removal did, in the terms the operator cares about: what the name does now, and
-        /// what is left holding it.
+        /// The message after a removal, in the terms the operator cares about: what the name does
+        /// now, and what still holds it.
         /// </summary>
         /// <remarks>
         /// The rules are stated to stay because they do, and so are the clients, and both are
@@ -477,7 +479,10 @@ namespace KeePassGate.Ui
         /// Composes an act about a name over the store as the page shows it and hands it to the
         /// store, answering why it was not taken, or null where it was.
         /// </summary>
-        /// <param name="refusal">Why the press is refused against the list the page shows, or null.</param>
+        /// <param name="refusal">
+        /// Gives the reason to refuse the press, judged against the list the page shows, or null
+        /// for none.
+        /// </param>
         /// <param name="compose">The act, composed over that reading, or null where no store key stands.</param>
         private string Press(Func<ProfileNames, string> refusal, Func<StoreReading, StoreAct> compose)
         {

@@ -49,8 +49,8 @@ namespace KeePassGate.Ui
         public static readonly SizeF AsDesigned = new SizeF(1F, 1F);
 
         /// <summary>
-        /// How much larger than it was designed a dialog is drawn, which is how much larger
-        /// everything this plugin puts on it has to be.
+        /// The factor by which a dialog is drawn larger than it was designed, and by which
+        /// everything this plugin puts on it has to be larger.
         /// </summary>
         /// <remarks>
         /// Measured off the dialog's own font, the way its `AutoScaleMode.Font` pass measured it, so

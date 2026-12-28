@@ -49,15 +49,15 @@ namespace KeePassGate.Ui
         public const string UnreadHeadline = "The store of this database could not be read.";
 
         /// <summary>
-        /// What a store headed by how full it is means, in its headline's tooltip,
+        /// The tooltip of a headline that names how full the store is,
         /// `AuthorityDescription.Fullness`.
         /// </summary>
         public const string WholeHelp = "Nothing of the store is missing or damaged, and its next write has room.";
 
         /// <summary>
-        /// What a store headed by how full it is means where its next write compacts it first,
-        /// `StoreRoom.CompactsFirst`, in its headline's tooltip: a store full for want of names, or of
-        /// items a compaction moves, among it, whose next write has room only once compacted.
+        /// The tooltip of a headline that names how full the store is, where its next write
+        /// compacts it first, `StoreRoom.CompactsFirst`. That includes a store full for want of
+        /// names, or of items a compaction moves, whose next write has room only once compacted.
         /// </summary>
         public const string CompactsHelp =
             "Nothing of the store is missing or damaged. Its next write compacts it first, as Compact store does, and has room after that.";
@@ -66,8 +66,9 @@ namespace KeePassGate.Ui
         public const string FullHeadline = "The store is full, and takes no write that needs room.";
 
         /// <summary>
-        /// What <see cref="FullHeadline"/> costs, in its tooltip, `STORE.md` §656: what needs room
-        /// told in the words of the table's rows, an item more, which a compaction keeps.
+        /// The tooltip of <see cref="FullHeadline"/>, which explains the cost, `STORE.md` §656. It
+        /// names what needs room in the words of the table's rows: an item more, which a compaction
+        /// keeps.
         /// </summary>
         public const string FullHelp =
             "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
@@ -93,13 +94,16 @@ namespace KeePassGate.Ui
             "This database keeps no history, so a record whose content is edited by hand stops the store at once.";
 
         /// <summary>
-        /// What a record edited by hand counts by, the first sentence of either history line's
-        /// tooltip, `STORE.md` §622.
+        /// The first sentence of either history line's tooltip, which explains by which version a
+        /// record edited by hand counts, `STORE.md` §622.
         /// </summary>
         public const string HistoryReason =
             "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history.";
 
-        /// <summary>Where the limit is set, the last sentence of either history line's tooltip.</summary>
+        /// <summary>
+        /// The last sentence of either history line's tooltip, which names the place where the
+        /// limit is set.
+        /// </summary>
         public const string HistoryWhere =
             "The limit is under Automatic entry history maintenance, on the Advanced tab of this dialog.";
 
@@ -117,9 +121,9 @@ namespace KeePassGate.Ui
         };
 
         /// <summary>
-        /// What each row counts, in its tooltip, in the order of <see cref="RowNames"/>: for the row
-        /// of the entries passed over, its first line, under which the entries are named,
-        /// <see cref="PassedOverHelp"/>.
+        /// The tooltip of each row, which explains its count, in the order of
+        /// <see cref="RowNames"/>. For the row of the entries passed over, this is the first line,
+        /// under which the entries are named, <see cref="PassedOverHelp"/>.
         /// </summary>
         public static readonly IReadOnlyList<string> RowHelp = new[]
         {
@@ -144,8 +148,8 @@ namespace KeePassGate.Ui
             "Entries that carry KeePassGate strings and are not the store's grant nothing and take nothing away.";
 
         /// <summary>
-        /// How many entries passed over the row's tooltip names, so that the tooltip stays a
-        /// shape the eye can take in; the rest are counted on a line of their own.
+        /// The number of entries passed over that the row's tooltip names. The rest are counted on
+        /// a line of their own, so that the tooltip stays a shape the eye can take in.
         /// </summary>
         public const int PassedOverNamed = 20;
 
@@ -347,19 +351,19 @@ namespace KeePassGate.Ui
             }
         }
 
-        /// <summary>
-        /// What the page shows over this reading of the store, `STORE.md` §636.
-        /// </summary>
+        /// <summary>Composes the page over this reading of the store, `STORE.md` §636.</summary>
         /// <param name="open">Whether a database is open on the dialog.</param>
         /// <param name="stored">The store as the page reads it, or null where it could not be read.</param>
         /// <param name="ground">
         /// The store a press of Compact store would be composed over at OK, or null where a press
         /// would write nothing at OK, `IPendingChanges.ReadCompactionGround`.
         /// </param>
-        /// <param name="unwritable">Why nothing is written into the store in this session, or null.</param>
+        /// <param name="unwritable">
+        /// The reason nothing is written into the store in this session, or null.
+        /// </param>
         /// <param name="unsealable">
-        /// Why a stopped store cannot be sealed again, or null where it can, as the Certificate
-        /// Authority page asks it, `SealActs.Unsealable`.
+        /// The reason a stopped store cannot be sealed again, or null where it can, from the same
+        /// question the Certificate Authority page asks, `SealActs.Unsealable`.
         /// </param>
         /// <param name="historyLimit">
         /// The most history items the database keeps of each entry, null for every item,
@@ -397,9 +401,9 @@ namespace KeePassGate.Ui
             var itemsShort = historyLimit != null && historyLimit < HistoryDefault;
             var sizeShort = bySize != null && bySize < HistoryDefault;
 
-            // What the dialog's OK would do first of all: it trims every entry's history to the
-            // limits at once, `STORE.md` §622, so a record counting by an item those limits no
-            // longer keep stops the store at that press, and a carrier of the key loses the key.
+            // The dialog's OK would first of all trim every entry's history to the limits at once,
+            // `STORE.md` §622. A record counting by an item those limits no longer keep would stop
+            // the store at that press, and a carrier of the key would lose the key.
             int cut;
             bool keyLost;
             Cuts(stored, historyLimit, historySize, out cut, out keyLost);
@@ -433,14 +437,17 @@ namespace KeePassGate.Ui
         /// <summary>The note where OK with the limits shown would cut the version that gives the store key.</summary>
         public const string OkLosesKeyLine = "OK with these history limits loses the store key.";
 
-        /// <summary>What <see cref="OkLosesKeyLine"/> costs, in its tooltip.</summary>
+        /// <summary>The tooltip of <see cref="OkLosesKeyLine"/>, which explains the cost.</summary>
         public const string OkLosesKeyHelp =
             "KeePass's OK applies the history limits to every entry at once. The entry holding the store key counts by a version kept "
             + "in its history, which these limits take out: at OK the key is lost, nothing of the store is recognized, and Start store "
             + "again is the way out. Raising the limits before OK keeps it. The limits are under Automatic entry history maintenance, on "
             + "the Advanced tab of this dialog.";
 
-        /// <summary>What <see cref="OkStopsLine"/> costs, in its tooltip, worded for any number of records.</summary>
+        /// <summary>
+        /// The tooltip of <see cref="OkStopsLine"/>, which explains the cost, worded for any number
+        /// of records.
+        /// </summary>
         internal static string OkStopsHelp(int records)
         {
             return "KeePass's OK applies the history limits to every entry at once. "
@@ -502,7 +509,9 @@ namespace KeePassGate.Ui
             keyLost = carriers > 0 && carriersCut == carriers;
         }
 
-        /// <summary>How many items of its history an entry keeps under these limits, its newest.</summary>
+        /// <summary>
+        /// The number of history items an entry keeps under these limits, its newest.
+        /// </summary>
         private static int Kept(StoreCandidate entry, int? items, long? size)
         {
             var held = entry.Versions.Count - 1;
@@ -526,9 +535,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What a version of the store's largest entry weighs against the history's size limit,
-        /// `StoreCandidate.Size`: over every entry the reading does not pass over, 0 where there is
-        /// none or the store could not be read.
+        /// The size of a version of the store's largest entry, as the history's size limit counts
+        /// it, `StoreCandidate.Size`. Every entry the reading does not pass over is measured. The
+        /// result is 0 where there is none or the store could not be read.
         /// </summary>
         /// <remarks>
         /// **A look at every entry of the store, at every drawing of the page**: KeePass's own
@@ -559,9 +568,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What <see cref="SizeLine"/> costs, in its tooltip: the limit and what a version of the
-        /// largest entry weighs, at which edit of that entry the version the plugin wrote leaves its
-        /// history, and what is lost then.
+        /// The tooltip of <see cref="SizeLine"/>, which explains the cost: the limit and the size
+        /// of a version of the largest entry, at which edit of that entry the version the plugin
+        /// wrote leaves its history, and what is lost then.
         /// </summary>
         internal static string SizeHelp(int versions, long limit, long largest)
         {
@@ -588,7 +597,10 @@ namespace KeePassGate.Ui
                 : Count((int)bytes) + (bytes == 1 ? " byte" : " bytes");
         }
 
-        /// <summary>What lifts a stop and what is left where the key is lost, the sentence before <see cref="HistoryWhere"/>.</summary>
+        /// <summary>
+        /// The sentence before <see cref="HistoryWhere"/>, which explains what lifts a stop and
+        /// what is left to do where the key is lost.
+        /// </summary>
         private const string SealAndStart =
             "Seal store again, where the Certificate Authority page offers it, lifts the stop; where the entry holds the store key, the key "
             + "is lost, and Start store again is the way out. ";
@@ -612,9 +624,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What <see cref="HistoryLine"/> costs, in its tooltip: at which edit of an entry the
-        /// version the plugin wrote leaves its history, `STORE.md` §622, and what is lost then,
-        /// the store key among it, §632; null where there is no line.
+        /// The tooltip of <see cref="HistoryLine"/>, which explains the cost: at which edit of an
+        /// entry the version the plugin wrote leaves its history, `STORE.md` §622, and what is lost
+        /// then, the store key among it, §632. Null where there is no line.
         /// </summary>
         internal static string HistoryHelp(int? limit)
         {
@@ -770,10 +782,14 @@ namespace KeePassGate.Ui
             return string.Join(StoreCandidate.PathSeparator, names) + StoreCandidate.PathSeparator + title;
         }
 
-        /// <summary>How many characters of its identifier name an entry with no title.</summary>
+        /// <summary>
+        /// The number of characters of its identifier that name an entry with no title.
+        /// </summary>
         private const int UntitledLength = 8;
 
-        /// <summary>What the row of the store keys holds: how many are found, and how many are set aside.</summary>
+        /// <summary>
+        /// The text of the row of the store keys: how many are found, and how many are set aside.
+        /// </summary>
         internal static string Keys(int found, int aside)
         {
             return Count(found) + " found, " + Count(aside) + " set aside";
@@ -803,7 +819,10 @@ namespace KeePassGate.Ui
             return "The store is " + word + ".";
         }
 
-        /// <summary>What a store that holds the gate back is, and what it costs, in the headline's tooltip.</summary>
+        /// <summary>
+        /// The headline's tooltip for a store that holds the gate back: its state, and what that
+        /// costs.
+        /// </summary>
         internal static string HeldBackHelp(string word)
         {
             switch (word)
@@ -819,8 +838,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// About how many changes still fit this room: the smaller of the writes its `after` has
-        /// room for and the items its summary entry has names for, `STORE.md` §643.
+        /// The approximate number of changes that still fit this room: the smaller of the writes
+        /// its `after` has room for and the items its summary entry has names for, `STORE.md` §643.
         /// </summary>
         internal static int Changes(StoreRoom room)
         {
@@ -911,7 +930,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What stands in for a reason the store composes where the longest page is composed: long
+        /// Stands in for a reason the store composes where the longest page is composed: long
         /// enough to be cut, in words of ordinary length so that it wraps as a real reason does.
         /// </summary>
         private const string Thrown =
@@ -1001,7 +1020,10 @@ namespace KeePassGate.Ui
         }
     }
 
-    /// <summary>What the Store page shows: its headline and the headline's tooltip, its table, its line and its button.</summary>
+    /// <summary>
+    /// The content of the Store page: its headline and the headline's tooltip, its table, its line
+    /// and its button.
+    /// </summary>
     internal sealed class StorePage
     {
         public StorePage(string headline, IReadOnlyList<Fact> rows, string line, bool showsButton, bool canCompact, string headlineHelp = null)
@@ -1017,7 +1039,9 @@ namespace KeePassGate.Ui
         /// <summary>The page's first line.</summary>
         public string Headline { get; private set; }
 
-        /// <summary>What the headline's state means, in its tooltip, or null for none.</summary>
+        /// <summary>
+        /// The headline's tooltip, which explains the state it names, or null for none.
+        /// </summary>
         public string HeadlineHelp { get; private set; }
 
         /// <summary>
@@ -1032,7 +1056,9 @@ namespace KeePassGate.Ui
 
         private string _history = string.Empty;
 
-        /// <summary>What <see cref="History"/> costs, in its tooltip, or null for none.</summary>
+        /// <summary>
+        /// The tooltip of <see cref="History"/>, which explains the cost, or null for none.
+        /// </summary>
         public string HistoryHelp { get; set; }
 
         /// <summary>The table's rows, or null where the page shows no table.</summary>

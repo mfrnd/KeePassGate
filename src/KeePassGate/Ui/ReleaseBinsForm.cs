@@ -23,18 +23,22 @@ namespace KeePassGate.Ui
         /// <summary>The dialog's title.</summary>
         public const string Title = "Former recycle bins";
 
-        /// <summary>What a release does, above the list.</summary>
+        /// <summary>States above the list what a release does.</summary>
         public const string Consequence =
             "Each group stays out of every program's reach with what it holds. A group released is served again, "
             + "under the rules, once the settings dialog's OK writes it.";
 
-        /// <summary>What stands in the place of a group's name where the tree no longer holds the group.</summary>
+        /// <summary>
+        /// Shown in place of a group's name where the tree no longer holds the group.
+        /// </summary>
         public const string Gone = "Not in this database";
 
         /// <summary>A group in the tree whose name is empty or blank.</summary>
         public const string Nameless = "Group without a name";
 
-        /// <summary>How many characters of its identifier follow a group's name.</summary>
+        /// <summary>
+        /// The number of characters of its identifier that follow a group's name.
+        /// </summary>
         public const int IdentifierShown = 8;
 
         private readonly int _wrap;

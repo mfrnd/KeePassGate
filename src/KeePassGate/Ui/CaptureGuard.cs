@@ -21,7 +21,7 @@ namespace KeePassGate.Ui
         /// <summary>
         /// Whether KeePass is set to keep its windows out of screen captures, asked as each window
         /// is made. The plugin sets it from KeePass's configuration as it starts, and puts it back
-        /// as it ends; a test sets it to say what it is measuring.
+        /// as it ends; a test sets it to the case it measures.
         /// </summary>
         internal static Func<bool> Wanted { get; set; } = () => false;
 
@@ -36,12 +36,12 @@ namespace KeePassGate.Ui
             var wanted = Wanted;
             if (wanted != null && wanted())
             {
-                // What it returns goes unread, as KeePass leaves it unread for its own windows. It
-                // fails only for a window that is not top level or not this process's, and these
-                // are both, while the one desktop it leaves unprotected, Windows 7 without
-                // composition, can answer success anyway, so reading it would catch nothing. Unlike
-                // KeePass this never sets a window back to no affinity, which errs toward keeping
-                // the window out.
+                // The result is ignored, as KeePass ignores it for its own windows. The call fails
+                // only for a window that is not top level or not this process's, and these windows
+                // are top level and this process's. On the one desktop it leaves unprotected,
+                // Windows 7 without composition, it can report success anyway, so reading the
+                // result would catch nothing. Unlike KeePass, this never sets a window back to no
+                // affinity, which errs toward keeping the window out.
                 NativeMethods.SetWindowDisplayAffinity(form.Handle, MonitorOnly);
             }
         }
