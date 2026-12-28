@@ -428,16 +428,15 @@ function Invoke-Lint {
     }
 
     # **A suppression is a comment CodeQL reads, and CodeQL reads more spellings than one**: some
-    # suppress more than they look like they do, and some nothing at all. `tools/suppressions.py`
+    # suppress more than they look like they do, and some nothing at all. `suppression-review`
     # finds every C# and Python comment as the language's grammar does and refuses all but the one
-    # spelling. Python, because the grammars are its libraries, which `uv` provides from the
-    # lockfile the client already uses.
+    # spelling. A Python package, which `uv` provides from the lockfile the client already uses.
     Invoke-Step 'suppression comments' {
         if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
             throw 'uv was not found. The suppression check is Python, managed with uv: https://docs.astral.sh/uv/'
         }
 
-        uv run --locked --quiet python (Join-Path 'tools' 'suppressions.py')
+        uv run --locked --quiet suppression-review lint
     }
 
     # What markdownlint does not do: follow what a document points at. A broken image is invisible

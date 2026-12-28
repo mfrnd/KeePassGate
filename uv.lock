@@ -813,6 +813,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "pyyaml" },
     { name = "ruff" },
+    { name = "suppression-review" },
     { name = "tree-sitter" },
     { name = "tree-sitter-c-sharp" },
     { name = "tree-sitter-python" },
@@ -835,6 +836,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=5" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "ruff", specifier = ">=0.6" },
+    { name = "suppression-review", specifier = ">=0.2.0" },
     { name = "tree-sitter", specifier = ">=0.26" },
     { name = "tree-sitter-c-sharp", specifier = ">=0.23.5,<0.25" },
     { name = "tree-sitter-python", specifier = ">=0.25" },
@@ -1036,6 +1038,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/1c/03/e834bcd866f2f8a49a85eaff47340affa3bfa391ee9912a952a1faa68c7b/secretstorage-3.5.0.tar.gz", hash = "sha256:f04b8e4689cbce351744d5537bf6b1329c6fc68f91fa666f60a380edddcd11be", size = 19884, upload-time = "2025-11-23T19:02:53.191Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/46/f5af3402b579fd5e11573ce652019a67074317e18c1935cc0b4ba9b35552/secretstorage-3.5.0-py3-none-any.whl", hash = "sha256:0ce65888c0725fcb2c5bc0fdb8e5438eece02c523557ea40ce0703c266248137", size = 15554, upload-time = "2025-11-23T19:02:51.545Z" },
+]
+
+[[package]]
+name = "suppression-review"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tree-sitter" },
+    { name = "tree-sitter-c-sharp" },
+    { name = "tree-sitter-python" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f1/53/03db536eab1e3f606ea53b0b22e691e765c7d70578fb7371bc54d3d041d2/suppression_review-0.2.0.tar.gz", hash = "sha256:f8f13982168f484ce51c6087a9a57d539d8afb4ea34a6d9e58fadd4ddc191bbe", size = 29325, upload-time = "2026-12-28T05:05:08.333Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6f/24/39e8c2bab03fb98d08aa8276c29fa9f4af5c7706bd3a8f95c5640602a2a1/suppression_review-0.2.0-py3-none-any.whl", hash = "sha256:a317ea80bc08f319bdeb68f5f9e1c868c27875f8c507ed6197a857c85c155632", size = 32530, upload-time = "2026-12-28T05:05:06.983Z" },
 ]
 
 [[package]]

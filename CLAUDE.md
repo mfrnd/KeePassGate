@@ -1240,9 +1240,9 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
 - **CodeQL takes some comments for suppressions that do not look like one, and ignores some that
   do.** A Python comment that is `noqa` with no codes after a colon suppresses every rule on its
   line, and an `lgtm` at the start of a comment or after a `;` every rule on its line and the next.
-  A rule named in another case, a list of two in one bracket, a marker after code on its line, and
-  one in a `/* */` over several lines suppress nothing, while spaces inside the brackets are trimmed
-  and the keyword is read in any case. Measured against the pinned bundle by
+  A rule named in another case, a list of two in one bracket, a marker after a statement on its
+  line, and one in a `/* */` over several lines suppress nothing, while spaces inside the brackets
+  are trimmed and the keyword is read in any case. Measured against the pinned bundle by
   `tools/suppression_vectors.py`, which `tests/tools/SuppressionVectors.json` records.
 - **GitHub refuses a pull request review of more than 80 comments, pending or not, and answers 502
   to a large one it goes on making.** A review of 81 is refused at once as a secondary rate limit,
@@ -1610,16 +1610,14 @@ the tools this branch carries.
   `# codeql[py/rule-id] why` in Python, with a marker for each rule when two are found on one line,
   `// codeql[cs/one] codeql[cs/two] why`. `build.ps1 -Task Lint` refuses every other: a list in
   one bracket, a rule in another case, a marker after code, above a blank line or above another
-  comment, all of which suppress nothing, and `lgtm` in every form and a Python `noqa` without
-  codes, which suppress more than they look like. `tools/suppressions.py` decides that as CodeQL
-  does: it finds the comments with tree-sitter's grammar of each language and applies CodeQL's own
-  patterns to them, and `tests/tools/SuppressionVectors.json` holds it to what the CodeQL
-  version it names made of 47 cases. **tree-sitter was chosen over each language's own parser**, Roslyn and
-  `tokenize`, once both had been built: they found the same comments in every file of the
-  repository and agreed with CodeQL on every vector, and this one is a third of the size, needs no
-  build, and reads every branch of an `#if`, which covers whatever CodeQL reads across the two
-  configurations it builds. A file holding a marker that does not parse cleanly is refused, so a
-  grammar older than the code fails loudly rather than being read with a guess.
+  comment, most of which suppress nothing, and `lgtm` in every form and a Python `noqa` without
+  codes, which suppress more than they look like. The `lint` of `suppression-review` decides that as
+  CodeQL does. It has a repository of its own, `mfrnd/suppression-review`, whose tests hold it to
+  what CodeQL itself answered. It finds the comments with tree-sitter's grammar of each language, in
+  every branch of an `#if`, which covers whatever CodeQL reads across the two configurations it
+  builds. A file that may hold a suppression and that the grammar cannot read for certain is refused
+  rather than read with a guess. Its README lists the C# known to cause that, a variable named
+  `with` among it.
 - **A call into Windows goes through one class on each side**: `Ui/NativeMethods` in the plugin and
   `Shared/TestNativeMethods` in the tests, built alike. The methods every caller uses come first,
   and below them a private class for each DLL holds its declarations, each called once, by the
