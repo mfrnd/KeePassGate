@@ -72,7 +72,7 @@ namespace KeePassGate.Pipeline
             get { return _answered; }
         }
 
-        /// <summary>What to write.</summary>
+        /// <summary>The status to write.</summary>
         public int Status
         {
             get { return _status; }
@@ -88,7 +88,7 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What writes the answer as it is sent, or null for an answer handed over whole.
+        /// Writes the answer as it is sent. Null for an answer handed over whole.
         /// </summary>
         public Action<TextWriter> Content
         {
@@ -141,7 +141,7 @@ namespace KeePassGate.Pipeline
             _headers = headers;
         }
 
-        /// <summary>What this answer adds to the fields every answer carries, or null.</summary>
+        /// <summary>The fields this answer adds to those every answer carries, or null.</summary>
         public WebHeaderCollection Headers
         {
             get { return _headers; }

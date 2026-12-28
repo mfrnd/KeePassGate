@@ -6,7 +6,8 @@ using System.Threading;
 namespace KeePassGate.Pipeline
 {
     /// <summary>
-    /// How fast one client's decisions may be written down, and the wait that keeps it there.
+    /// Limits how fast one client's decisions may be written down, by making a client that goes
+    /// faster wait.
     /// </summary>
     /// <remarks>
     /// **The audit is bounded by size, and a size is something the caller can spend.** The file
@@ -28,7 +29,7 @@ namespace KeePassGate.Pipeline
     /// pairing's among them, are closed at the door meanwhile. That is conceded, the operator's
     /// ruling R6, as `GateListener` concedes the slots to any peer that fills them.
     ///
-    /// What it buys is a floor rather than a guarantee. One file holds about twenty thousand
+    /// The pace buys a floor rather than a guarantee. One file holds about twenty thousand
     /// lines, so a single client flooding as fast as it is allowed pushes a decision out of both
     /// files in about half an hour, where it needed two minutes: a line written just before the
     /// file is set aside goes once the next file fills, and only a line written at the start of a
@@ -40,7 +41,7 @@ namespace KeePassGate.Pipeline
     /// **Counted per client key**, the key every record of one client carries and a renewal
     /// copies, so a renewal does not hand a client a fresh allowance: counted per admission key,
     /// as it was, a client could renew and start again at a whole burst, and so roll the file
-    /// faster than the pace says one client can. The key comes from what the router already holds,
+    /// faster than the pace allows one client to. The key comes from what the router already holds,
     /// `ClientIdentity.ClientKey`, and costs no read.
     ///
     /// **A certificate the gate refuses has no client key**, since no record stands behind it,
@@ -65,14 +66,19 @@ namespace KeePassGate.Pipeline
     /// </remarks>
     public sealed class DecisionPace
     {
-        /// <summary>How many decisions a client may have written down before it is paced.</summary>
+        /// <summary>
+        /// The number of decisions a client may have written down before it is paced.
+        /// </summary>
         /// <remarks>
         /// Generous on purpose. An agent reading a folder one entry at a time is the ordinary
         /// burst, and it should never meet this.
         /// </remarks>
         public const int Burst = 1000;
 
-        /// <summary>How many a second a client may go on having written down after that.</summary>
+        /// <summary>
+        /// The number of decisions a client may have written down each second once its burst is
+        /// spent.
+        /// </summary>
         public const int PerSecond = 10;
 
         private readonly object _lock = new object();
@@ -92,7 +98,7 @@ namespace KeePassGate.Pipeline
         /// passing.
         /// </summary>
         /// <param name="elapsed">A clock that only goes forward, read for every decision.</param>
-        /// <param name="wait">What a decision past the allowance does until its turn comes.</param>
+        /// <param name="wait">Waits until the turn of a decision past the allowance comes.</param>
         internal DecisionPace(Func<TimeSpan> elapsed, Action<TimeSpan> wait)
         {
             _elapsed = elapsed ?? throw new ArgumentNullException(nameof(elapsed));

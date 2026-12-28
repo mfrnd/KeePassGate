@@ -6,7 +6,10 @@ using System.Text.RegularExpressions;
 
 namespace KeePassGate.Pipeline
 {
-    /// <summary>What a text a client writes is to KeePass, which decides what the text may hold.</summary>
+    /// <summary>
+    /// Whether KeePass treats a text a client writes as a single line or as several, which decides
+    /// what the text may hold.
+    /// </summary>
     internal enum WrittenTextKind
     {
         /// <summary>Text over several lines: notes, and the value of a custom field.</summary>
@@ -20,8 +23,9 @@ namespace KeePassGate.Pipeline
     }
 
     /// <summary>
-    /// What a text a client writes may hold, so that the operator's KeePass shows, copies, types,
-    /// opens and prints it as it was written and does nothing else with it, `DESIGN.md` §146.
+    /// Decides what a text a client writes may hold, so that the operator's KeePass shows, copies,
+    /// types, opens and prints it as it was written and does nothing else with it, `DESIGN.md`
+    /// §146.
     /// </summary>
     /// <remarks>
     /// Joiners, selectors and direction marks are kept, in one line as in several, since some
@@ -43,8 +47,8 @@ namespace KeePassGate.Pipeline
         private static readonly string[] OneLine = { "Title", "UserName", "Password", "URL" };
 
         /// <summary>
-        /// What the pane under KeePass's entry list leaves out: the tags for bold, italic and
-        /// underlined text, and U+FFFD.
+        /// The parts of a text the pane under KeePass's entry list leaves out: the tags for bold,
+        /// italic and underlined text, and U+FFFD.
         /// </summary>
         private static readonly Regex LeftOut = new Regex("</?[biu]>|\uFFFD", RegexOptions.CultureInvariant);
 
@@ -61,7 +65,7 @@ namespace KeePassGate.Pipeline
                     return bytes.Length == 2 && bytes[1] == '{';
                 })));
 
-        /// <summary>What the string of an entry under this name is.</summary>
+        /// <summary>The kind of text that an entry's string of this name holds.</summary>
         /// <remarks>
         /// Asked as KeePass's own dictionary of strings compares names, by the default comparer in
         /// the culture of the thread, which `GateListener` makes KeePass's, so that a spelling

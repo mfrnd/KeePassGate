@@ -8,8 +8,8 @@ namespace KeePassGate.Pipeline
     /// that withheld it, and hands back what adds the line to the request's own.
     /// </summary>
     /// <remarks>
-    /// What a read is served is decided by the caller's view of the entry, which the handler
-    /// takes from the rules without a line. Handed to the handler by the router beside
+    /// The caller's view of the entry decides what a read is served, and the handler takes that
+    /// view from the rules without a line. The router hands the handler this beside
     /// <see cref="ProtectedReach"/>, so that a value the view withholds is recorded through
     /// `AccessCheck.Withheld` as the walk that decided it, for the client and the operation the
     /// router decided the request about. Nothing is asked of the rules again, so the line cannot
@@ -30,6 +30,8 @@ namespace KeePassGate.Pipeline
     /// Whether every value withheld is a string the listings show, a title or a URL, which are
     /// served on `list` with `protected` as well.
     /// </param>
-    /// <returns>What adds the composed line to the request's lines, to be run at most once.</returns>
+    /// <returns>
+    /// The action that adds the composed line to the request's lines, to be run at most once.
+    /// </returns>
     public delegate Action ProtectedWithheld(IAclNode node, AclVerb verb, AclDecision decision, bool listed);
 }

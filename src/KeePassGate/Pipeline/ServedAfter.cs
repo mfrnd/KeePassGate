@@ -31,6 +31,6 @@ namespace KeePassGate.Pipeline
     /// request with nothing left there has no hold to wait for, and its handler runs the same
     /// work where it stands.
     /// </remarks>
-    /// <param name="serve">What makes the answer, from the view and nothing else.</param>
+    /// <param name="serve">Makes the answer, from the view and nothing else.</param>
     public delegate void ServedAfter(Action serve);
 }

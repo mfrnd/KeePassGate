@@ -5,8 +5,8 @@ using System.Linq;
 namespace KeePassGate.Vault
 {
     /// <summary>
-    /// What an `If-Match` asks: that the node still holds what one of these tags says, or that it
-    /// holds anything at all.
+    /// The condition an `If-Match` sets: that the node still holds what one of these tags names, or
+    /// that it holds anything at all.
     /// </summary>
     /// <remarks>
     /// **Compared strongly, as RFC 9110 section 13.1.1 asks of `If-Match`.** A weak tag never
@@ -18,14 +18,16 @@ namespace KeePassGate.Vault
     /// does not hold fails, `412`, and the client finds out by reading again, which is what it
     /// would have to do anyway. An empty field is one of those.
     ///
-    /// **What arrives is already plain ASCII**, with the spaces and tabs around it gone: the
+    /// **The field arrives as plain ASCII**, with the spaces and tabs around it already gone: the
     /// request reader refuses a head holding anything else and trims every value it keeps. So the
     /// `obs-text` the grammar allows inside a tag never reaches this, and nothing here is written
     /// for it.
     /// </remarks>
     public sealed class VaultPrecondition
     {
-        /// <summary>Why a node is refused under a precondition naming tags: it holds none of them.</summary>
+        /// <summary>
+        /// The reason a node is refused under a precondition naming tags: it holds none of them.
+        /// </summary>
         private const string Changed = "the node no longer holds what If-Match named";
 
         private readonly bool _any;
@@ -39,7 +41,9 @@ namespace KeePassGate.Vault
             _refusal = refusal;
         }
 
-        /// <summary>Why a node is refused under this precondition, for the operator's log.</summary>
+        /// <summary>
+        /// The reason a node is refused under this precondition, for the operator's log.
+        /// </summary>
         /// <remarks>
         /// **Three of the four reasons are about the request and not the node**: a field that will
         /// not read, a field naming no strong tag, and a caller the gate hands no tag, each met by
@@ -53,7 +57,8 @@ namespace KeePassGate.Vault
         }
 
         /// <summary>
-        /// What a request's `If-Match` says, or null when it carried none, which asks for nothing.
+        /// Reads the condition a request's `If-Match` sets. Null when the request carried none,
+        /// which asks for nothing.
         /// </summary>
         public static VaultPrecondition Read(string field)
         {

@@ -17,8 +17,8 @@ namespace KeePassGate.Pipeline
     /// **The intersection is structural rather than a step.** The profiles handed to the resolver
     /// are the ones the admission record carries that the database's list still names, so the
     /// rules can only ever answer about what the operator approved when the client was admitted,
-    /// at pairing or at a renewal, and has not taken away since: a rule granting `analyst` says
-    /// nothing about a client whose record does not name `analyst`, or while the list does not, and
+    /// at pairing or at a renewal, and has not taken away since: a rule granting `analyst` means
+    /// nothing for a client whose record does not name `analyst`, or while the list does not, and
     /// a record naming ten profiles opens nothing that no rule mentions. There is no place where the
     /// two are compared and could be compared wrongly.
     ///
@@ -30,10 +30,10 @@ namespace KeePassGate.Pipeline
     /// **Every question asked here is written down**, permitted or refused, because a decision
     /// nobody recorded is a decision nobody can review. Recording never fails the request: see
     /// <see cref="IGateAudit"/> for why that direction is the safe one. It can make the request
-    /// wait, and <see cref="DecisionPace"/> says why a client that writes too fast has to.
-    /// **A refusal can be paced without being written down**, for a case answered as that
-    /// refusal is with nothing in it to refuse: `Reaches`, asked not to write, keeps the turn the
-    /// refusal's line takes, paid where the kept lines are written, `DESIGN.md` §120.
+    /// wait, and <see cref="DecisionPace"/> explains why a client that writes too fast has to. **A
+    /// refusal can be paced without being written down**, for a case answered as that refusal is
+    /// with nothing in it to refuse: `Reaches`, asked not to write, keeps the turn the refusal's
+    /// line takes, paid where the kept lines are written, `DESIGN.md` §120.
     /// </remarks>
     public sealed class AccessCheck
     {
@@ -60,7 +60,7 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What the same audit records about admissions: pairings, renewals and revocations.
+        /// Writes admissions into the same audit: pairings, renewals and revocations.
         /// </summary>
         /// <remarks>
         /// Made here rather than beside this, so that both write with one clock and count a client
@@ -73,7 +73,8 @@ namespace KeePassGate.Pipeline
         public AdmissionAudit Admissions { get; private set; }
 
         /// <summary>
-        /// What a refusal says when the profiles the operator removed would have permitted it.
+        /// The reason a refusal gives when the profiles the operator removed would have permitted
+        /// it.
         /// </summary>
         public const string ProfileRemoved = "profile removed";
 
@@ -188,8 +189,9 @@ namespace KeePassGate.Pipeline
         /// </remarks>
         /// <param name="profiles">The client's profiles to ask with, or null for all of them.</param>
         /// <param name="lines">
-        /// Where a refusal's line is kept, or null to write it now. Never null where nothing is
-        /// written, since a turn kept with no line is paid only where kept lines are written.
+        /// The request's kept lines, which a refusal's line joins, or null to write it now. Never
+        /// null where nothing is written, since a turn kept with no line is paid only where kept
+        /// lines are written.
         /// </param>
         /// <param name="written">Whether a refusal is written down, or only paced.</param>
         public bool Reaches(
@@ -298,7 +300,9 @@ namespace KeePassGate.Pipeline
         /// <param name="restoring">
         /// Whether a refusal asks the removed profiles what they would have done.
         /// </param>
-        /// <param name="lines">Where the line is kept, or null to write it now.</param>
+        /// <param name="lines">
+        /// The request's kept lines, which the line joins, or null to write it now.
+        /// </param>
         /// <param name="decides">Whether a kept line is the request's decision.</param>
         private void Written(
             ClientIdentity client,
@@ -324,7 +328,7 @@ namespace KeePassGate.Pipeline
         /// <param name="removed">
         /// The removed profiles that would have permitted it, or null when there are none.
         /// </param>
-        /// <param name="restored">What the rules answered with those profiles put back.</param>
+        /// <param name="restored">The rules' decision with those profiles put back.</param>
         private void Written(
             ClientIdentity client,
             string operationId,
@@ -445,12 +449,12 @@ namespace KeePassGate.Pipeline
         ///
         /// **A line costs its turn, its room in the audit's queue and a hand-off, and nothing
         /// more.** Once its turn has come it is handed to the audit, whose own writer puts it in
-        /// the file, `JsonLinesAudit.Record`, so no answer waits on the disk while the writer
-        /// keeps up, and past the queue's bound the line waits for room first. A turn charged with
+        /// the file, `JsonLinesAudit.Record`, so no answer waits on the disk while the writer keeps
+        /// up, and past the queue's bound the line waits for room first. A turn charged with
         /// nothing written waits for room the same way and queues nothing,
-        /// <see cref="IGateAudit.WaitForRoom"/>, so a full queue holds the two alike. What this
-        /// method runs for the two differs by the hand-off alone; what the hand-off costs, and
-        /// what the scheduler does around it, `DESIGN.md` §120 states.
+        /// <see cref="IGateAudit.WaitForRoom"/>, so a full queue holds the two alike. In this
+        /// method the two differ by the hand-off alone, and `DESIGN.md` §120 states what the
+        /// hand-off costs and what the scheduler does around it.
         /// </remarks>
         public void Write(DecisionLines lines)
         {
@@ -597,17 +601,17 @@ namespace KeePassGate.Pipeline
             {
                 // Every verb at once, asked of the node alone and profile by profile, with what
                 // each profile is granted carried on the answer: `AclResolver.DecideAny`. Not a
-                // removal, so the group above is not asked: a `D` in the answer is the rule at the
-                // node saying removals are allowed here, as the editor shows it.
+                // removal, so the group above is not asked: a `D` in the answer means that the rule
+                // at the node allows removals here, as the editor shows it.
                 return AclResolver.DecideAny(node, profiles);
             }
 
             if (node == null || verb != AclVerb.Delete)
             {
                 // A node that is not there is answered by the resolver, for a removal as for
-                // everything else, because what it says is that there was nothing to decide about.
+                // everything else, because its answer is that there was nothing to decide about.
                 // Left to the two-sided walk below, an absent node had no parent either, and the
-                // line written down said that nothing above it allowed removals: an operator
+                // line written down reported that nothing above it allowed removals: an operator
                 // reading that goes looking for the rule that refused a node that was never there.
                 // A caller is told the same 404 either way on purpose; the audit is the one place
                 // the two are meant to be told apart.

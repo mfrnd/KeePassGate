@@ -3,7 +3,7 @@ using KeePassGate.Transport;
 
 namespace KeePassGate.Pipeline
 {
-    /// <summary>What a caller is told about a path it may not have.</summary>
+    /// <summary>The answer for a path the caller may not have.</summary>
     /// <remarks>
     /// One place, because the whole property is that every path answers a given caller the same
     /// way. Three copies of this rule were three chances for one of them to be changed alone, and

@@ -5,7 +5,7 @@ using System.Linq;
 namespace KeePassGate.Vault
 {
     /// <summary>
-    /// How much of an entry's attachments a caller has in sight.
+    /// A caller's sight of an entry's attachments.
     /// </summary>
     public enum VaultAttachmentSight
     {
@@ -26,15 +26,15 @@ namespace KeePassGate.Vault
     }
 
     /// <summary>
-    /// How far into an entry a caller may read.
+    /// A caller's sight of an entry: the parts of it the caller may read.
     /// </summary>
     /// <remarks>
-    /// What the caller's rules open on the entry a view is taken of, and nothing about the route
-    /// that asked: `read`, the `protected` switch in a rule with `read` or, for the strings a
-    /// listing of entries shows, in a rule with `list`, and the `attachments` switch in a rule
-    /// with `read` or, for names and sizes, in a rule with `list`. **Not
-    /// depending on the route is what gives a caller one tag for an entry**, whichever route
-    /// hands it out and whichever change answers with it.
+    /// The sight is what the caller's rules open on the entry a view is taken of, and nothing about
+    /// the route that asked: `read`, the `protected` switch in a rule with `read` or, for the
+    /// strings a listing of entries shows, in a rule with `list`, and the `attachments` switch in a
+    /// rule with `read` or, for names and sizes, in a rule with `list`. **Not depending on the
+    /// route is what gives a caller one tag for an entry**, whichever route hands it out and
+    /// whichever change answers with it.
     ///
     /// **A caller's view of an entry holds everything any route shows that caller of the
     /// entry.** A listing of entries shows a protected title or URL to a caller holding
@@ -50,8 +50,8 @@ namespace KeePassGate.Vault
     public sealed class VaultSight
     {
         /// <summary>
-        /// What no rule opens, which is what a question nobody answered comes to: no tag, no
-        /// value of any string and nothing about attachments.
+        /// The sight when no rule opens anything, which a question nobody answered comes to as
+        /// well: no tag, no value of any string and nothing about attachments.
         /// </summary>
         public static readonly VaultSight Least = new VaultSight(false, false, VaultAttachmentSight.None);
 
@@ -70,7 +70,9 @@ namespace KeePassGate.Vault
         /// <param name="reachesProtected">
         /// Whether `read` and `protected` stand in one rule the caller holds.
         /// </param>
-        /// <param name="attachments">How much of the attachments the caller's rules open.</param>
+        /// <param name="attachments">
+        /// The caller's sight of the entry's attachments, as its rules open them.
+        /// </param>
         /// <param name="listedInSight">
         /// Whether a listing of entries shows this caller a protected title or URL of the
         /// entry, which is `protected` beside `list` or beside `read` in one rule it holds: the
@@ -103,7 +105,7 @@ namespace KeePassGate.Vault
         /// </summary>
         public bool ListedInSight { get; private set; }
 
-        /// <summary>How much of the entry's attachments is in sight.</summary>
+        /// <summary>The caller's sight of the entry's attachments.</summary>
         public VaultAttachmentSight Attachments { get; private set; }
     }
 
@@ -152,20 +154,20 @@ namespace KeePassGate.Vault
         /// for a field of that name.
         /// </param>
         /// <param name="sight">
-        /// What the caller may read, where null is <see cref="VaultSight.Least"/>.
+        /// The caller's sight of the entry, where null is <see cref="VaultSight.Least"/>.
         /// </param>
         /// <param name="read">
-        /// What hands out the value as text, in order, a piece at a time, and nothing for a
-        /// value of no characters, kept only for a string in sight.
+        /// Hands out the value as text, in order, a piece at a time, and nothing for a value of no
+        /// characters. Kept only for a string in sight.
         /// </param>
         /// <param name="isListed">
         /// Whether a listing of entries shows this string, as the vault decides it: an entry's
         /// title and its URL.
         /// </param>
         /// <param name="digest">
-        /// What hands out the SHA-256 of the value as a read serves it, where the store keeps
-        /// that against the value, kept here only for a string in sight. Null where the store
-        /// keeps none.
+        /// Hands out the SHA-256 of the value as a read serves it, where the store keeps that
+        /// against the value. Kept here only for a string in sight. Null where the store keeps
+        /// none.
         /// </param>
         public VaultViewField(
             string name,
@@ -308,14 +310,13 @@ namespace KeePassGate.Vault
         /// <summary>An attachment of an entry, as far as <paramref name="sight"/> reaches it.</summary>
         /// <param name="size">Its length in bytes, known without decrypting it.</param>
         /// <param name="sight">
-        /// What the caller may read, where null is <see cref="VaultSight.Least"/>.
+        /// The caller's sight of the entry, where null is <see cref="VaultSight.Least"/>.
         /// </param>
         /// <param name="read">
-        /// What hands its bytes out a piece at a time, in order, kept only where they are in
-        /// sight.
+        /// Hands out its bytes a piece at a time, in order. Kept only where they are in sight.
         /// </param>
         /// <param name="digest">
-        /// What takes the SHA-256 of its bytes, kept only where they are in sight.
+        /// Takes the SHA-256 of its bytes. Kept only where they are in sight.
         /// </param>
         public VaultViewAttachment(
             string name, int size, VaultSight sight, Action<Action<byte[], int, int>> read, Func<byte[]> digest)
@@ -405,17 +406,17 @@ namespace KeePassGate.Vault
     /// this once per request, filtered by the caller's <see cref="VaultSight"/>, the routes
     /// render from it, and <see cref="Tag"/> is taken of it and of nothing else.
     ///
-    /// **What is out of sight is not here.** A protected string out of sight keeps its name and
-    /// its place and holds no value, every string does for a sight that does not read,
+    /// **The view holds nothing that is out of sight.** A protected string out of sight keeps its
+    /// name and its place and holds no value, every string does for a sight that does not read,
     /// attachments out of sight are no list at all, and attachments that are listed and not read
-    /// keep their names and sizes and hold no bytes, so nothing rendered from a view can hand
-    /// out what the sight left behind. The description beside them, <see cref="Entry"/>, holds
-    /// no title and no URL for the same reason: each is in the view as a field or not at all.
+    /// keep their names and sizes and hold no bytes, so nothing rendered from a view can hand out
+    /// what the sight left behind. The description beside them, <see cref="Entry"/>, holds no title
+    /// and no URL for the same reason: each is in the view as a field or not at all.
     ///
-    /// **What is in sight is what the caller's rules open, which can be more than a route lists
-    /// to it.** A caller holding `read` with `attachments` and no `list` is served no listing
-    /// of the attachments, and reads any of them by its name, so they are all in its view and in
-    /// its tag, `API.md` §410.
+    /// **The caller's rules decide what is in sight, which can be more than a route lists to the
+    /// caller.** A caller holding `read` with `attachments` and no `list` is served no listing of
+    /// the attachments, and reads any of them by its name, so they are all in its view and in its
+    /// tag, `API.md` §410.
     ///
     /// **A view whose sight does not read has no tag.** A tag is handed to every caller holding
     /// `read` on the entry and to nobody else, `API.md` §410, and the view is where that is
@@ -448,7 +449,7 @@ namespace KeePassGate.Vault
         /// <summary>An entry as far as <paramref name="sight"/> reaches into it.</summary>
         /// <param name="entry">The entry as a single lookup describes it.</param>
         /// <param name="sight">
-        /// What the caller may read, where null is <see cref="VaultSight.Least"/>.
+        /// The caller's sight of the entry, where null is <see cref="VaultSight.Least"/>.
         /// </param>
         /// <param name="fields">
         /// Every string, in the order KeePass keeps them, built with the same sight.
@@ -458,7 +459,7 @@ namespace KeePassGate.Vault
         /// nothing about them.
         /// </param>
         /// <param name="tagger">
-        /// What condenses a view into its tag, dropped here when the sight does not read.
+        /// Condenses a view into its tag. Dropped here when the sight does not read.
         /// </param>
         public VaultEntryView(
             VaultEntry entry,
@@ -484,10 +485,10 @@ namespace KeePassGate.Vault
         /// copy of the entry's own lists, taken inside the hold, and a read asks for them once
         /// the hold has ended.
         /// </remarks>
-        /// <param name="fields">What makes every string, in the order KeePass keeps them.</param>
+        /// <param name="fields">Makes every string, in the order KeePass keeps them.</param>
         /// <param name="attachments">
-        /// What makes every attachment, or null for an entry described with none. Dropped here
-        /// when the sight reaches nothing about attachments.
+        /// Makes every attachment, or null for an entry described with none. Dropped here when the
+        /// sight reaches nothing about attachments.
         /// </param>
         public VaultEntryView(
             VaultEntry entry,
@@ -513,7 +514,7 @@ namespace KeePassGate.Vault
             _tagger = Sight.Reads ? tagger : null;
         }
 
-        /// <summary>What hands back a list that is already made.</summary>
+        /// <summary>Wraps a list that is already made in the function that hands it back.</summary>
         private static Func<IReadOnlyList<T>> Made<T>(IReadOnlyList<T> made)
         {
             if (made == null)
@@ -526,7 +527,7 @@ namespace KeePassGate.Vault
 
         public VaultEntry Entry { get; private set; }
 
-        /// <summary>How far into the entry this view reaches, never null.</summary>
+        /// <summary>The sight this view is taken with, never null.</summary>
         public VaultSight Sight { get; private set; }
 
         /// <summary>
@@ -567,8 +568,8 @@ namespace KeePassGate.Vault
         }
 
         /// <summary>
-        /// Which of the strings are kept protected, by the string's own flag or by the database's
-        /// setting for a field of that name.
+        /// The names of the strings that are kept protected, by the string's own flag or by the
+        /// database's setting for a field of that name.
         /// </summary>
         public IReadOnlyList<string> Protected
         {

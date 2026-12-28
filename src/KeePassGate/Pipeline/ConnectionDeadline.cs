@@ -3,10 +3,9 @@ using System;
 namespace KeePassGate.Pipeline
 {
     /// <summary>
-    /// What a pairing or a renewal tells the transport once a write of its record, or of a
-    /// renewal's standing answer, is about to begin, so the connection's deadline is dropped
-    /// there, and what a pairing tells it before a
-    /// dialog it puts to the operator again, so the deadline is taken up again.
+    /// Lets a pairing or a renewal drop the connection's deadline when it is about to write its
+    /// record, or a renewal's standing answer, and lets a pairing take the deadline up again before
+    /// it puts a dialog to the operator again.
     /// </summary>
     /// <remarks>
     /// **The two exchanges that wait on a person keep a deadline after their request is read**,

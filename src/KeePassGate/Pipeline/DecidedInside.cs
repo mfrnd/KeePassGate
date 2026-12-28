@@ -15,9 +15,9 @@ namespace KeePassGate.Pipeline
     /// the admission record and the list of profiles are read again, the rules are asked again,
     /// and that answer is the answer acted on and the line written down.
     ///
-    /// **Null is a refusal, whoever made it**: a record that went, a profile that no longer
-    /// grants the verb, a node that now sits under a group that refuses. What the rules refuse
-    /// is answered as a node that is not there, and the audit holds which it was.
+    /// **Null is a refusal, whoever made it**: a record that went, a profile that no longer grants
+    /// the verb, a node that now sits under a group that refuses. A refusal by the rules is
+    /// answered as a node that is not there, and the audit holds which it was.
     ///
     /// **A caller the database no longer admits has been answered by the time null comes
     /// back**, on the request itself and as that caller's next request is answered: `401
@@ -25,9 +25,9 @@ namespace KeePassGate.Pipeline
     /// or that nobody is served from for now. The first answer on a request stands, so what the
     /// change's handler makes of the refusal afterwards changes nothing.
     ///
-    /// What comes back otherwise is the request as it stands inside the turn, for the questions
-    /// the handler asks beside the router's: its <see cref="IGateContext.Client"/> is the client
-    /// read again, and the <see cref="ProtectedReach"/> it carries asks about that client.
+    /// When the change is allowed, the request comes back as it stands inside the turn, for the
+    /// questions the handler asks beside the router's: its <see cref="IGateContext.Client"/> is the
+    /// client read again, and the <see cref="ProtectedReach"/> it carries asks about that client.
     ///
     /// Throws `VaultUnsettled` when the admission records could not be listed, which the change
     /// answers `busy`.

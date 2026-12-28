@@ -42,7 +42,9 @@ namespace KeePassGate.Vault
 
         public DateTimeOffset Modified { get; private set; }
 
-        /// <summary>What the rules are asked about when this is what a request is about.</summary>
+        /// <summary>
+        /// The node the rules are asked about when a request is about this group.
+        /// </summary>
         public IAclNode Node { get; private set; }
     }
 
@@ -69,8 +71,8 @@ namespace KeePassGate.Vault
         /// An entry whose title and URL are read when they are first asked for, and not at all
         /// when nothing asks.
         /// </summary>
-        /// <param name="title">What reads the title, or null for a description holding none.</param>
-        /// <param name="url">What reads the URL, or null for a description holding none.</param>
+        /// <param name="title">Reads the title, or null for a description holding none.</param>
+        /// <param name="url">Reads the URL, or null for a description holding none.</param>
         public VaultEntry(
             string uuid, string group, Func<string> title, Func<string> url,
             DateTimeOffset created, DateTimeOffset modified, IAclNode node,
@@ -94,14 +96,14 @@ namespace KeePassGate.Vault
         public string Group { get; private set; }
 
         /// <summary>
-        /// What a listing says about it, beside its identifier.
+        /// The entry's title, which a listing shows beside its identifier.
         /// </summary>
         /// <remarks>
         /// A title and a URL are what make a list usable at all, and granting `list` is how an
         /// operator says they may be seen. Everything else an entry holds needs `read`.
         ///
         /// Either of them can be protected, and then `list` is not enough on its own:
-        /// <see cref="TitleProtected"/> and <see cref="UrlProtected"/> say which, and the
+        /// <see cref="TitleProtected"/> and <see cref="UrlProtected"/> show which are, and the
         /// handler withholds those without the `protected` switch, as the read route does.
         ///
         /// **Null, both of them, in the description a view carries**, <see cref="VaultEntryView"/>:
@@ -145,11 +147,12 @@ namespace KeePassGate.Vault
 
         /// <summary>Whether the title is protected.</summary>
         /// <remarks>
-        /// The string's own flag or the database's `MemoryProtection`, whichever says so, which is
-        /// what the write side has always asked. A standard string stored unflagged in a database
-        /// that protects the name is still a secret, and reading only the flag handed it to a
-        /// listing that `read` without the `protected` scope refused. Two flags rather than a list
-        /// of names, so that nothing above the vault has to know what a field is called in KeePass.
+        /// True when the string's own flag or the database's `MemoryProtection` protects it, which
+        /// is what the write side has always asked. A standard string stored unflagged in a
+        /// database that protects the name is still a secret, and reading only the flag handed it
+        /// to a listing that `read` without the `protected` scope refused. Two flags rather than a
+        /// list of names, so that nothing above the vault has to know what a field is called in
+        /// KeePass.
         /// </remarks>
         public bool TitleProtected { get; private set; }
 
@@ -174,8 +177,8 @@ namespace KeePassGate.Vault
     }
 
     /// <summary>
-    /// What a change found where it is about to be made: the node the rules are asked about, as
-    /// it stands inside the change's own turn.
+    /// The node a change found where the change is to be made, as the node stands inside the
+    /// change's own turn. The rules are asked about this node.
     /// </summary>
     /// <remarks>
     /// The entry for a change to an entry or to anything inside it, the group for a change to a
@@ -288,14 +291,14 @@ namespace KeePassGate.Vault
     /// told nothing of a name already taken, a dialog open on the entry or a tag that no longer
     /// matches, since each of those is a fact about a node it may not reach.
     ///
-    /// **What the caller may read is asked about twice**, of the node as the change found it,
-    /// for the request's `If-Match`, and of the node as the change left it, for the tag in the
-    /// answer: a change that makes a string protected leaves a view its own caller reads less
-    /// of, and the tag in the answer is of the view after. A tag is taken of what its caller may
-    /// read and handed to every caller holding `read`, which is what keeps a tag from telling a
-    /// client anything about a value its rule does not let it read, `API.md` §410. This
-    /// reverses the rule that only a caller whose one rule read the whole node was handed a
-    /// tag, the operator's ruling of 2026-11-10.
+    /// **The caller's sight is asked for twice**, of the node as the change found it, for the
+    /// request's `If-Match`, and of the node as the change left it, for the tag in the answer: a
+    /// change that makes a string protected leaves a view its own caller reads less of, and the tag
+    /// in the answer is of the view after. A tag is taken of what its caller may read and handed to
+    /// every caller holding `read`, which is what keeps a tag from telling a client anything about
+    /// a value its rule does not let it read, `API.md` §410. This reverses the rule that only a
+    /// caller whose one rule read the whole node was handed a tag, the operator's ruling of
+    /// 2026-11-10.
     ///
     /// **One answer for the tag and for the skip.** Whether an update that would change
     /// nothing is skipped is decided by whether the caller may read what the change names,
@@ -317,11 +320,11 @@ namespace KeePassGate.Vault
         /// <summary>The questions one change asks, each of the node the change finds.</summary>
         /// <param name="allowed">Whether the caller may make this change to what was found.</param>
         /// <param name="sight">
-        /// How far the caller may read into what was found, or null for a caller that may read
-        /// nothing, which deals in no tag. For a group, whether the caller holds `read` is the
+        /// Answers how far the caller may read into what was found, or null for a caller that may
+        /// read nothing, which deals in no tag. For a group, whether the caller holds `read` is the
         /// whole of the answer.
         /// </param>
-        /// <param name="precondition">What `If-Match` asked of the node, or null.</param>
+        /// <param name="precondition">The condition `If-Match` sets on the node, or null.</param>
         /// <param name="answers">Whether the answer carries the tag the change leaves.</param>
         /// <param name="field">
         /// Whether the caller may change the string a route naming that string names, asked of
@@ -371,9 +374,9 @@ namespace KeePassGate.Vault
         }
 
         /// <summary>
-        /// What the change does about the tag of the node as it stands, and how far its caller
-        /// may read there: asked once of the node the change found, and again of the node the
-        /// change left.
+        /// Decides what the change does about the tag of the node as it stands, and how far its
+        /// caller may read there. Asked once of the node the change found, and again of the node
+        /// the change left.
         /// </summary>
         /// <remarks>
         /// **The sight is asked once per asking**, and the precondition, the tag in the answer
@@ -405,11 +408,11 @@ namespace KeePassGate.Vault
     }
 
     /// <summary>
-    /// What a change does about the node as the node stands at one moment, decided from who is
-    /// asking: whether it is made only while the node still holds what `If-Match` named, whether
-    /// it answers with the tag it leaves, and how far its caller may read, which is the view
-    /// both tags are taken of and the view that decides whether its caller reads the values it
-    /// names.
+    /// The decisions about one change, taken for its caller and for the node as it stands at one
+    /// moment: whether the change is made only while the node still holds what `If-Match` named,
+    /// whether it answers with the tag it leaves, and how far its caller may read. Both tags are
+    /// taken of the caller's view, and the same view decides whether the caller reads the values
+    /// the change names.
     /// </summary>
     /// <remarks>
     /// Answered by <see cref="VaultAsking.Tagging"/> inside the change's turn, never handed in
@@ -427,15 +430,15 @@ namespace KeePassGate.Vault
             Sight = sight ?? VaultSight.Least;
         }
 
-        /// <summary>What `If-Match` asked of the node, or null when nothing is asked.</summary>
+        /// <summary>The condition `If-Match` sets on the node, or null when it sets none.</summary>
         public VaultPrecondition Precondition { get; private set; }
 
         /// <summary>Whether the answer carries the tag the change left.</summary>
         public bool Answers { get; private set; }
 
         /// <summary>
-        /// How far the caller may read into the node as it stands, never null: the sight an
-        /// entry's tag is taken with, for the precondition and for the answer alike.
+        /// The caller's sight of the node as it stands, never null: the sight an entry's tag is
+        /// taken with, for the precondition and for the answer alike.
         /// </summary>
         /// <remarks>
         /// The tag a change is asked against and the tag it answers with are the tags of the
@@ -451,7 +454,7 @@ namespace KeePassGate.Vault
         public VaultSight Sight { get; private set; }
     }
 
-    /// <summary>What happened to a change, and whether it is worth trying again.</summary>
+    /// <summary>The outcome of a change, and whether it is worth trying again.</summary>
     /// <remarks>
     /// Pairing's answers with those a change to a named node can have and an admission
     /// record cannot: a create's identifier, a conflict, a node that is not there, a part an
@@ -479,7 +482,7 @@ namespace KeePassGate.Vault
         /// <summary>Try again shortly: a dialog is open on it, or another write holds the lock.</summary>
         public bool IsBusy { get; private set; }
 
-        /// <summary>The change asks for something the database already says otherwise about.</summary>
+        /// <summary>The change conflicts with what the database already holds.</summary>
         public bool IsConflict { get; private set; }
 
         /// <summary>
@@ -511,7 +514,7 @@ namespace KeePassGate.Vault
         /// wrote.
         /// </summary>
         /// <remarks>
-        /// Its own state rather than <see cref="IsUnsaved"/>, because the two say opposite things
+        /// Its own state rather than <see cref="IsUnsaved"/>, because the two mean opposite things
         /// about what is left behind. That one is a change that never reached the disk and has
         /// been taken back out, so a retry cannot duplicate anything. This one is a change that
         /// was written to a file which then disagreed with what was written, and nothing knows
@@ -527,10 +530,10 @@ namespace KeePassGate.Vault
         /// Its own state for the reason <see cref="IsUnsaved"/> has one, and it is the other half
         /// of the same mistake: `Failed` and `Missing` were the same triple, so a database that
         /// closed under a request, a change KeePass answered with an error, and a vault that
-        /// decided nothing all came back as `404 no such route`. That answer says the request had
-        /// nowhere to go. A node the rules refuse and a node that is not there do say that, and
-        /// say it alike on purpose; a failure here is neither of them, and reporting it as one
-        /// sent a caller looking at its own identifiers for a fault that was on this side.
+        /// decided nothing all came back as `404 no such route`. That answer means the request had
+        /// nowhere to go. It is right for a node the rules refuse and for a node that is not there,
+        /// which are answered alike on purpose; a failure here is neither of them, and reporting it
+        /// as one sent a caller looking at its own identifiers for a fault that was on this side.
         ///
         /// **A call breaking what `IVault` asks of its caller is answered this way as well**, which
         /// is an empty name for a new group, field or attachment, or <see cref="VaultExpiry.Auto"/>
@@ -541,8 +544,7 @@ namespace KeePassGate.Vault
         public bool IsFailed { get; private set; }
 
         /// <summary>
-        /// The node did not hold what the request's `If-Match` said it should, so nothing was
-        /// changed.
+        /// The node did not hold what the request's `If-Match` required, so nothing was changed.
         /// </summary>
         /// <remarks>
         /// A refusal about the request, answered `412`, and decided under the writer's lock, on
@@ -572,7 +574,7 @@ namespace KeePassGate.Vault
         /// </remarks>
         public VaultPart? Lacking { get; private set; }
 
-        /// <summary>What was created, when something was.</summary>
+        /// <summary>The identifier or the name of what was created, when something was.</summary>
         public string Uuid { get; private set; }
 
         /// <summary>
@@ -588,8 +590,9 @@ namespace KeePassGate.Vault
         public string Tag { get; private set; }
 
         /// <summary>
-        /// Why, for the operator: `KdbxVault` writes it to the log when a change is refused. Never
-        /// sent to a caller, who is told the kind of refusal and nothing more.
+        /// The reason for this outcome, for the operator: `KdbxVault` writes it to the log when a
+        /// change is refused. Never sent to a caller, who is told the kind of refusal and nothing
+        /// more.
         /// </summary>
         public string Reason { get; private set; }
 
@@ -605,7 +608,8 @@ namespace KeePassGate.Vault
 
         /// <summary>The node did not meet what `If-Match` asked, and nothing was changed.</summary>
         /// <param name="precondition">
-        /// What was asked, whose <see cref="VaultPrecondition.Refusal"/> is the reason.
+        /// The precondition that failed, whose <see cref="VaultPrecondition.Refusal"/> is the
+        /// reason.
         /// </param>
         public static VaultWrite PreconditionFailed(VaultPrecondition precondition)
         {
@@ -713,9 +717,10 @@ namespace KeePassGate.Vault
     /// it protected.
     /// </summary>
     /// <remarks>
-    /// **What `CreateField` takes, gathered so that an entry can take several.** A name the
-    /// database protects is stored protected whichever way <see cref="IsProtected"/> is, as
-    /// <see cref="IVault.CreateField"/> stores it, and that is settled inside the change.
+    /// **The arguments of `CreateField` for one field, gathered so that an entry can take
+    /// several.** A name the database protects is stored protected whichever way
+    /// <see cref="IsProtected"/> is, as <see cref="IVault.CreateField"/> stores it, and that is
+    /// settled inside the change.
     /// </remarks>
     public sealed class VaultNewField
     {
@@ -745,13 +750,13 @@ namespace KeePassGate.Vault
         Attachment,
     }
 
-    /// <summary>What a create or an update asks of an entry's expiry.</summary>
+    /// <summary>The expiry a create or an update asks for.</summary>
     /// <remarks>
     /// **Null wherever one is taken means the request named none**, which a create reads as an
     /// entry that does not expire and an update as the expiry the entry already has: an absent
     /// member means the same on those two routes as it does for every other member of their bodies.
     ///
-    /// The three values are the three things a request can ask for. `openapi.yaml` §506 says how
+    /// The three values are the three things a request can ask for. `openapi.yaml` §506 states how
     /// each is spelled on the wire and why `auto` is a create's alone.
     /// </remarks>
     public sealed class VaultExpiry

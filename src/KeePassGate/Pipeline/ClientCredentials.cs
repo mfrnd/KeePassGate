@@ -194,9 +194,9 @@ namespace KeePassGate.Pipeline
         /// asks the rules about what it answers.
         ///
         /// **The certificate is not judged again.** The anchor, the usage and the dates are facts
-        /// about bytes the connection already holds, and a request that began inside its dates
-        /// is answered. What an operator can change under a request is the record and the list,
-        /// and an authority recreated or deleted answers as no record, which
+        /// about bytes the connection already holds, and a request that began inside its dates is
+        /// answered. The two things an operator can change under a request are the record and the
+        /// list, and an authority recreated or deleted answers as no record, which
         /// <see cref="IGateTarget.Admission"/> has the argument for.
         ///
         /// **Every failure is a refusal or a database that is not there**, never the identity as
@@ -345,9 +345,9 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// True only when the certificate says `clientAuth` and says it explicitly. A certificate
-        /// with no extended key usage at all is unconstrained, which is refused rather than read
-        /// as permission.
+        /// True only when the certificate names the `clientAuth` usage explicitly. A certificate
+        /// with no extended key usage at all is unconstrained, which is refused rather than read as
+        /// permission.
         /// </summary>
         public static bool IsForClientAuthentication(X509Certificate2 certificate)
         {

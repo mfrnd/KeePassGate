@@ -33,8 +33,8 @@ namespace KeePassGate.Pipeline
 
         /// <summary>The database as a route reaches it: its vault, its records, or both.</summary>
         /// <param name="vault">
-        /// What the API's routes read and change, or null where the database is served without one,
-        /// which a test about the transport is.
+        /// The vault the API's routes read and change, or null where the database is served without
+        /// a vault, as in a test about the transport.
         /// </param>
         /// <param name="target">
         /// The database as the transport serves it, which is what holds its admission records and
@@ -46,7 +46,9 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>The same, with the plugin's log for what a route refuses itself.</summary>
-        /// <param name="log">Where what a route refuses itself is logged, or null for nowhere.</param>
+        /// <param name="log">
+        /// The log for what a route refuses itself, or null to log it nowhere.
+        /// </param>
         public ServedDatabase(IVault vault, IGateTarget target, IGateLog log)
         {
             if (vault == null && target == null)
@@ -144,7 +146,7 @@ namespace KeePassGate.Pipeline
 
         /// <summary>
         /// Answers `503 locked` when the database this request reached has locked or closed since,
-        /// and says whether it did.
+        /// and returns whether it did.
         /// </summary>
         /// <remarks>
         /// `openapi.yaml` §502 is the rule. The gate answers a database that is locked when a
@@ -158,7 +160,7 @@ namespace KeePassGate.Pipeline
         /// connection that ended.
         ///
         /// Asked only once a lookup has found nothing, since that is the only moment the question
-        /// changes an answer. Where no database was reached, as on a route that reads none, there
+        /// changes an answer. If no database was reached, as on a route that reads none, there
         /// is nothing to ask and nothing is answered.
         /// </remarks>
         public static bool TryAnswerLocked(IGateContext context)
