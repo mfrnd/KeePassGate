@@ -30,7 +30,7 @@ namespace KeePassGate.Spec
     /// decoder as a path that climbs. A capture is where that stops being a spelling and starts
     /// being a value, so it is refused there rather than trusted here.
     ///
-    /// What is left for this is comparing, and comparing what a caller meant rather than how it
+    /// All that is left to do here is compare, and compare what a caller meant rather than how it
     /// spelled it.
     /// </remarks>
     public sealed class PathTemplate
@@ -221,7 +221,9 @@ namespace KeePassGate.Spec
             return !PercentEncoding.Navigates(value);
         }
 
-        /// <summary>What a template with no captures hands back, once, for every request.</summary>
+        /// <summary>
+        /// The one dictionary a template with no captures hands back for every request.
+        /// </summary>
         /// <remarks>
         /// Wrapped rather than handed out bare. It is one object shared by every capture-less
         /// match in the process, and it is published into per-request state, so a caller that

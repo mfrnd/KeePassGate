@@ -22,10 +22,10 @@ namespace KeePassGate.Spec
         /// <summary>The `head` that answers for `getStatus`, on the same handler.</summary>
         /// <remarks>
         /// The same arrangement as every other `Head` below, and the reason is written here once.
-        /// Bound to the same delegate rather than to one of its own: RFC 9110 section 9.3.2 says a
-        /// `head` is identical to its `get`, and one handler is how that is true by construction.
-        /// The handler tells them apart by `context.Method` where it is worth the trouble; where it
-        /// is not, the response writer drops the content and nothing has gone wrong.
+        /// Bound to the same delegate rather than to one of its own: RFC 9110 section 9.3.2 defines
+        /// a `head` as identical to its `get`, and one handler makes that true by construction. The
+        /// handler tells them apart by `context.Method` where it is worth the trouble; where it is
+        /// not, the response writer drops the content and nothing has gone wrong.
         /// </remarks>
         public const string HeadStatus = "headStatus";
 
@@ -97,7 +97,7 @@ namespace KeePassGate.Spec
         /// localized, and `GateIncidents` records the type name. The sentence this throws, which
         /// names exactly what the document and the handlers disagree about, would then be the one
         /// thing the operator never sees. The CLR also caches a failed type initializer
-        /// for the life of the AppDomain, so a retry could not say anything different.
+        /// for the life of the AppDomain, so a retry could not report anything different.
         ///
         /// `Lazy&lt;T&gt;` is the wrong tool for the same reason: its default mode caches the
         /// exception too.
@@ -114,8 +114,8 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// Where an operation is declared. Read from the document rather than written down a second
-        /// time, so that a path cannot be right in one place and wrong in the other.
+        /// The path an operation is declared under. Read from the document rather than written down
+        /// a second time, so that a path cannot be right in one place and wrong in the other.
         /// </summary>
         public static string PathOf(string operationId)
         {
@@ -209,13 +209,13 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// Which node each operation is about, which is the only part of authorization a route
+        /// The node each operation is about, which is the only part of authorization a route
         /// supplies for itself.
         /// </summary>
         /// <remarks>
-        /// The router does the rest, so this list and the verbs in the document are between them
-        /// the whole of what says who may reach what. An operation that declares a verb and is
-        /// missing from here stops the plugin loading.
+        /// The router does the rest, so this list and the verbs in the document are together all
+        /// that decides who may reach what. An operation that declares a verb and is missing from
+        /// here stops the plugin loading.
         ///
         /// A `head` names the node its own `get` names, because it is the same request with the
         /// content left off: anything else would answer whether a node is there to a caller the
@@ -223,8 +223,8 @@ namespace KeePassGate.Spec
         ///
         /// A listing is anchored at the node it starts from: the root for the two that sweep the
         /// database, the named group for the two that do not, and the entry itself for the fields
-        /// and the attachments inside one. What the caller may see inside it
-        /// is asked per item, by the handler, and is not a refusal.
+        /// and the attachments inside one. The handler asks per item what the caller may see inside
+        /// it, and leaving an item out is not a refusal.
         ///
         /// The two that ask what the caller may do are about the node they name, as every other
         /// question about a group or an entry is.
@@ -287,9 +287,9 @@ namespace KeePassGate.Spec
 
         /// <summary>The same, with the renewal route's handler.</summary>
         /// <param name="audit">
-        /// Where a client's revocation of its own certificate is written down once it took, or null
-        /// for nowhere. The router this plugin runs passes its access check's, so that a client's
-        /// lines of every kind are paced on one allowance.
+        /// The audit that records a client's revocation of its own certificate once it took effect,
+        /// or null for none. The router this plugin runs passes its access check's, so that a
+        /// client's lines of every kind are paced on one allowance.
         /// </param>
         public static IReadOnlyDictionary<string, OperationHandler> Handlers(
             string version, string revision, PairingHandler pairing, RenewalHandler renewal, AdmissionAudit audit)
@@ -388,21 +388,21 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// What a build with no pairing answers on the pairing routes, and a build that renews
-        /// nothing on the renewal route.
+        /// Answers the pairing routes in a build with no pairing, and the renewal route in a build
+        /// that renews nothing.
         /// </summary>
         /// <remarks>
-        /// Bound rather than absent, which is the difference between a build that says no and a
+        /// Bound rather than absent, which is the difference between a build that refuses and a
         /// document the handlers disagree with. The assertion is about whether the two accounts
         /// match, not about whether every operation does something, and a plugin assembled without
-        /// pairing says exactly as much about those routes as it says about any other path it does
-        /// not serve.
+        /// pairing reveals exactly as much about those routes as about any other path it does not
+        /// serve.
         ///
-        /// **Which means answering what that caller is told everywhere else**, rather than always
-        /// `404`. An unadmitted client is refused on every path there is before its identity has
-        /// been proved, so a `404` here and a `401` there would make this one prefix the only one
-        /// in the API that replies differently, and asking for both is all it takes to find it.
-        /// That answer is `Undeclared.Refuse`, the router's own, rather than a copy of it here.
+        /// **So it answers what that caller is told everywhere else**, rather than always `404`. An
+        /// unadmitted client is refused on every path there is before its identity has been proved,
+        /// so a `404` here and a `401` there would make this one prefix the only one in the API
+        /// that replies differently, and asking for both is all it takes to find it. That answer is
+        /// `Undeclared.Refuse`, the router's own, rather than a copy of it here.
         /// </remarks>
         private static void NotServed(IGateContext context)
         {

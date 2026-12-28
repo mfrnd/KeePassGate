@@ -25,9 +25,9 @@ info:
   # The paragraph on a query name or a body nothing declares. The transport parsed a query and
   # nothing read it, so `GET /entries?group=x` was served as `GET /entries`, handing the whole
   # database to a caller that had asked for part of it, and a `DELETE` carrying
-  # `{"recursive":"true"}` was a plain delete, each with nothing said about the words that went
-  # unread. A name sent twice is refused because the first name declared would have inherited
-  # it. §507
+  # `{"recursive":"true"}` was a plain delete, and neither answer mentioned the words that went
+  # unread. A name sent twice is refused because the first name declared would have inherited it.
+  # §507
   #
   # The paragraph on protected values. A refused write to one is the `404` an absent field gets,
   # because a refusal that reads differently from an absence is a way to map what is there. On a
@@ -39,9 +39,9 @@ info:
     nowhere to go.
 
     **Every `get` declares a `head` beside it, and the two share one handler.** RFC 9110 section
-    9.3.2 says a `head` is identical to its `get` except that no content is sent, so one handler is
-    what makes that true by construction rather than by two implementations agreeing. The plugin
-    refuses to load a `get` with no `head`, and a pair that disagrees about its `x-kpg-verb`, its
+    9.3.2 defines a `head` as identical to its `get` except that no content is sent, and one handler
+    makes that true by construction rather than by two implementations agreeing. The plugin refuses
+    to load a `get` with no `head`, and a pair that disagrees about its `x-kpg-verb`, its
     `x-kpg-attachments`, needing a certificate, the lengths its path parameters allow, the body it
     takes, the query parameters it takes, or whether it takes `If-Match`. The answer omits
     `Content-Length` rather than sending a wrong one, which section 9.3.2 permits for a value
@@ -57,18 +57,18 @@ info:
     answered: the connection is closed with the last chunk never sent, so an answer is whole
     only when its last chunk arrived. Each `get` answered so declares `Transfer-Encoding` on its
     `200`. A `head` of any of them names no framing, as it names no length, and no value is read
-    for its answer. Where it carries an `ETag`, that tag is taken first, and the first tag taken
+    for its answer. If it carries an `ETag`, that tag is taken first, and the first tag taken
     over a value reads that value.
 
     **A declared path asked for with a method it does not declare answers `405`, carrying the
     methods it does.** RFC 9110 section 15.5.6 requires that list, and it is read off this
     document rather than written anywhere, so it cannot fall out of step with what the server
-    routes. It is not declared per operation, because no operation answers it: a `405` is what
-    is said when none of the operations on a path matched, which is a property of the path
-    rather than of anything listed under it. It is about the path and never the query: a query
-    name nothing on the path declares makes a target this document does not declare at any
-    method, answered as an undeclared path whichever method asked, and so does a body sent where
-    nothing on the path takes a body.
+    routes. It is not declared per operation, because no operation answers it: a `405` means that
+    none of the operations on a path matched, which is a property of the path rather than of
+    anything listed under it. It is about the path and never the query: a query name nothing on the
+    path declares makes a target this document does not declare at any method, answered as an
+    undeclared path whichever method asked, and so does a body sent where nothing on the path takes
+    a body.
 
     **The transport answers before any route is chosen, on any path**, and so none of what it
     answers is declared per operation either, for the reason `405` is not. Each carries the
@@ -88,8 +88,8 @@ info:
 
     **A field or an attachment is named within its entry, percent encoded, separator included**:
     the gate splits a path into segments before it decodes each one, which is what makes an
-    attachment called `a/b` addressable at all. A character RFC 3986 says to escape, such as `|`,
-    `#` or `{`, has to arrive escaped, and a target carrying one bare is `400`, as RFC 9112
+    attachment called `a/b` addressable at all. A character RFC 3986 requires to be escaped, such as
+    `|`, `#` or `{`, has to arrive escaped, and a target carrying one bare is `400`, as RFC 9112
     section 3 asks of a request line the grammar makes invalid. Each segment is held to the
     lengths its parameter declares before anything is looked up, so an entry's identifier that is
     not 32 characters, a group's shorter than `root` or longer than 32, or a name over 512, makes
@@ -126,9 +126,10 @@ info:
     only what it names, and a client leaves out what it does not change.
 
     `x-kpg-unauthenticated` marks the two routes an invitee may reach before it has a certificate.
-    Everything else needs one, by default rather than by remembering to say so.
+    Every other operation needs a certificate, by default rather than because somebody remembered to
+    declare it.
 
-    `x-kpg-verb` says what an operation does to the database: `create`, `read`, `update`, `strip`,
+    `x-kpg-verb` names what an operation does to the database: `create`, `read`, `update`, `strip`,
     `delete`, `list`, `any` for an operation asking what the caller may do at a node, or `none`
     for an operation no grant governs. **Every operation declares one**, and one that does not
     stops the plugin loading, so authorization is not something a new route can be added
@@ -140,13 +141,13 @@ info:
     `list` is below `read`, because knowing that an entry exists is not knowing what is in it.
 
     `strip` and `delete` are two sizes of removal. `strip` takes the parts off a node, which are an
-    entry's fields and its attachments. `delete` says removals are allowed here, and an operation
-    declaring it is asked twice, of the group the node is leaving and of the node itself, because a
-    removal is a move, so a group granting `delete` has removable contents while itself standing,
-    and a node whose own rule does not grant it is held back from a rule that frees its siblings.
-    The resolver answers about one node, so the second question is asked by `AccessCheck`, which
-    is also where the root's own case falls out: nothing is above it to allow its removal, so the
-    root cannot be removed.
+    entry's fields and its attachments. `delete` allows removals here, and an operation declaring it
+    is asked twice, of the group the node is leaving and of the node itself, because a removal is a
+    move. So the contents of a group granting `delete` can be removed while the group itself stands,
+    and a node whose own rule does not grant it stays even where a rule frees its siblings. The
+    resolver answers about one node, so the second question is asked by `AccessCheck`, which is also
+    where the root's own case falls out: nothing is above it to allow its removal, so the root
+    cannot be removed.
 
     `x-kpg-attachments: true` marks an operation that reaches the attachments inside an entry rather
     than only its fields. Such an operation needs both the verb and the attachment switch from the
@@ -166,16 +167,15 @@ info:
     route of its own: it arrives inside the answer to a read that is already allowed, so the switch
     is answered while that answer is written rather than before dispatch. A caller whose rule does
     not carry `protected` is told everything else about the entry and gets `null` where a protected
-    value would be, and `protected` says which those were. A value is protected when the
-    database protects its name, which is KeePass's own `MemoryProtection` setting, or when the
-    string itself is marked so. Writing a protected value needs `protected` too, through whichever
-    operation writes it: `updateEntry` naming a protected field and `updateField` on a protected
-    field are the same act and are refused alike, as a `404` reading as what each route answers
-    for something not there: the `no such route` of `Unreachable` from `updateEntry`, and the
-    `no field` of `NoField` from `updateField`, which a name the entry does not hold gets there.
-    So are `createField` making a protected field and `createEntry` naming a standard field the
-    database protects, whatever the value, or a field under `fields` marked protected, as the
-    `404` of `Unreachable`.
+    value would be, and `protected` shows which those were. A value is protected when the database
+    protects its name, which is KeePass's own `MemoryProtection` setting, or when the string itself
+    is marked so. Writing a protected value needs `protected` too, through whichever operation
+    writes it: `updateEntry` naming a protected field and `updateField` on a protected field are the
+    same act and are refused alike, as a `404` reading as what each route answers for something not
+    there: the `no such route` of `Unreachable` from `updateEntry`, and the `no field` of `NoField`
+    from `updateField`, which a name the entry does not hold gets there. So are `createField` making
+    a protected field and `createEntry` naming a standard field the database protects, whatever the
+    value, or a field under `fields` marked protected, as the `404` of `Unreachable`.
 
     **A write is answered once KeePass has saved it**, and two things follow from that a client
     can see. A read sees a change before its save lands: reads take no lock against the writer, so
@@ -187,9 +187,9 @@ info:
     every operation that alters an entry takes a backup of it first, so a password overwritten
     here is in that entry's history, where the operator restores it from KeePass. Creating an
     entry leaves none, because there is nothing yet to keep, and removing one leaves none either,
-    because the recycle bin keeps the whole entry. How many revisions survive is
-    `HistoryMaxItems` and `HistoryMaxSize`, which the operator sets in KeePass for their own edits
-    and the gate's alike. No operation reads history, writes it, or clears it.
+    because the recycle bin keeps the whole entry. `HistoryMaxItems` and `HistoryMaxSize` decide how
+    many revisions survive, and the operator sets both in KeePass for their own edits and the gate's
+    alike. No operation reads history, writes it, or clears it.
 
     **An update that asks for nothing writes nothing**, on all four update operations: an
     entry's, a field's, an attachment's and a group's. Every member of a group's and an entry's
@@ -223,7 +223,7 @@ info:
     request naming nothing is a guess at nothing, and writes nothing whoever sends it.
 
     **A read of one group or one entry carries an `ETag`, to every client holding `read` on it**,
-    taken over what that client may read, which `ETag` under the headers has the whole of: a
+    taken over what that client may read, which `ETag` under the headers describes in full: a
     group's for the group, and an entry's for the entry and for everything inside it that the
     client's rules open, its fields and attachments, one at a time or listed. A client has the
     same tag for an entry whichever of those routes hands it out, and two clients that see
@@ -235,13 +235,13 @@ info:
     listing of groups or entries carries none.
 
     **And every request about one of them may carry `If-Match`**, which `IfMatch` under the
-    parameters says the whole of: the request is served only while the node holds what the tag
-    says, and answered `412` when it does not. It is optional, so a request without one is served
-    as it always was. That is the lost update this is for: a program that read an entry, worked on
-    it, and wrote back what it read beside its own change carried the old values over whatever the
-    operator changed in KeePass in between, and nothing told either of them. The operations that
-    declare no `If-Match` never read the header: each is about a listing, an access answer, a
-    create or the gate itself, none of which has a tag a condition could name.
+    parameters describes in full: the request is served only while the node holds what the tag
+    stands for, and answered `412` when it does not. It is optional, so a request without one is
+    served as it always was. That is the lost update this is for: a program that read an entry,
+    worked on it, and wrote back what it read beside its own change carried the old values over
+    whatever the operator changed in KeePass in between, and nothing told either of them. The
+    operations that declare no `If-Match` never read the header: each is about a listing, an access
+    answer, a create or the gate itself, none of which has a tag a condition could name.
 
 servers:
   - url: https://127.0.0.1:{port}
@@ -309,9 +309,9 @@ paths:
       operationId: headStatus
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: none
       responses:
         "200":
@@ -324,16 +324,16 @@ paths:
   /gate/whoami:
     get:
       operationId: getIdentity
-      summary: Who this client is, as the database it reached admitted it.
+      summary: This client's identity, as the database it reached admitted it.
       description: |
-        What the connection established before this route was chosen: the certificate's subject,
-        the client key the operator knows this client by, the admission key of the certificate on
-        the connection, when the certificate stops being admitted, the profiles the rules are
-        asked about for this client, and the names its record holds that the database no longer
-        does. All of it is this client's own record, so it declares `x-kpg-verb: none`: it reads
-        nothing a rule is about, and a client the rules let reach nothing may still ask who it is.
-        What a rule grants at a node is a question about the node, which the record does not
-        answer.
+        Returns what the connection established before this route was chosen: the certificate's
+        subject, the client key the operator knows this client by, the admission key of the
+        certificate on the connection, when the certificate stops being admitted, the profiles the
+        rules are asked about for this client, and the profile names its record holds that the
+        database no longer does. All of it is this client's own record, so it declares
+        `x-kpg-verb: none`: it reads nothing a rule is about, and a client the rules let reach
+        nothing may still ask who it is. The record does not answer what a rule grants at a node,
+        since that is a question about the node.
       # Not written to the audit, as the status route is not: no rule is asked, so the rules write
       # no line, and unlike a pairing, a renewal or a revocation it changes no admission.
       x-kpg-verb: none
@@ -352,9 +352,9 @@ paths:
       operationId: headIdentity
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: none
       responses:
         "200":
@@ -419,7 +419,7 @@ paths:
           $ref: "#/components/responses/Unavailable"
 
   /gate/renew:
-    # What a renewal answers, each refusal included, for the dialog PAIRING.md §312 sets out. §510
+    # The answers to a renewal, each refusal included, for the dialog PAIRING.md §312 sets out. §510
     post:
       operationId: renewCertificate
       summary: Ask for a new certificate in place of the one this request was made with.
@@ -468,8 +468,8 @@ paths:
                   type: string
                   pattern: "^P([1-9]|[1-9][0-9]|[12][0-9][0-9]|3[0-5][0-9]|36[0-5])D$"
                   description: |
-                    How long the new certificate should last, spelled as on a pairing request. A
-                    proposal: the dialog preselects it and the operator picks, and a renewal that
+                    The lifetime requested for the new certificate, spelled as on a pairing request.
+                    A proposal: the dialog preselects it and the operator picks, and a renewal that
                     asks for nothing, `{}`, is offered a year.
       responses:
         "200":
@@ -642,9 +642,9 @@ paths:
       operationId: pairRequest
       summary: Ask to be admitted, and wait for the operator.
       description: |
-        Slow on purpose: a human reads a dialog. What comes back says what was approved, which is
+        Slow on purpose: a human reads a dialog. The answer states what was approved, which is
         not always what was asked for. The record is written and saved before the certificate is
-        handed over, so a certificate the database has no record of is never issued. Where the
+        handed over, so a certificate the database has no record of is never issued. If the
         write finds that the profiles no longer stand as the dialog showed them, nothing is written
         or spent and nothing is answered yet: the same request puts the dialog in front of the
         operator again, stating that it is shown again, and is answered once an approval is
@@ -658,8 +658,7 @@ paths:
         an approval is used up, so the next request raises the dialog again. A store with no room
         for its next write that a compaction would give it is answered `503 frozen` before the
         body is checked and before the operator is asked, and in the same places as the store's
-        other words where it came to be
-        frozen after the request was read.
+        other words where it came to be frozen after the request was read.
       x-kpg-unauthenticated: true
       x-kpg-verb: none
       requestBody:
@@ -676,7 +675,7 @@ paths:
                   minLength: 1
                   maxLength: 64
                   description: |
-                    What this client should be called. Letters, digits, space, dot, dash and
+                    The name requested for this client. Letters, digits, space, dot, dash and
                     underscore, neither beginning nor ending with a space: a subject name with a
                     space at either end is rendered in quotes, so it would no longer read as the
                     name, and a renewal could not read the name back off it.
@@ -697,10 +696,10 @@ paths:
                   type: string
                   pattern: "^P([1-9]|[1-9][0-9]|[12][0-9][0-9]|3[0-5][0-9]|36[0-5])D$"
                   description: |
-                    How long the certificate should last, as an ISO 8601 duration in whole days from
-                    one to 365, `P30D` for thirty, and in that spelling alone. A proposal rather
-                    than a grant: the dialog preselects it and the operator picks, and a request
-                    without it is offered a year. The proof covers it as written.
+                    The lifetime requested for the certificate, as an ISO 8601 duration in whole
+                    days from one to 365, `P30D` for thirty, and in that spelling alone. A proposal
+                    rather than a grant: the dialog preselects it and the operator picks, and a
+                    request without it is offered a year. The proof covers it as written.
                 proof:
                   type: string
                   maxLength: 64
@@ -829,9 +828,9 @@ paths:
       operationId: headGroups
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: list
       responses:
         "200":
@@ -850,8 +849,8 @@ paths:
       operationId: readGroup
       summary: One group's own settings.
       description: |
-        What the group is called and what its notes say, which is more than a listing gives and is
-        why it needs `read` rather than `list`. What is inside it is the two listing routes.
+        Returns the name of the group and its notes. That is more than a listing gives, which is why
+        it needs `read` rather than `list`. The two listing routes serve what is inside the group.
       x-kpg-verb: read
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -877,9 +876,9 @@ paths:
       operationId: headGroup
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: read
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -903,7 +902,7 @@ paths:
       description: |
         Both members are optional and only what is named is written. A body naming neither, or
         naming only what the group already holds, writes nothing, as the description at the top
-        says of every update.
+        explains for every update.
       x-kpg-verb: update
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1001,9 +1000,9 @@ paths:
       operationId: headSubgroups
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1092,9 +1091,9 @@ paths:
       operationId: headGroupEntries
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1118,10 +1117,10 @@ paths:
       # program asked for it.
       description: |
         The five standard fields are set whether or not they are named, as KeePass sets them on
-        every entry it makes. The entry expires when `expires` says, and `auto` there asks for
-        the expiry KeePass's options give every new entry, as KeePass's own Add Entry applies it;
-        without `expires` it does not expire. KeePass's other defaults for a new entry are not
-        applied: the database's default user name, a generated password and the group's icon.
+        every entry it makes. `expires` sets when the entry expires, and `auto` there asks for the
+        expiry KeePass's options give every new entry, as KeePass's own Add Entry applies it;
+        without `expires` the entry does not expire. KeePass's other defaults for a new entry are
+        not applied: the database's default user name, a generated password and the group's icon.
 
         **Custom fields come with the entry, under `fields`**, so that an entry and its fields
         are one write: the entry is made with every field it names or is not made, and a failure
@@ -1175,28 +1174,28 @@ paths:
   /groups/{uuid}/access:
     get:
       operationId: getGroupAccess
-      summary: What this client may do at this group, profile by profile.
+      summary: The access granted to this client at this group, profile by profile.
       description: |
-        What each profile this client holds is granted here, in the notation the KPG tab shows a
-        rule in, put through the walk an operation's own question takes and asked of the group
-        alone, as the tab shows a rule there. A mask is therefore what the rules grant at the group
-        rather than a promise that every operation it names succeeds: removing the group asks the
-        group above it as well, from the same profile, and `S` is reported though no operation
-        strips a group, as `Access` explains. One mask per profile, because a switch reaches only
-        the verbs of its own rule. Beside the masks, `sealed` answers whether the group's own rules
-        refuse every profile they do not name, which no mask can show, since a client is told only
-        its own: a group that lets through whatever a rule above comes to grant another profile and
-        a group that refuses it answer this client with the same masks. Answered `404` unless
-        some profile is granted some verb here, as a group that is not there is, and then nothing
-        about the seal is answered either. Like every question the rules answer about a node, each
-        request is written to the audit: `permitted` when some profile is granted some verb, and
-        `refused` otherwise.
+        Returns what each profile this client holds is granted here, as a mask in the notation the
+        KPG tab shows a rule in. The masks come from the same walk through the rules that decides an
+        operation, asked of the group alone, as the tab shows a rule there. A mask is therefore what
+        the rules grant at the group rather than a promise that every operation it names succeeds:
+        removing the group asks the group above it as well, from the same profile, and `S` is
+        reported though no operation strips a group, as `Access` explains. One mask per profile,
+        because a switch reaches only the verbs of its own rule. Beside the masks, `sealed` answers
+        whether the group's own rules refuse every profile they do not name, which no mask can show,
+        since a client is told only its own: a group that lets through whatever a rule above comes
+        to grant another profile and a group that refuses it answer this client with the same masks.
+        Answered `404` unless some profile is granted some verb here, as a group that is not there
+        is, and then nothing about the seal is answered either. Like every question the rules answer
+        about a node, each request is written to the audit: `permitted` when some profile is granted
+        some verb, and `refused` otherwise.
       x-kpg-verb: any
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
       responses:
         "200":
-          description: What each profile may do here.
+          description: The access granted to each profile here.
           content:
             application/json:
               schema:
@@ -1211,9 +1210,9 @@ paths:
       operationId: headGroupAccess
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: any
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -1263,9 +1262,9 @@ paths:
       operationId: headEntries
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/IncludeExpired"
@@ -1289,14 +1288,13 @@ paths:
       summary: One entry and every string it holds.
       description: |
         A protected value arrives only when the same rule carries `protected`, and is `null`
-        otherwise, which is what the `fields` schema says and what `read` alone does not buy:
-        `protected` is a scope rather than something a verb implies. A protected title or URL
-        arrives as well for a client holding `list` and `protected` in one rule, as a listing of
-        entries shows both to a client holding `read` and `protected` in one rule: what a client
-        is shown of an entry's title and URL is the same whichever route it asks. Attachments are
-        not here,
-        because reaching those needs the attachment switch as well and a response whose contents
-        depend on a second permission is a response nobody can predict.
+        otherwise, as the `fields` schema describes. `read` alone is not enough: `protected` is a
+        scope rather than something a verb implies. A protected title or URL arrives as well for a
+        client holding `list` and `protected` in one rule, as a listing of entries shows both to a
+        client holding `read` and `protected` in one rule: what a client is shown of an entry's
+        title and URL is the same whichever route it asks. Attachments are not here, because
+        reaching those needs the attachment switch as well and a response whose contents depend on a
+        second permission is a response nobody can predict.
 
         The answer is written as it is sent, in chunks, a value at a time, and is never refused
         for the size of the entry: this document's own description has the framing.
@@ -1327,9 +1325,9 @@ paths:
       operationId: headEntry
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: read
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -1355,7 +1353,7 @@ paths:
         a custom one, changed through its own route. `expires` moves the entry's expiry to another
         moment or, empty, takes it off, which is what a program that rotates an expired password
         needs to finish the job. A body naming none of them, or naming only what the entry already
-        holds, writes nothing, as the description at the top says of every update.
+        holds, writes nothing, as the description at the top explains for every update.
 
         A title or a URL that changes switches KeePass's auto-type off for the entry until the
         operator switches it on again, since KeePass picks the entry for a window by them,
@@ -1453,9 +1451,9 @@ paths:
       operationId: headFields
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: list
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -1498,7 +1496,7 @@ paths:
                 # back as a line feed, so `api\rkey` and `api\nkey` were two names until the next
                 # unlock and one after it, and a client holding only `create` could write beside a
                 # protected field and find its own value there, in clear. The bidirectional
-                # controls are refused because KeePass acts on what a name says, as the attachment
+                # controls are refused because KeePass acts on the text of a name, as the attachment
                 # name beside `createAttachment` explains, and the rest of the format characters
                 # and the default ignorable code points because a name holding them is drawn as
                 # the name without them: a client could put a second, unprotected `Password`
@@ -1626,9 +1624,9 @@ paths:
       operationId: headField
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: read
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -1653,7 +1651,7 @@ paths:
       description: |
         Refused when there is no such name, `404 no field`, which is what makes this different
         from a create. A protected field this client may not write is that same answer, as
-        `NoField` describes. What it does not change is whether the field is protected: that is
+        `NoField` describes. This operation does not change whether the field is protected: that is
         something the operator arranged, and writing a value is not the moment to decide it
         differently. A value the field already holds writes nothing, as the description at the top
         explains for every update. A title or a URL changed here switches auto-type off for the
@@ -1713,7 +1711,7 @@ paths:
       # all five back on OK, and an entry left without its title read as an empty title in a
       # listing and as no title at all in a read, which a client cannot tell from a value it was
       # refused. The protected case is asked because a strip takes the string off and with it the
-      # only mark saying the name held a secret, so the create that follows would read as an
+      # only mark showing that the name held a secret, so the create that follows would read as an
       # ordinary one and store whatever the caller sent, in clear, under the credential's name.
       x-kpg-verb: strip
       parameters:
@@ -1772,9 +1770,9 @@ paths:
       operationId: headAttachments
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: list
       x-kpg-attachments: true
       parameters:
@@ -1809,7 +1807,7 @@ paths:
               required: [name, content]
               additionalProperties: false
               properties:
-                # The bidirectional controls are refused because KeePass acts on what a name says:
+                # The bidirectional controls are refused because KeePass acts on the text of a name:
                 # it lists an attachment under its name and opens one it cannot show itself with
                 # whatever Windows starts for the real suffix, so a name ending in the right to
                 # left override and then `fdp.exe` is listed as ending in `.pdf` and started as a
@@ -1871,8 +1869,8 @@ paths:
       description: |
         At any size: the answer is written as it is sent, in chunks, the attachment read a
         piece at a time, and is never refused for the attachment's size. This document's own
-        description has the framing. What a write takes is smaller, since a write arrives in
-        a request's body.
+        description has the framing. A write is limited in size, since its attachment arrives in the
+        request's body.
 
         A name the entry does not hold is `404 no attachment`, and an entry that is not there
         and an entry whose attachments this client may not read are both `404 no such route`, as
@@ -1906,9 +1904,9 @@ paths:
       operationId: headAttachment
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: read
       x-kpg-attachments: true
       parameters:
@@ -2001,18 +1999,18 @@ paths:
   /entries/{uuid}/access:
     get:
       operationId: getEntryAccess
-      summary: What this client may do at this entry, profile by profile.
+      summary: The access granted to this client at this entry, profile by profile.
       description: |
         The same question as a group's, asked of an entry, and its fields and attachments with it:
-        neither is a node of its own, so what a rule says about them is said on the entry. It is
-        written to the audit as a group's is. Its `sealed` is about the entry's own rules, whatever
-        the groups above it refuse.
+        neither is a node of its own, so a rule covers them through the entry. It is written to the
+        audit as a group's is. Its `sealed` is about the entry's own rules, whatever the groups
+        above it refuse.
       x-kpg-verb: any
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
       responses:
         "200":
-          description: What each profile may do here.
+          description: The access granted to each profile here.
           content:
             application/json:
               schema:
@@ -2027,9 +2025,9 @@ paths:
       operationId: headEntryAccess
       summary: The same, without the content.
       description: |
-        Runs what its `get` runs, on the same handler, and answers without the content.
-        Declared rather than derived, and governed by the same `x-kpg-verb`: this document's
-        own description says why.
+        Runs the handler of its `get` and answers without the content. It is declared rather than
+        derived, and governed by the same `x-kpg-verb`: this document's own description explains
+        why.
       x-kpg-verb: any
       parameters:
         - $ref: "#/components/parameters/EntryUuid"
@@ -2055,12 +2053,11 @@ components:
           description: |
             A fixed word or phrase, matched whole rather than parsed, except where a response names
             its body a sentence: the transport's refusals but its `417`, each known by its
-            status. Where several share a status, the response
-            declaring them names what each means, and those are the words worth matching on,
-            because each is a different thing for a client to do next: `locked`, `undecided`,
-            `busy`, `lost`, `split`, `outdated`, `stopped` and `frozen` on a `503`; `proof` on a
-            `401` from pairing; `no invitation` and `no exchange` on
-            a `409` from pairing, and `this session`, `too early` and `forever` on a `409` from
+            status. If several words share a status, the response declaring them explains each, and
+            those are the words worth matching on, because the client has something different to do
+            next for each: `locked`, `undecided`, `busy`, `lost`, `split`, `outdated`, `stopped` and
+            `frozen` on a `503`; `proof` on a `401` from pairing; `no invitation` and `no exchange`
+            on a `409` from pairing, and `this session`, `too early` and `forever` on a `409` from
             renewal; `malformed`, `name` and `profile` on a `400` from `pairRequest`;
             `no such route` beside `no field` or `no attachment` on a `404` from the routes naming
             a field or an attachment; and `not saved`, `not verified`, `not recorded` and
@@ -2115,12 +2112,11 @@ components:
             The ones its record holds that the database no longer names. They grant nothing, and
             the operator naming one again gives it back.
 
-    # One mask per profile because a switch belongs to its rule: `A` and `P` say how far the verbs
+    # One mask per profile because a switch belongs to its rule: `A` and `P` set how far the verbs
     # of the same rule reach, so a client holding `.R......` under one profile and `.....L.P` under
     # another may read the entry and see a protected title in a listing, and so in a read of the
     # entry, and is still refused the other protected values a read carries. One mask made of
-    # both, `.R...L.P`, would claim a read the
-    # gate refuses. §511
+    # both, `.R...L.P`, would claim a read the gate refuses. §511
     Access:
       type: object
       required: [grants, sealed]
@@ -2147,12 +2143,11 @@ components:
             when one mask holds both `C` and `A`, and an entry to this group when one holds `C`. A
             switch is shown only beside a verb of its own mask that a switch can qualify, so a
             rule granting `A` or `P` beside `S` or `D` alone is answered without it, since
-            removing takes attachments and protected values without asking. `D` is the rule saying
-            removals are allowed here; removing the node itself asks the group above it as well,
-            so it needs a `D` in that group's answer too, from the same profile. The question is
-            asked of the node
-            alone, as the KPG tab shows a rule there, so `S` is reported on a group though no
-            operation strips one: a mask says what the rules grant at the node rather than which
+            removing takes attachments and protected values without asking. `D` means that the rule
+            allows removals here; removing the node itself asks the group above it as well, so it
+            needs a `D` in that group's answer too, from the same profile. The question is asked of
+            the node alone, as the KPG tab shows a rule there, so `S` is reported on a group though
+            no operation strips one: a mask shows what the rules grant at the node rather than which
             operations would succeed on it.
         sealed:
           type: boolean
@@ -2168,7 +2163,7 @@ components:
             lets it through. It is about this node's own rules alone, so it is `false` at a node
             under a group that refuses what it does not name, unless the node refuses as well. The
             answer names no profile this client does not hold, and what the rules here grant such
-            a profile is not answered. Where it is `true`, a profile of this client granted
+            a profile is not answered. If it is `true`, a profile of this client granted
             anything here is named by the rules here, since nothing from above reaches any other
             profile.
 
@@ -2188,9 +2183,9 @@ components:
         describes. A value over several lines, such as a key in PEM, goes into the notes, a custom
         field or an attachment.
 
-        `expires` is not a string the entry holds, and is spelled as a read answers it, in lower
+        `expires` is not a string the entry holds. It is spelled as a read answers it, in lower
         case, rather than after either of the two things KeePass keeps for it, `Expires` and
-        `ExpiryTime`, which it says in one value.
+        `ExpiryTime`, which it combines in one value.
       properties:
         Title:
           type: string
@@ -2201,16 +2196,16 @@ components:
         Password:
           type: string
           maxLength: 65536
-        # What KeePass would evaluate in a URL is refused as in every other text, §516, and where
-        # the URL points is not looked at: KeePass's Open URL hands a path, a share or any scheme
-        # Windows has a program for to that program, and starts a `cmd://` URL as a command line.
-        # What that means for an operator granting a write verb is in docs/access-control.md.
+        # Text KeePass would evaluate is refused in a URL as in every other text, §516. The target
+        # of the URL is not checked: KeePass's Open URL hands a path, a share or any scheme Windows
+        # has a program for to that program, and starts a `cmd://` URL as a command line.
+        # docs/access-control.md explains what that means for an operator granting a write verb.
         URL:
           type: string
           maxLength: 8192
           description: |
-            Where it points is not checked: a path, a network share or a command line is stored as
-            it is written, whatever KeePass starts when the operator opens it.
+            The target of the URL is not checked: a path, a network share or a command line is
+            stored as it is written, whatever KeePass starts when the operator opens it.
         Notes:
           type: string
           maxLength: 65536
@@ -2233,7 +2228,7 @@ components:
             either. Absent asks for nothing: the entry a create makes does not expire, and an
             update leaves the expiry as it is. Anything else is `400 malformed`, `auto` on an
             update included.
-            This says no more than a length because `BodyCheck` implements neither `format` nor
+            This states no more than a length because `BodyCheck` implements neither `format` nor
             `enum`, and the handler holds the member to the rest.
 
     # `EntryFields` and `fields`, written out rather than composed, because `BodyCheck` implements
@@ -2242,9 +2237,9 @@ components:
       type: object
       additionalProperties: false
       description: |
-        What `createEntry` makes an entry with: the members of `EntryFields`, which mean what that
-        schema describes, `fields`, the custom fields the entry is made with, and `createKey`,
-        which lets the create be sent again and is nothing the entry holds.
+        The body of `createEntry`: the members of `EntryFields`, which mean what that schema
+        describes; `fields`, the custom fields the entry is made with; and `createKey`, which lets
+        the create be sent again and is not stored in the entry.
       properties:
         Title:
           type: string
@@ -2285,7 +2280,7 @@ components:
             in the same byte order, carry version 4. The client key is the `clientKey` pairing
             handed over, which a renewal keeps, so a try sent with a renewed certificate is still
             a try of the same create, and no other client's key reaches the identifier. The `201`
-            answers the identifier in upper case, as it answers any. Where a group or an entry of
+            answers the identifier in upper case, as it answers any. If a group or an entry of
             this database already carries it, in the recycle bin, moved where this client cannot
             reach it or anywhere else, or a node deleted for good carried it, the create is
             `409 already created` and nothing is made: on a try after the first, an earlier try
@@ -2311,8 +2306,8 @@ components:
             here, is `409`. A protected value, marked or a name the database protects, needs
             `protected` beside `create` in one rule, asked of this group.
 
-    # What `createField` takes beside the name, member for member, which `EmbeddedDocumentTests`
-    # holds to agreeing with that operation's own body.
+    # The members `createField` takes beside the name. `EmbeddedDocumentTests` requires each of them
+    # to agree with the same member of that operation's own body.
     NewField:
       type: object
       required: [value]
@@ -2359,7 +2354,7 @@ components:
       required: [uuid, name, parent, created, modified]
       additionalProperties: false
       description: |
-        What `list` says about a group: where it is and what it is called. Its notes are free text,
+        A group as `list` shows it: where it is and what it is called. Its notes are free text,
         which is what `read` is for, so they are on `readGroup` and not here.
       properties:
         uuid:
@@ -2389,16 +2384,17 @@ components:
         count:
           type: integer
           description: |
-            How many are in this answer, which is how many the rules allowed. What was left out is
-            not counted, because a count of what a client may not see is a description of it.
+            The number of groups in this answer, which is the number the rules allowed. Groups left
+            out are not counted, because a count of what a client may not see is a description of
+            it.
 
     EntrySummary:
       type: object
       required: [uuid, group, title, url, created, modified]
       additionalProperties: false
       description: |
-        What `list` says about an entry. A title and a URL are what make a listing usable, and
-        granting `list` is how an operator says they may be seen. Everything else needs `read`.
+        An entry as `list` shows it. A title and a URL are what make a listing usable, and granting
+        `list` is how an operator says they may be seen. Everything else needs `read`.
 
         Either can be protected, and then `list` alone is not enough: a protected one comes back
         as `null` without the `protected` switch, the same way the read route answers. The rule
@@ -2441,8 +2437,9 @@ components:
         count:
           type: integer
           description: |
-            How many are in this answer, which is how many the rules allowed. What was left out is
-            not counted, because a count of what a client may not see is a description of it.
+            The number of entries in this answer, which is the number the rules allowed. Entries
+            left out are not counted, because a count of what a client may not see is a description
+            of it.
 
     Entry:
       type: object
@@ -2491,20 +2488,20 @@ components:
             field reference such as `{REF:P@I:...}` and a placeholder such as `{USERNAME}` or
             `%TEMP%` come back as the text they are. A value the caller's rule does not reach is
             `null` rather than absent, so a value being withheld is not the same answer as a field
-            that is not there, and an empty one is `""`. `protected` says which of them the
-            database protects. A standard field the entry does not carry is left out, which the
-            reference client reads as `""`, as KeePass reads a missing standard string. The members
-            come in the order KeePass keeps the strings, its collation of their names in the
+            that is not there, and an empty one is `""`. `protected` names the strings among them
+            that the database protects. A standard field the entry does not carry is left out, which
+            the reference client reads as `""`, as KeePass reads a missing standard string. The
+            members come in the order KeePass keeps the strings, its collation of their names in the
             culture it runs under, which decides the order it replaces an entry's own placeholders
-            in, so a client compiling them keeps it: the order is a promise rather than an
-            accident of the writer.
+            in, so a client compiling them keeps it: the order is a promise rather than an accident
+            of the writer.
         protected:
           type: array
           items:
             type: string
           description: |
-            Which of them the database keeps protected, and so which could have been withheld,
-            which is why it is always there.
+            The names of this entry's strings that the database keeps protected. Those are the
+            strings that could have been withheld, which is why this list is always present.
 
     Field:
       type: object
@@ -2518,9 +2515,9 @@ components:
           nullable: true
           description: |
             `null` when the field is protected and the caller's rule does not reach secrets. The
-            field is still named and still reported as protected, because refusing to say it exists
-            would be a different answer from refusing to say what it holds. Otherwise the value as
-            it is stored, never compiled, as `Entry` says of its `fields`.
+            field is still named and still reported as protected, because hiding that it exists
+            would be a different answer from withholding what it holds. Otherwise the value as it is
+            stored, never compiled, as `Entry` describes for its `fields`.
         protected:
           type: boolean
 
@@ -2585,8 +2582,8 @@ components:
         uuid:
           type: string
           description: |
-            What was created. A field or an attachment answers with its name, which is what
-            addresses it.
+            The identifier of the group or the entry that was created. For a field or an attachment
+            it is the name instead, which is what addresses it.
         etag:
           $ref: "#/components/schemas/WrittenTag"
 
@@ -2600,10 +2597,10 @@ components:
         etag:
           $ref: "#/components/schemas/WrittenTag"
 
-    # In the body and not as an `ETag` header, because RFC 9110 section 9.3.4 makes an `ETag` on
-    # the answer to a `PUT` say the representation sent was stored as sent, and on a `POST` or a
-    # `DELETE` it names nothing the request had, while this is the tag of the caller's view of the
-    # whole node.
+    # In the body and not as an `ETag` header, because this is the tag of the caller's view of the
+    # whole node. On the answer to a `PUT`, an `ETag` means that the representation sent was stored
+    # as sent, RFC 9110 section 9.3.4, and on a `POST` or a `DELETE` it names nothing the request
+    # had.
     WrittenTag:
       type: string
       description: |
@@ -2668,7 +2665,7 @@ components:
         gate back, is answered the same word. So is a pairing, a renewal and a certificate given
         up, each where its write comes to the store, and a renewal before and after its dialog as
         well: nothing is issued or written, an invitation is not spent, and an approval the
-        operator gave is used up, so the next request is put to the operator again. Where several
+        operator gave is used up, so the next request is put to the operator again. If several
         hold, the first in this order is answered: `locked`, `lost`, `split`, `outdated`,
         `stopped`, `undecided`, and `frozen` last, which is asked once the route is reached.
 
@@ -2763,11 +2760,12 @@ components:
         them, since it starts only once that thread is idle, so this is the third reason above
         for one that outlasts the wait, and refused on its own only where one of them shows a
         window the write would land under, until the operation is over.
-      # What a write delivered inside one of KeePass's own operations did, while writes were posted
-      # to KeePass's thread rather than queued for it, was nothing a client could see as a conflict:
-      # the operator's own save committed the copy it took before the change and the write the
-      # client was told had landed was gone from the disk, or half an import was written with
-      # nothing left to show the rest never was, or an export threw and left a truncated file.
+      # Writes used to be posted to KeePass's thread rather than queued for it, and a write
+      # delivered inside one of KeePass's own operations did damage no client could see as a
+      # conflict: the operator's own save committed the copy it took before the change, and the
+      # write the client was told had landed was gone from the disk; or half an import was written,
+      # with nothing left to show that the rest never was; or an export threw and left a truncated
+      # file.
       headers:
         Retry-After:
           $ref: "#/components/headers/RetryAfter"
@@ -2780,43 +2778,41 @@ components:
 
     Approving:
       description: |
-        Not now, as `Unavailable` says, from one of the two operations that wait on the operator,
-        and with one thing more. When the operator has approved and KeePass was too busy to write
-        what they approved, the approval is held, in the plugin's memory and nowhere else, and
-        `heldUntil` says until when, in UTC to the second, as in
-        `{"error":"busy","heldUntil":"2026-10-14T09:06:00Z"}`, which is the end of the pairing
-        budget the request arrived in: the same request asked again before then, with nothing in
-        it different, is written without the dialog, and a pairing's retry starts from a hello as
-        every pairing retry does. A request that differs in anything is put to the operator
-        again. The approval is used once, by the write that lands, and what it was approved
-        against is compared at that write: the authority it was approved under, which has to be
-        the single authority the database serves, which of the names the answer rested on the
-        list holds as the dialog showed it, for each approved name off the list that no removal
-        of it stands that the dialog did not hold, and for a renewal the record being renewed,
-        still admitting its certificate, so a revocation or a certificate given up that lands in
-        between is never overtaken. An approval that no longer matches is used up, and nothing is
-        spent. A list of names that changed, or a removal of an approved name that the dialog did
-        not hold, is answered nothing yet to a pairing: the same request puts the dialog in front
-        of the operator again, stating that it is shown again. To a renewal it is answered
-        `503 busy` with no `heldUntil`, and the next request puts the dialog in front of the
-        operator again. An authority that was recreated or deleted, or a store started again, is
-        answered `409 no invitation` to a pairing and `401 unpaired` to a renewal, as a record
-        that went is, also where several other authorities stand by then, and the settings
-        dialog's OK that recreates or deletes the authority or starts the store again lets go of
-        every approval held under each authority that stood before it, all of which it sets
-        aside; a request still waiting for KeePass then is answered the same at once. A second
-        authority standing
-        beside it is answered `503 undecided`, and a plugin's store that came to hold the gate
-        back its word, as `Unavailable` has them. A pairing whose store stopped serving its
-        authority after the request was read is answered the same before a dialog, a dialog shown
-        again included, as the dialog's reading finds the store, and `locked` for a database
-        locked or closed by then. A lock and KeePass exiting let go of every approval held, and a
-        close of a database lets go of that database's, and then the next request raises the
-        dialog again too. A renewal's approval belongs to that request alone, and any refusal of
-        the client's renewals, a refusal once included, lets go of every approval held for the
-        client in that database: the next request is answered by the refusal that stands, or
-        raises the dialog again where nothing stands. `heldUntil` is there only while an approval
-        is held; every other `503` here is `Unavailable`'s.
+        Not now, as `Unavailable` describes, from one of the two operations that wait on the
+        operator, and with one thing more. When the operator has approved and KeePass was too busy
+        to write what they approved, the approval is held, in the plugin's memory and nowhere else,
+        until the time in `heldUntil`. That time is in UTC to the second, as in
+        `{"error":"busy","heldUntil":"2026-10-14T09:06:00Z"}`, and is the end of the pairing budget
+        the request arrived in. The same request asked again before then, with nothing in it
+        different, is written without the dialog, and a pairing's retry starts from a hello as every
+        pairing retry does. A request that differs in anything is put to the operator again. The
+        approval is used once, by the write that lands, and what it was approved against is compared
+        at that write: the authority it was approved under, which has to be the single authority the
+        database serves, which of the names the answer rested on the list holds as the dialog showed
+        it, for each approved name off the list that no removal of it stands that the dialog did not
+        hold, and for a renewal the record being renewed, still admitting its certificate, so a
+        revocation or a certificate given up that lands in between is never overtaken. An approval
+        that no longer matches is used up, and nothing is spent. A list of names that changed, or a
+        removal of an approved name that the dialog did not hold, is answered nothing yet to a
+        pairing: the same request puts the dialog in front of the operator again, stating that it is
+        shown again. To a renewal it is answered `503 busy` with no `heldUntil`, and the next
+        request puts the dialog in front of the operator again. An authority that was recreated or
+        deleted, or a store started again, is answered `409 no invitation` to a pairing and
+        `401 unpaired` to a renewal, as a record that went is, also where several other authorities
+        stand by then, and the settings dialog's OK that recreates or deletes the authority or
+        starts the store again lets go of every approval held under each authority that stood before
+        it, all of which it sets aside; a request still waiting for KeePass then is answered the
+        same at once. A second authority standing beside it is answered `503 undecided`, and a
+        plugin's store that came to hold the gate back its word, as `Unavailable` has them. A
+        pairing whose store stopped serving its authority after the request was read is answered the
+        same before a dialog, a dialog shown again included, as the dialog's reading finds the
+        store, and `locked` for a database locked or closed by then. A lock and KeePass exiting let
+        go of every approval held, and a close of a database lets go of that database's, and then
+        the next request raises the dialog again too. A renewal's approval belongs to that request
+        alone, and any refusal of the client's renewals, a refusal once included, lets go of every
+        approval held for the client in that database: the next request is answered by the refusal
+        that stands, or raises the dialog again where nothing stands. `heldUntil` is there only
+        while an approval is held; every other `503` here is `Unavailable`'s.
 
         `busy` also covers another pairing or renewal in front of the operator, under thirty seconds
         of the pairing budget left for the dialog, a dialog that did not come up or could not read
@@ -2943,7 +2939,7 @@ components:
             $ref: "#/components/schemas/Error"
 
     # Declared by every operation with a body because the refusal is decided from the document's
-    # own media type rather than from anything an operation says.
+    # own media type rather than from anything an operation declares.
     UnsupportedMediaType:
       description: |
         The body was sent under a media type this API does not speak. `application/json` is the
@@ -3004,28 +3000,29 @@ components:
         database by asking, one identifier at a time, which is exactly what `list` exists to be able
         to withhold. The operator is told which it was, in the audit.
 
-        **A group the rules hide is still named by what is in it.** What a client may see carries
-        the identifier of the group it is in, as `parent` on a group and `group` on an entry,
-        whether or not the client may reach that group, and asking for that group by it is then
-        this answer. So a client shown something inside a group it may not reach learns that the
-        group is there and which of what it is shown share it, though never the group's name, its
-        notes or anything else in it. The identifier is served all the same because it is how a
+        **A group the rules hide is still named by what is in it.** A group or an entry a client may
+        see carries the identifier of the group it is in, as `parent` on a group and `group` on an
+        entry, whether or not the client may reach that group, and asking for that group by it is
+        then this answer. So a client shown something inside a group it may not reach learns that
+        the group is there and which of what it is shown share it, though never the group's name,
+        its notes or anything else in it. The identifier is served all the same because it is how a
         client places what it is shown, and a `parent` of null already stands for the root.
 
         A node that goes while the request is answered, in a database that stays open, is this as
         well, and so is a listing of a group or an entry that has gone: never `200` with an empty
-        list, which would say the node is there and holds nothing.
+        list, which would mean that the node is there and holds nothing.
 
-        **What the plugin keeps for itself is a node that is not there**, on every route, as the
-        recycle bin is: its own group with everything inside it, and every entry, wherever it sits,
-        that carries a string whose name begins `KPG.`, now or in its history. None is in a listing,
-        a sweep, an answer or a tag, and a request naming any of them, to read it, change it, add to
-        it or remove it, is this answer. On any other entry a string of such a name, named in the
-        path of a route about one string, is the `no field` of `NoField`, which a name the entry
-        does not hold gets there, and such a name a body brings to be made is `400 malformed`, as
-        the `name` of `createField` describes. **So is every group that was the recycle bin** and
-        that the store records, wherever it sits and with everything inside it, until the operator
-        releases it, `STORE.md` §619: a merge that keeps another copy's bin leaves such a group.
+        **A node the plugin keeps for itself is answered as one that is not there**, on every route,
+        as the recycle bin is: the plugin's own group with everything inside it, and every entry,
+        wherever it sits, that carries a string whose name begins `KPG.`, now or in its history.
+        None is in a listing, a sweep, an answer or a tag, and a request naming any of them, to read
+        it, change it, add to it or remove it, is this answer. On any other entry a string of such a
+        name, named in the path of a route about one string, is the `no field` of `NoField`, which a
+        name the entry does not hold gets there, and such a name a body brings to be made is
+        `400 malformed`, as the `name` of `createField` describes. **So is every group that was the
+        recycle bin** and that the store records, wherever it sits and with everything inside it,
+        until the operator releases it, `STORE.md` §619: a merge that keeps another copy's bin
+        leaves such a group.
       content:
         application/json:
           schema:
@@ -3039,10 +3036,10 @@ components:
     # `getEntryAccess` if from nothing else, and a caller that may read the entry is shown which
     # names it carries. A caller that may only update or strip is told the word as well, the
     # maintainer's ruling of 2026-12-19, since a conditional write already tells it a part that is
-    # there from a part that is not. What stays out of reach is unchanged, since an entry not there
-    # and an entry refused are still one answer. A protected value this caller may not write or
-    # strip, and a string the plugin keeps for itself, are `no field` as well, so
-    # that neither reads differently from a name the entry does not hold, §508. §515
+    # there from a part that is not. Everything else stays as hidden as before, since an entry not
+    # there and an entry refused are still one answer. A protected value this caller may not write
+    # or strip, and a string the plugin keeps for itself, are `no field` as well, so that neither
+    # reads differently from a name the entry does not hold, §508. §515
     NoField:
       description: |
         Either of two words, and the body names which. `no such route` is the entry, as
@@ -3076,9 +3073,9 @@ components:
 
     PreconditionFailed:
       description: |
-        The node is there and no longer holds what `If-Match` said, so nothing was read or changed:
-        `{"error":"precondition failed"}`. Another client, the operator in KeePass, a merge or a
-        plugin changed something this client may read of it after the tag was taken, or the
+        The node is there and no longer holds what `If-Match` asks for, so nothing was read or
+        changed: `{"error":"precondition failed"}`. Another client, the operator in KeePass, a merge
+        or a plugin changed something this client may read of it after the tag was taken, or the
         operator changed this client's rules so that it reads more of the node or less. Not
         retried, because asking again asks the same question of the same node; what mends it is
         reading the node again, which hands back the tag this client's view of it has now, and
@@ -3100,17 +3097,17 @@ components:
     # the client may remove.
     Conflict:
       description: |
-        The database already says otherwise: a name that is taken, a name the database cannot
-        tell from one it already holds, such as a standard field's name held under another
-        spelling by a file another program wrote, a group that still holds something, or a
+        The request conflicts with what the database already holds: a name that is taken, a name the
+        database cannot tell from one it already holds, such as a standard field's name held under
+        another spelling by a file another program wrote, a group that still holds something, or a
         standard field, which is emptied rather than taken off.
 
         **A taken name is `409` even to a client that may create and not list**, and that tells it
-        the name is there. What it learns is a name, one guess at a time, and never a value.
+        the name is there. The client learns a name, one guess at a time, and never a value.
 
         **So is a group that still holds something, to a client that may remove it and not list
-        it**, and that tells it the group is not empty, since an empty group is removed. What it
-        learns is that something is there, never what.
+        it**, and that tells it the group is not empty, since an empty group is removed. The client
+        learns that something is there, never what.
 
         **Not the root group**, which `deleteGroup` answers `404` for, as it does for any node
         the rules do not reach. A removal is asked of the group a node is leaving and the root is
@@ -3159,7 +3156,8 @@ components:
 
     Made:
       description: |
-        Created, and saved before this was answered. What comes back is what addresses it.
+        Created, and saved before this was answered. The answer carries the identifier or the name
+        that addresses it.
       content:
         application/json:
           schema:
@@ -3168,25 +3166,23 @@ components:
   headers:
     RetryAfter:
       description: |
-        How long to wait before asking again, in seconds: `2`, on every `503` this gate sends,
-        whichever of them it is, and on nothing else it sends. RFC 9110 section 10.2.3. Which
-        refusal it was is the body's job, and a client that treats them differently reads that;
-        the delay is a guess either way, because how long any of these lasts is a person's
-        business rather than this gate's, and two guesses would only invite reading meaning into
-        the difference.
+        The number of seconds to wait before asking again: `2`, on every `503` this gate sends,
+        whichever of them it is, and on nothing else it sends. RFC 9110 section 10.2.3. The body
+        names the refusal, for a client that does not treat them all alike. The delay is a guess
+        either way, because how long any of these lasts is a person's business rather than this
+        gate's, and two guesses would only invite reading meaning into the difference.
       required: true
       schema:
         type: integer
 
     Unavailable:
       description: |
-        Which refusal this is, the word the body's `error` names: `locked`, `undecided`, `busy`,
+        The word for this refusal, the same as in the body's `error`: `locked`, `undecided`, `busy`,
         `lost`, `split`, `outdated`, `stopped` or `frozen`, on every `503` this gate sends and on
-        nothing else. Here as well as in the body
-        for the answer to a `head`, which carries no body, so that a client asking whether
-        something is there tells `busy` from `locked` and waits each out as it would for a
-        `get`. RFC 9110 section 9.3.2 asks a `head` for the header fields a `get` would
-        answer with, so a `get` carries it too.
+        nothing else. The header is there for the answer to a `head`, which carries no body: with
+        it, a client asking whether something is there tells `busy` from `locked` and waits each out
+        as it would for a `get`. RFC 9110 section 9.3.2 asks a `head` for the header fields a `get`
+        would answer with, so a `get` carries it too.
       required: true
       schema:
         type: string
@@ -3203,15 +3199,15 @@ components:
 
     ETag:
       description: |
-        What this client may read of the group or the entry, condensed into 32 hexadecimal digits
-        in quotes, a strong tag as RFC 9110 section 8.8.3 spells one:
+        A digest of what this client may read of the group or the entry, as 32 hexadecimal digits in
+        quotes, a strong tag as RFC 9110 section 8.8.3 spells one:
         `"3f9c0e7a1b2d4c5e6f708192a3b4c5d6"`. It is opaque, and a client compares it, keeps it and
         hands it back rather than reading anything into it. A client has one tag for an entry and
         everything in it, so the entry, its fields, one field, its attachments and one attachment
         all answer that client with the same tag, as the rules answer for all of them by the
         entry; a group's tag is its own.
 
-        **What it covers is what these routes serve this client, as they serve it, and nothing
+        **A tag covers what these routes serve this client, as they serve it, and nothing
         more**: for an entry its identifier, the group it is in, when it was created and last
         changed, every string with its name, whether it is protected and its value, every
         attachment with its name, its size and its bytes, whatever its size,
@@ -3223,10 +3219,10 @@ components:
         entries shows that client both and a read of the entry therefore serves them. An entry's
         attachments are in it whole for a client holding `read` and `attachments` in one rule, by
         name and size for a client holding
-        `attachments` beside `list` and not beside `read`, and not at all for any other. How far
-        a client's rules reach is not in it, only what they show: an entry holding no attachment
-        has the same tag whether or not this client may read attachments, so rules widened over
-        a node where nothing new comes into sight leave its tag as it was. The
+        `attachments` beside `list` and not beside `read`, and not at all for any other. The tag
+        does not cover how far a client's rules reach, only what they show: an entry holding no
+        attachment has the same tag whether or not this client may read attachments, so rules
+        widened over a node where nothing new comes into sight leave its tag as it was. The
         identifier keeps two nodes that hold the same from sharing a tag, which would tell a
         client so. Any change to something this client may read, made here, in KeePass, by a
         merge or by another plugin, is a new tag. A time enters to the second, as it is served,
@@ -3242,22 +3238,22 @@ components:
         `modified` and through nothing else. This reverses a tag
         that covered the whole node and was sent only
         to a client whose one rule read all of it, which left a rule without `protected` no tag
-        for any entry holding a password. What follows from it: two clients that see different
-        things of a node hold different tags for it; a client whose rules are widened or narrowed
-        so that it sees more of a node or less has its next `If-Match` answered `412` once, and
-        reads again; and a client that writes a value it may not read is told the value changed
-        in between only when the change moved the entry's `modified`, which is in every tag. A
-        client that is not sent a tag has any `If-Match` it sends answered `412`, since a
-        condition it cannot be told the answer to is one it cannot meet.
+        for any entry holding a password. As a result, two clients that see different things of a
+        node hold different tags for it; a client whose rules are widened or narrowed so that it
+        sees more of a node or less has its next `If-Match` answered `412` once, and reads again;
+        and a client that writes a value it may not read is told the value changed in between only
+        when the change moved the entry's `modified`, which is in every tag. A client that is not
+        sent a tag has any `If-Match` it sends answered `412`, since a condition it cannot be told
+        the answer to is one it cannot meet.
 
-        **And it says nothing about what it was made from.** It is keyed with a secret derived from
-        the database's own host key, which no client holds, so nothing outside the gate can compute
-        a tag for a guess. One content gives one tag for as long as the database's authority stands,
-        across a lock, a restart and a reload, and any change of the authority served changes every
-        tag. So can a new version of the plugin, once: what a tag is made of is no part of this
-        contract, and a tag kept across an upgrade may be refused `412` with nothing changed, which
-        a read mends. A listing of groups or entries carries none, since it answers about a
-        collection, while a listing of an entry's fields or attachments carries the entry's.
+        **And it reveals nothing about what it was made from.** It is keyed with a secret derived
+        from the database's own host key, which no client holds, so nothing outside the gate can
+        compute a tag for a guess. One content gives one tag for as long as the database's authority
+        stands, across a lock, a restart and a reload, and any change of the authority served
+        changes every tag. So can a new version of the plugin, once: what a tag is made of is no
+        part of this contract, and a tag kept across an upgrade may be refused `412` with nothing
+        changed, which a read mends. A listing of groups or entries carries none, since it answers
+        about a collection, while a listing of an entry's fields or attachments carries the entry's.
       required: false
       schema:
         type: string
@@ -3274,7 +3270,7 @@ components:
       in: header
       required: false
       description: |
-        Do this only if the node still holds what one of these tags says, as RFC 9110 section
+        Do this only if the node still holds what one of these tags stands for, as RFC 9110 section
         13.1.1 has it: one tag or several on the line, comma separated, each in quotes as `ETag`
         hands it out, or `*` for whatever the node holds. The tag is the group's for a group and the
         entry's for the entry and everything in it, so a field written against a tag taken from the
@@ -3300,7 +3296,7 @@ components:
         or an attachment name the entry does not carry is `404`, and a name it does carry `412`.
         That is a client sent no tag, whatever it sends, and a client that reads the entry without
         `attachments` and may strip, sending a tag it made up. A write without the condition tells
-        it as much, by making the change wherever the name is there. What it learns is a name,
+        it as much, by making the change wherever the name is there. The client learns a name,
         one guess at a time, and never a value. A protected value the client may not write or
         strip is `404` before the condition as well, as a name the entry does not carry, so no
         such name is learned this way.

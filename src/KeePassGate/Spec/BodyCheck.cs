@@ -20,7 +20,7 @@ namespace KeePassGate.Spec
     /// body that goes unchecked because the checker did not recognize its schema.
     /// That is the difference between a subset and a gap.
     ///
-    /// What it understands is exactly what `JsonBody` can read and what this wire carries: one
+    /// The checker understands exactly what `JsonBody` can read and what this wire carries: one
     /// object whose values are strings or arrays of strings, `required`,
     /// `additionalProperties: false`, lengths, a pattern a string is held to, and a cap on how many
     /// items an array may hold, which every array declares. **And a map**, a member of
@@ -50,11 +50,11 @@ namespace KeePassGate.Spec
     /// </remarks>
     internal static class BodyCheck
     {
-        /// <summary>What every refusal in here answers with.</summary>
+        /// <summary>The word every refusal in here answers with.</summary>
         public const string Refusal = "malformed";
 
         /// <summary>
-        /// How long a value may take to be held to a pattern before it is refused instead.
+        /// The time limit for matching a value against a pattern, after which the value is refused.
         /// </summary>
         /// <remarks>
         /// A pattern is the document's, so whoever writes one can write one that backtracks
@@ -63,12 +63,12 @@ namespace KeePassGate.Spec
         /// </remarks>
         private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(100);
 
-        /// <summary>Every pattern the document holds, compiled once and kept, by what it says.</summary>
+        /// <summary>Every pattern of the document, compiled once and kept, by its text.</summary>
         private static readonly ConcurrentDictionary<string, Regex> Patterns =
             new ConcurrentDictionary<string, Regex>(StringComparer.Ordinal);
 
         /// <summary>
-        /// Why this schema cannot be checked, or null when it can be.
+        /// The reason this schema cannot be checked, or null when it can be.
         /// </summary>
         /// <remarks>
         /// Called for every request body the document declares, at startup, so the answer is a
@@ -127,15 +127,15 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// Why a path parameter's schema cannot be kept, or null when it can be.
+        /// The reason a path parameter's schema cannot be enforced, or null when it can be.
         /// </summary>
         /// <remarks>
         /// **The same rule as a body, for the other half of a request.** A path parameter is a
-        /// string, and it may say how long it is, which the router holds a captured segment to
-        /// before it counts the path as matched. Anything else a schema could say, a `pattern` on
-        /// a uuid or an `enum` of names, is refused as the document is read, so a constraint on a
-        /// parameter is either kept or a plugin that does not load, never one the document states
-        /// and nothing checks.
+        /// string, and its schema may bound its length, which the router holds a captured segment
+        /// to before it counts the path as matched. Any other keyword, a `pattern` on a uuid or an
+        /// `enum` of names, is refused as the document is read. So a constraint on a parameter is
+        /// either enforced or stops the plugin loading, and is never one the document states and
+        /// nothing checks.
         /// </remarks>
         public static string SupportsParameter(OpenApiSchema schema)
         {
@@ -153,14 +153,14 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// Why a query parameter's schema cannot be kept, or null when it can be.
+        /// The reason a query parameter's schema cannot be enforced, or null when it can be.
         /// </summary>
         /// <remarks>
         /// **Stricter than a path parameter's**, because the router asks only whether a query name
-        /// is declared and never holds a value to anything. So a query parameter is a string and
-        /// says nothing more, and a document that wants a bound on one, the paging `API.md` §407
-        /// expects included, brings the check with it or does not load. `If-Match` is held to the
-        /// same, since what it says is read by `VaultPrecondition` and not by a schema.
+        /// is declared and never holds a value to anything. So a query parameter is declared as a
+        /// string and nothing more, and a document that wants a bound on one, the paging `API.md`
+        /// §407 expects included, brings the check with it or does not load. `If-Match` is held to
+        /// the same, since `VaultPrecondition` reads its value and no schema checks it.
         /// </remarks>
         public static string SupportsQuery(OpenApiSchema schema)
         {
@@ -178,7 +178,7 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// Whether this body is what the document declared, and one word saying no if it is not.
+        /// The word this body is refused with, or null when it is what the document declared.
         /// </summary>
         public static string Validate(OpenApiSchema schema, JsonBody body)
         {
@@ -217,34 +217,34 @@ namespace KeePassGate.Spec
         /// The first keyword this schema writes that its type may not, or null when there is none.
         /// </summary>
         /// <remarks>
-        /// **An allow list, per type, on keywords.** A string may say how long it is and what shape
-        /// it has, an array how many strings it holds, a map how many members it holds and what
-        /// each of them is, and the body itself and a map's member which members it has,
-        /// which of them it requires and that it has no others. Every other keyword the reader models that says
-        /// anything about a value is refused wherever it is written, so a constraint nothing
-        /// enforces is a plugin that does not load: `pattern` on a uuid, `minItems` on a list of
+        /// **An allow list of keywords, for each type.** A string may declare its length and its
+        /// pattern, an array how many strings it holds, and a map how many members it holds and
+        /// the schema of each. The body itself and a map's member may declare their members, which
+        /// of them are required and that there are no others. Every other keyword the reader models
+        /// that bears on a value is refused wherever it is written, so a constraint nothing
+        /// enforces stops the plugin loading: `pattern` on a uuid, `minItems` on a list of
         /// profiles, a whole `allOf`, and a keyword on a type it does not apply to, such as
         /// `maxLength` on an array, which reads as a bound on the array and bounds nothing.
         ///
-        /// **It was a list of refusals, and it was called a whitelist.** What it did not name went
-        /// through, and a plugin that loads with a constraint checked nowhere is the gap this class
-        /// exists to make impossible rather than the subset it claims to be.
+        /// **It was a list of refusals, and it was called a whitelist.** A keyword it did not name
+        /// went through, and a plugin that loads with a constraint checked nowhere is the gap this
+        /// class exists to make impossible rather than the subset it claims to be.
         ///
         /// Annotations are deliberately not in <see cref="Keywords"/>: `title`, `description`,
-        /// `example`, `deprecated`, `externalDocs`, `xml` and extensions say nothing about what a
+        /// `example`, `deprecated`, `externalDocs`, `xml` and extensions put no limit on what a
         /// body may contain, so nothing has to enforce them. `BodyCheckTests` holds the reader's
         /// schema object to that account, so a reader that learns a new keyword stops the build
         /// rather than bringing one nothing refuses.
         ///
         /// **Four keywords that look like annotations and are not.** `readOnly` on a member of a
-        /// request body says that member must not be sent, and letting it through accepted one
-        /// the document forbids, which is the fail-open direction. `default` says what an absent
-        /// member means, and nothing here applies one, so a handler saw absent where the document
-        /// promised a value. `nullable` says a member may be null, which `JsonBody` cannot carry
-        /// at all, so the document would be permitting a body the reader refuses. `writeOnly` is
-        /// the mirror of `readOnly` and says nothing about a request on its own, and it is refused
-        /// anyway: a document using it was written by somebody expecting the distinction to be
-        /// enforced, and this is not the place to decide it does not matter.
+        /// request body means that the member must not be sent, and letting the keyword through
+        /// accepted a member the document forbids, which is the fail-open direction. `default`
+        /// gives the value an absent member stands for, and nothing here applies one, so a handler
+        /// saw absent where the document promised a value. `nullable` lets a member be null, which
+        /// `JsonBody` cannot carry at all, so the document would be permitting a body the reader
+        /// refuses. `writeOnly` is the mirror of `readOnly` and asks nothing of a request on its
+        /// own, and it is refused anyway: a document using it was written by somebody expecting the
+        /// distinction to be enforced, and this is not the place to decide it does not matter.
         /// </remarks>
         private static string Unimplemented(OpenApiSchema schema, params string[] allowed)
         {
@@ -260,8 +260,8 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// Every keyword of the schema object the reader models that says something about a value,
-        /// and how to tell it was written.
+        /// Every keyword of the schema object the reader models that bears on a value, each with
+        /// the test for whether it was written.
         /// </summary>
         private static readonly Keyword[] Keywords =
         {
@@ -341,15 +341,15 @@ namespace KeePassGate.Spec
             return "this wire carries strings, arrays of strings and maps, and this declares " + Describe(member.Type);
         }
 
-        /// <summary>Why a string cannot be checked, or null when it can be.</summary>
+        /// <summary>The reason a string cannot be checked, or null when it can be.</summary>
         private static string SupportsText(OpenApiSchema text)
         {
             return Unimplemented(text, "minLength", "maxLength", "pattern") ?? Compiles(text.Pattern);
         }
 
         /// <summary>
-        /// Why a map cannot be checked, or null when it can be: a member of `type: object` whose
-        /// members the caller names, each an object of strings whose names the schema fixes.
+        /// The reason a map cannot be checked, or null when it can be: a member of `type: object`
+        /// whose members the caller names, each an object of strings whose names the schema fixes.
         /// </summary>
         /// <remarks>
         /// **The names are the caller's and nothing here holds them to a schema**, because OpenAPI
@@ -581,7 +581,7 @@ namespace KeePassGate.Spec
             return true;
         }
 
-        /// <summary>Why a pattern cannot be held to, or null when it can be.</summary>
+        /// <summary>The reason a pattern cannot be enforced, or null when it can be.</summary>
         /// <remarks>
         /// Compiled as the document is read, so that a pattern nothing could match against stops
         /// the plugin loading rather than refusing every body sent to the route.
@@ -626,7 +626,7 @@ namespace KeePassGate.Spec
         /// A pattern compiled to mean what JSON Schema means by it.
         /// </summary>
         /// <remarks>
-        /// **JSON Schema's patterns are ECMA-262's**, and not anchored unless they say so.
+        /// **JSON Schema's patterns are ECMA-262's**, and anchored only where they are written so.
         /// `RegexOptions.ECMAScript` brings .NET's classes into line with that, `\d` among them,
         /// within the subset <see cref="Portable"/> holds the document to, and leaves one
         /// difference inside it that a pattern anchored at its end meets at once: .NET's `$` also
@@ -800,7 +800,9 @@ namespace KeePassGate.Spec
             return text.ToString();
         }
 
-        /// <summary>How many characters a string holds, with a surrogate pair counted once.</summary>
+        /// <summary>
+        /// The number of characters a string holds, with a surrogate pair counted once.
+        /// </summary>
         /// <remarks>
         /// A surrogate without its pair counts as one on its own, which is the most it can be to
         /// anything counting characters.
