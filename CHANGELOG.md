@@ -12,7 +12,7 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
-## 0.5.1, the plugin, unreleased
+## 0.5.1, the plugin and the client, unreleased
 
 ### Changed
 
@@ -21,6 +21,8 @@ none, since it releases both.
   not listening. The log has the reason.", for example. No message is added or removed, and no
   answer of the API changes. A script that searches the log for a sentence of an earlier release
   has to be compared with the new text.
+- **Help texts and error messages of PyKeePassGate are reworded** in the same way. The classes of
+  the exceptions, their attributes and the exit codes are unchanged.
 
 ## 0.5.0, 2026-12-28
 

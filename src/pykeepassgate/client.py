@@ -3350,7 +3350,8 @@ def _refuse_renewal(reply: transport.Response) -> None:
     if reply.status == 409 and reply.error() == "too early":
         not_before = _moment(reply.json().get("notBefore"))
         raise RenewalTooEarly(
-            f"the operator said not before {not_before:%Y-%m-%dT%H:%M:%SZ}: ask again from then. "
+            "the operator refused every renewal by this client until "
+            f"{not_before:%Y-%m-%dT%H:%M:%SZ}: ask again from then. "
             "The certificate this client holds still works until it expires",
             not_before,
         )

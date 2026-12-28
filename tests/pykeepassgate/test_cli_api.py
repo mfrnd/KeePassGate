@@ -1684,7 +1684,7 @@ class _Terminal:
         return True
 
     def readline(self) -> str:
-        raise AssertionError("a terminal is asked through getpass, not read a line from")
+        raise AssertionError("a password at a terminal is read through getpass, not readline")
 
 
 def test_at_a_terminal_the_password_is_asked_for_and_shown_as_stars(

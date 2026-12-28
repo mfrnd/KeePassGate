@@ -188,7 +188,7 @@ class TestParsing:
             (b"HTTP/1.1 200 OK\r\n", ProtocolError, "header block"),
         ],
         ids=[
-            "a connection closed without an answer says so",
+            "a connection closed without an answer is refused",
             "something that is not a status line is refused",
             "a status that is not a number is refused",
             "an answer with no header block is refused",
@@ -208,7 +208,7 @@ class TestParsing:
         with pytest.raises(ProtocolError, match="not UTF-8") as refused:
             transport._parse(raw)
 
-        assert refused.value.__cause__ is None, "what would not decode is the whole body"
+        assert refused.value.__cause__ is None, "the decoding error would carry the whole body"
 
     @pytest.mark.parametrize("status", ["2_00", "+200", " 200", "20", "2000", "٢٠٠"])
     def test_a_status_is_three_digits_and_nothing_int_reads_besides(self, status: str) -> None:

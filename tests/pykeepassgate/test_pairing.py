@@ -288,7 +288,7 @@ def test_a_request_follows_its_own_hello_and_comes_back_with_a_bundle(
     }
 
     assert bundle["subject"] == "CN=agent-invented"
-    assert bundle["profiles"] == ["reader"], "what was approved, not what was asked for"
+    assert bundle["profiles"] == ["reader"], "the approved profiles, not the requested profiles"
 
 
 def test_a_lifetime_asked_for_is_sent_and_signed_for(gate: FakeGate, pairing_gate: Gate) -> None:
@@ -327,7 +327,7 @@ def test_a_lifetime_the_gate_would_refuse_never_reaches_it(
     with pytest.raises(ValueError, match="whole number of days from 1 to 365"):
         pairing.request(exchange, "agent-invented", ["reader"], lifetime)
 
-    assert len(gate.requests) == before, "nothing was asked of the gate at all"
+    assert len(gate.requests) == before, "no request followed the hello"
 
 
 @pytest.mark.parametrize(("days", "written"), [(1, "P1D"), (7, "P7D"), (365, "P365D")])
@@ -426,7 +426,7 @@ def test_a_request_with_no_hello_behind_it_cannot_be_built(gate: FakeGate) -> No
         (503, "frozen", StoreFrozen, "the operator starts the store again"),
         (503, "teapot", GateUnavailable, "a word nobody knows, which nothing waits out"),
         (504, "unanswered", PairingUnanswered, "nobody answered, and nothing is spent"),
-        (403, "refused", PairingRefused, "the operator said no, and it is spent"),
+        (403, "refused", PairingRefused, "the operator declined, and the invitation is spent"),
         (409, "no invitation", PairingError, "it expired or somebody else spent it"),
         (409, "no exchange", PairingError, "a fresh hello, and the invitation is still good"),
         (409, "unheard of", RouteRefused, "a word this does not know is passed on as it came"),
@@ -486,7 +486,7 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     assert "Database Maintenance" not in said
     assert "group dialog" not in said
     assert "each of which ends by itself" not in said, "a dialog the operator keeps open does not"
-    assert "list of profiles" not in said, "the gate asks nothing about the list here"
+    assert "list of profiles" not in said, "the list of profiles is no cause of this refusal"
 
 
 @pytest.mark.parametrize(
@@ -618,7 +618,7 @@ def test_a_name_the_gate_would_refuse_never_reaches_it(
     with pytest.raises(PairingError):
         pairing.request(exchange, name, profiles)
 
-    assert len(gate.requests) == before, "nothing was asked of the gate at all"
+    assert len(gate.requests) == before, "no request followed the hello"
 
 
 def test_the_profile_ceiling_is_the_routing_document_s() -> None:
@@ -706,7 +706,7 @@ def test_pairing_through_the_library_passes_on_what_it_was_given(
         }
     ]
     assert handler.asked is not None
-    assert handler.asked["profiles"] == ["reader", "writer"], "the operator is shown what was asked"
+    assert handler.asked["profiles"] == ["reader", "writer"], "the profiles the caller requested"
     assert handler.asked["lifetime"] == "P7D"
     assert stored.directory == tmp_path / "kept"
     assert api.load(tmp_path / "kept").port == gate.port, "the port stored is the one paired on"
@@ -1533,7 +1533,7 @@ class TestTheCallbackBeforeAWait:
             )
 
         assert raised.value is stopped, "raised as it was, not wrapped"
-        assert isinstance(raised.value.__context__, GateBusy), "the refusal it was told of"
+        assert isinstance(raised.value.__context__, GateBusy), "the refusal passed to the callback"
         assert self._sent(gate, "/pair/hello") == 1
         assert waited == []
         assert list(where.iterdir()) == [], "the files opening created are taken away again"

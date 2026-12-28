@@ -173,7 +173,7 @@ def test_every_operation_the_gate_declares_has_a_call_here(document: dict[str, A
     declared = set(operations(document))
 
     assert declared == set(COVERED), (
-        "the document and this client disagree about what the API is: "
+        "the operations of the document and of this client differ: "
         f"only in the document {sorted(declared - set(COVERED))}, "
         f"only here {sorted(set(COVERED) - declared)}"
     )

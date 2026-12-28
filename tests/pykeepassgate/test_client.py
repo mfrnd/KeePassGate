@@ -659,7 +659,7 @@ def test_a_client_opened_from_disk_takes_a_host_too(
 
     client = GateClient.open(tmp_path / "kept", host="localhost")
 
-    assert client.host == "localhost", "the identity says which gate, the caller says where it is"
+    assert client.host == "localhost", "the host the caller gave"
 
 
 def test_an_answer_over_the_client_s_limit_fails_whole(
@@ -812,7 +812,7 @@ class TestWaitingOutARefusal:
         with pytest.raises(GateBusy):
             paired.status()
 
-        assert len(gate.requests) == 1, "it asked once and reported what it was told"
+        assert len(gate.requests) == 1, "a single request, with no retry"
         assert waited == []
 
     def test_a_busy_budget_asks_again_until_the_gate_stops_refusing(
@@ -823,7 +823,7 @@ class TestWaitingOutARefusal:
 
         assert self._client(stored, retry_busy_timeout=30.0).status().ok
         assert len(gate.requests) == 3
-        assert waited == [2.0, 2.0], "it waited what the gate asked for, twice"
+        assert waited == [2.0, 2.0], "the delay the gate requested, before each retry"
 
     @staticmethod
     def _busy_then(gate: FakeGate, times: int, answer: str) -> None:
@@ -1258,7 +1258,7 @@ class TestTheCallbackBeforeAWait:
         with pytest.raises(TypeError, match="nothing to await or iterate") as refused:
             client.status()
 
-        assert isinstance(refused.value.__context__, GateBusy), "the refusal it was told of"
+        assert isinstance(refused.value.__context__, GateBusy), "the refusal passed to the callback"
         assert waited == []
         assert len(gate.requests) == 1
 
@@ -1335,7 +1335,7 @@ class TestTheCallbackBeforeAWait:
             client.status()
 
         assert raised.value is stopped, "raised as it was, not wrapped"
-        assert isinstance(raised.value.__context__, GateBusy), "the refusal it was told of"
+        assert isinstance(raised.value.__context__, GateBusy), "the refusal passed to the callback"
         assert len(gate.requests) == 1
         assert waited == []
 
@@ -1812,8 +1812,8 @@ def test_a_first_request_given_the_smallest_limit_is_still_preceded_by_its_compa
         client.entry("7b1c" * 8, max_response_kilobytes=1)
 
     assert [path for _, path in gate.requests] == ["/gate/status", "/entries/" + "7b1c" * 8]
-    assert client.entry("7b1c" * 8).uuid == "7b1c" * 8, "and the comparison is not asked again"
-    assert len(gate.requests) == 3
+    assert client.entry("7b1c" * 8).uuid == "7b1c" * 8
+    assert len(gate.requests) == 3, "the comparison is not sent again"
 
 
 def test_a_write_through_send_is_read_under_the_client_s_own_limit(
