@@ -303,7 +303,8 @@ namespace KeePassGate.Pairing
             if (word != null)
             {
                 _held.Take(held);
-                _log.Warn(what + " was approved and not issued, since " + HeldBackTarget.Why(word));
+                _log.Warn(what + " was approved and not issued, since "
+                          + HeldBackTarget.ReasonFor(word));
                 context.Respond(503, HttpResponse.ErrorBody(word));
                 return;
             }
@@ -914,7 +915,7 @@ namespace KeePassGate.Pairing
                 // authorities stand, the authority the renewal was approved under among them, as
                 // for a pairing.
                 _held.Take(held);
-                _log.Warn(what + " was approved and not written, since " + HeldBackTarget.Why(written.Word));
+                _log.Warn(what + " was approved and not written, since " + HeldBackTarget.ReasonFor(written.Word));
                 context.Respond(503, HttpResponse.ErrorBody(written.Word));
                 return;
             }
@@ -1008,7 +1009,8 @@ namespace KeePassGate.Pairing
 
             if (word != null)
             {
-                _log.Warn(what + " was not put to the operator, since " + HeldBackTarget.Why(word));
+                _log.Warn(what + " was not put to the operator, since "
+                          + HeldBackTarget.ReasonFor(word));
                 context.Respond(503, HttpResponse.ErrorBody(word));
                 return false;
             }

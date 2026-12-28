@@ -393,12 +393,12 @@ namespace KeePassGate.Ui
 
             if (wanted.Length == 0)
             {
-                return Said("Type a name first.");
+                return ShowResult("Type a name first.");
             }
 
             if (Saving())
             {
-                return Said(AuthorityPanel.SavingLine);
+                return ShowResult(AuthorityPanel.SavingLine);
             }
 
             // Asked before the name goes on the list, because putting it there is what brings back
@@ -410,18 +410,19 @@ namespace KeePassGate.Ui
                     || !_prompt.Confirm("Add a profile back", returning + Environment.NewLine + Environment.NewLine
                         + "Add it anyway?")))
             {
-                return Said("The profile " + wanted + " was not added.");
+                return ShowResult("The profile " + wanted + " was not added.");
             }
 
             var refused = _profiles.Add(wanted);
             if (refused != null)
             {
-                return Said(refused);
+                return ShowResult(refused);
             }
 
             _name.Text = string.Empty;
             Describe();
-            var said = Said("The profile " + wanted + " is available to grant once OK is pressed.");
+            var said = ShowResult(
+                "The profile " + wanted + " is available to grant once OK is pressed.");
             _added = wanted;
             OnEdited();
             return said;
@@ -434,7 +435,7 @@ namespace KeePassGate.Ui
         {
             if (index < 0 || index >= _shown.Count)
             {
-                return Said("There is no such profile.");
+                return ShowResult("There is no such profile.");
             }
 
             var name = _shown[index];
@@ -442,11 +443,11 @@ namespace KeePassGate.Ui
             var refused = _profiles.Remove(name);
             if (refused != null)
             {
-                return Said("The profile " + name + " is still there: " + refused);
+                return ShowResult("The profile " + name + " is still there: " + refused);
             }
 
             Describe();
-            var gone = Said(_profiles.LastRemoval ?? ("The profile " + name + " is removed once OK is pressed."));
+            var gone = ShowResult(_profiles.LastRemoval ?? ("The profile " + name + " is removed once OK is pressed."));
             OnEdited();
             return gone;
         }
@@ -505,7 +506,7 @@ namespace KeePassGate.Ui
             // otherwise than when the name was added, which is all the line claims then.
             if (_added != null && !_shown.Contains(_added))
             {
-                Said(_profiles.Overtaken(_added) ? RemovedMeanwhile(_added) : CannotBeAdded(_added));
+                ShowResult(_profiles.Overtaken(_added) ? RemovedMeanwhile(_added) : CannotBeAdded(_added));
             }
         }
 
@@ -675,7 +676,8 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                Said("The Assignments page could not be opened: " + Clipped.Message(error.Message));
+                ShowResult(
+                    "The Assignments page could not be opened: " + Clipped.Message(error.Message));
             }
         }
 
@@ -706,7 +708,7 @@ namespace KeePassGate.Ui
             }
         }
 
-        private string Said(string what)
+        private string ShowResult(string what)
         {
             _added = null;
             _result.Text = what ?? string.Empty;

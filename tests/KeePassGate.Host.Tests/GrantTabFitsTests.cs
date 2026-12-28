@@ -628,7 +628,7 @@ namespace KeePassGate.Host.Tests
     [Serializable]
     internal sealed class GridFit
     {
-        public string Where { get; set; }
+        public string Description { get; set; }
 
         public int Height { get; set; }
 
@@ -644,7 +644,7 @@ namespace KeePassGate.Host.Tests
 
             return new GridFit
             {
-                Where = "The table on the " + (dialog is GroupForm ? "group" : "entry") + " dialog, "
+                Description = "The table on the " + (dialog is GroupForm ? "group" : "entry") + " dialog, "
                         + state + ", at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " text,",
                 Height = grid.Height,
                 Heading = grid.ColumnHeadersHeight,
@@ -660,7 +660,7 @@ namespace KeePassGate.Host.Tests
 
         public override string ToString()
         {
-            return Where + " is " + Height.ToString(CultureInfo.InvariantCulture) + " high where its heading and a row need "
+            return Description + " is " + Height.ToString(CultureInfo.InvariantCulture) + " high where its heading and a row need "
                    + Heading.ToString(CultureInfo.InvariantCulture) + " and "
                    + Row.ToString(CultureInfo.InvariantCulture) + ", and shows "
                    + Rows.ToString(CultureInfo.InvariantCulture) + " rows";

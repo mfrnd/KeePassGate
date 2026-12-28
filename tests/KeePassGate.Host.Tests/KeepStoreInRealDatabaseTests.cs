@@ -126,7 +126,7 @@ namespace KeePassGate.Host.Tests
                 }
 
                 var asked = 0;
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     asked++;
                     Assert.That(choice.Split, Is.True);
@@ -258,7 +258,7 @@ namespace KeePassGate.Host.Tests
             using (var targets = Targets(ours))
             using (var chooser = Chooser(targets, out _))
             {
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     listed = choice;
                     return ourKey;
@@ -430,7 +430,7 @@ namespace KeePassGate.Host.Tests
             using (var targets = Targets(ours))
             using (var chooser = Chooser(targets, out _))
             {
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     ((IApprovalScreen)chooser).Locked();
                     return ourKey;
@@ -446,7 +446,7 @@ namespace KeePassGate.Host.Tests
                 // KeePass left this database open, its save question canceled, so the question has
                 // to come back without an unlock.
                 var again = 0;
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     again++;
                     return null;
@@ -469,7 +469,7 @@ namespace KeePassGate.Host.Tests
             using (var chooser = Chooser(targets, out _))
             {
                 var asked = new List<int>();
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     asked.Add(choice.Options.Count);
                     if (asked.Count == 1)
@@ -512,7 +512,7 @@ namespace KeePassGate.Host.Tests
             using (var targets = Targets(ours))
             using (var chooser = Chooser(targets, out _))
             {
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     asked++;
                     Merge(ours, other, PwMergeMethod.Synchronize, false);
@@ -550,7 +550,7 @@ namespace KeePassGate.Host.Tests
             using (var chooser = Chooser(targets, out _))
             {
                 var asked = new List<int>();
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     asked.Add(choice.Options.Count);
                     if (asked.Count > 1)
@@ -584,7 +584,7 @@ namespace KeePassGate.Host.Tests
             using (var targets = Targets(ours))
             using (var chooser = Chooser(targets, out _))
             {
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     Merge(ours, other, PwMergeMethod.Synchronize);
                     return ourKey;
@@ -618,7 +618,7 @@ namespace KeePassGate.Host.Tests
             using (var icons = new ImageList())
             using (var form = new PwEntryForm())
             {
-                chooser.AskWhichStoreToKeep = (choice, name) => ourKey;
+                chooser.AskToKeepStore = (choice, name) => ourKey;
                 form.InitEx(head, PwEditMode.EditExistingEntry, ours.Database, icons, false, false);
                 GlobalWindowManager.AddWindow(form);
                 try
@@ -648,7 +648,7 @@ namespace KeePassGate.Host.Tests
             using (var chooser = Chooser(targets, out _))
             using (var form = new DatabaseOperationsForm())
             {
-                chooser.AskWhichStoreToKeep = (choice, name) => ourKey;
+                chooser.AskToKeepStore = (choice, name) => ourKey;
                 form.InitEx(ours.Database);
                 GlobalWindowManager.AddWindow(form);
                 try
@@ -856,7 +856,7 @@ namespace KeePassGate.Host.Tests
             using (var targets = Targets(ours))
             using (var chooser = Chooser(targets, out _))
             {
-                chooser.AskWhichStoreToKeep = (choice, name) => throw new AssertionException("nothing is to be asked");
+                chooser.AskToKeepStore = (choice, name) => throw new AssertionException("nothing is to be asked");
                 Untouched(ours, targets, chooser, false);
 
                 Merge(ours, theirs, PwMergeMethod.Synchronize);
@@ -1011,7 +1011,7 @@ namespace KeePassGate.Host.Tests
             using (var chooser = Chooser(targets, out _))
             {
                 var asked = 0;
-                chooser.AskWhichStoreToKeep = (choice, name) =>
+                chooser.AskToKeepStore = (choice, name) =>
                 {
                     asked++;
                     return keyName;
@@ -1060,7 +1060,7 @@ namespace KeePassGate.Host.Tests
             return new AuthorityChooser(new NoEvents(), targets, writer, _owner, null, _prompt, null, NullGateLog.Instance)
             {
                 After = Waited,
-                AskWhichToKeep = (choice, name) =>
+                AskToKeepAuthority = (choice, name) =>
                 {
                     Assert.Fail("no authority is asked about over a split store");
                     return null;

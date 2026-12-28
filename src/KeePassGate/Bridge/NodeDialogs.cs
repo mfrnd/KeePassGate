@@ -241,11 +241,11 @@ namespace KeePassGate.Bridge
                     return what + " was not carried along by the change above it: the tab did not hold every version standing there at the press";
                 }
 
-                return what + (change.Pressed ? " changed on the " + GateName.OnATab + " tab was not written: " : " was left as it was: ") + Why(change.Reason);
+                return what + (change.Pressed ? " changed on the " + GateName.OnATab + " tab was not written: " : " was left as it was: ") + ReasonFor(change.Reason);
             }
 
             /// <summary>The reason a change was not written, for the log.</summary>
-            private static string Why(RuleLeftReason reason)
+            private static string ReasonFor(RuleLeftReason reason)
             {
                 switch (reason)
                 {

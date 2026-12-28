@@ -248,7 +248,7 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    panel.AskWhichStoreToKeep = (choice, name) => foreign;
+                    panel.AskToKeepStore = (choice, name) => foreign;
                     panel.ChooseStore();
                     form.DialogResult = answer;
                     form.RaiseClosed();
@@ -524,7 +524,7 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    panel.AskWhichToKeep = (choice, name) => candidates[1];
+                    panel.AskToKeepAuthority = (choice, name) => candidates[1];
                     panel.ChooseAuthority();
                     form.DialogResult = answer;
                     form.RaiseClosed();

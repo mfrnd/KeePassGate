@@ -712,7 +712,7 @@ namespace KeePassGate.Pairing
                     var ending = decision.Shown ? what + " was taken off the screen" : notPut;
                     if (decision.Word != null)
                     {
-                        _log.Warn(ending + ", since " + HeldBackTarget.Why(decision.Word));
+                        _log.Warn(ending + ", since " + HeldBackTarget.ReasonFor(decision.Word));
                         context.Respond(503, HttpResponse.ErrorBody(decision.Word));
                         return null;
                     }
@@ -1184,7 +1184,7 @@ namespace KeePassGate.Pairing
                 // approval goes and the invitation stays, since each word ends by an act of the
                 // operator's, after which the operator is asked again.
                 _held.Take(held);
-                _log.Warn(what + " was approved and not written, since " + HeldBackTarget.Why(written.Word));
+                _log.Warn(what + " was approved and not written, since " + HeldBackTarget.ReasonFor(written.Word));
                 context.Respond(503, HttpResponse.ErrorBody(written.Word));
                 return true;
             }

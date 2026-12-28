@@ -887,8 +887,8 @@ namespace KeePassGate
             // through KeePass's own read, a copy of the whole, on a KeePass or a Windows that
             // cannot be done on. Asked here, so that which it is, is in the log as the plugin
             // loads: for everything, or for what KeePass protects alone.
-            var nothing = StoredBinaries.WhyNothingInPlace;
-            var guarded = StoredBinaries.WhyNoProtectedInPlace;
+            var nothing = StoredBinaries.NothingInPlaceReason;
+            var guarded = StoredBinaries.NoProtectedInPlaceReason;
             if (nothing != null)
             {
                 _log.Warn(
@@ -903,7 +903,7 @@ namespace KeePassGate
             }
 
             // And where KeePass keeps a string's value, `StoredStrings`.
-            var values = StoredStrings.WhyNotInPlace;
+            var values = StoredStrings.NotInPlaceReason;
             if (values != null)
             {
                 _log.Warn(

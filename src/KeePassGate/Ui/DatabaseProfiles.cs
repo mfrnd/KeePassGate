@@ -404,7 +404,7 @@ namespace KeePassGate.Ui
                 return refused;
             }
 
-            _lastRemoval = Said(name, Counted(Rules(), name), Counted(Clients(), name));
+            _lastRemoval = RemovalMessage(name, Counted(Rules(), name), Counted(Clients(), name));
             return null;
         }
 
@@ -423,7 +423,7 @@ namespace KeePassGate.Ui
         /// Internal rather than private so that `GateTabFitsTests` can measure the longest sentence
         /// against the page it is shown on.
         /// </remarks>
-        internal static string Said(string name, int rules, int clients)
+        internal static string RemovalMessage(string name, int rules, int clients)
         {
             var said = "The profile " + name + " grants nothing once OK is pressed.";
 

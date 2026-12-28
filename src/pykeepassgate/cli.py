@@ -1088,7 +1088,7 @@ def _moment(when: datetime) -> str:
     return f"{when:%Y-%m-%dT%H:%M:%SZ}"
 
 
-def _said(document: dict[str, object], key: str, when: datetime | None) -> None:
+def _set_moment(document: dict[str, object], key: str, when: datetime | None) -> None:
     """Set a moment only when the gate gave it: absent is not empty."""
     if when is not None:
         document[key] = _moment(when)
@@ -1551,7 +1551,7 @@ def _dialing(arguments: argparse.Namespace) -> _Dialing:
     return given
 
 
-def _where(arguments: argparse.Namespace) -> Path:
+def _identity_directory(arguments: argparse.Namespace) -> Path:
     """The directory of the identity a command is about: `--directory`, or the profile's own."""
     directory: Path | None = arguments.directory
     return directory or api.default_directory(arguments.profile)
@@ -1564,7 +1564,7 @@ def _open(arguments: argparse.Namespace) -> api.GateClient:
     command makes is under it, the entries `show --resolve` follows among them.
     """
     return api.GateClient.open(
-        _where(arguments),
+        _identity_directory(arguments),
         host=arguments.host,
         key_password=_key_password(arguments),
         max_response_kilobytes=getattr(
@@ -1838,7 +1838,7 @@ def _key_password(arguments: argparse.Namespace) -> Callable[[], str]:
     in for the command among them, since `getpass` asks the terminal and not standard input. A
     program passes `key_password=` instead.
     """
-    where = _where(arguments)
+    where = _identity_directory(arguments)
     identity = where / IDENTITY_FILE
 
     def ask() -> str:
@@ -1895,7 +1895,7 @@ def _pair(arguments: argparse.Namespace) -> int:
 
     # Read before the identity there is written over, since only its key names the row of the
     # clients page afterwards.
-    replaced = stored_key(_where(arguments))
+    replaced = stored_key(_identity_directory(arguments))
 
     credentials = api.pair(
         port=arguments.port,
@@ -2047,7 +2047,7 @@ def _revoke(arguments: argparse.Namespace) -> int:
     # own account its `401 unpaired` here means that what was asked for has happened either way. Any
     # other refusal leaves the files where they are: `not saved` leaves the client admitted, so they
     # are still its identity.
-    where = _where(arguments)
+    where = _identity_directory(arguments)
     # A renewal keeps its two directories beside the directory a link leads to. Read while there is
     # something for the link to lead to.
     real = resolved(where)
@@ -2138,7 +2138,7 @@ def _openable(credentials: api.Credentials) -> None:
 
 
 def _identity(arguments: argparse.Namespace) -> int:
-    where = _where(arguments)
+    where = _identity_directory(arguments)
     # Everything read off the stored files is read here, so that a file a renewal stopped while
     # writing it over is named with that renewal, as opening a client names it, and all four are
     # read as opening a client reads them, since this is what is run to find out which side a
@@ -2309,8 +2309,8 @@ def _remove_group(arguments: argparse.Namespace) -> int:
 def _group(group: api.Group) -> dict[str, object]:
     """A group as `-o json` prints it: notes and a tag only when it was read, not listed."""
     document: dict[str, object] = {"uuid": group.uuid, "name": group.name, "parent": group.parent}
-    _said(document, "created", group.created)
-    _said(document, "modified", group.modified)
+    _set_moment(document, "created", group.created)
+    _set_moment(document, "modified", group.modified)
     if group.is_read:
         document["notes"] = group.notes
 
@@ -2342,8 +2342,8 @@ def _listed_entry(entry: api.Entry) -> dict[str, object]:
     if URL not in entry.withheld:
         document["url"] = entry.url
 
-    _said(document, "created", entry.created)
-    _said(document, "modified", entry.modified)
+    _set_moment(document, "created", entry.created)
+    _set_moment(document, "modified", entry.modified)
     document["withheld"] = list(entry.withheld)
     return document
 
@@ -2375,8 +2375,8 @@ def _show(arguments: argparse.Namespace) -> int:
 
     lines = [f"uuid:  {entry.uuid}", f"group: {entry.group}"]
     document: dict[str, object] = {"uuid": entry.uuid, "group": entry.group}
-    _said(document, "created", entry.created)
-    _said(document, "modified", entry.modified)
+    _set_moment(document, "created", entry.created)
+    _set_moment(document, "modified", entry.modified)
 
     # Every read carries the entry's expiry, `None` for never, since `Entry.read` refuses a read
     # without it.

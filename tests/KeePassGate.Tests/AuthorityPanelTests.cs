@@ -2352,7 +2352,7 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel(true))
             {
                 AuthorityChoice asked = null;
-                panel.AskWhichToKeep = (choice, name) =>
+                panel.AskToKeepAuthority = (choice, name) =>
                 {
                     asked = choice;
                     return candidates[1];
@@ -3002,7 +3002,7 @@ namespace KeePassGate.Tests
                 {
                     AuthorityChoice asked = null;
                     panel.AuditPath = () => audit;
-                    panel.AskWhichToKeep = (choice, name) =>
+                    panel.AskToKeepAuthority = (choice, name) =>
                     {
                         asked = choice;
                         return null;
@@ -3031,7 +3031,7 @@ namespace KeePassGate.Tests
                 var pending = new PendingDatabase(_database, null);
                 using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
                 {
-                    panel.AskWhichToKeep = (choice, name) =>
+                    panel.AskToKeepAuthority = (choice, name) =>
                     {
                         Assert.That(choice.Options.Select(o => o.Fingerprint), Is.EquivalentTo(candidates));
                         return candidates[1];
@@ -3064,7 +3064,7 @@ namespace KeePassGate.Tests
 
             using (var panel = NewPanel(true))
             {
-                panel.AskWhichToKeep = (choice, name) => null;
+                panel.AskToKeepAuthority = (choice, name) => null;
 
                 panel.ChooseAuthority();
 

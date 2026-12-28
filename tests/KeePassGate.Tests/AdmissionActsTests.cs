@@ -177,10 +177,10 @@ namespace KeePassGate.Tests
             var record = AdmissionRecord.For(_first, Then, new[] { "ops" }, Hex('a'));
             var act = AdmissionActs.Admit(new ComposedStore(One).Read(), record);
 
-            Assert.That(act.Why(new StoreGround(StoreFormat.KeyName(One), new[] { Hex('a') })), Is.Null);
-            Assert.That(act.Why(new StoreGround(StoreFormat.KeyName(One), new[] { Hex('b') })), Is.Not.Null, "another authority stands");
-            Assert.That(act.Why(new StoreGround(StoreFormat.KeyName(One), new[] { Hex('a'), Hex('b') })), Is.Not.Null, "none is served");
-            Assert.That(act.Why(new StoreGround(StoreFormat.KeyName(One), Array.Empty<string>())), Is.Not.Null, "none stands");
+            Assert.That(act.RefusalOn(new StoreGround(StoreFormat.KeyName(One), new[] { Hex('a') })), Is.Null);
+            Assert.That(act.RefusalOn(new StoreGround(StoreFormat.KeyName(One), new[] { Hex('b') })), Is.Not.Null, "another authority stands");
+            Assert.That(act.RefusalOn(new StoreGround(StoreFormat.KeyName(One), new[] { Hex('a'), Hex('b') })), Is.Not.Null, "none is served");
+            Assert.That(act.RefusalOn(new StoreGround(StoreFormat.KeyName(One), Array.Empty<string>())), Is.Not.Null, "none stands");
         }
 
         [Test]
@@ -192,7 +192,7 @@ namespace KeePassGate.Tests
             Assert.That(act.Records.Select(written => written.Kind), Is.EqualTo(new[] { "revoked" }));
             Assert.That(act.Records[0].Members.Keys, Is.EquivalentTo(new[] { "client", "nonce" }));
             Assert.That(act.Records[0].Member("client"), Is.EqualTo(Client(_first)));
-            Assert.That(act.Why(new StoreGround(StoreFormat.KeyName(One), Array.Empty<string>())), Is.Null);
+            Assert.That(act.RefusalOn(new StoreGround(StoreFormat.KeyName(One), Array.Empty<string>())), Is.Null);
         }
 
         [Test]
@@ -213,7 +213,7 @@ namespace KeePassGate.Tests
             Assert.That(act.Records[0].Member("certificate"), Is.EqualTo(Key(_second)));
             Assert.That(act.Records[0].Member("renewed"), Is.EqualTo(Key(_third)));
             Assert.That(act.Records[0].Member("from"), Is.EqualTo(Key(_first)));
-            Assert.That(act.Why(new StoreGround(StoreFormat.KeyName(One), Array.Empty<string>())), Is.Null, "no ground");
+            Assert.That(act.RefusalOn(new StoreGround(StoreFormat.KeyName(One), Array.Empty<string>())), Is.Null, "no ground");
         }
 
         [Test]

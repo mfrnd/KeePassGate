@@ -180,9 +180,10 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void A_client_is_served_before_while_and_after_the_compaction()
         {
-            Assert.That(_before.Status, Is.EqualTo(200), Said(_before));
-            Assert.That(_whileTheSettingsDialogStood.Status, Is.EqualTo(200), Said(_whileTheSettingsDialogStood));
-            Assert.That(_afterOk.Status, Is.EqualTo(200), Said(_afterOk));
+            Assert.That(_before.Status, Is.EqualTo(200), FailureOrBody(_before));
+            Assert.That(_whileTheSettingsDialogStood.Status, Is.EqualTo(200),
+                FailureOrBody(_whileTheSettingsDialogStood));
+            Assert.That(_afterOk.Status, Is.EqualTo(200), FailureOrBody(_afterOk));
         }
 
         [Test]
@@ -210,10 +211,10 @@ namespace KeePassGate.Host.Tests.Live
         {
             // `STORE.md` §611 and §643: the compaction moves the statement of the certificate given
             // up into its ledger and changes nothing a client reaches; the record stays.
-            Assert.That(_renewedBefore.Status, Is.EqualTo(200), Said(_renewedBefore));
-            Assert.That(_renewedAfter.Status, Is.EqualTo(200), Said(_renewedAfter));
-            Assert.That(_givenUpBefore.Status, Is.Not.EqualTo(200), Said(_givenUpBefore));
-            Assert.That(_givenUpAfter.Status, Is.Not.EqualTo(200), Said(_givenUpAfter));
+            Assert.That(_renewedBefore.Status, Is.EqualTo(200), FailureOrBody(_renewedBefore));
+            Assert.That(_renewedAfter.Status, Is.EqualTo(200), FailureOrBody(_renewedAfter));
+            Assert.That(_givenUpBefore.Status, Is.Not.EqualTo(200), FailureOrBody(_givenUpBefore));
+            Assert.That(_givenUpAfter.Status, Is.Not.EqualTo(200), FailureOrBody(_givenUpAfter));
             Assert.That(_carriedInTheFile, Is.EqualTo(1), "the ledger in the file carries the statement");
             Assert.That(_withdrawnInTheFile, Is.EqualTo(1), "and the record stays");
         }
@@ -373,7 +374,7 @@ namespace KeePassGate.Host.Tests.Live
             return LiveGateClient.Get(keePass.Port, keePass.NewGateName(), certificate, GateOperations.StatusPath);
         }
 
-        private static string Said(LiveReply reply)
+        private static string FailureOrBody(LiveReply reply)
         {
             return reply.Failure ?? reply.Body;
         }

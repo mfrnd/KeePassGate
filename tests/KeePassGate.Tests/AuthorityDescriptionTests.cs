@@ -476,8 +476,8 @@ namespace KeePassGate.Tests
 
                 using (var reading = _service.Read())
                 {
-                    Assert.That(Said(reading, record, starts.AddMinutes(-1)), Does.Not.Contain("expire"));
-                    Assert.That(Said(reading, record, starts.AddMinutes(1)), Does.Contain("One client expires within"));
+                    Assert.That(DetailsAt(reading, record, starts.AddMinutes(-1)), Does.Not.Contain("expire"));
+                    Assert.That(DetailsAt(reading, record, starts.AddMinutes(1)), Does.Contain("One client expires within"));
                 }
             }
         }
@@ -493,7 +493,7 @@ namespace KeePassGate.Tests
 
                 using (var reading = _service.Read())
                 {
-                    Assert.That(Said(reading, record, DateTimeOffset.UtcNow.AddHours(1)), Does.Not.Contain("expire"));
+                    Assert.That(DetailsAt(reading, record, DateTimeOffset.UtcNow.AddHours(1)), Does.Not.Contain("expire"));
                 }
             }
         }
@@ -594,7 +594,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        private static string Said(AuthorityReading reading, AdmissionRecord record, DateTimeOffset now)
+        private static string DetailsAt(AuthorityReading reading, AdmissionRecord record, DateTimeOffset now)
         {
             return string.Join(" ", AuthorityDescription.Of(reading, Listed(record), null, now).Details);
         }

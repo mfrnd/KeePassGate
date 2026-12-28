@@ -419,7 +419,7 @@ namespace KeePassGate.Ui
                 }
 
                 var name = maker.Against == null ? maker.Name : act.Name;
-                var folded = new StoreAct(name, key, maker.Against, left, maker.Why, starts: maker.Starts, admitted: maker.Admitted);
+                var folded = new StoreAct(name, key, maker.Against, left, maker.RefusalOn, starts: maker.Starts, admitted: maker.Admitted);
                 buffer.Insert(at, folded);
                 return folded;
             }

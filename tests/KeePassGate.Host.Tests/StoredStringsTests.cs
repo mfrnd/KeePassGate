@@ -517,7 +517,7 @@ namespace KeePassGate.Host.Tests
             // otherwise, a protected value is read through KeePass's own copy of its bytes,
             // whole, and that is told here before it is met. The plugin asks the same as it
             // loads, and logs the answer.
-            Assert.That(StoredStrings.WhyNotInPlace, Is.Null);
+            Assert.That(StoredStrings.NotInPlaceReason, Is.Null);
 
             string text;
             ProtectedBinary bytes;

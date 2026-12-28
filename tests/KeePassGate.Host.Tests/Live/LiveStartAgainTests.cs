@@ -182,7 +182,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Before_the_start_the_client_is_answered_that_the_store_is_outdated()
         {
-            Assert.That(_beforeStarting.Status, Is.EqualTo(503), Said(_beforeStarting));
+            Assert.That(_beforeStarting.Status, Is.EqualTo(503), FailureOrBody(_beforeStarting));
             Assert.That(_beforeStarting.Body, Does.Contain("\"outdated\""));
         }
 
@@ -205,13 +205,15 @@ namespace KeePassGate.Host.Tests.Live
         public void After_the_press_the_page_reads_the_new_store_and_nothing_lands_before_OK()
         {
             Assert.That(_headlineAfterThePress, Is.Not.Null, "the page reads the new store's authority");
-            Assert.That(_whileTheSettingsDialogStood.Status, Is.EqualTo(503), Said(_whileTheSettingsDialogStood));
+            Assert.That(_whileTheSettingsDialogStood.Status, Is.EqualTo(503),
+                FailureOrBody(_whileTheSettingsDialogStood));
         }
 
         [Test]
         public void After_OK_the_client_of_the_earlier_store_is_refused_at_the_handshake()
         {
-            Assert.That(_earlierClientAfterOk.Answered, Is.False, Said(_earlierClientAfterOk));
+            Assert.That(_earlierClientAfterOk.Answered, Is.False,
+                FailureOrBody(_earlierClientAfterOk));
         }
 
         [Test]
@@ -220,7 +222,8 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(_paired, Is.Not.Null);
             Assert.That(_paired.Status, Is.EqualTo(200), _paired.ToString());
             Assert.That(_pairedClientAsked, Is.Not.Null);
-            Assert.That(_pairedClientAsked.Status, Is.EqualTo(200), Said(_pairedClientAsked));
+            Assert.That(_pairedClientAsked.Status, Is.EqualTo(200),
+                FailureOrBody(_pairedClientAsked));
         }
 
         [Test]
@@ -311,7 +314,7 @@ namespace KeePassGate.Host.Tests.Live
             return true;
         }
 
-        private static string Said(LiveReply reply)
+        private static string FailureOrBody(LiveReply reply)
         {
             return reply.Failure ?? reply.Body;
         }

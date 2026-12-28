@@ -2104,7 +2104,7 @@ namespace KeePassGate.Ui
             {
                 // Read before the rows go, because clearing them is what loses both.
                 var top = _grid.FirstDisplayedScrollingRowIndex;
-                var was = Where();
+                var was = KeyboardPlace();
 
                 _grid.Rows.Clear();
 
@@ -2355,7 +2355,7 @@ namespace KeePassGate.Ui
         /// <summary>
         /// The place of the keyboard on the table, or null when it is not on the table.
         /// </summary>
-        private Place Where()
+        private Place KeyboardPlace()
         {
             var current = _grid.CurrentCell;
             if (current == null || current.RowIndex < 0)

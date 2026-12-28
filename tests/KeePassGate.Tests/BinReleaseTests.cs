@@ -242,7 +242,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
-                panel.AskWhichBinsToRelease = rows =>
+                panel.AskToReleaseBins = rows =>
                 {
                     Assert.That(rows.Select(row => row.Group), Is.EquivalentTo(new[] { FormerId, CurrentId }));
 
@@ -257,7 +257,7 @@ namespace KeePassGate.Tests
                 Assert.That(pending.Waiting, Is.False, "neither is held");
 
                 _database.Records.RecycleBin = StoreRecycleBin.Of(StoreComposer.BytesOf(new string('d', 32)));
-                panel.AskWhichBinsToRelease = rows => rows.Select(row => row.Group).ToList();
+                panel.AskToReleaseBins = rows => rows.Select(row => row.Group).ToList();
                 panel.ReleaseBins();
                 using (var reading = pending.Store.Read())
                 {
@@ -297,7 +297,7 @@ namespace KeePassGate.Tests
             {
                 Front(panel);
                 IReadOnlyList<ReleaseBinRow> listed = null;
-                panel.AskWhichBinsToRelease = rows =>
+                panel.AskToReleaseBins = rows =>
                 {
                     listed = rows;
                     return rows.Select(row => row.Group).ToList();
@@ -321,7 +321,7 @@ namespace KeePassGate.Tests
             var accepted = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(accepted, new FakePrompt(true), _log))
             {
-                panel.AskWhichBinsToRelease = rows => rows.Select(row => row.Group).ToList();
+                panel.AskToReleaseBins = rows => rows.Select(row => row.Group).ToList();
                 panel.ReleaseBins();
                 Assert.That(accepted.Apply(), Is.True);
             }
@@ -346,7 +346,7 @@ namespace KeePassGate.Tests
 
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
-                panel.AskWhichBinsToRelease = rows => rows.Select(row => row.Group).ToList();
+                panel.AskToReleaseBins = rows => rows.Select(row => row.Group).ToList();
                 panel.ReleaseBins();
                 Assume.That(pending.ActWaiting(BinActs.ReleaseName), Is.True);
             }
@@ -370,7 +370,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
-                panel.AskWhichBinsToRelease = rows => Array.Empty<string>();
+                panel.AskToReleaseBins = rows => Array.Empty<string>();
                 panel.ReleaseBins();
                 Assert.That(pending.ActWaiting(BinActs.ReleaseName), Is.False);
             }

@@ -173,8 +173,8 @@ namespace KeePassGate.Bridge
             _auditPath = auditPath;
             _prompt = prompt ?? new MessageBoxPrompt();
             _log = log ?? NullGateLog.Instance;
-            AskWhichToKeep = ShowChooser;
-            AskWhichStoreToKeep = ShowStoreChooser;
+            AskToKeepAuthority = ShowChooser;
+            AskToKeepStore = ShowStoreChooser;
             After = Shortly;
             var running = System.Diagnostics.Stopwatch.StartNew();
             Elapsed = () => running.Elapsed;
@@ -729,7 +729,7 @@ namespace KeePassGate.Bridge
             }
 
             offered = choice.Offered;
-            var chosen = Answered(database, false, name => AskWhichToKeep(choice, name));
+            var chosen = Answered(database, false, name => AskToKeepAuthority(choice, name));
             if (chosen == null && !_withdrawn)
             {
                 _log.Info("the operator kept no authority, so the database is still not served");
@@ -781,7 +781,7 @@ namespace KeePassGate.Bridge
             offered = choice.Listed;
             _log.Info("the store chooser asks which of " + choice.Options.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " stores to keep");
 
-            var chosen = Answered(database, true, name => AskWhichStoreToKeep(choice, name));
+            var chosen = Answered(database, true, name => AskToKeepStore(choice, name));
             if (chosen == null && !_withdrawn)
             {
                 Dismissed(database);
@@ -845,13 +845,13 @@ namespace KeePassGate.Bridge
         /// Shows the dialog and answers with the digest kept, or null. Settable so that a test can
         /// answer for the operator rather than put up a modal window nobody is there to close.
         /// </summary>
-        internal Func<AuthorityChoice, string, string> AskWhichToKeep { get; set; }
+        internal Func<AuthorityChoice, string, string> AskToKeepAuthority { get; set; }
 
         /// <summary>
         /// Shows the dialog over a split store and answers with the name of the store key kept,
-        /// or null. Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// or null. Settable for the reason <see cref="AskToKeepAuthority"/> is.
         /// </summary>
-        internal Func<StoreChoice, string, string> AskWhichStoreToKeep { get; set; }
+        internal Func<StoreChoice, string, string> AskToKeepStore { get; set; }
 
         private string ShowStoreChooser(StoreChoice choice, string databaseName)
         {

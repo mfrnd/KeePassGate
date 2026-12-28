@@ -649,9 +649,9 @@ defects".
   protection of process memory, which chains its blocks: a piece is copied with the block
   ahead of it under KeePass's own lock, `m_objSync`, held for the copy alone, then decrypted,
   handed out and overwritten. **KeePass reads wherever that cannot be done**: for every attachment
-  on a KeePass that keeps the buffer otherwise, `StoredBinaries.WhyNothingInPlace`, for a protected
-  attachment on a KeePass or a Windows the read in place no longer fits,
-  `StoredBinaries.WhyNoProtectedInPlace`, each checked as the plugin loads and logged as a
+  on a KeePass that keeps the buffer otherwise, `StoredBinaries.NothingInPlaceReason`, for a
+  protected attachment on a KeePass or a Windows the read in place no longer fits,
+  `StoredBinaries.NoProtectedInPlaceReason`, each checked as the plugin loads and logged as a
   warning, and for a protected attachment KeePass keeps any other way, above all through the
   cipher another plugin put in place by `ProtectedBinary.ExtCrypt`, asked at every piece, the
   attachment is read through `ReadData`: a single copy of the whole, handed out in the same
@@ -685,8 +685,8 @@ defects".
   are not UTF-8 included. The bytes are asked for ahead of the string, since KeePass's own
   `ReadString` sets the string before it lets the bytes go. **KeePass reads wherever that cannot be
   done**, as for an attachment: `ReadUtf8`, a copy of the whole value, on a KeePass that keeps a
-  value otherwise, `StoredStrings.WhyNotInPlace`, and `ReadData` for the bytes of a value wherever a
-  protected attachment is read through it, each logged as a warning as the plugin loads.
+  value otherwise, `StoredStrings.NotInPlaceReason`, and `ReadData` for the bytes of a value
+  wherever a protected attachment is read through it, each logged as a warning as the plugin loads.
   `VaultViewField.Read` hands out pieces and no whole value. `DESIGN.md` §145.
 - **A text KeePass would evaluate is refused wherever a client writes it**, `400 placeholder`, and
   so is a character KeePass would press a key for in a text of one line, `400 control character`,

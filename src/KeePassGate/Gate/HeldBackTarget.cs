@@ -66,7 +66,7 @@ namespace KeePassGate.Gate
         /// compaction would give it none. For the store's other words, the plugin's store holds the
         /// gate back.
         /// </summary>
-        public static string Why(string word)
+        public static string ReasonFor(string word)
         {
             return word == LockedTarget.Error ? "the database is locked or closed, or KeePass is about to lock"
                 : word == Undecided ? "several authorities stand and the operator has kept none"

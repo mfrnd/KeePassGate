@@ -176,7 +176,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_copy_KeePass_opened_was_served_before_the_synchronize()
         {
-            Assert.That(_beforeSynchronizing.Status, Is.EqualTo(200), Said(_beforeSynchronizing));
+            Assert.That(_beforeSynchronizing.Status, Is.EqualTo(200),
+                FailureOrBody(_beforeSynchronizing));
             Assert.That(_beforeSynchronizing.Body, Does.Contain(CertificateDigest.Shorten(_ours)));
         }
 
@@ -189,7 +190,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void While_it_was_open_the_client_of_this_copy_was_told_the_database_is_undecided()
         {
-            Assert.That(_oursWhileChoosing.Status, Is.EqualTo(503), Said(_oursWhileChoosing));
+            Assert.That(_oursWhileChoosing.Status, Is.EqualTo(503),
+                FailureOrBody(_oursWhileChoosing));
             Assert.That(_oursWhileChoosing.Body, Does.Contain(HeldBackTarget.Undecided));
         }
 
@@ -198,7 +200,8 @@ namespace KeePassGate.Host.Tests.Live
         {
             // Under the other authority's own gate key: each candidate answers, so the clients of
             // either reach an answer rather than a connection that fails for no reason they can see.
-            Assert.That(_theirsWhileChoosing.Status, Is.EqualTo(503), Said(_theirsWhileChoosing));
+            Assert.That(_theirsWhileChoosing.Status, Is.EqualTo(503),
+                FailureOrBody(_theirsWhileChoosing));
             Assert.That(_theirsWhileChoosing.Body, Does.Contain(HeldBackTarget.Undecided));
         }
 
@@ -212,7 +215,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Keeping_this_copy_s_authority_serves_it_at_once()
         {
-            Assert.That(_oursAfterKeeping.Status, Is.EqualTo(200), Said(_oursAfterKeeping));
+            Assert.That(_oursAfterKeeping.Status, Is.EqualTo(200),
+                FailureOrBody(_oursAfterKeeping));
             Assert.That(_oursAfterKeeping.Body, Does.Contain(CertificateDigest.Shorten(_ours)));
         }
 
@@ -221,13 +225,14 @@ namespace KeePassGate.Host.Tests.Live
         {
             // The name it was given when it paired, under an authority that is now retired: nothing
             // answers for it, exactly as for a name no database was ever served under.
-            Assert.That(_theirsOnTheirOwnName.Answered, Is.False, Said(_theirsOnTheirOwnName));
+            Assert.That(_theirsOnTheirOwnName.Answered, Is.False,
+                FailureOrBody(_theirsOnTheirOwnName));
         }
 
         [Test]
         public void Nor_does_the_kept_authority_admit_it()
         {
-            Assert.That(_theirsOnOurName.Status, Is.EqualTo(401), Said(_theirsOnOurName));
+            Assert.That(_theirsOnOurName.Status, Is.EqualTo(401), FailureOrBody(_theirsOnOurName));
         }
 
         [Test]
@@ -287,7 +292,7 @@ namespace KeePassGate.Host.Tests.Live
             return LiveGateClient.Get(keePass.Port, SniName.For(gateKey), certificate, GateOperations.StatusPath);
         }
 
-        private static string Said(LiveReply reply)
+        private static string FailureOrBody(LiveReply reply)
         {
             return reply.Failure ?? reply.Body;
         }

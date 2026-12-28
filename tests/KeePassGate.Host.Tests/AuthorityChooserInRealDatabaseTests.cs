@@ -71,7 +71,7 @@ namespace KeePassGate.Host.Tests
             _asked = 0;
             _answer = null;
             _chooser.After = Waited;
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 _asked++;
                 Assert.That(choice.Options.Select(o => o.Fingerprint), Is.EquivalentTo(_candidates));
@@ -202,14 +202,14 @@ namespace KeePassGate.Host.Tests
                 using (var chooser = new AuthorityChooser(new NoEvents(), targets, writer, _owner, null, _prompt, null, NullGateLog.Instance))
                 {
                     chooser.After = Waited;
-                    chooser.AskWhichToKeep = (choice, name) =>
+                    chooser.AskToKeepAuthority = (choice, name) =>
                     {
                         Assert.Fail("no authority is asked about over a split store");
                         return null;
                     };
                     var listed = 0;
                     string answer = null;
-                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    chooser.AskToKeepStore = (choice, name) =>
                     {
                         listed++;
                         Assert.That(choice.Options.Select(option => option.Name), Is.EquivalentTo(new[] { own, StoreComposer.KeyName(foreignKey) }));
@@ -265,13 +265,13 @@ namespace KeePassGate.Host.Tests
                 using (var chooser = new AuthorityChooser(events, targets, writer, owner, null, _prompt, null, NullGateLog.Instance))
                 {
                     chooser.After = Waited;
-                    chooser.AskWhichToKeep = (choice, name) =>
+                    chooser.AskToKeepAuthority = (choice, name) =>
                     {
                         Assert.Fail("no authority is asked about over a split store");
                         return null;
                     };
                     var asked = 0;
-                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    chooser.AskToKeepStore = (choice, name) =>
                     {
                         asked++;
                         return null;
@@ -329,7 +329,7 @@ namespace KeePassGate.Host.Tests
                 {
                     chooser.After = Waited;
                     var asked = new List<string>();
-                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    chooser.AskToKeepStore = (choice, name) =>
                     {
                         asked.Add(name);
                         return null;
@@ -384,7 +384,7 @@ namespace KeePassGate.Host.Tests
                     {
                         chooser.After = Waited;
                         var asked = new List<string>();
-                        chooser.AskWhichStoreToKeep = (choice, name) =>
+                        chooser.AskToKeepStore = (choice, name) =>
                         {
                             asked.Add(name);
                             return null;
@@ -479,12 +479,12 @@ namespace KeePassGate.Host.Tests
                 {
                     chooser.After = Waited;
                     var asked = new List<string>();
-                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    chooser.AskToKeepStore = (choice, name) =>
                     {
                         asked.Add("store");
                         return own;
                     };
-                    chooser.AskWhichToKeep = (choice, name) =>
+                    chooser.AskToKeepAuthority = (choice, name) =>
                     {
                         asked.Add("authority");
                         Assert.That(choice.Options.Select(option => option.Fingerprint), Is.EquivalentTo(candidates));
@@ -559,7 +559,7 @@ namespace KeePassGate.Host.Tests
             var log = new LinesLog();
             var chooser = new AuthorityChooser(
                 new NoEvents(), _targets, _writer, _owner, null, _prompt, null, log);
-            chooser.AskWhichToKeep = (choice, name) =>
+            chooser.AskToKeepAuthority = (choice, name) =>
             {
                 _asked++;
                 return null;
@@ -585,7 +585,7 @@ namespace KeePassGate.Host.Tests
         {
             // The chooser is not registered with KeePass's window manager, so KeePass locks under
             // it, and it went on listing every authority's clients over a locked KeePass.
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 _asked++;
                 ((IApprovalScreen)_chooser).Locked();
@@ -600,7 +600,7 @@ namespace KeePassGate.Host.Tests
 
             // KeePass left this database open, its save question canceled, so the question has to
             // come back without an unlock.
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 _asked++;
                 return null;
@@ -615,7 +615,7 @@ namespace KeePassGate.Host.Tests
         {
             // The unlock asks again by itself, so a box sending the operator to the settings tab
             // was about a question already on its way back.
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 _asked++;
                 _database.Database.Close();
@@ -663,7 +663,7 @@ namespace KeePassGate.Host.Tests
             var second = _candidates[1];
             string third = null;
             var listed = new List<string[]>();
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 listed.Add(choice.Options.Select(o => o.Fingerprint).ToArray());
                 if (listed.Count == 1)
@@ -706,7 +706,7 @@ namespace KeePassGate.Host.Tests
             // The round for the new set came while the question about the old set stood, asked
             // nobody, and left the new set marked as asked about.
             var listed = new List<int>();
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 listed.Add(choice.Options.Count);
                 if (listed.Count == 1)
@@ -734,7 +734,7 @@ namespace KeePassGate.Host.Tests
             var first = _candidates[0];
             var second = _candidates[1];
             var listed = new List<string[]>();
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 listed.Add(choice.Options.Select(o => o.Fingerprint).ToArray());
                 if (listed.Count == 1)
@@ -789,7 +789,7 @@ namespace KeePassGate.Host.Tests
                 new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance)
             {
                 After = Waited,
-                AskWhichToKeep = (choice, name) =>
+                AskToKeepAuthority = (choice, name) =>
                 {
                     listed.Add(choice.Options.Count);
                     return listed.Count == 1 ? first : null;
@@ -827,7 +827,7 @@ namespace KeePassGate.Host.Tests
                     tries++;
                     Waited(delay, work);
                 },
-                AskWhichToKeep = (choice, name) =>
+                AskToKeepAuthority = (choice, name) =>
                 {
                     StoreSeeds.Retire(Store(), _candidates[0]);
                     return _candidates[0];
@@ -861,7 +861,7 @@ namespace KeePassGate.Host.Tests
                 tries++;
                 Waited(delay, work);
             };
-            _chooser.AskWhichToKeep = (choice, name) =>
+            _chooser.AskToKeepAuthority = (choice, name) =>
             {
                 StoreSeeds.Retire(Store(), _candidates[1]);
                 return _candidates[0];
@@ -899,7 +899,7 @@ namespace KeePassGate.Host.Tests
                     new NoEvents(), targets, _writer, _owner, null, _prompt, null, NullGateLog.Instance)
                 {
                     After = Waited,
-                    AskWhichToKeep = (choice, name) =>
+                    AskToKeepAuthority = (choice, name) =>
                     {
                         if (++asked == 1)
                         {
@@ -1001,7 +1001,7 @@ namespace KeePassGate.Host.Tests
                 new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance)
             {
                 After = Waited,
-                AskWhichToKeep = (choice, name) =>
+                AskToKeepAuthority = (choice, name) =>
                 {
                     _asked++;
                     return _candidates[0];
@@ -1036,7 +1036,7 @@ namespace KeePassGate.Host.Tests
             var chooser = new AuthorityChooser(
                 new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance)
             {
-                AskWhichToKeep = (choice, name) =>
+                AskToKeepAuthority = (choice, name) =>
                 {
                     // KeePass starts a save as the question is answered.
                     busy = true;
@@ -1096,7 +1096,7 @@ namespace KeePassGate.Host.Tests
                 using (var chooser = new AuthorityChooser(
                            new NoEvents(), _targets, writer, owner, null, _prompt, null, NullGateLog.Instance)
                        {
-                           AskWhichToKeep = (choice, name) =>
+                           AskToKeepAuthority = (choice, name) =>
                            {
                                _asked++;
                                return _candidates[0];
@@ -1131,7 +1131,7 @@ namespace KeePassGate.Host.Tests
                 NullGateLog.Instance);
             var chooser = new AuthorityChooser(
                 new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance);
-            chooser.AskWhichToKeep = (choice, name) =>
+            chooser.AskToKeepAuthority = (choice, name) =>
             {
                 _asked++;
                 return null;
@@ -1181,7 +1181,7 @@ namespace KeePassGate.Host.Tests
                 {
                     _database.Database.Name = "First";
                     second.Database.Name = "Second";
-                    chooser.AskWhichToKeep = (choice, name) =>
+                    chooser.AskToKeepAuthority = (choice, name) =>
                     {
                         asked.Add(name);
                         if (asked.Count == 1)
@@ -1237,7 +1237,7 @@ namespace KeePassGate.Host.Tests
                 null, null, _dialogs, NullGateLog.Instance);
             using (var chooser = new AuthorityChooser(new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance))
             {
-                chooser.AskWhichToKeep = (choice, name) =>
+                chooser.AskToKeepAuthority = (choice, name) =>
                 {
                     _asked++;
                     return _candidates[0];
@@ -1405,7 +1405,7 @@ namespace KeePassGate.Host.Tests
             var chooser = new AuthorityChooser(
                 new NoEvents(), _targets, writer, _owner, null, _prompt, null, NullGateLog.Instance)
             {
-                AskWhichToKeep = (choice, name) => _candidates[0],
+                AskToKeepAuthority = (choice, name) => _candidates[0],
                 Elapsed = () => waited,
                 After = (delay, work) =>
                 {

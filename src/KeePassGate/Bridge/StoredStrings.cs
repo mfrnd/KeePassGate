@@ -46,11 +46,11 @@ namespace KeePassGate.Bridge
     ///
     /// **If that cannot be done, KeePass reads**, as it does for an attachment. On a KeePass that
     /// keeps a value otherwise, checked once and logged as the plugin loads,
-    /// <see cref="WhyNotInPlace"/>, a value that is not protected is read with `ReadString`, which
-    /// hands back the string KeePass keeps, and a protected value with `ReadUtf8`, a copy of the
-    /// whole value that is decoded and overwritten. And the bytes of a value kept through another
-    /// cipher than Windows', or on a KeePass or a Windows where no protected attachment is read in
-    /// place, are read through KeePass by the reader underneath, a copy of the whole,
+    /// <see cref="NotInPlaceReason"/>, a value that is not protected is read with `ReadString`,
+    /// which hands back the string KeePass keeps, and a protected value with `ReadUtf8`, a copy of
+    /// the whole value that is decoded and overwritten. And the bytes of a value kept through
+    /// another cipher than Windows', or on a KeePass or a Windows where no protected attachment is
+    /// read in place, are read through KeePass by the reader underneath, a copy of the whole,
     /// `StoredBinaries`. `KeePassContractTests` pins the two fields and what KeePass keeps in each.
     ///
     /// **A value written is handed to KeePass as bytes**, since a `ProtectedString` made from
@@ -271,9 +271,9 @@ namespace KeePassGate.Bridge
         /// that a KeePass on which every read of a protected value copies the whole value is
         /// in the log, and by the test that pins it. A KeePass or a Windows on which the
         /// bytes of a protected value cannot be read in place is in the log by what
-        /// `StoredBinaries.WhyNoProtectedInPlace` answers.
+        /// `StoredBinaries.NoProtectedInPlaceReason` answers.
         /// </remarks>
-        public static string WhyNotInPlace
+        public static string NotInPlaceReason
         {
             get { return Kept.Value.Missing; }
         }

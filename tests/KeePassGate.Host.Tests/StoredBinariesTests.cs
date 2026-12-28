@@ -595,8 +595,8 @@ namespace KeePassGate.Host.Tests
             // no buffer where the reader looks, every read of any attachment does. That is
             // told here before it is met. The plugin asks the same as it loads, and logs the
             // answer.
-            Assert.That(StoredBinaries.WhyNothingInPlace, Is.Null);
-            Assert.That(StoredBinaries.WhyNoProtectedInPlace, Is.Null);
+            Assert.That(StoredBinaries.NothingInPlaceReason, Is.Null);
+            Assert.That(StoredBinaries.NoProtectedInPlaceReason, Is.Null);
         }
 
         [Test]

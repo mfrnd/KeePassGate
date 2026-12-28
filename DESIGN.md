@@ -411,7 +411,7 @@ and of the TLS under it until that memory is reused, which §136 concedes for a 
 it.** Private fields of `ProtectedBinary`, and a chaining of blocks that Microsoft does not
 document for `CryptProtectMemory`. `KeePassContractTests` pins both against the pinned KeePass
 and the machine the tests run on, and the running plugin checks them again as it loads,
-`StoredBinaries.WhyNoProtectedInPlace`: that the fields are there, that a piece decrypts right
+`StoredBinaries.NoProtectedInPlaceReason`: that the fields are there, that a piece decrypts right
 with the block ahead, that the start of a buffer decrypts right from its first byte with no
 block ahead and shorter than the buffer, and that the same bytes are protected to the same
 bytes. On a KeePass or a Windows that fails the check, logged as a warning as the plugin loads
@@ -419,7 +419,7 @@ with what failed, every protected attachment is read through `ReadData`: a singl
 whole attachment, handed out in the same pieces and overwritten once the read or the digest is
 over. An attachment held in the open rests on nothing of Windows and on the buffer alone, so
 it is still read in place there, and goes through `ReadData` only on a KeePass that keeps no
-buffer where the reader looks, `StoredBinaries.WhyNothingInPlace`. The bytes of a protected
+buffer where the reader looks, `StoredBinaries.NothingInPlaceReason`. The bytes of a protected
 value are read through the same reader, §145, so what holds for a protected attachment here
 holds for them.
 
@@ -541,8 +541,8 @@ protected value for its digest.
 
 **KeePass's own read takes over where that cannot be done**, as for an attachment, §144. On a
 KeePass that keeps a value otherwise, checked as the plugin loads and logged there as a warning,
-`StoredStrings.WhyNotInPlace`, a protected value is read with `ReadUtf8`, a copy of the whole. The
-bytes of a value kept through another cipher than Windows', and of every protected value on a
+`StoredStrings.NotInPlaceReason`, a protected value is read with `ReadUtf8`, a copy of the whole.
+The bytes of a value kept through another cipher than Windows', and of every protected value on a
 KeePass or a Windows where no protected attachment is read in place, which the plugin logs as it
 loads as well, are read through `ReadData` by the reader underneath, a copy of the whole, and
 decoded a step at a time all the same. `StoredStringsTests` and `StoredBinariesTests` ask for each

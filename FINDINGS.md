@@ -636,14 +636,14 @@ the same bytes as before. A copy of a piece of that buffer, decrypted on its own
 is right in every block but its first, and right throughout when the sixteen bytes ahead of the
 piece are decrypted with it: tried for pieces of 1, 4 and 4096 blocks at the start, the middle and
 the end of a megabyte. Windows documents nothing of that, so the plugin checks it again as it loads,
-on a buffer of its own, and logs a warning where it fails, `StoredBinaries.WhyNoProtectedInPlace`,
-after which every protected attachment is read through `ReadData`. `ReadData` encrypts through
-whatever cipher stands when it runs, so an attachment read by KeePass while another plugin's cipher
-is set, `ProtectedBinary.ExtCrypt`, is kept through that cipher from then on, and through Windows'
-again once KeePass has read it with the cipher gone. KeePass's entry dialog and its importers make
-an attachment held in the open, a constant in their IL; a file that is loaded keeps each attachment
-as it was marked; pykeepass marks an attachment protected unless told otherwise, and KeePass holds
-it so.
+on a buffer of its own, and logs a warning where it fails,
+`StoredBinaries.NoProtectedInPlaceReason`, after which every protected attachment is read through
+`ReadData`. `ReadData` encrypts through whatever cipher stands when it runs, so an attachment read
+by KeePass while another plugin's cipher is set, `ProtectedBinary.ExtCrypt`, is kept through that
+cipher from then on, and through Windows' again once KeePass has read it with the cipher gone.
+KeePass's entry dialog and its importers make an attachment held in the open, a constant in their
+IL; a file that is loaded keeps each attachment as it was marked; pykeepass marks an attachment
+protected unless told otherwise, and KeePass holds it so.
 
 **The cost of reading an attachment, built whole and read in place.** In a Release build, each form
 writing its whole answer into a stream that keeps a digest of it and nothing else:

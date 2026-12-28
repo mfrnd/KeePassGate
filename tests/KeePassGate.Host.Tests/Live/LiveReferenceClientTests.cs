@@ -151,54 +151,58 @@ namespace KeePassGate.Host.Tests.Live
 
             if (_paired.ExitCode == 0)
             {
-                _status = Client("status" + Where(), CommandTimeout);
-                _storedIdentity = Client("identity" + Where(), CommandTimeout);
-                _gateWhoami = Client("whoami" + Where(), CommandTimeout);
+                _status = Client("status" + DirectoryOption(), CommandTimeout);
+                _storedIdentity = Client("identity" + DirectoryOption(), CommandTimeout);
+                _gateWhoami = Client("whoami" + DirectoryOption(), CommandTimeout);
 
                 _added = Client(
-                    "add --title \"" + Title + "\" --username \"" + User + "\" --password" + Where(),
+                    "add --title \"" + Title + "\" --username \"" + User + "\" --password" + DirectoryOption(),
                     CommandTimeout, Stored);
-                _listed = Client("entries" + Where(), CommandTimeout);
-                _shown = Client("show " + Created() + Where(), CommandTimeout);
+                _listed = Client("entries" + DirectoryOption(), CommandTimeout);
+                _shown = Client("show " + Created() + DirectoryOption(), CommandTimeout);
 
-                _readProtected = Client("field " + Created() + " Password" + Where(), CommandTimeout);
-                _rotated = Client("update " + Created() + " --password" + Where(), CommandTimeout, Rotated);
-                _readRotated = Client("field " + Created() + " Password" + Where(), CommandTimeout);
+                _readProtected = Client("field " + Created() + " Password" + DirectoryOption(), CommandTimeout);
+                _rotated = Client("update " + Created() + " --password" + DirectoryOption(), CommandTimeout, Rotated);
+                _readRotated = Client(
+                    "field " + Created() + " Password" + DirectoryOption(), CommandTimeout);
 
-                _entryAccess = Client("access --entry " + Created() + Where(), CommandTimeout);
-                _rootAccess = Client("access --group root" + Where(), CommandTimeout);
+                _entryAccess = Client(
+                    "access --entry " + Created() + DirectoryOption(), CommandTimeout);
+                _rootAccess = Client("access --group root" + DirectoryOption(), CommandTimeout);
 
                 // The lost update, through the command line: a write under the tag a read printed
                 // goes ahead, and a second under the same tag, which that write has made stale,
                 // is refused and writes nothing.
-                _tagRead = Client("show " + Created() + " -o json" + Where(), CommandTimeout);
+                _tagRead = Client(
+                    "show " + Created() + " -o json" + DirectoryOption(), CommandTimeout);
                 var read = TagIn(_tagRead);
                 _conditioned = Client(
                     "update " + Created() + " --username \"" + Conditioned + "\" --if-match " + Argument(read) +
-                    Where(),
+                    DirectoryOption(),
                     CommandTimeout);
                 _stale = Client(
                     "update " + Created() + " --username \"" + Overtaken + "\" --if-match " + Argument(read) +
-                    Where(),
+                    DirectoryOption(),
                     CommandTimeout);
-                _afterConditions = Client("show " + Created() + Where(), CommandTimeout);
+                _afterConditions = Client("show " + Created() + DirectoryOption(), CommandTimeout);
 
                 // The client's own renewal, through the real dialog, which ends in the client
                 // giving up the certificate it renewed from: the two routes the Python client had
                 // only ever met in its stand-in. Everything after this runs on the new identity.
                 _renewed = RenewAndApprove(driver);
-                _renewedIdentity = Client("identity" + Where(), CommandTimeout);
-                _renewedWhoami = Client("whoami" + Where(), CommandTimeout);
-                _renewedStatus = Client("status" + Where(), CommandTimeout);
+                _renewedIdentity = Client("identity" + DirectoryOption(), CommandTimeout);
+                _renewedWhoami = Client("whoami" + DirectoryOption(), CommandTimeout);
+                _renewedStatus = Client("status" + DirectoryOption(), CommandTimeout);
 
                 // The entry the client made is the only one there is, so it is the one the list
                 // shows first. While its dialog is open a write to it is one that dialog's OK
                 // would take back, so the gate turns it away, and Escape then leaves the entry
                 // as it was.
                 var dialog = driver.OpenEntryDialog();
-                _busy = Client("update " + Created() + " --password" + Where(), CommandTimeout, TurnedAway);
+                _busy = Client("update " + Created() + " --password" + DirectoryOption(), CommandTimeout, TurnedAway);
                 driver.CloseDialog(dialog);
-                _afterBusy = Client("field " + Created() + " Password" + Where(), CommandTimeout);
+                _afterBusy = Client(
+                    "field " + Created() + " Password" + DirectoryOption(), CommandTimeout);
 
                 driver.LockWorkspace();
                 if (!Logged(keePass, LockedLine, LockTimeout))
@@ -207,7 +211,7 @@ namespace KeePassGate.Host.Tests.Live
                                  Environment.NewLine + driver.Diagnostics;
                 }
 
-                _locked = Client("status" + Where(), CommandTimeout);
+                _locked = Client("status" + DirectoryOption(), CommandTimeout);
             }
 
             _exited = driver.ShutDown();
@@ -454,7 +458,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>The identity to use, as every command after pairing names it.</summary>
-        private string Where()
+        private string DirectoryOption()
         {
             return " --directory \"" + _identity + "\"";
         }
@@ -535,7 +539,7 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         private Run PairAndApprove(KeePassDriver driver, int port)
         {
-            var arguments = "pair --port " + port + " --name " + Name + " --profile-name " + Profile + Where();
+            var arguments = "pair --port " + port + " --name " + Name + " --profile-name " + Profile + DirectoryOption();
 
             using (var pairing = ReferenceClient.Start("pykeepassgate " + arguments))
             {
@@ -573,7 +577,7 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         private Run RenewAndApprove(KeePassDriver driver)
         {
-            using (var renewing = ReferenceClient.Start("pykeepassgate renew" + Where()))
+            using (var renewing = ReferenceClient.Start("pykeepassgate renew" + DirectoryOption()))
             {
                 var output = renewing.StandardOutput.ReadToEndAsync();
                 var errors = renewing.StandardError.ReadToEndAsync();

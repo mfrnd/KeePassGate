@@ -94,7 +94,7 @@ namespace KeePassGate.Host.Tests
             });
 
             Assert.That(outcome.IsBusy, Is.True, outcome.Reason);
-            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Why));
+            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Reason));
             Assert.That(ui.Asked, Is.Zero, "nothing was queued for KeePass's thread");
             Assert.That(changed, Is.Zero, "and nothing was changed");
         }
@@ -1056,7 +1056,7 @@ namespace KeePassGate.Host.Tests
             var outcome = writer.AnswerRenewal(_database.Database, new string('a', 64), RenewalRefusal.Forever(), Array.Empty<string>());
 
             Assert.That(outcome.IsBusy, Is.True, outcome.Reason);
-            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Why));
+            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Reason));
             Assert.That(ui.Asked, Is.Zero, "nothing was queued");
             Assert.That(saves, Is.Zero);
             Assert.That(new StoredAdmissions(_database.Database).Answer(new string('a', 64)),
@@ -1151,13 +1151,13 @@ namespace KeePassGate.Host.Tests
         /// <summary>A thread inside a dialog of Windows' own, which reports it and is never asked anything.</summary>
         private sealed class StalledUiThread : IUiThread
         {
-            public const string Why = "a message box is open";
+            public const string Reason = "a message box is open";
 
             public int Asked { get; private set; }
 
             public string Stalled
             {
-                get { return Why; }
+                get { return Reason; }
             }
 
             public bool Run(Action work, TimeSpan timeout)
