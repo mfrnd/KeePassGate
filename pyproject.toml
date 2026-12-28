@@ -25,9 +25,9 @@ pykeepassgate = "pykeepassgate.cli:main"
 [project.urls]
 Homepage = "https://github.com/mfrnd/KeePassGate"
 
-# No version here, because this is what builds the client wherever its source distribution is
-# built, and a pin here would hold everybody who builds it to that version. What this repository
-# builds it with is the `build` group below.
+# No version here, because this is what builds the client wherever its source distribution is built,
+# and a pin here would hold everybody who builds it to that version. This repository builds it with
+# the `build` group below.
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -63,7 +63,7 @@ packages = ["src/pykeepassgate"]
 #
 # `only-include` rather than `packages`, and the difference is the whole sdist. `packages` rewrites
 # the paths as it copies, so `src/pykeepassgate` arrives as `pykeepassgate` while the project file
-# beside it still says `readme = "src/pykeepassgate/README.md"` and builds its wheel from
+# beside it still has `readme = "src/pykeepassgate/README.md"` and builds its wheel from
 # `src/pykeepassgate`: the sdist cannot be built into a wheel, which is what `uv build` does with
 # it. `only-include` keeps the layout and excludes everything else just as narrowly.
 [tool.hatch.build.targets.sdist]
@@ -88,14 +88,14 @@ dev = [
     # take, on a pull request as well, where nothing is uploaded and nothing else would look.
     "twine>=6",
 ]
-# What the client is built with, so that a release is built with what the gate built with rather
-# than with whatever was newest that day. Locked and never installed, since `uv sync` installs the
-# `dev` group alone. `build.ps1` and `release.yml` hold `uv build` to the hatchling locked here,
-# exported with its hashes, and every setup-uv a workflow here names installs the uv locked here
-# through `version-file: uv.lock`, while a machine of somebody's own keeps the uv it has. Each
-# setup-uv has to name the lock, because without it setup-uv finds the floor below and takes the
-# newest release above it. Dependabot moves both with the rest of the lock, a week after a release,
-# and the floors are where the pins started.
+# The tools the client is built with, so that a release is built with what the gate built with
+# rather than with whatever was newest that day. Locked and never installed, since `uv sync`
+# installs the `dev` group alone. `build.ps1` and `release.yml` hold `uv build` to the hatchling
+# locked here, exported with its hashes, and every setup-uv a workflow here names installs the uv
+# locked here through `version-file: uv.lock`, while a machine of somebody's own keeps the uv it
+# has. Each setup-uv has to name the lock, because without it setup-uv finds the floor below and
+# takes the newest release above it. Dependabot moves both with the rest of the lock, a week after a
+# release, and the floors are where the pins started.
 build = [
     "hatchling>=1.33",
     "uv>=0.13.6",
@@ -136,13 +136,13 @@ select = [
 # them on and a missing blank line would pass. `explicit-preview-rules` keeps every other preview
 # rule out: one runs only when it is selected by its full code.
 #
-# **What it does not keep out is preview behavior.** `preview` also changes how some stable rules
-# check, and many of the rules selected here document checking more with it, how many moving with
-# each ruff `uv.lock` takes: the bandit rules on insecure calls flag a reference as well as a call,
-# F401 and F811 look further, RUF001 to RUF003 know more ambiguous characters. None of it finds
-# anything in this code, which passes with `--no-preview` as well. But preview behavior is what a
-# ruff release may change with no rule added or selected, so a finding that arrives with an upgrade
-# may come from here, and `--no-preview` is how to tell.
+# **It does not keep out preview behavior.** `preview` also changes how some stable rules check, and
+# many of the rules selected here document checking more with it: the bandit rules on insecure calls
+# flag a reference as well as a call, F401 and F811 look further, RUF001 to RUF003 know more
+# ambiguous characters. The number of such rules moves with each ruff `uv.lock` takes. None of it
+# finds anything in this code, which passes with `--no-preview` as well. But a ruff release may
+# change preview behavior with no rule added or selected, so a finding that arrives with an upgrade
+# may come from here, and a run with `--no-preview` shows whether it does.
 preview = true
 explicit-preview-rules = true
 
@@ -153,18 +153,19 @@ ignore = [
 
     # N818: an exception class should be named `...Error`. Every one of these derives from
     # `GateError`, which is, and the names are chosen to read at the place they are caught:
-    # `except DatabaseLocked` says what to do about it and `except DatabaseLockedError` does not.
-    # The guideline exists so a reader can tell an exception from a value type, and nothing in
+    # `except DatabaseLocked` makes clear what to do about it and `except DatabaseLockedError` does
+    # not. The guideline exists so a reader can tell an exception from a value type, and nothing in
     # `errors.py` is a value. This is the same call, for the same reason, that `CA1710` gets on the
     # plugin's side of the protocol.
     "N818",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# A test says what it does in its name, and it asserts, which `S101` is about. A fake gate is
-# handed every argument whether it reads them or not, which is `ARG`. And a test vector that looks
-# like a credential is an input written down beside its expected output, which is `S105` and its
-# siblings: the whole point of `test_protocol.py` is that these values are public and reproducible.
+# A test's name states what the test does, and the test asserts, which `S101` is about. A fake gate
+# is handed every argument whether it reads them or not, which is `ARG`. And a test vector that
+# looks like a credential is an input written down beside its expected output, which is `S105` and
+# its siblings: the whole point of `test_protocol.py` is that these values are public and
+# reproducible.
 "tests/**/*.py" = [
     "S101", "S105", "S106", "S107",
     "D100", "D101", "D102", "D103", "D104", "D107",
@@ -183,9 +184,9 @@ convention = "pep257"
 python_version = "3.14"
 files = ["src/pykeepassgate", "tests/pykeepassgate"]
 strict = true
-# A reference implementation says what it means. These three turn "it type checks" into "it says
-# what it is": no silent `Any` crossing a boundary, no untyped call slipping through, and a warning
-# when an annotation turns out to be unnecessary.
+# A reference implementation is explicit about what it means. These three turn "it type checks" into
+# "it declares what it is": no silent `Any` crossing a boundary, no untyped call slipping through,
+# and a warning when an annotation turns out to be unnecessary.
 warn_unreachable = true
 warn_return_any = true
 warn_unused_ignores = true

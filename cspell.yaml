@@ -18,11 +18,11 @@ files:
   - "**/*.csproj"
   - "**/*.props"
 
-# **What git ignores is not ours to spell.** The globs above match dot-prefixed paths only because
+# **Files git ignores are not ours to spell.** The globs above match dot-prefixed paths only because
 # the gate runs with `--dot`, and it does because this repository keeps files of its own there: the
 # assistant's settings under `.claude`, and the configuration at the root. `--dot` on its own would
 # walk into every directory a tool makes as well, which is what this keeps out: `.gitignore` already
-# says what is not ours, and it is maintained for its own reasons.
+# names what is not ours, and it is maintained for its own reasons.
 useGitignore: true
 
 ignorePaths:
@@ -38,9 +38,9 @@ ignorePaths:
   - scratchpad/**
   - package-lock.json
   - "**/*.kdbx"
-  # What KeePass's placeholder engine makes of invented values, written by `ReferenceVectorsTests`:
-  # placeholders spelled the way KeePass spells them, names beyond ASCII and the text the engine
-  # put together out of them, none of it a word anybody chose.
+  # The output of KeePass's placeholder engine for invented values, written by
+  # `ReferenceVectorsTests`: placeholders spelled the way KeePass spells them, names beyond ASCII
+  # and the text the engine put together out of them, none of it a word anybody chose.
   - tests/Shared/ReferenceVectors.json
 
 ignoreRegExpList:
@@ -240,8 +240,8 @@ words:
   - sslcert
   - syscall
 
-  # Words this project uses on purpose. Each is the shortest way to say the thing, and each has
-  # earned its place by appearing in more than one document.
+  # Words this project uses on purpose. Each is the shortest term for the thing it names, and each
+  # has earned its place by appearing in more than one document.
   - desync
   - interoperating
   - middleboxes

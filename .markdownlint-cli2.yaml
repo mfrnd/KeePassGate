@@ -5,7 +5,8 @@
 # nothing to resolve upwards: one static config, at the root, is the whole of it. Run it with
 # `npm run lint:md`, or through `build.ps1 -Task Lint`, which is the gate.
 #
-# markdownlint's defaults are the baseline. Only the deviations are written down, and each says why.
+# markdownlint's defaults are the baseline. Only the deviations are written down, each with its
+# reason.
 
 config:
   # Prose here is hand-wrapped at about 100, but one document is historical and frozen
@@ -50,10 +51,10 @@ config:
 globs:
   - "**/*.md"
 
-# **What git ignores is not this repository's prose.** A directory a tool makes can carry a README
+# **Files git ignores are not this repository's prose.** A directory a tool makes can carry a README
 # of its own, and a list of directories names only what somebody thought of: the one it forgets is
 # linted on a machine that has it and not on one that does not, which is two definitions of clean.
-# `.gitignore` already says what is not ours, and it is maintained for its own reasons. The list
+# `.gitignore` already names what is not ours, and it is maintained for its own reasons. The list
 # below stays, since it costs nothing and keeps the walk out of the largest of them.
 gitignore: true
 

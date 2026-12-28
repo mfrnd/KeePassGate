@@ -1,16 +1,16 @@
 # The checks that are cheap enough to run on what is being committed rather than on everything.
 #
 # **Two kinds of hook.** The local ones, the style, the types, the spelling and the markdown, are
-# not a second set of rules: each runs the tool the gate runs, against the config the gate reads,
-# so a commit they pass passes `build.ps1` for the same reasons, and what they buy is distance: a
-# finding at the commit costs a sentence, and the same finding at the gate costs a rebuild. The
-# others are guards the gate does not have, against a merge left half done, a last line with no
-# line ending, trailing whitespace, YAML or TOML that does not parse, a large file, a private key
-# and a database. The gate holds whitespace and line endings only in the Python and the Markdown,
-# each by its own tool, and none of the rest at all, so a commit can be refused here for something
-# the gate passes.
+# not a second set of rules: each runs the tool the gate runs, against the config the gate reads, so
+# a commit they pass passes `build.ps1` for the same reasons. They are worth having because they run
+# earlier: a finding at the commit costs a sentence, and the same finding at the gate costs a
+# rebuild. The others are guards the gate does not have, against a merge left half done, a last line
+# with no line ending, trailing whitespace, YAML or TOML that does not parse, a large file, a
+# private key and a database. The gate holds whitespace and line endings only in the Python and the
+# Markdown, each by its own tool, and none of the rest at all, so a commit can be refused here for
+# something the gate passes.
 #
-# **What is deliberately not here.** The C# build and the test suites. They take minutes, and a
+# **The C# build and the test suites are deliberately not here.** They take minutes, and a
 # pre-commit hook people are tempted to skip is worse than one that never existed. `build.ps1` is
 # the gate; this is the fast part of it.
 #
