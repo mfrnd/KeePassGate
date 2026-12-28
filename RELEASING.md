@@ -68,6 +68,16 @@ fails at the step that needs it until it is done.
 11. **GitHub**, under Settings then General then Releases: **Enable release immutability**, once a
     [rehearsal](#a-rehearsal) has passed. A release published after that keeps its files and its
     tag. A release does not fail without it.
+12. **GitHub**, under Settings then Actions then Policies: an active policy for the workflow
+    `.github/workflows/suppressions.yml` alone, whose rule on events permits `pull_request_target`.
+    GitHub blocks that event without such a policy, and the review of a pull request's suppressions
+    then never starts, which shows on the Actions page and not on the pull request. A release does
+    not fail without it.
+13. **GitHub**, under Settings then Rules then Rulesets: `suppressions reviewed` from GitHub
+    Actions among the checks the ruleset on `master` requires, once that workflow has run, since
+    GitHub offers no check before. The ruleset waits for the threads a review opened, and a review
+    that failed, was canceled or never started opened none. Not in `release gate`: the workflow
+    runs on pull requests alone, so no commit on `master` has the check.
 
 ## A rehearsal
 
