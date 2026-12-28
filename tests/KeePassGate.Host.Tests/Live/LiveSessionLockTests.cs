@@ -144,7 +144,7 @@ namespace KeePassGate.Host.Tests.Live
                             Moment(posted) + ", save over " + Moment(over) + ", answered " + Moment(DateTime.UtcNow);
 
                 _locked = Logged(keePass, LockedLine, LockTimeout);
-                _afterwards = LiveGateClient.Get(keePass.Port, afterwards, admitted, "/gate/status");
+                _afterwards = LiveGateClient.GetOnceLocked(keePass, afterwards, admitted, "/gate/status");
 
                 _exited = driver.ShutDown();
                 TestContext.Out.WriteLine(driver.Diagnostics);

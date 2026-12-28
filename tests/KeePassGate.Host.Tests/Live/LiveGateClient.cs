@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Threading;
 using KeePassGate.Testing;
 
 namespace KeePassGate.Host.Tests.Live
@@ -59,6 +60,46 @@ namespace KeePassGate.Host.Tests.Live
         public static LiveReply Get(int port, string serverName, X509Certificate2 certificate, string path)
         {
             return Send(port, serverName, certificate, "GET", path, null);
+        }
+
+        /// <summary>The end of the line the plugin logs as a lock closes connections.</summary>
+        private const string ClosedByTheLock = ": a database was locked";
+
+        /// <summary>
+        /// The time that line is given to reach the log, since the plugin writes it after the
+        /// connections are closed.
+        /// </summary>
+        private static readonly TimeSpan ClosedTimeout = TimeSpan.FromSeconds(10);
+
+        /// <summary>
+        /// A read sent as soon as the log reports the lock, and sent again if the lock closed the
+        /// connection of the first.
+        /// </summary>
+        /// <remarks>
+        /// The plugin logs that it answers with the responder, and only then closes its connections,
+        /// except those waiting on the operator. A connection made between the two is closed. The
+        /// lock of a single database closes connections once, so it cannot close the second as
+        /// well. A first read is not sent again if the log never holds the close, or held it before
+        /// that read: such a read was lost for another reason.
+        /// </remarks>
+        public static LiveReply GetOnceLocked(
+            ThrowawayKeePass keePass, string serverName, X509Certificate2 certificate, string path)
+        {
+            var closedBefore = keePass.ReadPluginLog().Contains(ClosedByTheLock);
+            var reply = Get(keePass.Port, serverName, certificate, path);
+            var until = DateTime.UtcNow + ClosedTimeout;
+
+            while (!reply.Answered && !closedBefore && DateTime.UtcNow < until)
+            {
+                if (keePass.ReadPluginLog().Contains(ClosedByTheLock))
+                {
+                    return Get(keePass.Port, serverName, certificate, path);
+                }
+
+                Thread.Sleep(100);
+            }
+
+            return reply;
         }
 
         /// <summary>
