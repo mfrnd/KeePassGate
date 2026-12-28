@@ -1611,6 +1611,16 @@ the tools this branch carries.
   dictionaries accept a British spelling or two in code, so `cspell.yaml` refuses about 250 British
   spellings by name, in `flagWords`. A name that is somebody else's keeps its own spelling behind a
   `cspell:ignore` where it is quoted.
+- **A word with a letter beyond ASCII is written as it is**, with a `cspell:ignore` comment beside
+  it, and never put together from character codes to get it past cspell, which hides the word from
+  the reader. An escape stays where the character itself is the point of a test.
+- **Every distance in the UI comes from `Spacing`**: `Gap` between things, `Tight` between a line
+  and the line it belongs to, `Window` inside the edge of a window of the plugin's own. An offset
+  that lines two controls up is a named constant beside its use. No number but zero
+  is typed into a `Padding`.
+- **KeePass's own commands are left alone.** The plugin never disables, hides or intercepts a
+  command, a key or a dialog of KeePass's as a precaution against an edit by hand. The rules of the
+  store are the protection, and reading KeePass's state to inform the operator is fine.
 - **The version is written once, as `Version` in `Directory.Build.props`.** The build stamps the
   plugin with it and writes it into the routing document's `info.version` as it embeds that,
   hatchling reads it from there for the client's package, and the client's `__version__` comes
