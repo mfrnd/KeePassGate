@@ -411,6 +411,28 @@ function Invoke-Lint {
         Write-Host '  nothing tracked that .gitignore excludes.' -ForegroundColor DarkGray
     }
 
+    # `CONVENTIONS.md` keeps a link to a session and a tool's footer out of the history, and the
+    # tools that write commits ask for both. Checked from the commit of 0.5.0 on, because some of the
+    # older commits have them. The text of a pull request is in no commit, so it is left to review.
+    Invoke-Step 'commit messages' {
+        $since = '8a8ab027557e827b6b762882cfaba1c2a7ea6380'
+        $unwanted = '^[[:space:]]*Claude-Session:|claude\.ai/|Generated with '
+        $commits = @(& git log --extended-regexp "--grep=$unwanted" '--format=%h %s' "$since..HEAD")
+        if ($LASTEXITCODE -ne 0) {
+            throw "git could not list the commits after $since. A shallow clone has to fetch the rest first: git fetch --unshallow"
+        }
+
+        if ($commits.Count -gt 0) {
+            foreach ($commit in $commits) {
+                Write-Host "  $commit" -ForegroundColor Red
+            }
+
+            throw "$($commits.Count) commit message(s) hold a link to a session or a tool's footer, which CONVENTIONS.md rules out."
+        }
+
+        Write-Host '  no link to a session and no footer of a tool.' -ForegroundColor DarkGray
+    }
+
     # A decision is cited by number rather than by title, so that one grep finds the paragraph
     # that settles something and every place leaning on it. This is what keeps those numbers
     # unique, inside their own document's hundred, and pointing at something that exists.

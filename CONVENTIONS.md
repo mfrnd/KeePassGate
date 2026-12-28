@@ -199,9 +199,21 @@ button, a third-party option.
   name what does not exist yet. Anywhere else, a comment, a page or a commit message describes
   what is, and a pull request brings whatever its own lines refer to.
 - **A professional tone.** Plain technical language: no anthropomorphism, no rhetorical openers, no
-  cuteness. A gate does not answer "civilly", a test does not "assume", and a subject does not open
-  with "Say what". The subject states what the commit does and the body gives the reason, both in
-  the register a reviewer would use.
-- **No `Claude-Session:` trailer.** It is a link only one person can open, into a session nobody
-  else has, and this history is written for anybody to read. `Co-Authored-By` stays, because
-  that one says something a reader can act on.
+  cuteness. A gate does not answer "civilly", and a test does not "assume". The subject states what the
+  commit does and the body gives the reason, both in the register a reviewer would use.
+- **No link to a session and no footer of a tool**, in a commit message or in the text of a pull
+  request: no `Claude-Session:` trailer, no `claude.ai` link and no "Generated with" line, also
+  where the tool that writes the text asks for them. Only one person can open such a link, and this
+  history is written for anybody to read. `Co-Authored-By` stays, because it tells a reader who
+  wrote the change.
+
+## Pull requests
+
+- **The template is filled in**, section by section, also where the text is sent from a command
+  line, which applies no template.
+- **The title is short and names the change plainly**, in standard engineering terms.
+- **The text starts with the problem and its effect**, for a reader who has to decide on the merge
+  and has not read the design documents. A term of the project is explained at its first use, and
+  section numbers and class names wait for the parts written for reviewers.
+- **Title and text match the content at the merge.** A pull request that gained a commit or changed
+  its scope has both corrected before it is merged.
