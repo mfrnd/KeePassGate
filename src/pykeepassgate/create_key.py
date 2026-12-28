@@ -27,8 +27,8 @@ from hashlib import sha256
 
 from .credentials import _is_key
 
-#: What the digest is taken over first, which keeps it apart from every other digest of a client
-#: key, the plugin's `CreateKey.Label`.
+#: The label the digest is taken over first, the plugin's `CreateKey.Label`. It keeps this digest
+#: apart from every other digest of a client key.
 LABEL = b"kpg-entry-uuid"
 
 #: The longest create key the gate takes, in characters as the routing document counts them, which
@@ -39,7 +39,7 @@ LONGEST = 512
 #: not alone, as the plugin's reader has it.
 WHITESPACE = frozenset(" \t\n\r")
 
-#: How many random bytes `new_create_key` takes: 128 bits, as many as a random identifier of
+#: The number of random bytes `new_create_key` takes: 128 bits, as many as a random identifier of
 #: KeePass's own carries and more than the 122 the derived identifier keeps of its digest.
 RANDOM_BYTES = 16
 
@@ -47,10 +47,10 @@ RANDOM_BYTES = 16
 def new_create_key() -> str:
     """A create key made fresh: sixteen bytes from `secrets`, in lower case hexadecimal.
 
-    What `create_entry` makes for a create it is not given a key for. **A program that has to
-    survive its own crash** between a try and its answer makes the key here, stores it beside
-    what it is about to create, and passes it as `create_key`, so that after a restart it can
-    settle the create by sending it again with the stored key. Used for one create and no other.
+    `create_entry` makes such a key when it is given none. **A program that has to survive its own
+    crash** between a try and its answer makes the key here, stores it beside what it is about to
+    create, and passes it as `create_key`, so that after a restart it can settle the create by
+    sending it again with the stored key. Used for one create and no other.
     """
     return secrets.token_hex(RANDOM_BYTES)
 

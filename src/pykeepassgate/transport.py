@@ -4,21 +4,21 @@ The gate answers one request per connection and never offers keep-alive, so this
 otherwise: a connection is opened, a request is written, an answer is read to the end, and the
 socket is closed. That is also why the name is rebuilt every time.
 
-**Why this is written out rather than handed to a library.** The name in the ClientHello rotates
-per connection and is not a host name anybody resolves, so the connection has to be made to an
-address and the name given separately. `http.client` derives the name it sends from the host it
-dials, which is exactly the coupling this protocol breaks. What is left to write is a status line,
-a header block and the framing of a body.
+**The HTTP is written out here rather than handed to a library.** The name in the ClientHello
+rotates per connection and is not a host name anybody resolves, so the connection has to be made to
+an address and the name given separately. `http.client` derives the name it sends from the host it
+dials, which is exactly the coupling this protocol breaks. A status line, a header block and the
+framing of a body are left to write.
 
-**Why the server certificate is exposed before the body is written.** During pairing the request
-body carries a proof over ``tls-server-end-point``, which is a hash of the certificate the server
-is serving with. So the handshake has to have happened, and its certificate has to be readable,
-while the body is still being built.
+**The server certificate is exposed before the body is written.** During pairing the request body
+carries a proof over ``tls-server-end-point``, which is a hash of the certificate the server is
+serving with. So the handshake has to have happened, and its certificate has to be readable, while
+the body is still being built.
 
-**Why one identity is refused before a request reaches it.** A locked database answers with a
-responder certificate, and `CA.md` §208 marks that certificate so a client can refuse to send real
-requests over it. Refusing has to happen before the write rather than after the answer, because a
-request body carries whatever it was going to store.
+**One identity is refused before a request reaches it.** A locked database answers with a responder
+certificate, and `CA.md` §208 marks that certificate so a client can refuse to send real requests
+over it. Refusing has to happen before the write rather than after the answer, because a request
+body carries whatever it was going to store.
 """
 
 from __future__ import annotations
@@ -58,56 +58,56 @@ from .errors import (
     TransportError,
 )
 
-#: Where the gate binds, and therefore where a client dials unless it is told otherwise. Reaching
-#: a gate from another machine is a tunnel's job, and a tunnel puts its own end somewhere: that is
-#: the whole of why `connect` takes a host at all, and why the default is this one.
+#: The address the gate binds to, and therefore the address a client dials unless it is told
+#: otherwise. Reaching a gate from another machine is a tunnel's job, and a tunnel puts its own end
+#: somewhere: that is the only reason `connect` takes a host at all, and the reason the default is
+#: this one.
 LOOPBACK = "127.0.0.1"
 
-#: How much of its answer a read takes before giving up on it unless it is told otherwise, in
-#: kilobytes of 1024 bytes, which `max_response_kilobytes` tells it, on the read itself or on the
-#: client for every read it makes, so that no answer can make this client hold as much memory as
-#: it likes. What can outgrow it is an answer that grows with what a database holds: a listing of
-#: groups or of entries, served whole however large the database (`API.md` §407), and the read of
-#: an entry or of a single field and the listing of an entry's fields, held to no size (`API.md`
-#: §412), since a write through the gate is held to 65536 characters in a value and to no number
-#: of values, and KeePass itself to neither. The read of an attachment can outgrow it as well: the
-#: gate hands out an attachment at any size (`API.md` §412), a write through it takes at most
-#: 512 KiB of an attachment (`VaultHandlers.MaxAttachmentBytes`) and KeePass itself is held to no
-#: such size, and an attachment arrives as base64 inside a JSON answer, four thirds of its size,
-#: so an attachment of 3 MiB or more is past the default. An answer that outgrows it fails whole
-#: rather than being truncated, and this client holds a whole answer in memory, an attachment's
-#: included. So a caller whose database is large enough gets a setting to raise, for the read
-#: that needs it, rather than a number to patch.
+#: The most a read takes of its answer before giving up on it, in kilobytes of 1024 bytes, unless
+#: `max_response_kilobytes` sets another limit, on the read itself or on the client for every read
+#: it makes. Without a limit, an answer could make this client hold any amount of memory. An answer
+#: that grows with what a database holds can outgrow it. That is a listing of groups or of entries,
+#: served whole however large the database (`API.md` §407), and the read of an entry or of a single
+#: field and the listing of an entry's fields, held to no size (`API.md` §412): a write through the
+#: gate is held to 65536 characters in a value but to no number of values, and KeePass itself is
+#: held to neither. The read of an attachment can outgrow it as well. The gate hands out an
+#: attachment at any size (`API.md` §412). A write through it takes at most 512 KiB of an attachment
+#: (`VaultHandlers.MaxAttachmentBytes`), and KeePass itself is held to no such size. An attachment
+#: arrives as base64 inside a JSON answer, four thirds of its size, so an attachment of 3 MiB or
+#: more is past the default. An answer that outgrows the limit fails whole rather than being
+#: truncated, and this client holds a whole answer in memory, an attachment's included. So a caller
+#: whose database is large enough gets a setting to raise, for the read that needs it, rather than a
+#: number to patch.
 MAX_RESPONSE_KILOBYTES = 4096
 
-#: How much is taken of an answer whose shape bounds it, in the same kilobytes, whatever any
-#: setting holds: a pairing's and a renewal's, the status, the identity, what a client may do at
-#: a node, the answer to a write and to a revocation. None of them grows with what the database
-#: holds, so no caller has a reason to raise the limit for them, and a setting lowered for a read
-#: must not be what stops a client pairing or renewing: a renewal's answer carries a certificate,
-#: a key and a name for every profile approved, which is over the smallest limit a read can be
-#: given. Held to a limit all the same, because during pairing this client has no anchor yet and
-#: whatever answers the port chooses how much to send. Each of them is asked through the method
-#: for it: what `GateClient.get` and `GateClient.send` ask is under the caller's setting whichever
-#: route it is, since neither can know what a route answers with.
+#: The most that is taken of an answer whose shape bounds it, in the same kilobytes, whatever any
+#: setting holds: a pairing's and a renewal's, the status, the identity, what a client may do at a
+#: node, the answer to a write and to a revocation. None of them grows with what the database holds,
+#: so no caller has a reason to raise the limit for them, and a setting lowered for a read must not
+#: be what stops a client pairing or renewing: a renewal's answer carries a certificate, a key and a
+#: name for every profile approved, which is over the smallest limit a read can be given. Held to a
+#: limit all the same, because during pairing this client has no anchor yet and whatever answers the
+#: port chooses how much to send. Each of them is asked through the method for it: what
+#: `GateClient.get` and `GateClient.send` ask is under the caller's setting whichever route it is,
+#: since neither can know what a route answers with.
 BOUNDED_RESPONSE_KILOBYTES = 4096
 
-#: What marks the certificate a locked database answers with, and the whole of what tells one
-#: apart: `AuthorityIssuer.ResponderClaim` on the plugin's side, written into the subject
-#: alternative name as a URI. A responder is minted at unlock and again at the lock it answers, and
-#: held only in memory, and it can say nothing but that the database is locked, so a request is
-#: never sent over one.
+#: The claim that marks the certificate a locked database answers with, and the only thing that
+#: tells such a certificate apart: `AuthorityIssuer.ResponderClaim` on the plugin's side, written
+#: into the subject alternative name as a URI. A responder is minted at unlock and again at the lock
+#: it answers, and held only in memory, and it can answer nothing but that the database is locked,
+#: so a request is never sent over one.
 RESPONDER_CLAIM = "kpg://host/responder"
 
-#: How long any one wait on the socket may last, in seconds, for anything that is not a pairing or
-#: a renewal's request, which the next constant is for: the dial, the handshake, and each read of
-#: the answer, each on its own. So it ends a wait on a peer that has stopped sending, and not a
-#: connection to a peer that goes on sending, however slowly; a caller that needs a bound on a
-#: whole call bounds the call itself. Waiting out a refusal is no part of it, which is what the
-#: three budgets below are for.
+#: The longest any one wait on the socket may last, in seconds: the dial, the handshake, and each
+#: read of the answer, each on its own. A pairing and a renewal's request have the next constant
+#: instead. So this one ends a wait on a peer that has stopped sending, and not a connection to a
+#: peer that goes on sending, however slowly; a caller that needs a bound on a whole call bounds the
+#: call itself. Waiting out a refusal is no part of it: the three budgets below are for that.
 DEFAULT_CONNECTION_TIMEOUT = 120.0
 
-#: What the socket gets instead for the two exchanges that wait on a person, a pairing and a
+#: The timeout the socket gets instead for the two exchanges that wait on a person, a pairing and a
 #: renewal, and the least a renewal waits whatever the client was given. It has to outlast the
 #: plugin's own budget, `GateOptions.PairingBudget`, six minutes for both, which runs until the
 #: record is handed to the gate's writer: the gate gives a dialog that comes up late, behind another
@@ -129,13 +129,13 @@ PAIRING_CONNECTION_TIMEOUT = 360.0
 #: of this length, and anything arriving ends the stretch it arrives in.
 _LONGEST_UNINTERRUPTED = 0.5
 
-#: How long to go on waiting out a `503 busy`, in seconds, and `None` for not waiting at all, which
-#: is what a client does unless it is told otherwise: the refusal is raised, and what to do about it
-#: is the caller's. There is one budget for each refusal this client waits out, because the three
-#: end differently and an agent willing to wait out one is not necessarily willing to wait out
-#: another, which one number could not say. Busy is KeePass in the middle of something of its own:
-#: an operation ends by itself, while a dialog holding what the write touches ends when the operator
-#: closes it.
+#: The budget for waiting out a `503 busy`, in seconds, or `None` for not waiting at all, which is
+#: what a client does unless it is told otherwise: the refusal is raised, and the caller decides
+#: what to do about it. There is one budget for each refusal this client waits out, because the
+#: three end differently and an agent willing to wait out one is not necessarily willing to wait out
+#: another, which one number could not express. Busy is KeePass in the middle of something of its
+#: own: an operation ends by itself, while a dialog holding what the write touches ends when the
+#: operator closes it.
 DEFAULT_RETRY_BUSY_TIMEOUT: float | None = None
 
 #: The same for a `503 locked`. A locked KeePass waits for a person to come back to their desk, and
@@ -149,10 +149,10 @@ DEFAULT_RETRY_LOCKED_TIMEOUT: float | None = None
 #: waited out by none of the three.
 DEFAULT_RETRY_UNDECIDED_TIMEOUT: float | None = None
 
-#: How long `create_entry` goes on sending a create again whose answer was lost, in seconds from the
-#: first failure that may have reached the gate, and `None` for not sending it again at all. **Read
-#: off a clock, unlike the three above**, because what it bounds is how long a caller is left not
-#: knowing: no try starts once it has passed and no wait runs past it, a try's own `503` waits
+#: The time during which `create_entry` sends a create again whose answer was lost, in seconds from
+#: the first failure that may have reached the gate, or `None` for not sending it again at all.
+#: **Read off a clock, unlike the three above**, because what it bounds is how long a caller is left
+#: not knowing: no try starts once it has passed and no wait runs past it, a try's own `503` waits
 #: included. A try already under way when it runs out is bounded by its connection timeouts alone,
 #: so the most the call spends after that first failure is this budget and the connection timeouts
 #: of a single try. **The one budget that waits unless told otherwise**, and the reasons are the
@@ -161,15 +161,15 @@ DEFAULT_RETRY_UNDECIDED_TIMEOUT: float | None = None
 #: gate leaves the caller not knowing whether the entry was made, which is the worst of the answers
 #: to hand back. Sending the create again is safe, which no other write is: every try carries the
 #: same create key, so the entry is made once whichever try lands, and a try after a try that landed
-#: is told so. What breaks an answer and then mends by itself mends within seconds to tens of
-#: seconds: a tunnel that reconnects, a gate already serving as many connections as it takes, a save
-#: that outlasted the socket's timeout and still holds the database's turn. Thirty seconds at the
-#: two seconds between tries covers fifteen after the first where each fails at once, and a KeePass
-#: that exits or a database that stays locked costs that and no more before `CreateUncertain` tells
-#: how to settle.
+#: is told so. A fault that breaks an answer and then mends by itself mends within seconds to tens
+#: of seconds: a tunnel that reconnects, a gate already serving as many connections as it takes, a
+#: save that outlasted the socket's timeout and still holds the database's turn. Thirty seconds at
+#: the two seconds between tries covers fifteen after the first where each fails at once, and a
+#: KeePass that exits or a database that stays locked costs that and no more before
+#: `CreateUncertain` explains how to settle the create.
 DEFAULT_RETRY_CREATE_TIMEOUT: float | None = 30.0
 
-#: What to wait when the gate refused without saying when to come back. The gate sends
+#: The seconds to wait when the gate refused without giving a time to come back. The gate sends
 #: `Retry-After: 2` on every `503`, so what is left is a refusal that reached no response at all (a
 #: responder certificate is refused before a request is sent), or a header in the date form, which
 #: this does not read because a date carries a clock the two sides have to agree about. Not retrying
@@ -257,7 +257,7 @@ def _finite(value: object) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
 
 
-#: What a password for this client's key may be given as: the password, as text or as bytes, or
+#: The forms a password for this client's key may be given in: the password, as text or as bytes, or
 #: something that returns one when it is needed, which is only when the key stored turns out to be
 #: encrypted. Text is encoded as UTF-8, which is what `ssl` does with a text password too.
 KeyPassword = str | bytes | Callable[[], str | bytes]
@@ -301,8 +301,8 @@ def key_password_limit(key_password: KeyPassword | None) -> KeyPassword | None:
 def key_secret(key_password: KeyPassword | None) -> bytes:
     """The password itself, asked of a callable if that is what was given, as bytes.
 
-    What a callable returns is held to what a password given directly is, and refused the same
-    way, without the value in the message.
+    A password a callable returns is held to the same rules as a password given directly, and
+    refused the same way, without the value in the message.
     """
     if key_password is None:
         raise _NoKeyPassword
@@ -336,7 +336,7 @@ def _encoded(password: str | bytes) -> bytes:
 
 
 def pause(seconds: float) -> None:
-    """What this client does between a refusal and the attempt that follows it."""
+    """Wait between a refusal and the attempt that follows it."""
     time.sleep(seconds)
 
 
@@ -354,10 +354,10 @@ def clock() -> float:
     return time.monotonic()
 
 
-#: What makes the connection a request goes over: given the host, the port and the timeout, a
-#: connected socket, over which TLS and everything else is layered unchanged. A program that
-#: reaches a gate through something of its own gives one: a relay bridging a socket pair to its
-#: standard input and output, a socket the process that started it handed over, a proxy.
+#: The callable that makes the connection a request goes over: given the host, the port and the
+#: timeout, it returns a connected socket, over which TLS and everything else is layered unchanged.
+#: A program that reaches a gate through something of its own gives one: a relay bridging a socket
+#: pair to its standard input and output, a socket the process that started it handed over, a proxy.
 Dial = Callable[[str, int, float], socket.socket]
 
 
@@ -401,23 +401,23 @@ def dial_limit(dial: Dial) -> Dial:
 # cspell:ignore getgeneratorstate isasyncgen isasyncgenfunction isawaitable iscoroutine
 # cspell:ignore iscoroutinefunction isgenerator isgeneratorfunction qualname
 
-#: What a client calls before each wait it makes on a refusal, as `on_wait(error, delay)`. `error`
-#: is the refusal, a `GateBusy`, a `DatabaseLocked` or an `AuthorityUndecided`: raised by a `503`,
-#: or, for a `DatabaseLocked`, read before anything is sent off the certificate only a locked
+#: The callback a client calls before each wait it makes on a refusal, as `on_wait(error, delay)`.
+#: `error` is the refusal, a `GateBusy`, a `DatabaseLocked` or an `AuthorityUndecided`: raised by a
+#: `503`, or, for a `DatabaseLocked`, read before anything is sent off the certificate only a locked
 #: database answers the handshake with. **Or, before `create_entry` sends a create again, the
 #: `CreateUncertain` it would raise if it stopped there**, carrying the create key and the
 #: identifier, with the failure that lost the answer as its cause. `delay` is the seconds it is
 #: about to wait. **Every wait, and only a wait**: a refusal no budget allows is raised without a
 #: call, so a program that logs here logs what the client does rather than what the gate answered.
 #: **It should return promptly**: the time it takes counts toward no budget but a create's deadline,
-#: which is read off a clock, and an approval the gate holds can run out while it runs. What it
-#: returns is not used, so a callable returning something else is taken as well, **unless it hands
-#: back a coroutine, a generator, an async generator or another awaitable**: that is a `TypeError`
-#: in place of the wait, with the refusal as its `__context__`, since the client neither awaits nor
-#: iterates it. **It may make no request on the client it was given to**, which would call it again
-#: before anything is charged or slept. **An exception it raises ends the waiting**: the exception
-#: reaches the caller in place of the wait, nothing is slept and nothing more is asked, which is how
-#: a program turns "about to wait" into a timeout or an exit code of its own. An exception it raises
+#: which is read off a clock, and an approval the gate holds can run out while it runs. Its result
+#: is not used, so a callable returning something else is taken as well, **unless it hands back a
+#: coroutine, a generator, an async generator or another awaitable**: that is a `TypeError` in place
+#: of the wait, with the refusal as its `__context__`, since the client neither awaits nor iterates
+#: it. **It may make no request on the client it was given to**, which would call it again before
+#: anything is charged or slept. **An exception it raises ends the waiting**: the exception reaches
+#: the caller in place of the wait, nothing is slept and nothing more is asked, which is how a
+#: program turns "about to wait" into a timeout or an exit code of its own. An exception it raises
 #: directly has the refusal as its `__context__`, unless it is the refusal itself; an exception
 #: raised inside an `except` of the callback's own has the exception that `except` caught instead,
 #: with the refusal further down the chain. The refusal raised again keeps the traceback it came
@@ -445,7 +445,7 @@ def _kind(function: object) -> str | None:
 
 
 def _deferred(on_wait: object) -> str | None:
-    """What this is, where calling it runs nothing until what it hands back is awaited or iterated.
+    """The kind of callable this is, if a call runs nothing until its result is awaited or iterated.
 
     Looked through a `functools.partial` to what it calls, and at that and at its class's
     `__call__`, which is what calling an object runs: read off the class as it is written, so a
@@ -467,7 +467,7 @@ def _deferred(on_wait: object) -> str | None:
 
 
 def _inside(on_wait: object) -> object:
-    """What a `functools.partial` calls, through every partial around it, or `on_wait` itself."""
+    """The callable under every `functools.partial` around it, or `on_wait` itself."""
     called = on_wait
     while isinstance(called, functools.partial):
         called = called.func
@@ -475,7 +475,7 @@ def _inside(on_wait: object) -> object:
 
 
 def _named(on_wait: object) -> str:
-    """How a refusal names what it was given: by its qualified name, or by its type's.
+    """The name a refusal gives the callback it was handed: its qualified name, or its type's.
 
     A `functools.partial` has no name of its own, so it is named by what it calls.
     """
@@ -494,13 +494,13 @@ def on_wait_limit(on_wait: OnWait | None) -> OnWait | None:
     `None` is no callback at all, which is what every client and every pairing has unless given a
     callback: the waits are made exactly as they were before there was anything to call.
 
-    **A callable whose body runs only once what it hands back is awaited or iterated is refused
-    as well**, though `OnWait` admits it, since what it returns is not used: a coroutine function,
-    a generator function or an async generator function, a `functools.partial` or a bound method
-    of any of them, and an object whose class defines `__call__` as any of them, a `staticmethod`
-    or a `classmethod` among them. Called and never awaited or iterated, its body would never
-    run, so it would log nothing and could stop nothing, and the waits would go on as though no
-    callback had been given. **What cannot be seen here is found at the call**: a lambda or a
+    **A callable whose body runs only once what it hands back is awaited or iterated is refused as
+    well**, though `OnWait` admits it, since what it returns is not used: a coroutine function, a
+    generator function or an async generator function, a `functools.partial` or a bound method of
+    any of them, and an object whose class defines `__call__` as any of them, a `staticmethod` or a
+    `classmethod` among them. Called and never awaited or iterated, its body would never run, so it
+    would log nothing and could stop nothing, and the waits would go on as though no callback had
+    been given. **A callback that cannot be recognized here is found at the call**: a lambda or a
     plain function handing back a coroutine looks like any other function until it is called, so
     `Retry` refuses what it hands back, a coroutine, a generator, an async generator or another
     awaitable, with a `TypeError` in place of the wait.
@@ -579,7 +579,7 @@ def host_limit(host: str, dial: Dial = create_connection) -> str:
 
 
 class Budget:
-    """What one kind of `503` is worth waiting out, and what is left of it.
+    """The time one kind of `503` is worth waiting out, and the part of it that is left.
 
     **Counted in the delays it spends, not off a clock.** The budget bounds the waiting, which is
     what the caller was asked about; what the attempts themselves take is bounded separately, one
@@ -611,7 +611,7 @@ class Budget:
         before: Callable[[float], object] | None = None,
         until: float | None = None,
     ) -> bool:
-        """Wait out one refusal, and say whether the budget allowed it.
+        """Wait out one refusal, and return whether the budget allowed it.
 
         A delay longer than what is left is not waited out at all: sleeping for less than the gate
         asked for and asking again is a request it has already called too early, so the refusal is
@@ -626,9 +626,9 @@ class Budget:
         if self._remaining is None:
             return False
 
-        # A gate that says to come back immediately has said nothing a client can act on: it would
-        # be a loop at whatever rate the network allows, against something that has just said it is
-        # busy. The same for a header that is absent, a date, or not a number.
+        # A gate that asks a client to come back immediately has given it nothing to act on: doing
+        # so would be a loop at whatever rate the network allows, against something that has just
+        # answered that it is busy. The same for a header that is absent, a date, or not a number.
         delay = retry_after if retry_after is not None and retry_after > 0 else FALLBACK_RETRY_AFTER
         if delay > self._remaining or (until is not None and clock() + delay > until):
             return False
@@ -654,10 +654,10 @@ class Retry:
     passed, rather than on the busy budget, which a caller sets for KeePass being busy and which is
     `None` unless they set it.
 
-    **`on_wait` is called before every wait any of the four makes**, the held approval's among
-    them, with the refusal and the delay, and before anything is spent or slept. What it hands
-    back is a `TypeError` in place of the wait where it is a coroutine, a generator, an async
-    generator or another awaitable.
+    **`on_wait` is called before every wait any of the four makes**, the held approval's among them,
+    with the refusal and the delay, and before anything is spent or slept. A coroutine, a generator,
+    an async generator or another awaitable that it hands back is a `TypeError` in place of the
+    wait.
 
     **`until` is a moment on `clock` that no wait of the four may run past**, `None` for none,
     which `create_entry` sets once a try of a create may have reached the gate, so that its
@@ -684,14 +684,14 @@ class Retry:
     def before(
         self, refusal: GateUnavailable | CreateUncertain
     ) -> Callable[[float], object] | None:
-        """What a budget calls with its delay before it waits this refusal out, if anything.
+        """The function a budget calls with its delay before it waits this refusal out, if any.
 
-        **What `on_wait` hands back is looked at**, though otherwise ignored: a coroutine, a
-        generator, an async generator or another awaitable is a `TypeError` here, before the
-        budget is spent and before anything is slept. Every loop asks while it handles the
-        refusal, so the refusal is the `TypeError`'s `__context__`. Asked by `create_entry` as
-        well, with the `CreateUncertain` a create would end with, before it sends the create
-        again under its deadline.
+        **The result of `on_wait` is looked at**, though otherwise ignored: a coroutine, a
+        generator, an async generator or another awaitable is a `TypeError` here, before the budget
+        is spent and before anything is slept. Every loop asks while it handles the refusal, so the
+        refusal is the `TypeError`'s `__context__`. Asked by `create_entry` as well, with the
+        `CreateUncertain` a create would end with, before it sends the create again under its
+        deadline.
         """
         on_wait = self._on_wait
         if on_wait is None:
@@ -727,8 +727,8 @@ class Retry:
         out: nothing here knows what ends it, and a caller who gave thirty seconds for a busy
         KeePass gave them for that and nothing else.
 
-        The refusal carries what the gate said about coming back, so nothing here has to invent a
-        delay or reach for a response that is no longer in hand.
+        The refusal carries the delay the gate asked for, so nothing here has to invent a delay or
+        reach for a response that is no longer in hand.
         """
         before = self.before(refusal)
         try:
@@ -774,18 +774,19 @@ class Keep(enum.Enum):
 
 KEEP = Keep.TOKEN
 
-#: What a per-call retry budget takes: seconds, `None` for no retry, or `KEEP` for the client's own.
+#: The values a per-call retry budget takes: seconds, `None` for no retry, or `KEEP` for the
+#: client's own.
 Given = float | None | Keep
 
 
 def given(value: Given, fallback: float | None) -> float | None:
-    """What a call asked for, or what the client it was made on was built with."""
+    """The budget a call asked for, or for `KEEP` the budget of the client it was made on."""
     return fallback if isinstance(value, Keep) else value
 
 
 @dataclass(frozen=True)
 class Response:
-    """What came back from one request.
+    """The answer to one request.
 
     Printed with its status and its delay and without its body, which is the entry, the field or
     the attachment that was asked for: a repr is what a log line or a traceback carries.
@@ -794,7 +795,8 @@ class Response:
     status: int
     body: str = field(repr=False)
 
-    #: When the gate said to come back, in seconds, if it said. Only a `503` carries it.
+    #: The delay the gate asked for before another try, in seconds, if it gave one. Only a `503`
+    #: carries it.
     retry_after: float | None = None
 
     #: The word a `503` names in `KPG-Unavailable` as well as in its body, or `None` when it named
@@ -837,7 +839,7 @@ class Response:
 
 
 def unavailable(reply: Response, *, busy: str, locked: str, undecided: str) -> GateUnavailable:
-    """The refusal a `503` is, by the gate's word, saying what each means where it was met.
+    """The exception for a `503`, by the gate's word, with the caller's message where it gave one.
 
     **The word is read here and nowhere else**, for every route, for pairing and for renewal
     alike, so a word the gate learns is one class and one line here rather than a branch on every
@@ -881,7 +883,7 @@ def unavailable(reply: Response, *, busy: str, locked: str, undecided: str) -> G
 
 
 def held_until(reply: Response) -> datetime | None:
-    """The moment a `503 busy` says the gate holds an approval until, in UTC, or `None`.
+    """The moment until which the gate holds an approval, from a `503 busy`, in UTC, or `None`.
 
     The gate writes it as RFC 3339 in UTC to the second, and only on `pairRequest` and
     `renewCertificate`. Anything else in its place is read as no approval held, which is what
@@ -924,9 +926,9 @@ def paired_context(
     question of a client's certificate itself, with no chain engine, `AnchorPin`, `CA.md` §214;
     here OpenSSL asks it, and the trust store holds one certificate and nothing else.
 
-    Host name checking is off because the name rotates by design and is not a name anybody
-    resolves. What replaces it is the anchor: only the authority that issued this client's own
-    certificate can produce a host certificate this will accept.
+    Host name checking is off because the name rotates by design and is not a name anybody resolves.
+    The anchor replaces it: only the authority that issued this client's own certificate can produce
+    a host certificate this will accept.
 
     **Two of the checks `PAIRING.md` §304 lists are OpenSSL's rather than code here.** A context
     built for a client verifies the peer for the purpose of a TLS server, so a certificate of this
@@ -991,16 +993,16 @@ class Connection:
     def __init__(
         self, wrapped: ssl.SSLSocket, *, max_response_kilobytes: int | None = None
     ) -> None:
-        """Take a socket that has already shaken hands, and how much of an answer to read.
+        """Take a socket that has already shaken hands, and the limit on the answer read from it.
 
-        Keeps the certificate it was served with, which the proofs are computed over, and reads
-        off it whether the identity that answered is a locked database's. The limit on the
-        answer is in kilobytes, and a number is the limit of a request under a caller's setting:
-        a read whose answer grows with what the database holds, or whatever `GateClient.get` and
+        Keeps the certificate it was served with, which the proofs are computed over, and reads off
+        it whether the identity that answered is a locked database's. The limit on the answer is in
+        kilobytes, and a number is the limit of a request under a caller's setting: a read whose
+        answer grows with what the database holds, or whatever `GateClient.get` and
         `GateClient.send` ask. `None` is every other exchange, read under
-        `BOUNDED_RESPONSE_KILOBYTES`. Which of the two it is stays known, because an answer over
-        the limit is refused in different words: a setting raises a read's limit, and none
-        raises the bounded limit. By keyword only, so a number written for another unit cannot
+        `BOUNDED_RESPONSE_KILOBYTES`. The connection remembers which of the two it has, because an
+        answer over the limit is refused in different words: a setting raises a read's limit, and
+        none raises the bounded limit. By keyword only, so a number written for another unit cannot
         arrive by position.
         """
         self._socket = wrapped
@@ -1028,19 +1030,19 @@ class Connection:
     ) -> Response:
         """Write one request and read the whole answer, unless a responder answered the handshake.
 
-        Nothing is written to a responder. What a locked database answers is `503 locked` on
-        every path and method, decided before it reads anything, so there is no request this
-        could carry that would be answered; and an impostor that came by the responder key while
-        the database was locked reads nothing but could answer with a fabricated secret. Waiting
-        for the answer to decide that has already handed over the request, which on a write is
-        the value being stored.
+        Nothing is written to a responder. A locked database answers `503 locked` on every path and
+        method, decided before it reads anything, so no request this could carry would be answered;
+        and an impostor that came by the responder key while the database was locked reads nothing
+        but could answer with a fabricated secret. A client that waited for the answer before
+        deciding would already have handed over the request, which on a write is the value being
+        stored.
 
         `if_match` is sent as `If-Match` exactly as given, which is a tag as `etag` holds one,
         several of them with commas between, or `*`.
         """
         if self.responder:
-            # Nothing says when to come back, because there is no response to read it off. What a
-            # caller waits instead is `FALLBACK_RETRY_AFTER`, the number the gate would have sent.
+            # No delay is passed on, because there is no response to read it off. A caller waits
+            # `FALLBACK_RETRY_AFTER` instead, the number the gate would have sent.
             raise DatabaseLocked(
                 "the connection was served with the responder identity, which only a locked "
                 "database has, so no request was sent over it"
@@ -1339,8 +1341,9 @@ def _pin_to_tls13(context: ssl.SSLContext) -> ssl.SSLContext:
     return context
 
 
-#: What RFC 3986's `pchar` allows as it stands: the unreserved characters, the sub-delimiters, `:`
-#: and `@`, which is what `PercentEncoding.StandsForItself` takes on the gate's side.
+#: The characters RFC 3986's `pchar` allows as they stand: the unreserved characters, the
+#: sub-delimiters, `:` and `@`, which is what `PercentEncoding.StandsForItself` takes on the gate's
+#: side.
 _PATH_CHARACTERS = frozenset(string.ascii_letters + string.digits + "-._~!$&'()*+,;=:@")
 
 #: The digits an escape is written in, either case.
@@ -1358,14 +1361,14 @@ def _check(method: str, path: str) -> None:
     `ValueError` and so is not a `GateError` at all.
 
     `send` is the documented way to reach a route this client has no method for, so its arguments
-    are caller data, and the threat model says a caller can be prompt-injected.
+    are caller data, and in the threat model a caller can be prompt-injected.
 
     **A path is held to RFC 3986's grammar**, an absolute path and a query after the first `?`,
-    which is what RFC 9112 makes a request target, and which the gate's `PercentEncoding`
-    takes a character by: `pchar`, which is the unreserved characters, the sub-delimiters, `:`,
-    `@` and an escape of two hex digits, with `/` between segments and `/` and `?` in the query
-    as well. A control, `"`, `#`, `<`, `{`, a space and the rest were sent, and came back as the
-    gate's `400`. What the grammar allows and the gate refuses as well, an escape standing for a
+    which is what RFC 9112 makes a request target, and which the gate's `PercentEncoding` takes a
+    character by: `pchar`, which is the unreserved characters, the sub-delimiters, `:`, `@` and an
+    escape of two hex digits, with `/` between segments and `/` and `?` in the query as well. A
+    control, `"`, `#`, `<`, `{`, a space and the rest were sent, and came back as the gate's `400`.
+    A path the grammar allows and the gate refuses all the same, for an escape standing for a
     control or a segment of `..`, is the gate's to answer.
     """
     if not method.isascii() or not method.isalpha():
@@ -1398,12 +1401,12 @@ def _check(method: str, path: str) -> None:
 def check_condition(if_match: str | None) -> None:
     """Refuse an `If-Match` that could not be one header line, before it reaches the wire.
 
-    A carriage return or a line feed in it would end the header and start another, which is the
-    head the gate parses replaced with whatever the caller wrote, and a tag is caller data: it is
-    whatever came back from somewhere, and the threat model says a caller can be prompt-injected.
-    So only what a header value can hold goes, visible ASCII, spaces and tabs, which RFC 9110
-    allows between the tags of a list, and not nothing, since an empty one asks for something no
-    node holds and is never what a caller meant.
+    A carriage return or a line feed in it would end the header and start another, which is the head
+    the gate parses replaced with whatever the caller wrote, and a tag is caller data: it is
+    whatever came back from somewhere, and in the threat model a caller can be prompt-injected. So
+    only what a header value can hold goes, visible ASCII, spaces and tabs, which RFC 9110 allows
+    between the tags of a list, and not nothing, since an empty one asks for something no node holds
+    and is never what a caller meant.
 
     **And only what the gate can read as an `If-Match`**: `*`, or a list of tags with commas
     between, each in quotes as `etag` holds it, `VaultPrecondition.Read` on the gate's side. The
@@ -1475,7 +1478,7 @@ def _strong_tags(if_match: str) -> list[str]:
 
 
 def _past_spaces(text: str, at: int) -> int:
-    """Where the spaces and tabs from `at` end, which is where the next element of a list starts."""
+    """The end of the spaces and tabs from `at`, where the next element of a list starts."""
     while at < len(text) and text[at] in " \t":
         at += 1
 
@@ -1587,12 +1590,12 @@ _LF = 0x0A
 #: is refused where it does rather than read on for its line end.
 _MOST_SIZE_DIGITS = 16
 
-#: What each hex digit of a chunk's size is worth, by its byte, in either case.
+#: The value of each hex digit of a chunk's size, by its byte, in either case.
 _HEX_VALUES = {ord(digit): int(digit, 16) for digit in string.hexdigits}
 
 
 class _Stage(enum.Enum):
-    """What stands next in a body in chunks, which is all a walk over it has to remember."""
+    """The part that comes next in a body in chunks, all that a walk over it has to remember."""
 
     #: The hex digits of a chunk's size, or the carriage return that ends them.
     SIZE = enum.auto()
@@ -1616,9 +1619,9 @@ class _Stage(enum.Enum):
     WHOLE = enum.auto()
 
 
-#: What a body that breaks the grammar is refused with, by where it breaks it: at a size line,
-#: after the bytes of a chunk, and after the last chunk. None quotes what stood there, and
-#: `_ChunkedBody` has the reason.
+#: The refusals of a body that breaks the grammar, by where it breaks it: at a size line, after the
+#: bytes of a chunk, and after the last chunk. None quotes what stood there, and `_ChunkedBody` has
+#: the reason.
 _NO_SIZE = (
     f"that is not a chunk size: a size is from 1 to {_MOST_SIZE_DIGITS} hex digits and then a "
     "line end, with nothing else on its line"
@@ -1733,7 +1736,7 @@ class _ChunkedBody:
         return self._stage is _Stage.WHOLE
 
     def stopped(self) -> str:
-        """Where a walk that ran out of answer stands, for the refusal of an answer cut short.
+        """The place where a walk ran out of answer, for the refusal of an answer cut short.
 
         Worded to follow "the answer stopped", as the refusal of an answer short of its
         `Content-Length` is, and naming how much of a chunk is missing where that is known.
@@ -1832,27 +1835,27 @@ def _parse(raw: bytes, bodiless: bool = False) -> Response:
 def _etag(head: str) -> str | None:
     """The `ETag` the answer carried, or `None` when it carried none.
 
-    Kept as the field value came, quotes and all, because it is opaque and goes back to the gate
-    as it is: `If-Match` names a tag the way `ETag` gave it. What goes is the spaces around it,
-    which RFC 9110 section 5.5 makes no part of a field's value, so nothing of the tag itself is
-    taken; an empty one is no tag.
+    Kept as the field value came, quotes and all, because it is opaque and goes back to the gate as
+    it is: `If-Match` names a tag the way `ETag` gave it. The spaces around it are dropped. RFC 9110
+    section 5.5 makes them no part of a field's value, so nothing of the tag itself is lost. An
+    empty value is no tag.
     """
     return _header(head, "etag") or None
 
 
 def _retry_after(head: str) -> float | None:
-    """When the gate said to come back, if it said it in seconds.
+    """The delay the gate asked for before another try, if it gave one in seconds.
 
     RFC 9110 section 10.2.3 allows a date as well, and this reads only the seconds: a date is a
     clock the two sides would have to agree about, which is why the gate sends seconds. A form
     this cannot read is the same as none at all, and `FALLBACK_RETRY_AFTER` answers that, so an
     unreadable header narrows what a client knows rather than stopping it.
 
-    Nothing is trusted beyond the number itself. What gets waited is bounded by the budget the
-    caller gave, so a peer asking for a day gets no more than the caller was prepared to spend.
-    **A number is digits and nothing else**, as `_digits` reads a number, and a number of seconds
-    too large for a `float` to hold is no delay this reads either: converting such a number raised
-    `OverflowError`, which is no `GateError`, from an answer any peer of a pairing could send.
+    Nothing is trusted beyond the number itself. The wait is bounded by the budget the caller gave,
+    so a peer asking for a day gets no more than the caller was prepared to spend. **A number is
+    digits and nothing else**, as `_digits` reads a number, and a number of seconds too large for a
+    `float` to hold is no delay this reads either: converting such a number raised `OverflowError`,
+    which is no `GateError`, from an answer any peer of a pairing could send.
     """
     value = _header(head, "retry-after")
     if value is None:

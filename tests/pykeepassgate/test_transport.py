@@ -157,7 +157,7 @@ class TestWhatA503Is:
         assert (str(refused), refused.error, refused.retry_after) == (f"said {word}", word, 2.0)
 
     def test_a_word_this_client_does_not_know_is_the_family_itself(self) -> None:
-        # Kept, because it is the whole of what such a refusal says.
+        # The word is kept, because nothing else in such a refusal names the reason.
         refused = self._read('{"error":"teapot"}')
 
         assert type(refused) is GateUnavailable
@@ -481,9 +481,9 @@ class TestParsingChunks:
             transport._parse(_in_chunks(body))
 
     def test_a_walk_goes_on_from_where_it_stopped_however_the_answer_is_split(self) -> None:
-        # What a read does with the walker, at every place a read could end. The second walk is
-        # handed the bytes the first walk examined overwritten, which a read never does, so that
-        # a walker going back over them is refused by what it finds there.
+        # The test does what a read does with the walker, at every place a read could end. The
+        # second walk is handed the bytes the first walk examined overwritten, which a read never
+        # does, so that a walker going back over them is refused by what it finds there.
         answer = _in_chunks(b'1a\r\n{"name": "something long"}\r\n0\r\n\r\n')
         body_at = answer.index(b"\r\n\r\n") + 4
 
@@ -556,7 +556,7 @@ class TestConnecting:
 
 
 class TestDialing:
-    """What makes the socket, which is the standard library's unless a caller gives another."""
+    """The call that makes the socket, the standard library's unless a caller gives another."""
 
     def test_the_dial_is_handed_the_host_the_port_and_the_timeout(
         self, gate: FakeGate, answers: Answers
@@ -614,8 +614,8 @@ class TestDialing:
 
     def test_a_dial_that_hands_back_a_closed_socket_is_a_transport_error(self) -> None:
         # Setting a closed socket's timeout raises a bare `OSError`, measured on Windows as
-        # `WinError 10038`, which is no `GateError`. No handshake was tried, so the message says
-        # what was wrong rather than sending the reader to the gate's certificates.
+        # `WinError 10038`, which is no `GateError`. No handshake was tried, so the message names
+        # the socket rather than sending the reader to the gate's certificates.
         def closed(host: str, port: int, timeout: float) -> socket.socket:
             made = socket.socket()
             made.close()
@@ -643,7 +643,7 @@ class TestDialing:
         assert made[0].fileno() == -1
 
     def test_a_dial_that_hands_back_a_datagram_socket_is_a_programming_error(self) -> None:
-        # Which TLS refused with `NotImplementedError`, leaving the socket open.
+        # TLS refused such a socket with `NotImplementedError`, leaving it open.
         made: list[socket.socket] = []
 
         def datagram(host: str, port: int, timeout: float) -> socket.socket:
@@ -660,7 +660,7 @@ class TestDialing:
     def test_a_server_that_sends_no_certificate_leaves_nothing_open(
         self, gate: FakeGate, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # Which a server cannot do under TLS 1.3, and something else on the port could still try.
+        # A server cannot do this under TLS 1.3, and something else on the port could still try.
         closed: list[bool] = []
         close = ssl.SSLSocket.close
 
@@ -759,8 +759,8 @@ class TestPinning:
     def test_the_rotating_name_is_not_checked_against_the_certificate(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued, answers: Answers
     ) -> None:
-        # The certificate says `CN=host` and the name says something else on every connection. A
-        # client that checked the name would refuse every honest gate.
+        # The certificate names `CN=host`, and the name the client asks for is another on every
+        # connection. A client that checked the name would refuse every honest gate.
         gate.handler = answers(200, {"ok": True})
         context = transport.paired_context(authority.pem, client_certificate.pem)
 
@@ -873,7 +873,7 @@ class TestTheResponder:
         self, gate: FakeGate, responder: Issued, authority: Authority, client_certificate: Issued
     ) -> None:
         # `CA.md` §208: the marker is there so a client can refuse to send real requests over an
-        # identity that can only say the database is locked. Refusing after the answer would
+        # identity that can only answer that the database is locked. Refusing after the answer would
         # have handed over the request first, and a request body is what it was going to store.
         gate.serve_with(responder)
         gate.handler = lambda path, body, client: (200, '{"password": "fabricated"}')
@@ -988,7 +988,7 @@ class TestTheAnswerIsFramedRatherThanEnded:
     def test_a_body_shorter_than_its_own_length_is_refused(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
     ) -> None:
-        # What a budget expiring mid-write looks like from here. Read to EOF, this is a complete
+        # A budget expiring mid-write looks like this from here. Read to EOF, this is a complete
         # `200` with an empty body, which `GateClient.send` turns into an empty object.
         gate.truncate = 4
         gate.handler = lambda path, body, client: (200, '{"name": "something long"}')
@@ -1037,7 +1037,7 @@ class TestTheAnswerIsFramedRatherThanEnded:
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
     ) -> None:
         # Reading to the close would wait out the whole timeout here and then throw away an answer
-        # it already held complete. The frame is what says the answer is whole.
+        # it already held complete. The frame is what shows that the answer is whole.
         gate.linger = 5.0
         gate.handler = lambda path, body, client: (200, '{"ok": true}')
         context = transport.paired_context(authority.pem, client_certificate.pem)
@@ -1141,9 +1141,9 @@ class TestTheAnswerIsFramedRatherThanEnded:
     def test_a_connection_given_no_limit_reads_under_the_bounded_limit(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
     ) -> None:
-        # What a pairing, a renewal and a write are read under: no setting reaches a connection
-        # that was given none, so the refusal names none. A caller sent to the reads' setting
-        # from here would raise something a pairing does not take.
+        # A pairing, a renewal and a write are read under this limit. No setting reaches a
+        # connection that was given none, so the refusal names none. A caller sent to the reads'
+        # setting from here would raise something a pairing does not take.
         over = transport.BOUNDED_RESPONSE_KILOBYTES * 1024
         gate.handler = lambda path, sent, client: (200, '"' + "x" * over + '"')
         context = transport.paired_context(authority.pem, client_certificate.pem)
@@ -1197,7 +1197,7 @@ class TestAWaitOnThePeer:
     def test_an_interrupt_ends_the_wait_before_the_peer_answers(
         self, gate: FakeGate, authority: Authority, client_certificate: Issued
     ) -> None:
-        # What `pair` and `renew` wait in while the operator reads the dialog. Taken only once the
+        # `pair` and `renew` wait here while the operator reads the dialog. Taken only once the
         # answer had arrived, an interrupt threw away an identity the gate had just admitted.
         released = threading.Event()
         answered = threading.Event()
@@ -1366,8 +1366,8 @@ class TestAnAnswerInChunks:
             assert self._ask(port, max_response_kilobytes=2) == "x" * 200
 
     def test_an_answer_cut_short_is_a_transport_error(self, host: Issued) -> None:
-        # What a writer that failed part way leaves: chunks, and no last chunk. Read to the
-        # close, this is a complete answer holding the first bytes of a longer value.
+        # A writer that failed part way leaves this: chunks, and no last chunk. Read to the close,
+        # this is a complete answer holding the first bytes of a longer value.
         with _peer(host, [self.HEAD + b"7\r\n1234"]) as port, pytest.raises(
             TransportError, match="the answer stopped 3 bytes short of a chunk of 7"
         ):
@@ -1446,7 +1446,7 @@ class TestWhenToComeBack:
 
 
 class TestABudget:
-    """What a caller is prepared to spend waiting, and what that buys."""
+    """The time a caller is prepared to spend waiting, and what that buys."""
 
     @pytest.fixture
     def waited(self, monkeypatch: pytest.MonkeyPatch) -> list[float]:
@@ -1490,14 +1490,15 @@ class TestABudget:
         assert waited == [transport.FALLBACK_RETRY_AFTER]
 
     def test_come_back_now_is_not_something_a_client_can_act_on(self, waited: list[float]) -> None:
-        # A zero is a legal delay and a loop at whatever rate the network allows, against
-        # something that has just said it is busy. Read as having said nothing.
+        # A zero is a legal delay, and acting on it would be a loop at whatever rate the network
+        # allows, against something that has just answered that it is busy. It is read as no delay
+        # given.
         assert transport.Budget(10.0).wait(0.0) is True
         assert waited == [transport.FALLBACK_RETRY_AFTER]
 
 
 class TestTheThreeBudgets:
-    """Which refusal spends which, because a lock, a busy KeePass and two authorities end apart."""
+    """A budget for each refusal, because a lock, a busy KeePass and two authorities end apart."""
 
     @pytest.fixture
     def waited(self, monkeypatch: pytest.MonkeyPatch) -> list[float]:
@@ -1580,7 +1581,7 @@ class TestTheThreeBudgets:
 
 
 class GaveUp(Exception):
-    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+    """A program's own error, raised by its `on_wait` to stop waiting, and none of this client's."""
 
 
 async def waiting_later(error: GateUnavailable | CreateUncertain, delay: float) -> None:
@@ -1668,7 +1669,7 @@ async def awaiting_late(ran: list[str]) -> None:
         ran.append("finally")
 
 
-#: What a callback hands back that has run already, up to its first pause.
+#: A generator or a coroutine that a callback hands back already run, up to its first pause.
 Started = Generator[None] | Coroutine[Any, Any, None]
 
 
@@ -1694,7 +1695,7 @@ class Told:
 
 
 def state(made: object) -> str | None:
-    """Where a coroutine, a generator or an async generator is in its life, or nothing."""
+    """The state of a coroutine, a generator or an async generator, or nothing for anything else."""
     if inspect.iscoroutine(made):
         return inspect.getcoroutinestate(made)
     if inspect.isgenerator(made):
@@ -1912,9 +1913,9 @@ class TestTheCallbackBeforeAWait:
 
 
 class TestASettingThatCannotWork:
-    """What the command line refuses as an argument, the library refuses as a `ValueError`.
+    """The library refuses as a `ValueError` what the command line refuses as an argument.
 
-    Each names the setting, and each is asked where the setting is given, so that nothing is
+    Each refusal names the setting, and each comes where the setting is given, so that nothing is
     dialed on it and nothing fails later from inside `socket` with an error that is not this
     library's.
     """
@@ -2037,7 +2038,7 @@ class TestASettingThatCannotWork:
     def test_an_on_wait_that_could_not_work_is_named_with_what_it_is(
         self, on_wait: Any, named: str
     ) -> None:
-        # What was given and the kind found, and what is wanted instead.
+        # The message names what was given and the kind found, and what is wanted instead.
         with pytest.raises(ValueError, match=re.escape(named)) as refused:
             transport.on_wait_limit(on_wait)
 

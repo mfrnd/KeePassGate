@@ -1,12 +1,12 @@
 """The exchange, driven against a gate that answers the way the plugin answers.
 
-What these prove is the half that vectors cannot: that the client speaks first, that it checks the
+These tests prove the half that vectors cannot: that the client speaks first, that it checks the
 answer before it commits to anything, that the request carries the hello's binding and nonce rather
 than its own, and that each refusal becomes the exception a caller can act on.
 
 The gate here computes with this package's own `proofs`, so a construction that was wrong in both
-halves would still pass. `test_protocol.py` is what closes that, by pinning every construction
-against output the plugin produced.
+halves would still pass. `test_protocol.py` closes that gap by pinning every construction against
+output the plugin produced.
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ class Gate:
         self.nonce: bytes | None = None
         self.asked: dict[str, Any] | None = None
 
-        #: What the operator decides. Set to a status to refuse instead of approving.
+        #: The operator's decision. Set to a status to refuse instead of approving.
         self.refuse_with: tuple[int, str] | None = None
 
         #: Refusals to hand out before the real answer, one per attempt, so a test can be a gate
@@ -184,7 +184,7 @@ class Gate:
                 "clientKey": "c1" * 32,
                 "database": "abcdef01",
                 "expires": "2027-08-15T09:00:00Z",
-                # What the operator approved, which here is one fewer than was asked for.
+                # The profiles the operator approved, here one fewer than was asked for.
                 "profiles": ["reader"],
             }
         )
@@ -317,8 +317,8 @@ def test_a_lifetime_asked_for_is_sent_and_signed_for(gate: FakeGate, pairing_gat
 def test_a_lifetime_the_gate_would_refuse_never_reaches_it(
     gate: FakeGate, pairing_gate: Gate, lifetime: Any
 ) -> None:
-    # The gate refuses it as `400 malformed` before it takes the challenge, as it refuses a name,
-    # so this saves the round trip and says which rule was broken. A part of a day is refused
+    # The gate refuses it as `400 malformed` before it takes the challenge, as it refuses a name, so
+    # this saves the round trip and names the rule that was broken. A part of a day is refused
     # rather than rounded, because either way it rounds is a certificate nobody asked for.
     pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
     exchange = pairing.hello()
@@ -459,13 +459,13 @@ def test_every_refusal_becomes_the_thing_a_caller_has_to_do_about_it(
 def test_a_busy_gate_is_described_by_what_it_asks_about(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
-    # What the gate answers `busy` for on this route, before the dialog and at the write: work
-    # of KeePass's own, a save that would ask, the TAN wizard, the XML Replace and the OTP Generator
+    # On this route, before the dialog and at the write, the gate answers `busy` for work of
+    # KeePass's own, a save that would ask, the TAN wizard, the XML Replace and the OTP Generator
     # Settings dialog, an entry dialog holding an entry the write touches, another request in front
-    # of the operator, and no screen. No group dialog and not Database Maintenance, so a message
-    # guessing at either sends whoever reads it looking for a window that cannot be the cause; and
-    # only the causes that end by themselves are told so, since a dialog the operator keeps open
-    # does not.
+    # of the operator, and no screen. A group dialog and Database Maintenance are not among them, so
+    # a message guessing at either sends whoever reads it looking for a window that cannot be the
+    # cause. The message describes only the causes that end by themselves as doing so, since a
+    # dialog the operator keeps open does not.
     pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
     exchange = pairing.hello()
     pairing_gate.refuse_with = (503, "busy")
@@ -807,9 +807,9 @@ def test_a_pairing_asking_for_a_lifetime_nobody_can_have_is_refused_before_anyth
 def test_an_invitation_pasted_with_white_space_around_it_is_the_invitation(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
-    # What the command line strips, the library strips too, so a program handed the same paste is
-    # not refused what the command line accepts. `token.decode` itself stays exact, as the
-    # plugin's decoder is, and a space inside is still refused.
+    # The library strips what the command line strips, so a program handed the same paste is not
+    # refused what the command line accepts. `token.decode` itself stays exact, as the plugin's
+    # decoder is, and a space inside is still refused.
     pairing = Pairing(gate.port, " " + INVITATION + "\r\n", connection_timeout=PEER_TIMEOUT)
 
     assert pairing.hello()
@@ -1092,12 +1092,12 @@ def test_an_interrupt_while_the_operator_reads_ends_the_pairing_with_nothing_kep
 
 
 class TestWhatPairingMayRepeat:
-    """Which phase a retry budget reaches, settled against `PAIRING.md` and pinned here.
+    """The phase a retry budget reaches, settled against `PAIRING.md` and pinned here.
 
-    The rule is the brief's: nothing may be re-sent once the invitation could have been spent.
-    Phase 3 spends nothing and carries nothing, so it may be repeated. Phase 4 carries a challenge
-    the gate spends as it reads it, and is the message whose own completion issues a certificate
-    and writes a record, so it may not. What is left is the exchange, and `api.pair` repeats that.
+    The rule is the brief's: nothing may be re-sent once the invitation could have been spent. Phase
+    3 spends nothing and carries nothing, so it may be repeated. Phase 4 carries a challenge the
+    gate spends as it reads it, and is the message whose own completion issues a certificate and
+    writes a record, so it may not. That leaves the exchange, and `api.pair` repeats that.
     """
 
     @pytest.fixture
@@ -1131,7 +1131,7 @@ class TestWhatPairingMayRepeat:
     def test_each_hello_is_a_fresh_nonce_rather_than_the_refused_one_sent_again(
         self, gate: FakeGate, pairing_gate: Gate, waited: list[float]
     ) -> None:
-        # What makes the repetition safe to call safe. The name carries the nonce the proof is
+        # The fresh nonce is what makes the repetition safe. The name carries the nonce the proof is
         # over, so two attempts under one name would be one message sent twice; these are two
         # different phase 3s, and the challenge that comes back belongs to the second.
         pairing_gate.hello_refusals = [(503, "busy")]
@@ -1361,9 +1361,9 @@ class TestWhatPairingMayRepeat:
         self, gate: FakeGate, pairing_gate: Gate, tmp_path: Path, waited: list[float]
     ) -> None:
         # `api.pair` builds its `Pairing` without the budgets, because a refusal waited out by
-        # `hello` and then waited out again by the loop around it would spend some multiple of
-        # what the caller allowed, and nothing could say which. Five seconds at two a time is two
-        # waits, wherever the refusal was.
+        # `hello` and then waited out again by the loop around it would spend some multiple of what
+        # the caller allowed, and nothing could tell which multiple. Five seconds at two a time is
+        # two waits, wherever the refusal was.
         pairing_gate.hello_refusals = [(503, "busy")] * 20
         gate.retry_after = "2"
 
@@ -1421,7 +1421,7 @@ class TestWhatPairingMayRepeat:
 
 
 class GaveUp(Exception):
-    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+    """A program's own error, raised by its `on_wait` to stop waiting, and none of this client's."""
 
 
 async def waiting_later(error: GateUnavailable | CreateUncertain, delay: float) -> None:

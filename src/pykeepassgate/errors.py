@@ -1,4 +1,4 @@
-"""What this client raises, and nothing else.
+"""The exceptions this client raises, and nothing else.
 
 One base class, so a caller can catch everything this library does without also catching what the
 standard library does. The tree mirrors where a failure happened rather than what it felt like: the
@@ -102,7 +102,7 @@ class IncompatibleGate(GateError):
 
 
 class StorageError(GateError):
-    """What is stored for a paired client could not be written, read or protected.
+    """The files stored for a paired client could not be written, read or protected.
 
     Separate from `ProtocolError`, which is about the wire. This is about the four files: one that
     will not parse, a port that is not a number, a key the platform would not narrow. All of them
@@ -164,11 +164,11 @@ class RenewalError(GateError):
 class RenewalRefused(RenewalError):
     """The operator refused this renewal.
 
-    The three below are the operator answering more than this one request, and each is answered
-    from then on without anybody being asked. **On the dialog's own turn the gate answers all four
+    The three below are the operator answering more than this one request, and each is answered from
+    then on without anybody being asked. **On the dialog's own turn the gate answers all four
     alike**, so this may be the operator refusing in this session, until a date or forever as well
-    as only this once: asking again raises the dialog again after a refusal of this one only, and
-    otherwise is answered at once with the subclass that says which.
+    as only this once. If only this request was refused, asking again raises the dialog again.
+    Otherwise asking again is answered at once, with the subclass that names the refusal.
     """
 
 
@@ -191,7 +191,7 @@ class RenewalTooEarly(RenewalRefused):
     """
 
     def __init__(self, message: str, not_before: datetime) -> None:
-        """Keep the moment the gate said renewals are asked about again, in UTC."""
+        """Keep the moment the gate gave, from which renewals are asked about again, in UTC."""
         super().__init__(message)
         self.not_before = not_before
 
@@ -229,12 +229,12 @@ class GateUnavailable(GateError):
     """
 
     def __init__(self, message: str, error: str = "", retry_after: float | None = None) -> None:
-        """Keep the gate's word, and what the gate said about coming back, when it said it.
+        """Keep the gate's word, and the delay the gate answered with, where it gave one.
 
-        On the exception rather than only on the response, because the response is gone by the
-        time a caller sees this and because a retry loop that had to reach for it would be
-        inventing a delay instead. `None` is a refusal that said nothing readable, and an empty
-        `error` one that named no word.
+        Both are on the exception rather than only on the response, because the response is gone by
+        the time a caller sees this, and a retry loop without the delay would have to invent one.
+        `retry_after` is `None` when the refusal gave no readable delay, and `error` is empty when
+        it named no word.
         """
         super().__init__(message)
         self.error = error
@@ -263,7 +263,7 @@ class GateBusy(GateUnavailable):
         retry_after: float | None = None,
         held_until: datetime | None = None,
     ) -> None:
-        """Keep what the gate said about coming back, and until when it holds an approval.
+        """Keep the delay the gate answered with, and the moment until which it holds an approval.
 
         `held_until` is set only on `pair` and `renew`, when the operator approved and KeePass
         was too busy to write it: the gate holds the approval until then, in UTC, or until
@@ -284,16 +284,16 @@ class DatabaseLocked(GateUnavailable):
     would have been admitted. A client learns that it should wait, which is the only thing it can
     act on.
 
-    Raised as well before anything is sent, when the handshake was answered with the responder
-    certificate only a locked database has, and then it says nothing about coming back, because
-    there is no response to have read a delay off at all. Its word is the same either way.
+    Also raised before anything is sent, when the handshake was answered with the responder
+    certificate only a locked database has. It then carries no delay, because there is no response
+    to read a delay from. Its word is the same either way.
     """
 
     #: The word the gate sends with this refusal.
     word: ClassVar[str] = "locked"
 
     def __init__(self, message: str, retry_after: float | None = None) -> None:
-        """Keep what the gate said about coming back, when it said it."""
+        """Keep the delay the gate answered with, where it gave one."""
         super().__init__(message, self.word, retry_after)
 
 
@@ -311,7 +311,7 @@ class AuthorityUndecided(GateUnavailable):
     word: ClassVar[str] = "undecided"
 
     def __init__(self, message: str, retry_after: float | None = None) -> None:
-        """Keep what the gate said about coming back, when it said it."""
+        """Keep the delay the gate answered with, where it gave one."""
         super().__init__(message, self.word, retry_after)
 
 
@@ -460,25 +460,25 @@ class Withheld(GateError):
     """A protected value this client may not read: the gate answered it with `null`.
 
     The database protects the value, and the rule that let this client reach the entry does not
-    grant `P`. The gate says so with `null` rather than by leaving the field out, so a value being
-    withheld is a different answer from a field that is not there, and this is that answer, raised
-    by every way of reading one. Not `None` and not an empty string, because either reads as a
-    value: a caller printing, comparing or storing it carries on with something the database
-    does not hold. And not an `AttributeError`, because `getattr(entry, "password", "")` and
-    `hasattr` swallow that and turn a withheld secret into a default without a word.
+    grant `P`. The gate answers `null` rather than leaving the field out, so a withheld value is a
+    different answer from a field that is not there. Every way of reading a withheld value raises
+    this. Not `None` and not an empty string, because either reads as a value: a caller printing,
+    comparing or storing it carries on with something the database does not hold. And not an
+    `AttributeError`, because `getattr(entry, "password", "")` and `hasattr` swallow that and turn a
+    withheld secret into a default without a word.
 
-    `Entry.withheld` and `Field.withheld` say which values are withheld, for a caller that would
+    `Entry.withheld` and `Field.withheld` show which values are withheld, for a caller that would
     rather ask than catch.
 
     `pykeepassgate.refs` raises it too, for a withheld value a reference or a placeholder stands
-    for, and then the message says which one, since the value is then not the one asked for.
+    for. The message then names the withheld field, since the value asked for was another.
     """
 
     def __init__(self, name: str, listed: bool = False, through: str = "") -> None:
-        """Name the field, and say whose rule would have to change for it to be read.
+        """Name the field, and the rule that would have to change for it to be read.
 
-        `through` is the reference or the placeholder that stands for it, when it was reached
-        through one, which the message names, since the value asked for was another.
+        `through` is the reference or the placeholder the field was reached through, if any. The
+        message names it, since the value asked for was another.
         """
         reached = "list" if listed else "read"
         holder = "the entry holding it" if through else "the entry"
@@ -501,19 +501,19 @@ class Withheld(GateError):
 
 
 class Unresolved(GateError):
-    """A value `pykeepassgate.refs` will not give as KeePass would give it, and says why.
+    """A value `pykeepassgate.refs` will not give as KeePass would give it, with the reason.
 
     The resolver follows what it can follow exactly and refuses the rest rather than hand back
     text KeePass would have changed, but for `%NAME%` and a placeholder another plugin adds, which
     it leaves as text since what they come to is the machine's and that plugin's rather than the
-    database's. What it refuses: a reference that searches by anything but a whole
-    identifier, which KeePass answers from the whole database and the gate from what this client
-    may see; a reference to an entry this client cannot read, absent, in the recycle bin or in a
-    group that was the bin, and refused being one answer; a placeholder KeePass replaces and the
-    resolver does not; references that go round in a circle, or further than KeePass follows; and a
-    value that takes more work to give than `refs.SECONDS` and `refs.CHARACTERS` allow. A name
-    only KeePass can match is `AmbiguousName`'s. The message names the reference or the placeholder,
-    and never the value it was found in.
+    database's. The resolver refuses a reference that searches by anything but a whole identifier,
+    which KeePass answers from the whole database and the gate from what this client may see; a
+    reference to an entry this client cannot read, absent, in the recycle bin or in a group that was
+    the bin, and refused being one answer; a placeholder KeePass replaces and the resolver does not;
+    references that go round in a circle, or further than KeePass follows; and a value that takes
+    more work to give than `refs.SECONDS` and `refs.CHARACTERS` allow. A name only KeePass can match
+    is `AmbiguousName`'s. The message names the reference or the placeholder, and never the value it
+    was found in.
     """
 
 
@@ -561,19 +561,21 @@ class RouteRefused(GateError):
 class PreconditionFailed(RouteRefused):
     """The gate did nothing, because the condition `if_match` gave did not hold: `412`.
 
-    Most often the node no longer holds what the tag said: somebody changed it after the tag was
-    read, another client, the operator in KeePass, a merge or a plugin. A tag is taken over what
-    this client may read of the node, so the operator changing this client's rules, where that
-    changes what it sees of the node, answers the same once, and a tag another client was handed
-    matches only where both see the same. One more reason answers
-    the same: any `if_match` from a client the gate hands no tag to, which is a client without
-    `read` on the node, since it cannot know what it would be asking. An `if_match` the gate
-    could not read, a tag without its quotes or a weak tag among them, would be a third, and this
-    client refuses it with `ProtocolError` before it is sent. Not retried, since asking
-    again asks the same question of the same node. What mends the first is reading the node again,
-    which hands back the tag it holds now, and deciding again whether the change still makes sense
-    with what it holds; what mends the second is sending none. A `RouteRefused`, so a caller that
-    catches every refusal already catches this refusal, with `status` `412`.
+    Most often the node has changed since the tag was read: by another client, the operator in
+    KeePass, a merge or a plugin. A tag is taken over what this client may read of the node. So a
+    change of this client's rules that changes what it sees of the node gets this answer once, and a
+    tag another client was handed matches only where both see the same. The remedy is to read the
+    node again, which hands back the tag it holds now, and to decide again whether the change still
+    makes sense with what it holds.
+
+    The gate gives the same answer to any `if_match` from a client without `read` on the node, since
+    it hands such a client no tag and the client cannot know what it would be asking. The remedy
+    there is to send no `if_match`. An `if_match` the gate could not read, a tag without its quotes
+    or a weak tag among them, would be a third reason, and this client refuses it with
+    `ProtocolError` before it is sent.
+
+    Not retried, since asking again asks the same question of the same node. A `RouteRefused`, so a
+    caller that catches every refusal already catches this refusal, with `status` `412`.
     """
 
     def __init__(self, error: str) -> None:
@@ -589,19 +591,19 @@ class NoField(RouteRefused):
     """`404 no field`: this client reached the entry, and no field of that name is there for it.
 
     Raised by `field`, `update_field` and `strip_field` for a name the entry does not hold, a
-    standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps
-    for itself. From `update_field` and `strip_field` the field
-    may also be there and protected, where this client's rules do not let it set the value or
-    take the field away: the gate answers that as an absence, so that the refusal and the absence
-    read alike. So the entry need not be read again to learn that the entry is there. Where the
-    entry holds no field of that name, which a read of the entry shows, `create_field` adds the
-    field, unless the name begins `KPG.`: no client can create such a name, and `create_field`
-    refuses it as `create_entry` refuses it among its fields, `RouteRefused` with
-    `400 malformed`. A protected field this client may not change is the operator's to open, and
-    `create_field` is refused for it. An entry that is not there, or that this client may not
-    reach, is still `RouteRefused` with `no such route`, as on every route. A `404` from `head`
-    carries no word, so it is a plain `RouteRefused` whichever it was. A `RouteRefused`, so a
-    caller that catches every refusal already catches this refusal, with `status` `404`.
+    standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for
+    itself. From `update_field` and `strip_field` the field may also be there and protected, where
+    this client's rules do not let it set the value or take the field away: the gate answers that as
+    an absence, so that the refusal and the absence read alike. So the entry need not be read again
+    to learn that the entry is there. If the entry holds no field of that name, which a read of the
+    entry shows, `create_field` adds the field, unless the name begins `KPG.`: no client can create
+    such a name, and `create_field` refuses it as `create_entry` refuses it among its fields,
+    `RouteRefused` with `400 malformed`. A protected field this client may not change is the
+    operator's to open, and `create_field` is refused for it. An entry that is not there, or that
+    this client may not reach, is still `RouteRefused` with `no such route`, as on every route. A
+    `404` from `head` carries no word, so it is a plain `RouteRefused` whichever it was. A
+    `RouteRefused`, so a caller that catches every refusal already catches this refusal, with
+    `status` `404`.
     """
 
     #: The word the gate sends with this refusal.

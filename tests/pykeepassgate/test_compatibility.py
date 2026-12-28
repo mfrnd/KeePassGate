@@ -1,8 +1,8 @@
-"""Which gates this client works with, `API.md` §411, and where it asks.
+"""The gates this client works with, `API.md` §411, and the places it checks a gate's version.
 
-The rule on its own first, with this client's version set to whatever a case needs, and then each
-place the client meets a gate's version: before a paired client's first request, in the pairing
-hello, on the command line, and in the stand-in gate a program is tested against.
+The rule comes first, on its own, with this client's version set to whatever a case needs. Then
+comes each place the client meets a gate's version: before a paired client's first request, in the
+pairing hello, on the command line, and in the stand-in gate a program is tested against.
 """
 
 from __future__ import annotations

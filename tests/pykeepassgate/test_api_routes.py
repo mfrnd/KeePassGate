@@ -1,4 +1,4 @@
-"""Every route the client covers, against a gate that answers what the document says it would.
+"""Every route the client covers, against a gate that answers as the document describes.
 
 The reference test holds the client to the routing table; this holds it to what the answers mean.
 Two things are worth the trouble of asserting here rather than in the plugin: which path and method
@@ -58,7 +58,7 @@ def answering(gate: FakeGate, body: dict[str, Any], status: int = 200) -> None:
     gate.handler = lambda path, sent, client: (status, json.dumps(body))
 
 
-#: What `getIdentity` answers, every member the document requires and nothing else.
+#: The answer to `getIdentity`: every member the document requires and nothing else.
 IDENTITY: dict[str, Any] = {
     "subject": "CN=agent-invented",
     "clientKey": "3a" * 32,
@@ -257,7 +257,7 @@ def test_a_listed_group_has_no_notes_rather_than_empty_ones(
 
 
 def test_a_group_defaults_to_the_root_by_name(gate: FakeGate, paired: GateClient) -> None:
-    # Which is what lets a client granted only `create` put something somewhere.
+    # The default is what lets a client granted only `create` put something somewhere.
     answering(gate, {"uuid": UUID, "name": "Invented", "parent": None, "notes": ""})
 
     paired.group()
@@ -370,8 +370,8 @@ def test_a_withheld_protected_value_stays_withheld(
     assert entry.username == "agent-fictitious"
     assert entry.withheld == ("Password",)
 
-    # The message names the field and says what would open it, which is the operator adding
-    # `P` to the rule that already lets this client read the entry rather than a new pairing.
+    # The message names the field and what would open it: the operator adding `P` to the rule that
+    # already lets this client read the entry, rather than a new pairing.
     with pytest.raises(Withheld, match=r"'Password' is withheld.*rule that lets this client read"):
         _ = entry.password
 
@@ -443,7 +443,7 @@ class TestAWithheldValueIsNeverAValue:
         assert entry.custom().withheld == ("Deploy key",)
 
     def test_every_value_this_client_may_read_is_read_by_asking_first(self, entry: Entry) -> None:
-        # What the documentation shows: ask, rather than catch, and nothing withheld is touched.
+        # As the documentation shows it: ask rather than catch, and nothing withheld is touched.
         assert entry.fields is not None
         readable = {name: entry.fields[name] for name in entry.fields if name not in entry.withheld}
 
@@ -647,7 +647,7 @@ def test_a_name_of_the_store_is_one_refusal_from_both_creates(
 def test_a_title_a_listing_withholds_raises_rather_than_reading_as_none(
     gate: FakeGate, paired: GateClient
 ) -> None:
-    """A listing withholds a protected title, and reading it says so rather than answer `None`."""
+    """A listing withholds a protected title, and reading it raises rather than answering `None`."""
     # The message names the rule that let this client list the entry, which is the one a
     # listing answers to.
     answering(
@@ -753,7 +753,7 @@ def test_a_field_name_that_needs_escaping_gets_it(gate: FakeGate, paired: GateCl
     )
 
 
-#: Where the names of the invented entry's strings are listed.
+#: The route that lists the names of the invented entry's strings.
 LISTING = f"/entries/{UUID}/fields"
 
 
@@ -1110,7 +1110,7 @@ def resolved(schema: dict[str, Any], document: dict[str, Any]) -> dict[str, Any]
 def disagreements(
     value: Any, schema: dict[str, Any], document: dict[str, Any], where: str
 ) -> list[str]:
-    """What the gate's own body check would refuse about this value, as far as this wire goes.
+    """List what the gate's own body check would refuse about this value, as far as this wire goes.
 
     The subset `BodyCheck` implements: objects with required and undeclared members, a map with
     the schema of its members and how many it holds, arrays with how many items they hold, and
@@ -1551,12 +1551,12 @@ def test_an_answer_this_client_cannot_read_is_a_protocol_error(
     answer: dict[str, Any],
     call: Callable[[GateClient], object],
 ) -> None:
-    """What `errors.py` promises rather than `KeyError`, `ValueError` or `binascii.Error`.
+    """An answer the client cannot read raises the error `errors.py` promises.
 
-    Each of these used to leave as one of those, outside the one root a caller catches, and end
-    the command line in a traceback. A `null` uuid came back as the word "None", addressed as a
-    group, and base64 read leniently dropped a character outside its alphabet and answered with
-    bytes the gate never sent.
+    Each of these used to leave as a `KeyError`, a `ValueError` or a `binascii.Error`, outside the
+    one root a caller catches, and end the command line in a traceback. A `null` uuid came back as
+    the word "None", addressed as a group, and base64 read leniently dropped a character outside its
+    alphabet and answered with bytes the gate never sent.
     """
     answering(gate, answer)
 
@@ -1567,8 +1567,8 @@ def test_an_answer_this_client_cannot_read_is_a_protocol_error(
 @pytest.mark.parametrize("kind", [Entry, Group, Field, Attachment, GateClient])
 def test_nothing_here_has_a_save(kind: type) -> None:
     # The first of the read model's two rules. `pykeepass` saves the file it opened, and a method
-    # that looks like that and does something else is worse than no method: a write here is one
-    # of the client's named calls, which says it is talking to a gate.
+    # that looks like that and does something else is worse than no method: a write here is one of
+    # the client's named calls, which makes clear that it talks to a gate.
     assert not hasattr(kind, "save")
 
 
@@ -1586,7 +1586,7 @@ def test_a_listed_entry_holds_no_custom_fields_rather_than_none(
 def test_a_value_withheld_on_its_own_still_says_it_is_protected(
     gate: FakeGate, paired: GateClient
 ) -> None:
-    # Withheld and protected are two answers, and both arrive as the gate said them: a protected
+    # Withheld and protected are two answers, and both arrive as the gate gave them: a protected
     # value the rule opens is protected and not withheld.
     answering(gate, {"name": "Password", "protected": True, "value": None})
 
@@ -1607,8 +1607,8 @@ def test_a_title_a_read_withholds_raises_and_one_it_does_not_carry_is_empty(
     gate: FakeGate, paired: GateClient
 ) -> None:
     # A read carries every string the entry holds, so a title it does not carry is one the entry
-    # does not have: empty, as KeePass shows it and as a listing of the same entry says. One it
-    # carries as `null` is withheld, which is never empty.
+    # does not have: empty, as KeePass shows it and as a listing of the same entry gives it. A title
+    # it carries as `null` is withheld, which is never empty.
     answering(
         gate,
         {

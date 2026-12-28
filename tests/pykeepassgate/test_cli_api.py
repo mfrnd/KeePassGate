@@ -66,8 +66,8 @@ def given(rest: dict[str, Any]) -> dict[str, Any]:
 def test_whoami_says_who_the_gate_admits_this_client_as(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # What holds now, which is not what pairing or the last renewal stored when a profile has been
-    # removed since.
+    # The command prints what holds now. If a profile has been removed since, that is not what
+    # pairing or the last renewal stored.
     answering(
         gate,
         {
@@ -1290,8 +1290,8 @@ def test_update_refuses_an_expiry_it_cannot_send_as_an_argument(
 def test_update_with_nothing_to_change_is_refused_before_anything_is_dialed(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # A body naming nothing writes nothing, and a command saying "updated" for it would read to a
-    # script exactly like a change that landed.
+    # A body naming nothing writes nothing, and a command that printed "updated" for it would look
+    # to a script exactly like a change that landed.
     assert cli.main(["update", UUID, "--directory", str(kept)]) == 2
 
     assert "needs something to change" in capsys.readouterr().err
@@ -1376,8 +1376,8 @@ def test_attachments_are_listed_with_their_sizes(
             {"uuid": UUID, "name": "Real", "parent": None, "notes": "a\nparent: x"},
             "notes:  a\\nparent: x",
         ),
-        # What the plugin answers with only in hex, escaped all the same, since what is printed
-        # is what was answered and the model holds an identifier to no form.
+        # The plugin answers with an identifier only in hex. The command escapes it all the same,
+        # since it prints what was answered, and the model holds an identifier to no form.
         (
             ["groups"],
             {"groups": [{"uuid": "Real\nForged", "name": "Real", "parent": None}]},
@@ -1824,7 +1824,7 @@ def test_the_response_limit_reaches_the_client_and_nothing_is_passed_when_it_was
     asked: list[dict[str, Any]] = []
 
     class Opened(api.GateError):
-        """What ends a command once what it opened its client with is recorded."""
+        """Ends a command once the settings it opened its client with are recorded."""
 
     def watching(
         directory: Path | None = None,
@@ -1836,7 +1836,7 @@ def test_the_response_limit_reaches_the_client_and_nothing_is_passed_when_it_was
         raise Opened("nothing is asked of a gate here")
 
     monkeypatch.setattr(api.GateClient, "open", watching)
-    # Where a path a command line names would land, which is the file `fetch` writes to.
+    # The file `fetch` writes to, a path named on the command line, would land here.
     working = tmp_path / "working"
     working.mkdir()
     monkeypatch.chdir(working)
@@ -2016,7 +2016,7 @@ REFUSED_BY_BOTH: list[tuple[str, str]] = [
     ("--max-response-kilobytes", "-5"),
 ]
 
-#: What the library asks of the same setting, given the text converted as the option converts it.
+#: The library's check of the same setting, given the text converted as the option converts it.
 LIBRARY: dict[str, Callable[[str], object]] = {
     "--port": lambda text: transport.port_number(int(text)),
     "--connection-timeout": lambda text: transport.connection_limit(float(text)),

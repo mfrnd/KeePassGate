@@ -1,4 +1,4 @@
-"""What a paired client keeps, where it keeps it, and what it refuses to keep."""
+"""The identity a paired client keeps, where it keeps it, and what it refuses to keep."""
 
 from __future__ import annotations
 
@@ -94,8 +94,8 @@ def test_a_key_openssl_wrote_in_its_older_form_is_read_as_every_request_reads_it
 def test_an_identity_holding_no_key_is_neither_encrypted_nor_not(
     tmp_path: Path, bundle: dict[str, Any]
 ) -> None:
-    # A file cut short after its certificate holds no key at all, and saying "not encrypted" of
-    # it would send whoever reads that looking in the wrong place.
+    # A file cut short after its certificate holds no key at all, and reporting that as
+    # "not encrypted" would send whoever reads it looking in the wrong place.
     stored = credentials.save(tmp_path / "kept", 45678, bundle)
     held = stored.identity.read_text("utf-8")
     stored.identity.write_text(held[: held.index("-----BEGIN PRIVATE KEY-----")], "utf-8")
@@ -181,7 +181,7 @@ def test_a_bundle_without_a_client_key_the_gate_writes_is_refused_and_nothing_is
 def test_the_admission_key_of_a_key_kept_under_a_password_needs_no_password(
     tmp_path: Path, bundle: dict[str, Any], client_certificate: Issued
 ) -> None:
-    # It is read off the certificate, which is never encrypted, so `identity` can say it without
+    # It is read off the certificate, which is never encrypted, so `identity` can print it without
     # asking anybody for anything.
     stored = credentials.save(tmp_path / "kept", 45678, bundle, key_password="not-a-real-one")
     der = client_certificate.certificate.public_bytes(Encoding.DER)
@@ -342,12 +342,13 @@ def held_open(monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
 def test_forgetting_goes_on_past_a_file_held_open_and_leaves_that_file_alone(
     tmp_path: Path, bundle: dict[str, Any], monkeypatch: pytest.MonkeyPatch, held: str
 ) -> None:
-    # A removal that stopped at the first file held open left every file it had not reached, the
-    # whole identity where the file held was the first it reached: a certificate given up with
-    # `revoke --directory` among them, which a renewal then advised putting in place. Taken away
-    # last, `client.json` stayed beside part of the files it describes, which a renewal read as a
-    # renewed identity the gate admits. What is left now is the file held, alone, which `load`
-    # reads as no identity; an `identity.pem` alone is what a renewal names, `test_renewal.py`.
+    # A removal that stopped at the first file held open left every file it had not reached, which
+    # was the whole identity where the file held was the first it reached. A certificate given up
+    # with `revoke --directory` was left that way too, and a renewal then advised putting it in
+    # place. Taken away last, `client.json` stayed beside part of the files it describes, which a
+    # renewal read as a renewed identity the gate admits. Now only the file held is left, and `load`
+    # reads it as no identity. An `identity.pem` left alone is what a renewal names,
+    # `test_renewal.py`.
     stored = credentials.save(tmp_path / "kept", 45678, bundle)
     held_open(monkeypatch, stored.directory / held)
 
@@ -386,8 +387,8 @@ def test_forgetting_takes_the_certificate_first_and_what_describes_it_next(
 def test_an_identity_holds_a_key_only_where_its_certificate_and_the_whole_key_are_there(
     tmp_path: Path, bundle: dict[str, Any], password: str | None
 ) -> None:
-    # What a renewal keeps beside an identity is worth keeping for its key alone, read up to its
-    # end and not opened, so an encrypted key is whole without its password.
+    # An identity that a renewal keeps beside another is worth keeping for its key alone. The key is
+    # read up to its end and not opened, so an encrypted key is whole without its password.
     stored = credentials.save(tmp_path / "kept", 45678, bundle, key_password=password)
     held = stored.identity.read_bytes()
     key = held.index(b"-----BEGIN", 1)
@@ -536,7 +537,7 @@ def test_a_write_that_fails_leaves_no_part_of_a_secret_in_a_file_it_made(
     assert path.exists() is existed
 
 
-#: What a member of a damaged bundle is given to mean that it is taken out rather than replaced.
+#: Marks a member of a damaged bundle as taken out rather than replaced.
 ABSENT = object()
 
 
@@ -718,7 +719,7 @@ def test_the_authority_is_written_as_the_certificate_it_parsed(
     assert written.public_bytes(Encoding.DER) == base64.b64decode(bundle["authority"])
 
 
-#: What `save` writes, for a case below to spoil one member of.
+#: The details `save` writes, for a case below to spoil one member of.
 WRITTEN = {
     "port": 45678,
     "subject": "CN=agent-invented",
@@ -887,8 +888,8 @@ def test_preparing_leaves_an_identity_already_there_as_it_was(
 def test_a_directory_that_refuses_a_file_is_refused_before_anything_is_spent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Asked by opening the files rather than by `os.access`, which on Windows reads only the
-    # read-only attribute and says yes to a directory whose ACL says no.
+    # The check opens the files rather than calling `os.access`, which on Windows reads only the
+    # read-only attribute and allows a directory whose ACL refuses.
     where = tmp_path / "kept"
     opening = os.open
 

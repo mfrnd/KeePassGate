@@ -749,8 +749,8 @@ def test_what_the_library_sends_and_the_plugin_refuses_is_refused_here_too(
 def test_what_is_no_tag_is_answered_as_a_defect(
     gate: FakeGate, authority: Authority, tag: str
 ) -> None:
-    # Raised inside the handler, which used to end the thread answering it, so the client saw a
-    # connection closed without a word and the test said nothing about why.
+    # The error is raised inside the handler. It used to end the thread answering it, so the client
+    # saw a connection closed without a word, and the test gave no hint of the cause.
     def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
         gate.tag(tag)
         return 200, "{}"

@@ -1,4 +1,4 @@
-"""What the condition tests share: invented identifiers and tags, and a gate that hands tags out.
+"""Shared by the condition tests: invented identifiers and tags, and a gate that hands tags out.
 
 The library's tests and the command line's ask the same of the stand-in gate, and a copy in each
 of them would be two answers to how the plugin tags, which can only come to disagree.
@@ -24,10 +24,10 @@ def tagging(
 ) -> list[str | None]:
     """Answer every request with this, carrying `etag` where the plugin carries one.
 
-    A read's tag in the `ETag` header, and a write's that worked in its body, as `etag`, which is
-    how the plugin hands each out. `None` is a gate that hands none, which is what a client
-    without `read` on the node meets. What comes back fills with the `If-Match`
-    of every request answered, in order.
+    A read carries its tag in the `ETag` header, and a write that worked carries it in its body, as
+    `etag`, as the plugin hands each out. With `None` the gate hands out no tag, as it does to a
+    client without `read` on the node. The list returned fills with the `If-Match` of every request
+    answered, in order.
     """
     conditions: list[str | None] = []
 

@@ -1,8 +1,9 @@
 """The tag a read hands back, and the condition a write can be made under.
 
-Against the stand-in gate, which knows no node and holds no tag: each test says what the gate
-answers, as the plugin would, and asserts what the client sends and makes of it. What a tag is,
-when one matches and which client is handed one is the plugin's, and its own tiers hold it to that.
+Against the stand-in gate, which knows no node and holds no tag: each test scripts the gate's
+answer, as the plugin would give it, and asserts what the client sends and makes of it. The plugin
+decides what a tag is, when one matches and which client is handed one, and its own tiers hold it to
+that.
 """
 
 from __future__ import annotations
@@ -128,8 +129,8 @@ def test_a_listing_the_gate_gave_no_tag_for_has_none_and_says_why(
     listing: Callable[[GateClient], list[Any]],
     body: dict[str, Any],
 ) -> None:
-    # What a client holding `list` without `read` meets: the listings of an entry's fields and
-    # attachments are the answers the gate gives about an entry without a tag. Reading an entry
+    # A client holding `list` without `read` meets this: the listings of an entry's fields and
+    # attachments are the answers about an entry that the gate gives without a tag. Reading an entry
     # or a group takes `read`, and every client holding `read` is handed a tag.
     tagging(gate, body, None)
 
@@ -242,8 +243,9 @@ def test_a_write_sends_its_condition_as_given_and_hands_back_the_tag_it_left(
 def test_a_write_s_tag_is_read_from_its_body_and_never_from_a_header(
     gate: FakeGate, paired: GateClient
 ) -> None:
-    # The plugin puts it in the body, since an `ETag` on the answer to a `PUT` would say the body
-    # sent was stored as sent. A header here is something else's, and is not taken for it.
+    # The plugin puts it in the body, since an `ETag` on the answer to a `PUT` would mean that the
+    # body sent was stored as sent. A header here comes from something else, and is not taken for
+    # the tag.
     def answer(path: str, sent: str, client: bytes | None) -> tuple[int, str]:
         gate.tag(TAG)
         return 200, '{"ok":true}'

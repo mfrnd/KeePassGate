@@ -8,13 +8,13 @@ for a value, or raises: it never hands back text KeePass would have changed, but
 text it leaves as they are, `%NAME%` and a placeholder another plugin adds, which KeePass replaces
 out of the machine it runs on and out of that plugin. The paragraph on what it leaves names both.
 
-**What it follows.** A reference by identifier, `{REF:<T|U|P|A|N|I>@I:<uuid>}`, and the
-placeholders for the entry's own strings, `{TITLE}`, `{USERNAME}`, `{PASSWORD}`, `{URL}`, `{NOTES}`
-and `{S:<name>}`, in any case. A value a reference or a placeholder stands for is compiled again in
-the context of the entry it came from, as KeePass does, so a reference to a reference is followed
-too, as far as KeePass follows it.
+**It follows** a reference by identifier, `{REF:<T|U|P|A|N|I>@I:<uuid>}`, and the placeholders for
+the entry's own strings, `{TITLE}`, `{USERNAME}`, `{PASSWORD}`, `{URL}`, `{NOTES}` and `{S:<name>}`,
+in any case. A value a reference or a placeholder stands for is compiled again in the context of the
+entry it came from, as KeePass does, so a reference to a reference is followed too, as far as
+KeePass follows it.
 
-**What it refuses, with `Unresolved`.** A reference that searches by anything but a whole
+**It refuses the following with `Unresolved`.** A reference that searches by anything but a whole
 identifier: KeePass takes the first match in the whole database, and a search through the gate would
 see only what this client may list, so the two could answer with different secrets. A reference
 whose identifier an earlier replacement put there, since a value would then be sent to the gate as
@@ -26,18 +26,18 @@ earlier replacement made, which KeePass replaces or leaves as text by where in i
 placeholder's step falls. References that go round in a circle or further than KeePass follows,
 where KeePass gives up at the deepest level and answers that value as empty, keeping the text around
 it: this refuses the whole value rather than give that. And a value that takes more work than
-`SECONDS` and `CHARACTERS` allow, which KeePass would go on with. **And what it refuses with
+`SECONDS` and `CHARACTERS` allow, which KeePass would go on with. **It refuses the following with
 `AmbiguousName`**: a placeholder whose name matches a field only when letters beyond ASCII are
 compared without their case, which is a comparison KeePass makes its own way, and a standard string
 the entry holds under no name spelled exactly so while it holds a name beyond ASCII or with a null
 in it, which KeePass's collation may read as that string. A value it may not read, behind a
 reference or a placeholder, raises `Withheld`.
 
-**What it leaves as it is.** Braces that name nothing KeePass knows, which are ordinary in a
-generated password, and a reference too malformed for KeePass to read, both as KeePass leaves them.
-And `%NAME%`, which KeePass replaces with the environment variable of that name on the machine it
-runs on: that is a fact about that machine rather than about the database, so it stays as text here.
-A placeholder another plugin installed in KeePass adds is unknown here, and stays as text too.
+**It leaves the following as they are.** Braces that name nothing KeePass knows, which are ordinary
+in a generated password, and a reference too malformed for KeePass to read, both as KeePass leaves
+them. And `%NAME%`, which KeePass replaces with the environment variable of that name on the machine
+it runs on: that is a fact about that machine rather than about the database, so it stays as text
+here. A placeholder another plugin installed in KeePass adds is unknown here, and stays as text too.
 
 **Pinned against KeePass's own compiler.** `tests/Shared/ReferenceVectors.json` holds what
 `SprEngine` makes of every case, regenerated from KeePass by `ReferenceVectorsTests`, and the
@@ -68,13 +68,13 @@ from .model import (
     _collation_may_join,
 )
 
-#: How deep KeePass compiles a value before it gives up and answers that value as empty, which is
+#: The depth at which KeePass gives up compiling a value and answers that value as empty, which is
 #: where a cycle ends in KeePass: `SprEngine.MaxRecursionDepth`. Each value a placeholder or a
 #: reference stands for is compiled one level below the value it is in.
 DEPTH = 12
 
-#: How many references KeePass looks at in one value, the loop in `FillRefPlaceholders`, counting
-#: the ones it skips; one after them is left as text there, and so here.
+#: The number of references KeePass looks at in one value, the loop in `FillRefPlaceholders`,
+#: counting those it skips. A reference after them is left as text there, and so here.
 REFERENCES = 20
 
 #: The seconds of this thread's processor time one resolution may take, every string of an
@@ -89,7 +89,8 @@ SECONDS = 5.0
 #: bounds the memory a resolution takes. Past it, `Unresolved` as well.
 CHARACTERS = 4 * 1024 * 1024
 
-#: What each letter of a reference asks for, which `I`, the entry's identifier, completes.
+#: The string each letter of a reference asks for. `I`, the entry's identifier, completes the
+#: letters.
 WANTED = {"T": TITLE, "U": USERNAME, "P": PASSWORD, "A": URL, "N": NOTES}
 
 # KeePass's own placeholders below, named the way KeePass names them.
@@ -179,15 +180,16 @@ REFUSED = (
     "{TIMEOTP}",
 )
 
-#: What is looked for again after each replacement, since a replacement can make a placeholder out
-#: of the text around it: every placeholder in `REFUSED`, which KeePass replaces or leaves as text
-#: by where in its own order that placeholder's step falls, and `{URL}`, which KeePass compiles
-#: again after the entry's strings, so that a `{URL}` a replacement made is replaced there too.
+#: The placeholders looked for again after each replacement, since a replacement can make a
+#: placeholder out of the text around it: every placeholder in `REFUSED`, which KeePass replaces or
+#: leaves as text by where in its own order that placeholder's step falls, and `{URL}`, which
+#: KeePass compiles again after the entry's strings, so that a `{URL}` a replacement made is
+#: replaced there too.
 LATE = (*REFUSED, "{URL}")
 
 
 class Entries(Protocol):
-    """What the resolver reads other entries through, which `GateClient` is."""
+    """The source the resolver reads other entries from. `GateClient` is one."""
 
     def entry(
         self, uuid: str, *, max_response_kilobytes: int | transport.Keep = transport.KEEP
@@ -202,18 +204,18 @@ def resolve(
     *,
     max_response_kilobytes: int | transport.Keep = transport.KEEP,
 ) -> str:
-    """What KeePass would give for this value of this entry, or a refusal saying why not.
+    """This value of this entry as KeePass would give it, or a refusal that names the reason.
 
     `entry` is the entry the value came from, read rather than listed, since the placeholders for
     its own strings are answered out of it: a listed one raises `AttributeError`, as asking it for
     a string does. `client` reads every entry a reference names, with `GateClient.entry`, but for
     `entry` itself, which a reference to it is answered out of rather than read again.
 
-    `max_response_kilobytes` is how much of its answer each of those reads takes, handed to
-    `GateClient.entry` as given, and `KEEP` is the client's own: an entry a reference names can
-    be as large as any other, and the caller that raised the limit to read `entry` has the same
-    reason to raise it here. A limit that could not work is refused with `ValueError` before
-    anything is resolved, whether or not the value names another entry.
+    `max_response_kilobytes` is the most each of those reads takes of its answer, handed to
+    `GateClient.entry` as given, and `KEEP` is the client's own: an entry a reference names can be
+    as large as any other, and the caller that raised the limit to read `entry` has the same reason
+    to raise it here. A limit that could not work is refused with `ValueError` before anything is
+    resolved, whether or not the value names another entry.
 
     A value with nothing in it KeePass could replace comes back as it is, and nothing is asked.
 
@@ -324,7 +326,7 @@ def _fold(text: str) -> str:
 
 
 class _WideLetters(dict[int, int]):
-    """What `_wide` makes of each character, worked out the first time the character is folded.
+    """The character `_wide` folds each character to, worked out the first time it is folded.
 
     Each letter is folded through its upper case where that is one letter, and otherwise through
     its lower case: a Greek letter with an iota subscript has an upper case of two letters, and
@@ -357,15 +359,15 @@ def _wide(text: str) -> str:
 
 
 def _present(folded: str, wide: str, placeholder: str) -> list[int]:
-    """Where the placeholder is in a text, compared without case as KeePass compares.
+    """The positions of the placeholder in a text, compared without case as KeePass compares.
 
-    `folded` and `wide` are the text as `_fold` and `_wide` make it, which the caller keeps from
-    one placeholder to the next rather than this making them again for each. For ASCII the answer
-    is certain. Beyond it, `_wide` finds every spelling a comparison without case could take for
-    the placeholder, and one that `_fold` does not also find is a spelling whose fate is KeePass's
-    own comparison to decide, which this will not guess at. **Where they are found is compared,
-    not how many**: a placeholder that begins with what it ends with can be found at different
-    places the same number of times, and KeePass replaces the first it finds.
+    `folded` and `wide` are the text as `_fold` and `_wide` make it, which the caller keeps from one
+    placeholder to the next rather than this making them again for each. For ASCII the answer is
+    certain. Beyond it, `_wide` finds every spelling a comparison without case could take for the
+    placeholder, and one that `_fold` does not also find is a spelling whose fate is KeePass's own
+    comparison to decide, which this will not guess at. **The positions are compared, not their
+    number**: a placeholder that begins with what it ends with can be found at different places the
+    same number of times, and KeePass replaces the first it finds.
     """
     found = _found(folded, _fold(placeholder))
     if _found(wide, _wide(placeholder)) != found:
@@ -378,7 +380,7 @@ def _present(folded: str, wide: str, placeholder: str) -> list[int]:
 
 
 def _found(text: str, wanted: str) -> list[int]:
-    """Where `_splice` replaces, left to right and each past the last: KeePass's order."""
+    """The positions `_splice` replaces at, left to right, each past the last: KeePass's order."""
     found: list[int] = []
     position = text.find(wanted)
     while position >= 0:
@@ -455,7 +457,7 @@ class _Resolution:
         return self.compile(value, entry, 0), self._protected
 
     def compile(self, text: str, entry: Entry, level: int) -> str:
-        """What `SprEngine.CompileInternal` makes of this text, for what this follows."""
+        """This text as `SprEngine.CompileInternal` compiles it, within what this module follows."""
         if level >= DEPTH:
             raise Unresolved(
                 f"the references and placeholders in this value go {DEPTH} deep, where KeePass "
@@ -490,9 +492,10 @@ class _Resolution:
         """The placeholders for the entry's own strings: `FillEntryStrings`.
 
         In the order KeePass keeps the strings, which is the order the gate lists them in, and then
-        the standard ones the entry does not hold, whose placeholders stand for nothing. What one
-        stands for is worked out only when it is there, as KeePass does, so a string nothing names
-        is never read, and one withheld that nothing names raises nothing.
+        the standard ones the entry does not hold, whose placeholders stand for nothing. The value a
+        placeholder stands for is worked out only when the placeholder is in the text, as KeePass
+        does, so a string nothing names is never read, and a withheld string that nothing names
+        raises nothing.
         """
         fields = _fields(entry)
         names = [*fields, *(name for name in STANDARD if name not in fields)]
@@ -663,7 +666,7 @@ class _Resolution:
         return self._read[key]
 
 
-#: What each search letter of a reference searches, as a refusal names it.
+#: The part of an entry each search letter of a reference searches, as a refusal names it.
 _SEARCHES = {
     "T": "title",
     "U": "user name",

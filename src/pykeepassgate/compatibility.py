@@ -1,10 +1,10 @@
-"""Which gates this client works with, by the version each gate reports.
+"""The gates this client works with, judged by the version each gate reports.
 
-**The version is the version of the API's contract**, which is what makes it something a client
-can compare: a change a client may rely on moves the minor, a change that breaks an existing client
-moves the major, and a patch changes no contract. So a client works with a gate of its own major
-version whose major and minor it does not lead, and the patch, released on each side on its own, is
-never compared. `API.md` §411 holds the rule; this is the client's half of it.
+**The version is the version of the API's contract**, which is why a client can compare it: a change
+a client may rely on moves the minor, a change that breaks an existing client moves the major, and a
+patch changes no contract. So a client works with a gate of its own major version whose major and
+minor it does not lead, and the patch, released on each side on its own, is never compared. `API.md`
+§411 holds the rule; this is the client's half of it.
 """
 
 from __future__ import annotations

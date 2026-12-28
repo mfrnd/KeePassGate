@@ -1,6 +1,6 @@
 """The name a client puts in its ClientHello.
 
-It is how a connection says which database it is for without naming it.
+It tells the gate which database a connection is for, without naming the database.
 
 ``hex(nonce) "." hex(HMAC-SHA256(key, nonce)[0..16]) ".kpg"``, rebuilt for every connection. Two
 labels because 64 hex characters exceed the 63-octet limit on one, which is RFC 1035 section 2.3.4.
@@ -22,8 +22,8 @@ import secrets
 from hashlib import sha256
 
 #: The last label. Not a real top level domain and never resolved: nothing looks this name up,
-#: because the client is told where to connect and the name only says which database it means once
-#: it is there.
+#: because the client is told where to connect, and the name only selects the database once the
+#: connection is made.
 SUFFIX = "kpg"
 
 #: Sixteen bytes, so the label is 32 hex characters and fits what a DNS label allows.

@@ -1,8 +1,8 @@
 """A password on the client's key: stored under it, opened with it, asked for at a terminal.
 
-What it protects is a copy of the directory taken somewhere else, and nothing against a process run
-as the same user. So what these hold is that it is applied where it is asked for, asked for only
-where a key needs one and only once, and printed nowhere.
+The password protects a copy of the directory taken somewhere else, and does nothing against a
+process run as the same user. So these tests hold that it is applied where it is asked for, asked
+for only where a key needs one and only once, and printed nowhere.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ class Counting:
 
 
 class TestTheKeyOnDisk:
-    """What `save` writes, and what a client opens it with."""
+    """The key as `save` writes it, and the password a client opens it with."""
 
     def test_a_key_stored_under_a_password_is_encrypted_and_opens_with_it(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
@@ -143,7 +143,7 @@ class TestTheKeyOnDisk:
 
 
 class TestOpeningTheKey:
-    """What a client does with a key that needs a password, and with one that does not."""
+    """A client opening a key that needs a password, and a key that does not."""
 
     @pytest.fixture
     def stored(
@@ -196,7 +196,8 @@ class TestOpeningTheKey:
     def test_what_a_callable_raises_comes_out_as_it_was_raised(
         self, stored: credentials_module.Credentials
     ) -> None:
-        # How the command line refuses to ask where there is no terminal, among other things.
+        # The command line uses this, among other things, to refuse to ask where there is no
+        # terminal.
         class Declined(Exception):
             pass
 

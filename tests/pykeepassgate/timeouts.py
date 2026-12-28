@@ -1,4 +1,4 @@
-"""How long the tests wait on a peer that answers from a thread of the test process itself.
+"""The time the tests wait on a peer that answers from a thread of the test process itself.
 
 The stand-in gate, and every peer a test writes for itself, serve from threads of the process the
 tests run in. A wait on any of them is a wait for that process to be given a processor, and on a

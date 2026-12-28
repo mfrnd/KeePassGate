@@ -1,9 +1,9 @@
-"""What `-o`/`--output` chooses, held to the rules the plain lines already keep.
+"""The choices of `-o`/`--output`, held to the rules the plain lines already keep.
 
-`plain` is what every command printed before there was a choice, and the tests beside this one
-still hold it to that. What is here is `json`: one document a program can read, saying what the
-plain lines say, under the same two rules. A value the rule withholds is named as withheld and never
-printed as empty, and what the gate did not say is left out rather than printed as nothing.
+`plain` is what every command printed before there was a choice, and the tests beside this one still
+hold it to that. The tests here hold `json`: one document a program can read, with the content of
+the plain lines, under the same two rules. A value the rule withholds is named as withheld and never
+printed as empty, and what the gate did not send is left out rather than printed as nothing.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def answering(gate: FakeGate, body: dict[str, Any]) -> None:
 
 
 def printed(capsys: pytest.CaptureFixture[str]) -> Any:
-    """What a command printed, read as the one JSON document it has to be."""
+    """Read what a command printed as the one JSON document it has to be."""
     return json.loads(capsys.readouterr().out)
 
 
@@ -109,7 +109,8 @@ def test_a_listing_is_one_array_of_what_the_gate_said(
 
     assert cli.main(["groups", "--directory", str(kept), "--output", "json"]) == 0
 
-    # The name as it is, which the plain lines escape, and no `created` where none was said.
+    # The name is printed as it is, where the plain lines escape it, and `created` is left out where
+    # the gate sent none.
     assert printed(capsys) == [
         {"uuid": GROUP, "name": "Root", "parent": None, "created": "2026-01-02T03:04:05Z"},
         {"uuid": UUID, "name": "Line\nbreak", "parent": GROUP},
@@ -249,14 +250,14 @@ def test_status_prints_what_the_gate_said_and_keeps_its_exit_code(
 
     assert cli.main(["status", "--directory", str(kept), "-o", "json"]) == 1
 
-    # What the gate answered is what was found, and the failure is the sentence beside it.
+    # Standard output holds the gate's answer, and standard error the sentence about the failure.
     out, error = capsys.readouterr()
     assert json.loads(out) == body
     assert error == "the gate answered that it is not serving this database: ok is false\n"
 
 
 def admission_key(issued: Issued) -> str:
-    """What the plugin keys a certificate's record on, worked out here from the certificate."""
+    """The key the plugin gives a certificate's record, worked out here from the certificate."""
     der = issued.certificate.public_bytes(serialization.Encoding.DER)
     return hashlib.sha256(der).hexdigest()
 
@@ -463,9 +464,9 @@ def test_plain_output_written_through_a_code_page_is_utf8_and_whole(
 def test_plain_output_is_written_in_the_encoding_pythonioencoding_names(
     gate: FakeGate, kept: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # For a reader that decodes with another code page. What the code page lacks is written as its
-    # escape, as UTF-8 writes a lone surrogate, rather than ending the listing part way through.
-    # The stream is as Python hands it over with the variable set.
+    # For a reader that decodes with another code page. A character the code page lacks is written
+    # as its escape, as UTF-8 writes a lone surrogate, rather than ending the listing part way
+    # through. The stream is as Python hands it over with the variable set.
     monkeypatch.setenv("PYTHONIOENCODING", "cp437")
     answering(gate, {"attachments": [{"name": "ä.pem", "size": 1}, {"name": "€.pem", "size": 2}]})
     written = io.BytesIO()

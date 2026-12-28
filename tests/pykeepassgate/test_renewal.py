@@ -1,9 +1,9 @@
 """A paired client renewing its certificate against a gate that answers the way the plugin answers.
 
-What these hold the client to is the order the design rests on: the new identity and a copy of
-the old identity are stored whole before the identity in place is written over, the old
-certificate is then given up by presenting it, and a failure at either end leaves something a
-person can act on rather than nothing, or two half identities.
+These tests hold the client to the order the design rests on: the new identity and a copy of the old
+identity are stored whole before the identity in place is written over, and the old certificate is
+then given up by presenting it. A failure at either end leaves something a person can act on rather
+than nothing, or two half identities.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ from timeouts import PEER_TIMEOUT
 def bundle_for(
     authority: Authority, issued: Issued, expires: str, *, client_key: str
 ) -> dict[str, Any]:
-    """What the gate answers a renewal with, for this certificate: pairing's bundle.
+    """The gate's answer to a renewal, for this certificate: pairing's bundle.
 
     `client_key` is the key the gate copied into the new record from the record that asked, which
     is the key the client paired under.
@@ -109,7 +109,7 @@ class Gate:
         self.seen: list[tuple[str, str, bytes | None]] = []
         #: Certificates refused as the gate refuses a stranger, on every route, by their DER.
         self.refused: set[bytes] = set()
-        #: What `GET /gate/whoami` answers in place of who the certificate is, where set.
+        #: The answer `GET /gate/whoami` gives in place of who the certificate is, where set.
         self.asked: tuple[int, str] | None = None
 
     def __call__(self, path: str, body: str, client: bytes | None) -> tuple[int, str]:
@@ -788,7 +788,7 @@ def test_a_renewal_moves_the_four_files_and_leaves_everything_else_where_it_is(
 
 
 def finished_without_a_copy(where: Path, staging: Path, former: str, renewed: str) -> str:
-    """How a refusal finishes a renewal that kept no copy of the identity it renewed from.
+    """A refusal's steps to finish a renewal that kept no copy of the identity it renewed from.
 
     The certificate it renewed from is given up first, by its admission key `former`, since the
     revocation takes the identity's own files away, and the renewed identity is copied in after
@@ -807,7 +807,7 @@ def finished_without_a_copy(where: Path, staging: Path, former: str, renewed: st
 
 
 def finished_with_a_copy(where: Path, staging: Path, retired: Path) -> str:
-    """How a refusal finishes a renewal that kept a copy of the identity it renewed from.
+    """A refusal's steps to finish a renewal that kept a copy of the identity it renewed from.
 
     The identity in place is the identity it renewed from, whole, so giving the renewed identity
     up instead is offered as well.
@@ -1027,12 +1027,12 @@ def test_a_renewed_certificate_beside_the_details_it_renewed_from_is_judged_by_i
     renewed_certificate: Issued,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # What a crash or a power loss after the first three of the four files leaves: the renewed
-    # certificate in place beside the `client.json` it renewed from. Judged by the expiry stored
-    # there, every command refused the renewed certificate as expired once the old expiry passed,
-    # while the gate admitted it, and `revoke` forgot its only key. The old expiry is moved into
-    # the past here, rather than the clock moved past it, so that an expiry read off `client.json`
-    # refuses by whichever clock the client reads.
+    # A crash or a power loss after the first three of the four files leaves the renewed certificate
+    # in place beside the `client.json` it renewed from. While the expiry stored there decided,
+    # every command refused the renewed certificate as expired once the old expiry passed, though
+    # the gate admitted it, and `revoke` forgot its only key. The old expiry is moved into the past
+    # here, rather than the clock moved past it, so that an expiry read off `client.json` refuses by
+    # whichever clock the client reads.
     where, _, _ = stopped_after_three_files(monkeypatch, paired)
     details = where / credentials_module.DETAILS_FILE
     passed = f"{datetime.now(UTC) - timedelta(hours=1):%Y-%m-%dT%H:%M:%SZ}"
@@ -1164,13 +1164,13 @@ class Killed(BaseException):
     """The process ending where it stands, which no handler outlives: nothing is written after."""
 
 
-#: How far a write a crash or a power loss stopped can have gone. `_write` truncates a file before
-#: it writes it, so most often nothing at all is there.
+#: The points a write can have reached when a crash or a power loss stopped it. `_write` truncates a
+#: file before it writes it, so most often nothing at all is there.
 CUTS = ("empty", "half", "all but the last byte")
 
 
 def cut_short(content: bytes, cut: str) -> bytes:
-    """What a write of `content` stopped at `cut` leaves on the disk."""
+    """The part of `content` on the disk after a write of it stopped at `cut`."""
     if cut == "empty":
         return b""
     if cut == "half":
@@ -1319,12 +1319,12 @@ def test_an_identity_missing_only_the_last_byte_of_a_file_opens_and_the_renewal_
 def test_a_renewed_identity_with_no_copy_beside_it_is_not_named(
     paired: GateClient, renewing: Gate, name: str
 ) -> None:
-    # The copy is there until the renewal is finished, so no copy is a copy given up by hand since,
-    # and without it nothing ties the files in place to the renewed identity: `gate.key` and
-    # `authority.pem` are the same for every identity of a database, and a certificate cut short
-    # can begin any certificate the authority issues, so another client's identity, kept there by
-    # a `directory` naming that path, could be named to be written over. What will not open is
-    # raised as it came.
+    # The copy is there until the renewal is finished, so a missing copy has been given up by hand
+    # since. Without it nothing ties the files in place to the renewed identity: `gate.key` and
+    # `authority.pem` are the same for every identity of a database, and a certificate cut short can
+    # begin any certificate the authority issues. Another client's identity, kept there by a
+    # `directory` naming that path, could therefore be named to be written over. The error over the
+    # file that will not open is raised as it came.
     where, staging, retired = killed_writing(paired, name)
     credentials_module.forget(retired)
 
@@ -1402,9 +1402,9 @@ def test_an_identity_whole_beside_a_stopped_renewal_is_not_written_over_for_a_fi
 def test_a_file_beside_a_stopped_renewal_that_will_not_read_names_nothing(
     paired: GateClient, renewing: Gate, monkeypatch: pytest.MonkeyPatch, beside: str
 ) -> None:
-    # What will not read beside the identity is refused by a renewal, since it may hold the only
-    # key there is, and cannot be compared either: the file that would not open is named alone,
-    # rather than that refusal or the renewal to finish.
+    # A renewal refuses a file beside the identity that will not read, since it may hold the only
+    # key there is, and such a file cannot be compared either. The message therefore names only the
+    # file in place that would not open, rather than that refusal or the renewal to finish.
     where, staging, _ = killed_writing(paired, credentials_module.GATE_KEY_FILE)
     locked = where.with_name(beside) / credentials_module.IDENTITY_FILE
     reading = Path.read_bytes
@@ -1576,9 +1576,9 @@ def test_a_refusal_a_key_password_callable_raises_comes_out_as_raised_beside_a_s
 def test_identity_names_the_renewal_a_crash_stopped_while_it_wrote_the_identity_over(
     paired: GateClient, renewing: Gate, capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
-    # What is run to find out which side a problem is on, and it reads the stored files without
-    # opening a client, so the renewal to finish is named there as opening names it, whichever of
-    # the four files the crash cut short.
+    # `identity` is run to find out which side a problem is on. It reads the stored files without
+    # opening a client, so it names the renewal to finish as opening names it, whichever of the four
+    # files the crash cut short.
     where, staging, retired = killed_writing(paired, name)
 
     assert cli.main(["identity", "--directory", str(where)]) == cli.FAILED
@@ -1676,8 +1676,8 @@ def test_an_interruption_while_the_identity_is_written_over_puts_it_back(
 def test_a_copy_of_the_identity_in_place_is_forgotten_rather_than_given_up(
     gate: FakeGate, paired: GateClient, renewing: Gate, bundle: dict[str, Any], beside: str
 ) -> None:
-    # What a renewal that put the old identity back, or could not take its staging copy away,
-    # leaves: presenting it would revoke this client, and refusing would block it for nothing.
+    # A renewal that put the old identity back, or could not take its staging copy away, leaves such
+    # a copy: presenting it would revoke this client, and refusing would block it for nothing.
     copy = paired.credentials.directory.with_name(beside)
     credentials_module.save(copy, gate.port, bundle)
 
@@ -2120,10 +2120,10 @@ def test_a_kept_key_a_password_does_not_open_is_refused_as_it_came(
     gate: FakeGate, paired: GateClient, renewing: Gate, given: str
 ) -> None:
     # No password, or a password that does not open the key, is no damage, and nothing tells it from
-    # damage inside the encryption: named as a certificate nothing can present, the operator was
-    # sent to take away a certificate whose key may be whole. What building the client raised
-    # comes out as it came, a program's own refusal among it, with nothing asked and nothing there
-    # touched. A hand edit, as the test above has it.
+    # damage inside the encryption. While the refusal named such a key as a certificate nothing can
+    # present, the operator was sent to take away a certificate whose key may be whole. The error
+    # that building the client raised comes out as it came, a program's own refusal included, with
+    # nothing asked and nothing there touched. A hand edit, as the test above has it.
     retired = paired.credentials.directory.with_name("default.retired")
     credentials_module.save(
         retired, gate.port, renewing.renewed, key_password="an invented password"
@@ -2195,10 +2195,10 @@ def test_an_identity_left_alone_by_a_removal_names_what_was_given_up(
 def test_a_kept_identity_without_its_certificate_is_written_over_by_a_renewal(
     gate: FakeGate, paired: GateClient, renewing: Gate, held: str
 ) -> None:
-    # What a removal that took `client.json` last left of a kept identity given up already, where a
-    # file of it was held open: no certificate, so nothing to present, and the renewal refused to
-    # start, sending the operator after a certificate taken away already, or, without the
-    # authority, calling it another client's identity.
+    # A kept identity given up already, as a removal that took `client.json` last left it where a
+    # file of it was held open: it has no certificate, so there is nothing to present. A renewal
+    # used to refuse to start over it, and sent the operator after a certificate taken away already
+    # or, without the authority, called it another client's identity.
     where = paired.credentials.directory
     retired = where.with_name("default.retired")
     credentials_module.save(retired, gate.port, renewing.renewed)
@@ -2337,18 +2337,18 @@ def test_a_renewed_identity_left_is_kept_while_the_gate_answers_nothing_about_it
     assert not (tmp_path / "kept.retired").exists()
 
 
-#: Where the certificate a renewal renewed from usually is among its client's rows.
+#: The usual row of the certificate a renewal renewed from, among its client's rows.
 EARLIER_ROW = "a row of this client reading earlier certificate"
 
-#: Where the certificate a renewal issued usually is among its client's rows.
+#: The usual row of the certificate a renewal issued, among its client's rows.
 OWN_ROW = "this client's own row, the first of its rows, which carries the X"
 
 
 def found_by(key: str, row: str) -> str:
-    """How a refusal names a certificate on the clients page: by its admission key alone.
+    """A refusal's words for a certificate on the clients page: its admission key alone names it.
 
-    The tooltip of its row shows the key whole and the first line of its menu begins with its
-    start, and which row it is follows from the gate's clock, so `row` is what it usually is.
+    The tooltip of its row shows the key whole, and the first line of its menu begins with the key's
+    start. The gate's clock decides which row it is, so `row` is what it usually is.
     """
     return (
         f"the certificate with the admission key {key} on the KPG tab's clients page: the tooltip "
@@ -2357,7 +2357,8 @@ def found_by(key: str, row: str) -> str:
     )
 
 
-#: What takes a single certificate of a client away, and what takes the client's every certificate.
+#: The command that takes a single certificate of a client away, and the commands that take the
+#: client's every certificate.
 TAKE_AWAY = (
     "Take certificate away, in the menu of a row, takes the certificate of that row away alone, "
     "where Revoke and the X revoke the client, with every certificate it holds"
@@ -2411,17 +2412,17 @@ def test_what_a_refusal_names_on_the_clients_page_is_what_the_page_shows() -> No
 
 
 def taken_away_alone(key: str, row: str = EARLIER_ROW) -> str:
-    """How a refusal names a certificate for the operator to take away: its row, and the command."""
+    """A refusal's words for a certificate the operator takes away: its row, and the command."""
     return f"It is {found_by(key, row)}. {TAKE_AWAY}"
 
 
 def kept_alone(renewed: str) -> str:
-    """How a refusal asks the operator to keep the renewed certificate: by its key.
+    """A refusal's words that ask the operator to keep the renewed certificate, named by its key.
 
-    Where nothing here holds the certificate it renewed from, that certificate is taken away alone
-    where the page still lists it, and the renewed certificate is told from it by its admission
-    key, since which row it is follows from the gate's clock. The client's other rows are not
-    called disposable, since a copy of the identity renewed on another machine leaves such a row.
+    If nothing here holds the certificate it renewed from, that certificate is taken away alone
+    where the page still lists it. The renewed certificate is told from it by its admission key,
+    since the gate's clock decides which row it is. The client's other rows are not called
+    disposable, since a copy of the identity renewed on another machine leaves such a row.
     """
     return (
         f"Keep the renewed certificate, which is {found_by(renewed, OWN_ROW)}. Have the operator "
@@ -2433,10 +2434,10 @@ def kept_alone(renewed: str) -> str:
 
 
 def unusable_ending(directory: Path, key: str, row: str = EARLIER_ROW) -> str:
-    """How a refusal over a certificate nothing can present ends: given up already, or listed.
+    """A refusal's last words on a certificate nothing can present: given up already, or listed.
 
-    A removal stopped part way leaves what nothing can present of a certificate given up already,
-    which the page lists no more, so removing the directory is then all there is to do.
+    A removal stopped part way leaves files nothing can present, of a certificate given up already.
+    The page lists that certificate no more, so removing the directory is then all there is to do.
     """
     return (
         f"A certificate given up already is listed no more, and removing {directory} is then all "
@@ -2490,10 +2491,10 @@ def test_a_kept_certificate_whose_key_is_cut_short_stops_a_renewal_until_it_is_r
 def test_a_kept_certificate_without_its_key_beside_an_identity_presenting_none_is_named_to_nobody(
     gate: FakeGate, paired: GateClient, renewing: Gate, bundle: dict[str, Any]
 ) -> None:
-    # Where the identity in place holds no certificate that reads, a kept certificate named for
-    # the operator to take away may be this client's own, as it is here. The renewal refuses
-    # before it looks beside the identity, since it copies the identity in place out to give its
-    # certificate up, and names the step that goes on.
+    # If the identity in place holds no certificate that reads, a kept certificate named for the
+    # operator to take away may be this client's own, as it is here. The renewal refuses before it
+    # looks beside the identity, since it copies the identity in place out to give its certificate
+    # up, and names the step that goes on.
     where = paired.credentials.directory
     retired = where.with_name("default.retired")
     kept = credentials_module.save(retired, gate.port, bundle)
@@ -2993,7 +2994,7 @@ def test_an_approval_is_not_waited_for_past_the_moment_it_is_held_until(
 
 
 class GaveUp(Exception):
-    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+    """A program's own error, raised by its `on_wait` to stop waiting, and none of this client's."""
 
 
 def giving_up(error: GateUnavailable | CreateUncertain, delay: float) -> None:
@@ -3157,11 +3158,11 @@ def test_a_callback_that_raises_while_the_old_certificate_is_given_up_is_noted_o
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
     monkeypatch: pytest.MonkeyPatch, stopping: transport.OnWait, raised: type[Exception],
 ) -> None:
-    # The renewal is done by then, so it comes back as after any revocation that did not happen:
-    # the client the new identity, and the old identity kept beside it for the next renewal to give
-    # up first. What stopped it is noted apart from the refusal, so a `GateError` the callback
-    # raised reads as neither a revocation the gate turned down nor, for `NotAdmitted`, a
-    # certificate given up already.
+    # The renewal is done by then, so it comes back as after any revocation that did not happen: the
+    # client has the new identity, and the old identity is kept beside it for the next renewal to
+    # give up first. The error that stopped the revocation is noted apart from the refusal, so a
+    # `GateError` the callback raised reads as neither a revocation the gate turned down nor, for
+    # `NotAdmitted`, a certificate given up already.
     waited: list[float] = []
     monkeypatch.setattr(transport, "pause", waited.append)
     renewing.revocation = (503, json.dumps({"error": "busy"}))
@@ -3302,10 +3303,10 @@ def test_a_kept_identity_that_would_not_all_go_is_let_go_with_the_error_naming_i
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # What refused a removal carries a traceback holding the frame that removed the files, whose
-    # callers are the renewal's frames, so that frame may not hold it in turn: with the cyclic
-    # collector off, dropping the error is all it takes to free what refused, the client that gave
-    # the identity kept up, and the client renewing.
+    # The error that refused a removal carries a traceback holding the frame that removed the files,
+    # whose callers are the renewal's frames, so that frame may not hold the error in turn. With the
+    # cyclic collector off, dropping the error raised is all it takes to free the error that
+    # refused, the client that gave the identity kept up, and the client renewing.
     renewing.revocation = (500, json.dumps({"error": "not saved"}))
     where = tmp_path / "kept"
     client = GateClient(
@@ -3356,10 +3357,10 @@ def test_an_interrupt_while_a_renewal_writes_is_let_go_with_the_client_renewing(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
     monkeypatch: pytest.MonkeyPatch, stopping: str,
 ) -> None:
-    # What is no `Exception` is raised as it came by the frame it was handed to, and its traceback
-    # holds that frame, so that frame may not hold it in turn: with the cyclic collector off,
-    # dropping it is all it takes to free it and the client renewing, whose frames hold the files
-    # of both identities.
+    # An error that is no `Exception` is raised as it came by the frame it was handed to, and its
+    # traceback holds that frame, so that frame may not hold it in turn. With the cyclic collector
+    # off, dropping it is all it takes to free it and the client renewing, whose frames hold the
+    # files of both identities.
     where = tmp_path / "kept"
     client = GateClient(
         credentials_module.save(where, gate.port, bundle), connection_timeout=PEER_TIMEOUT
@@ -3445,9 +3446,10 @@ def test_a_callback_that_raises_while_a_later_renewal_presents_what_was_kept_end
     client_certificate: Issued, monkeypatch: pytest.MonkeyPatch,
     stopping: transport.OnWait, raised: type[Exception],
 ) -> None:
-    # What it raised, in place of whatever giving it up would have ended in, and before the
-    # renewal is asked for: the program asked to stop, and what was kept stays for the next
-    # renewal to give up first. So does the `TypeError` for a coroutine handed back.
+    # The renewal ends in the callback's error, in place of whatever giving the kept identity up
+    # would have ended in, and before the renewal is asked for. The program asked to stop, and what
+    # was kept stays for the next renewal to give up first. The `TypeError` for a coroutine handed
+    # back ends it the same way.
     waited: list[float] = []
     monkeypatch.setattr(transport, "pause", waited.append)
     renewing.revocation = (500, json.dumps({"error": "not saved"}))
@@ -3486,7 +3488,7 @@ def test_a_callback_that_raises_while_a_renewed_identity_left_is_asked_about_end
     renewed_certificate: Issued, monkeypatch: pytest.MonkeyPatch,
     stopping: transport.OnWait, raised: type[Exception],
 ) -> None:
-    # What it raised is never read as the gate's answer about the renewed identity: a callback
+    # The callback's error is never read as the gate's answer about the renewed identity: a callback
     # raising `NotAdmitted` would have the renewed identity forgotten as an identity the gate
     # refuses, with what may be the only key of a certificate the gate admits.
     waited: list[float] = []
@@ -3988,8 +3990,9 @@ def test_what_was_kept_for_a_revoked_certificate_and_could_not_be_removed_is_nam
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    # Revoked, so nothing presents it again, and what is left is files: the library says where,
-    # and the command line says to remove them, with the failure's exit code.
+    # The certificate is revoked, so nothing presents it again, and what is left is files. The
+    # library reports where they are, and the command line asks for their removal, with the
+    # failure's exit code.
     forget = credentials_module.forget
 
     def stuck(directory: Path, **options: Any) -> None:
