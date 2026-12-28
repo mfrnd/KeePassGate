@@ -72,7 +72,9 @@ namespace KeePassGate
         /// Throws `FileLoadException` for the first assembly loaded from a file older than the file
         /// of the same name in <paramref name="beside"/>.
         /// </summary>
-        /// <param name="loaded">What the runtime bound the plugin's references to.</param>
+        /// <param name="loaded">
+        /// The assemblies the runtime bound the plugin's references to.
+        /// </param>
         /// <param name="beside">The directory the plugin was loaded from.</param>
         /// <param name="fileVersionAt">
         /// The file version of the file at a path, or null when there is none to read.

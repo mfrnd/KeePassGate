@@ -1,8 +1,6 @@
 namespace KeePassGate.Audit
 {
-    /// <summary>
-    /// Where decisions are written down.
-    /// </summary>
+    /// <summary>Records decisions for the audit.</summary>
     /// <remarks>
     /// A seam, because what an audit is for depends on where it goes: a file on the operator's
     /// disk in a running plugin, and a list in memory in a test that wants to assert about what was
@@ -29,7 +27,7 @@ namespace KeePassGate.Audit
         /// </remarks>
         void WaitForRoom();
 
-        /// <summary>Whether what is recorded here is kept anywhere.</summary>
+        /// <summary>Whether a line recorded here is kept anywhere.</summary>
         /// <remarks>
         /// Asked by the pace, `DecisionPace`, which holds a client back only so that its lines
         /// cannot roll a bounded file away: an audit that keeps nothing has nothing to protect,

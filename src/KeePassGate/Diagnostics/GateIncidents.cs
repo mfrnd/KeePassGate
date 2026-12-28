@@ -40,7 +40,7 @@ namespace KeePassGate.Diagnostics
             _log = log ?? NullGateLog.Instance;
         }
 
-        /// <summary>How many have happened since KeePass started.</summary>
+        /// <summary>The number of unexpected failures since KeePass started.</summary>
         public int Count
         {
             get
@@ -106,9 +106,9 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// One line for the window under the Tools menu, or nothing at all when nothing has
-        /// gone wrong. Deliberately says nothing about what happened: the log has that, and this is
-        /// a row rather than an account.
+        /// One line for the window under the Tools menu, or nothing at all when nothing has gone
+        /// wrong. It deliberately leaves out what happened: the log has that, and this is a row
+        /// rather than an account.
         /// </summary>
         public string Summary
         {

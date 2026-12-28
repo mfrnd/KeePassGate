@@ -45,7 +45,7 @@ namespace KeePassGate
         private InvitationBook _invitations;
 
         /// <summary>
-        /// What the writer says a landed record into and every KPG tab listens to.
+        /// The notice the writer raises when a record lands, which every KPG tab listens to.
         /// </summary>
         /// <remarks>
         /// One for the plugin rather than one per dialog, because the writer is built once
@@ -97,8 +97,8 @@ namespace KeePassGate
         }
 
         /// <summary>
-        /// Which port to listen on: what the operator chose, or what the environment says, or the
-        /// default. Zero when the environment names something that is not a port.
+        /// The port to listen on: the operator's choice, or else the port the environment names, or
+        /// else the default. Zero when the environment names something that is not a port.
         /// </summary>
         /// <remarks>
         /// The operator's choice comes first, because it is the only one of the three a person
@@ -141,8 +141,8 @@ namespace KeePassGate
 
             // **A variable naming something that is not a port stops the gate** rather than the
             // default being bound in its place. The listener keeps the reason and is never
-            // started, so the plugin's window says why nothing is listening in the words the log
-            // and the box at startup use.
+            // started, so the plugin's window explains why nothing is listening in the words the
+            // log and the box at startup use.
             if (refused != null)
             {
                 _log.Error(refused, null);
@@ -155,10 +155,10 @@ namespace KeePassGate
                 return null;
             }
 
-            // What the listener kept, which is the whole point of its having kept it. Sending the
-            // operator to the log here would be building a surface to reach them with and then
-            // using it to point somewhere else. The fallback is for a later
-            // refusal that forgets to record one: an empty box says even less than the log line.
+            // The listener kept its reason so that it can be shown here. Sending the operator to
+            // the log here would be building a surface to reach them with and then using it to
+            // point somewhere else. The fallback is for a later refusal that forgets to record one:
+            // an empty box shows even less than the log line.
             return _listener.Refusal
                 ?? "nothing is listening on 127.0.0.1:" + port + ". The log says why.";
         }
@@ -195,11 +195,12 @@ namespace KeePassGate
         ///
         /// **Only under Tools.** The group and entry menus already lead to the dialogs this plugin
         /// puts a tab on, and an item in the tray menu would be a second route to a window that
-        /// says nothing about whichever database is open.
+        /// shows nothing about whichever database is open.
         ///
-        /// It opens rather than answers. What it shows is what the plugin is and whether the gate
-        /// is listening, which are questions about the plugin and are wanted when no database is
-        /// open at all, which is exactly when a tab inside a database's settings cannot be reached.
+        /// It opens rather than answers. The window shows what the plugin is and whether the gate
+        /// is listening. Those are questions about the plugin, and they are wanted when no database
+        /// is open at all, which is exactly when a tab inside a database's settings cannot be
+        /// reached.
         /// </remarks>
         public override ToolStripMenuItem GetMenuItem(PluginMenuType t)
         {
@@ -280,8 +281,8 @@ namespace KeePassGate
         /// A catch-all, like the handlers of KeePass's own events: a menu item runs on KeePass's
         /// own thread, and an exception escaping it reaches WinForms, which puts its own error
         /// dialog over KeePass, at the cost `DESIGN.md` §141 sets out. A window that would not open
-        /// is worth a log line and an incident of its own, not that dialog. What the window does
-        /// once it is open goes through `WindowHandlers`, its OK among it.
+        /// is worth a log line and an incident of its own, not that dialog. Everything the window
+        /// does once it is open goes through `WindowHandlers`, its OK included.
         /// </remarks>
         private void ShowStatus()
         {
@@ -296,11 +297,11 @@ namespace KeePassGate
                     var main = _pluginHost == null ? null : _pluginHost.MainWindow;
                     WindowEnabling.ShowDialog(window, null, main);
 
-                    // What OK answered, taken before the window goes. A button carrying
-                    // `DialogResult.OK` has already set it by the time its `Click` runs, so the
-                    // sentence the handler writes onto the window is painted onto a form the modal
-                    // loop is closing: nobody has ever read it. It matters because it is not a
-                    // receipt. It states that the port waits for the next start, and that every
+                    // The sentence OK answered with, taken before the window goes. A button
+                    // carrying `DialogResult.OK` has already set it by the time its `Click` runs,
+                    // so the sentence the handler writes onto the window is painted onto a form the
+                    // modal loop is closing: nobody has ever read it. It matters because it is not
+                    // a receipt. It states that the port waits for the next start, and that every
                     // client paired against the old port pairs again against the new one, since the
                     // reference client keeps the port it paired against and takes no other.
                     if (window.Changed)
@@ -321,9 +322,7 @@ namespace KeePassGate
             }
         }
 
-        /// <summary>
-        /// Tell KeePass that the database it is showing has changed.
-        /// </summary>
+        /// <summary>Tells KeePass that the database it is showing has changed.</summary>
         /// <remarks>
         /// The last argument is the one that matters: it sets the modified flag and repaints, so
         /// the title bar stops claiming there is nothing to save. Nothing else is asked for, since
@@ -341,7 +340,7 @@ namespace KeePassGate
             {
                 // Setting `PwDatabase.Modified` records the fact and nothing else: the title bar
                 // keeps its old text and the toolbar keeps its old state, so the operator is
-                // looking at a window that says everything is saved while it is not. This is the
+                // looking at a window that shows everything as saved while it is not. This is the
                 // call that makes the change visible, and the last argument is the one that sets
                 // the flag.
                 host.MainWindow.UpdateUI(false, null, false, null, false, null, true);
@@ -368,8 +367,8 @@ namespace KeePassGate
         /// neither a group nor an entry source named, which is what keeps the operator's selection,
         /// their scroll position and their expanded nodes, since `UpdateGroupList` and
         /// `UpdateEntryList` fall back to what is selected now; and not modified, because
-        /// `DatabaseWriter` has saved already and saying otherwise would put the title bar back to
-        /// claiming there is something to save.
+        /// `DatabaseWriter` has saved already and the flag would put the title bar back to claiming
+        /// there is something to save.
         ///
         /// **Only for the database in front.** The tree and the list show the active document and
         /// nothing else, and KeePass rebuilds both when another one is brought forward, so a write
@@ -378,7 +377,7 @@ namespace KeePassGate
         /// change taken back out, redraw the title bar, the menus and the tabs alone, which is the
         /// same call with both lists left as they are.
         ///
-        /// **What it costs, said rather than denied.** A rebuild replaces whatever the entry list
+        /// **The cost, stated rather than denied.** A rebuild replaces whatever the entry list
         /// is showing with the selected group's entries, so an operator looking at search results
         /// when a write lands in that database loses them. KeePass accepts that for a synchronize;
         /// there is no cheaper call that would show a created or deleted entry, and the alternative
@@ -397,10 +396,11 @@ namespace KeePassGate
         }
 
         /// <summary>
-        /// Why KeePass is part way through an operation of its own, or null when it is not.
+        /// The reason to wait when KeePass is part way through an operation of its own, or null
+        /// when it is not.
         /// </summary>
         /// <remarks>
-        /// `DatabaseWriter` says why this is asked at all: every operation KeePass takes a
+        /// `DatabaseWriter` explains why this is asked at all: every operation KeePass takes a
         /// noticeable time over pumps the message queue while it runs, and a write posted as a
         /// message was delivered in the middle of one. A write waits for KeePass to be idle now,
         /// which keeps it out of every one that pumps through `DoEvents`, and this is asked for a
@@ -416,7 +416,7 @@ namespace KeePassGate
         /// The count also covers every message box KeePass is waiting on an answer to, which is
         /// the plainest case of it being part way through something.
         ///
-        /// **What the count holds shut during an export is read off KeePass 2.61.1, not driven.**
+        /// **The role of the count during an export is read off KeePass 2.61.1, not driven.**
         /// `ExportUtil.Export` sets the database's `MasterKey` and `RootGroup` to the export's
         /// when the export dialog is told to use a key of its own or to include the parent groups,
         /// and puts them back in a `finally`, so a save landing in between would write the live
@@ -512,9 +512,9 @@ namespace KeePassGate
                 if (!_groupDialogs.Start())
                 {
                     // Reported rather than ignored, and the plugin still loads: reading works
-                    // without this. What a watch that never started means is that every question
-                    // `GroupDialogs` answers refuses from here on, so the gate serves and reads,
-                    // and writes nothing and admits nobody, which is the safe half of being wrong.
+                    // without this. With a watch that never started, `GroupDialogs` answers every
+                    // question with a refusal from here on, so the gate serves and reads, and
+                    // writes nothing and admits nobody, which is the safe half of being wrong.
                     _log.Error(
                         GroupDialogs.NotWatched + ", so nothing is written and no client can be paired with this session", null);
                 }
@@ -528,7 +528,7 @@ namespace KeePassGate
 
                 // One check for the gate's decisions and the record of what happens to admissions,
                 // the operator's revocations on the tab among them, so that the file has one clock
-                // and a client one allowance for everything it can make the file say.
+                // and a client one allowance for everything it can make the file record.
                 var access = new AccessCheck(_audit);
 
                 StartListening(host, access);
@@ -567,10 +567,10 @@ namespace KeePassGate
                 // because a group dialog and the database settings carry different tabs and one
                 // decorator holding both would have to be told which each time. Told when a record
                 // lands as the KPG tab is, since a pairing can name a profile its pick list offers.
-                // What an OK on its tab holds is written through the plugin's writer as the dialog
-                // closes, and a change not kept is told over the main window once the dialog has
-                // gone and KeePass is not part way through work of its own, asked as the writer
-                // asks it before a write.
+                // The changes on its tab are written through the plugin's writer as the dialog
+                // closes on OK, and a change not kept is reported over the main window once the
+                // dialog has gone and KeePass is not part way through work of its own, asked as the
+                // writer asks it before a write.
                 IWriterState writing = _writer;
                 _grants = new GateHost(
                     _windows,
@@ -614,12 +614,12 @@ namespace KeePassGate
                 // Not one of the catch-alls, since what it catches goes back to KeePass. KeePass
                 // 2.61.1 catches whatever `Initialize` throws, warns that the plugin cannot be
                 // loaded, naming the file and the exception, and goes on to the next plugin, so
-                // the operator learns at startup that the gate is not there. What
-                // KeePass does not do is undo what was set up before the throw, and the window
-                // manager's events are static and outlive this object, so this calls `Terminate`
-                // first, which KeePass never calls for a plugin that did not load. Answering false
-                // instead would leave the plugin out without a word, with the reason only in the
-                // log, where `Report` writes it here as well.
+                // the operator learns at startup that the gate is not there. KeePass does not undo
+                // what was set up before the throw, and the window manager's events are static and
+                // outlive this object, so this calls `Terminate` first, which KeePass never calls
+                // for a plugin that did not load. Answering false instead would leave the plugin
+                // out without a word, with the reason only in the log, where `Report` writes it
+                // here as well.
                 Report("initialization failed", error);
                 Terminate();
                 throw;
@@ -847,10 +847,10 @@ namespace KeePassGate
         }
 
         /// <summary>
-        /// Starts the gate. A port that cannot be opened is reported and nothing else: the window says
-        /// the gate is not listening, and KeePass carries on regardless, because a password manager
-        /// that will not start because a plugin wanted a socket is a worse outcome than a plugin
-        /// that does nothing.
+        /// Starts the gate. A port that cannot be opened is reported and nothing else: the window
+        /// shows that the gate is not listening, and KeePass carries on regardless, because a
+        /// password manager that will not start because a plugin wanted a socket is a worse outcome
+        /// than a plugin that does nothing.
         /// </summary>
         /// <param name="access">
         /// The record and the rules, combined and written down, and with them the record of what
@@ -918,8 +918,8 @@ namespace KeePassGate
             // design rather than by luck. `SaveDatabase` rather than `UIFileSave`: the second
             // saves whichever document is active, and pairing names the database it wrote to.
             //
-            // The redraw beside it is the other half of a write landing, and `Redrawn` says what
-            // its seven arguments are and where they came from. `Interrupting` is the question
+            // The redraw beside it is the other half of a write landing, and `Redrawn` explains
+            // what its seven arguments are and where they came from. `Interrupting` is the question
             // that keeps a write out of the middle of whatever KeePass is already doing, and it
             // is wired here because it is the one part of the writer that has to reach into
             // KeePass's own window.
@@ -1008,16 +1008,16 @@ namespace KeePassGate
 
             var resolver = new GateResolver(_targets, _invitations, _log);
 
-            // **A gate that cannot bind says so once, and stays down for the session**, and so does
-            // one given no port it may take, because `KEEPASSGATE_PORT` names something else.
-            // Nothing rebinds after this: the port is taken here or it is not taken at all. So the
-            // reason has to reach the person in front of the screen rather than only the log,
-            // because otherwise the first they hear of it is a client that will not connect, and
-            // nothing they can do inside KeePass would have told them.
+            // **A gate that cannot bind reports it once, and stays down for the session**, and so
+            // does a gate given no port it may take, because `KEEPASSGATE_PORT` names something
+            // else. Nothing rebinds after this: the port is taken here or it is not taken at all.
+            // So the reason has to reach the person in front of the screen rather than only the
+            // log, because otherwise the first they hear of it is a client that will not connect,
+            // and nothing they can do inside KeePass would have told them.
             //
             // Shown once the window is, rather than from here. A modal box raised from `Initialize`
             // holds up the load of every plugin after this one and of the window itself, and one
-            // posted from here does not wait long enough: `Announce` says what it met instead.
+            // posted from here does not wait long enough: `Announce` describes what it met instead.
             var refused = Listen(resolver, router);
             if (refused != null)
             {
@@ -1074,9 +1074,9 @@ namespace KeePassGate
         /// Puts one sentence in front of the operator, once KeePass has a window to put it over.
         /// </summary>
         /// <remarks>
-        /// The plugin is still loaded and everything on its window still works. What is gone until
-        /// the next start is the socket, and saying only that half would read as the plugin having
-        /// failed altogether.
+        /// The plugin is still loaded and everything on its window still works. Only the socket is
+        /// gone until the next start, and a message with that half alone would read as the plugin
+        /// having failed altogether.
         ///
         /// **Once the main window has been shown, and not before.** `Initialize` runs inside
         /// `MainForm.OnFormLoad`, which goes on from loading the plugins to opening the database
@@ -1091,7 +1091,7 @@ namespace KeePassGate
         /// **The box is raised on the other side of a post, which is where the guard has to be.**
         /// A `try` around `BeginInvoke` covers the posting and nothing else: the work runs later,
         /// on the user interface thread, with this method long since returned. `Unattended.Post`
-        /// is what carries the catch across, and its remark says why the marshaling
+        /// is what carries the catch across, and its remark explains why the marshaling
         /// `ControlUiThread` already owns is the wrong machinery for a caller that is not waiting.
         /// </remarks>
         private void Announce(Form mainWindow, string refused)
@@ -1102,7 +1102,7 @@ namespace KeePassGate
                 mainWindow.Shown -= shown;
 
                 // A plugin that was let go before the window came up has nothing to announce: its
-                // load was refused, and the sentence below would say everything else works.
+                // load was refused, and the sentence below would claim that everything else works.
                 if (_pluginHost != null)
                 {
                     PostRefusal(mainWindow, refused);
@@ -1115,7 +1115,7 @@ namespace KeePassGate
         private void PostRefusal(Control mainWindow, string refused)
         {
             // One sentence for both halves, because they are one fact: whichever way it failed,
-            // the operator has not been told. Which route reported it says which half.
+            // the operator has not been told. The route it is reported through tells the two apart.
             const string unsaid = "the operator could not be told that the gate is not listening";
 
             try
@@ -1150,9 +1150,9 @@ namespace KeePassGate
         }
 
         /// <summary>
-        /// Where everything this class catches goes. It is one of the places that catch
-        /// every exception, so what it caught is counted as an incident and shown on the plugin's
-        /// own window under the Tools menu rather than left in a log nobody opens.
+        /// Records everything this class catches. It is one of the places that catch every
+        /// exception, so what it caught is counted as an incident and shown on the plugin's own
+        /// window under the Tools menu rather than left in a log nobody opens.
         /// </summary>
         private void Report(string message, Exception error)
         {

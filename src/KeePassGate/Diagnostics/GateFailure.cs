@@ -11,7 +11,7 @@ namespace KeePassGate.Diagnostics
     /// a call that can fail in one known way also swallows the ones nobody predicted: a
     /// `NullReferenceException` from a defect here, an `OutOfMemoryException`, a
     /// `TypeLoadException` from a KeePass upgrade that moved something. Those are exactly the
-    /// failures worth seeing, and a log line saying "a connection failed" is where they go to die.
+    /// failures worth seeing, and a log line reading "a connection failed" is where they go to die.
     ///
     /// So the rule through the whole plugin is: **catch the type that names the failure**, and let
     /// everything else travel. Only a handful of places catch everything, because in each of them
@@ -125,10 +125,10 @@ namespace KeePassGate.Diagnostics
     /// </summary>
     /// <remarks>
     /// Its own type so that the caller is told the database is locked rather than that it has no
-    /// record. KeePass empties a database before it says why, so between the two a connection
-    /// resolved a moment earlier reads a target whose records are gone: answered as no record,
-    /// an admitted and unrevoked client was told `401 unpaired`, which tells it to pair again,
-    /// and the reference client's `revoke` then threw its identity away.
+    /// record. KeePass empties a database before it reports why, so between the two a connection
+    /// resolved a moment earlier reads a target whose records are gone: answered as no record, an
+    /// admitted and unrevoked client was told `401 unpaired`, which tells it to pair again, and the
+    /// reference client's `revoke` then threw its identity away.
     /// </remarks>
     [Serializable]
     public sealed class DatabaseShut : GateFailure

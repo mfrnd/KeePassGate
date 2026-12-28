@@ -1,8 +1,6 @@
 namespace KeePassGate
 {
-    /// <summary>
-    /// What this plugin is called on screen, in one place.
-    /// </summary>
+    /// <summary>The plugin's name as it appears on screen, kept in one place.</summary>
     /// <remarks>
     /// The name appears wherever a person is being told who put something there: the tab on the
     /// database settings dialog, the tab on the group and entry dialogs, the item under KeePass's
@@ -13,8 +11,8 @@ namespace KeePassGate
     /// **Three forms, and which one goes where is about space rather than about style.** A tab strip
     /// is shared: KeePass puts four or five of its own tabs on those dialogs and any other plugin
     /// may add one, so a long caption there is width taken from everybody. The short form and the
-    /// icon together are enough to say whose tab it is. A menu item is a line of its own and costs
-    /// nobody anything, so it says the name in full and the short form after it, which is what
+    /// icon together are enough to show whose tab it is. A menu item is a line of its own and costs
+    /// nobody anything, so it gives the name in full and the short form after it, which is what
     /// tells a reader that the `KPG` on those tabs is this.
     ///
     /// This is not the assembly's product name. That one has to be exactly `KeePass Plugin`, which
@@ -29,8 +27,8 @@ namespace KeePassGate
         public const string OnATab = "KPG";
 
         /// <summary>
-        /// Both, for the one place with a line to itself. It is what says that the short form on
-        /// three tabs and this are the same plugin.
+        /// Both, for the one place with a line to itself. It shows that the short form on three
+        /// tabs and the full name belong to the same plugin.
         /// </summary>
         public const string Full = Product + " (" + OnATab + ")";
     }

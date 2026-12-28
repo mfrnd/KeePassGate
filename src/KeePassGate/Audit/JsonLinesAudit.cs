@@ -42,8 +42,9 @@ namespace KeePassGate.Audit
     /// the caller can spend, so how fast one client's lines arrive is held down before they get
     /// here: see `DecisionPace`.
     ///
-    /// **Where it is writing is said as it opens**, and so is having nowhere to write. See the
-    /// constructor. `docs/audit.md` is the same answer for whoever runs this rather than reads it.
+    /// **The plugin's log names the file as the audit opens**, or reports that there is none to
+    /// write to. See the constructor. `docs/audit.md` answers the same question for whoever runs
+    /// the plugin rather than reads its code.
     ///
     /// **Every line is handed to a writer of the audit's own** rather than written by the thread
     /// that records it, so neither an answer nor KeePass's own thread waits on the file, and every
@@ -68,12 +69,12 @@ namespace KeePassGate.Audit
         /// </summary>
         public const string AuditFileVariable = "KEEPASSGATE_AUDIT_FILE";
 
-        /// <summary>What the file is called when nothing names a file.</summary>
+        /// <summary>The name of the audit file when the environment names no file.</summary>
         public const string DefaultFileName = "audit.jsonl";
 
         /// <summary>
-        /// How large the file grows before it is set aside. Eight megabytes is tens of thousands
-        /// of decisions, and small enough that a text editor still opens it.
+        /// The size at which the file is set aside. Eight megabytes is tens of thousands of
+        /// decisions, and small enough that a text editor still opens it.
         /// </summary>
         /// <remarks>
         /// Checked before each pass of the writer, which appends every line waiting at once, so a
@@ -83,8 +84,8 @@ namespace KeePassGate.Audit
         public const long RollAt = 8 * 1024 * 1024;
 
         /// <summary>
-        /// How many lines may wait for the writer, the lines it is writing among them, before a
-        /// line recorded on a connection waits for room: a thousand.
+        /// The number of lines that may wait for the writer, the lines it is writing among them,
+        /// before a line recorded on a connection has to wait for room: a thousand.
         /// </summary>
         /// <remarks>
         /// **A line waits for room rather than being dropped**, the operator's ruling of
@@ -139,22 +140,22 @@ namespace KeePassGate.Audit
         /// Opens the audit, states in the plugin's log where it is writing, and starts its writer.
         /// </summary>
         /// <remarks>
-        /// **Said once, as the plugin loads, rather than left to be worked out.** Nothing on a
+        /// **Logged once, as the plugin loads, rather than left to be worked out.** Nothing on a
         /// screen names this file, and the operator's page for it can only give the default; a
         /// machine where `KEEPASSGATE_AUDIT_FILE` is set, or where the default resolved to
         /// somewhere else, is a machine where the only way to find the record of what an agent
         /// reached was to guess at it.
         ///
-        /// **And having nowhere is said out loud**, at a level that means something went wrong,
-        /// because that is the case worth hearing about: `Record` returns at once, `Lost` stays
-        /// zero, the gate answers every request as usual, and not one decision is written down.
-        /// An audit that is not being written and an audit with nothing in it look the same in
-        /// the place somebody would look, which is the file that is not there. Such an audit
-        /// starts no writer, and has nothing to end.
+        /// **Having nowhere to write is logged as an error**, because that is the case worth
+        /// hearing about: `Record` returns at once, `Lost` stays zero, the gate answers every
+        /// request as usual, and not one decision is written down. An audit that is not being
+        /// written and an audit with nothing in it look the same in the place somebody would look,
+        /// which is the file that is not there. Such an audit starts no writer, and has nothing to
+        /// end.
         /// </remarks>
         /// <param name="incidents">
-        /// Where a line that could not be shaped is counted, or null for a count of this audit's
-        /// own, which reaches the log and no window.
+        /// Counts each line that could not be shaped. Null for a count of this audit's own, which
+        /// reaches the log and no window.
         /// </param>
         /// <param name="mayNotWait">
         /// Whether the thread recording a line may not wait for room, which is true of KeePass's
@@ -182,7 +183,9 @@ namespace KeePassGate.Audit
             _lines = new LineWriter<AuditEntry>("KeePassGate audit", QueueBound, Write);
         }
 
-        /// <summary>Where this is writing, or null when nowhere is. The log says it too.</summary>
+        /// <summary>
+        /// The path of the audit file, or null when there is none. The log names it too.
+        /// </summary>
         public string Path
         {
             get { return _path; }
@@ -198,7 +201,9 @@ namespace KeePassGate.Audit
             get { return _path != null; }
         }
 
-        /// <summary>How many decisions could not be written down. Zero, on a working machine.</summary>
+        /// <summary>
+        /// The number of decisions that could not be written down. Zero, on a working machine.
+        /// </summary>
         public int Lost
         {
             get { return Volatile.Read(ref _lost); }
@@ -227,22 +232,23 @@ namespace KeePassGate.Audit
         /// <remarks>
         /// **Nothing that records a line waits on the file**, the operator's ruling of 2026-12-19,
         /// and a connection waits only for room in a full queue, the ruling of 2026-12-20, below.
-        /// What recording runs on its caller's thread is the queue's lock, the wait for room where
-        /// the queue is full, the line added and the writer's event set, and a turn charged for a
-        /// line that is not written, `AccessCheck.Write`, runs the same but for the line added and
-        /// the event set, <see cref="WaitForRoom"/>, so what the two requests run on their own
-        /// threads differs by that step alone. The step's own cost depends on the writer and never
-        /// on the request: below the bound a line goes into room already made for it, and setting
-        /// the event costs a little more where the writer waits on it than where it is busy. What
-        /// the scheduler does around the step is in `LineWriter.WriteInTurn`, and it is not the
-        /// plugin's to decide. Written on the connection that recorded it, as every line not
-        /// recorded on KeePass's thread used to be, a refused protected value's line was appended
-        /// before its answer where a name the entry does not hold appended nothing, and every
-        /// answer waited for the disk and for every line ahead of it on the file's lock. KeePass's
-        /// own thread, which records a line when a pairing, a renewal or a client's revocation of
-        /// itself lands, inside the writer's turn, and when the settings dialog's OK puts the
-        /// operator's revocation into the database, handed its lines over already, since a slow or
-        /// unreachable audit path held KeePass's window for every line written there.
+        /// On its caller's thread, recording takes the queue's lock, waits for room where the queue
+        /// is full, adds the line and sets the writer's event. A turn charged for a line that is
+        /// not written, `AccessCheck.Write`, runs the same without adding a line or setting the
+        /// event, <see cref="WaitForRoom"/>, so the two requests differ on their own threads by
+        /// that step alone. The cost of the step depends on the writer and never on the request:
+        /// below the bound a line goes into room already made for it, and setting the event costs a
+        /// little more where the writer waits on it than where it is busy. `LineWriter.WriteInTurn`
+        /// describes what the scheduler does around the step, which is not the plugin's to decide.
+        ///
+        /// **Lines used to be written on the connection that recorded them**, all but those
+        /// recorded on KeePass's thread. A refused protected value's line was then appended before
+        /// its answer, where a name the entry does not hold appended nothing, and every answer
+        /// waited for the disk and for every line ahead of it on the file's lock. KeePass's own
+        /// thread already handed its lines over, since a slow or unreachable audit path held
+        /// KeePass's window for every line written there. That thread records a line when a
+        /// pairing, a renewal or a client's revocation of itself lands, inside the writer's turn,
+        /// and when the settings dialog's OK puts the operator's revocation into the database.
         ///
         /// **The cost is accepted**: an answer can reach its client a few milliseconds before its
         /// line is in the file, or a few tens of milliseconds where other programs keep the
@@ -314,8 +320,8 @@ namespace KeePassGate.Audit
         }
 
         /// <summary>
-        /// Tells the audit's writer to end once it has written every line handed over, without
-        /// waiting for it: <see cref="Drain"/> is the wait.
+        /// Closes the audit's writer without waiting for it. The writer ends once it has written
+        /// every line handed over, and <see cref="Drain"/> waits for that.
         /// </summary>
         /// <remarks>
         /// For the plugin stopping, which is KeePass exiting and also a load the plugin refused,
@@ -509,10 +515,10 @@ namespace KeePassGate.Audit
         /// </summary>
         /// <remarks>
         /// **For a person choosing between authorities, and for nothing that decides anything.**
-        /// Which clients still use an authority is the best evidence of which authority to keep,
-        /// and the audit is the only place that records it. A client absent from the answer made no
+        /// The clients that still use an authority are the best evidence of which authority to
+        /// keep, and only the audit records that use. A client absent from the answer made no
         /// request the two files still hold, which is not the same as never having connected, and
-        /// whatever shows this states as much. Asked by admission key, the certificate a record
+        /// whatever shows this makes that clear. Asked by admission key, the certificate a record
         /// admits, so a line naming a certificate under `admissionKey` is a request that
         /// certificate made, unless its `operation` is null: the operator's revocation is no
         /// request, and another copy of the database can still admit the certificate it names. A
@@ -531,8 +537,8 @@ namespace KeePassGate.Audit
         ///
         /// **Bounded here, because the files are not always bounded.** A file that could not be set
         /// aside grows past its bound until it can be, and a file that grew for months was read
-        /// whole while KeePass's window waited. What lies before the last stretch of such a file is
-        /// not read, so a client seen only there is answered as not seen, which is the answer a
+        /// whole while KeePass's window waited. The lines before the last stretch of such a file
+        /// are not read, so a client seen only there is answered as not seen, which is the answer a
         /// file that did roll gives once those lines have gone. A file that did roll can have
         /// passed its bound, <see cref="RollAt"/>, by the lines of the writer's last pass on it, so
         /// the first of its lines can go unread the same way.

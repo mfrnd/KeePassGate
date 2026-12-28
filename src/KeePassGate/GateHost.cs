@@ -115,7 +115,7 @@ namespace KeePassGate
                 // opening at this moment either finishes before the sweep and is taken off
                 // by it, or finds the flag already false and never attaches. Releasing here
                 // first left a third case: attached after the sweep, on a live dialog, with
-                // the plugin already saying it had stopped.
+                // the plugin already reporting that it had stopped.
                 if (wasRunning)
                 {
                     try

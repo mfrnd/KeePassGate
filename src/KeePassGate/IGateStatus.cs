@@ -12,7 +12,7 @@ namespace KeePassGate
         int Port { get; }
 
         /// <summary>
-        /// Why nothing is listening, or null when something is.
+        /// The reason nothing is listening, or null when something is.
         /// </summary>
         /// <remarks>
         /// **A gate that could not take its port stays down until KeePass starts again**, because

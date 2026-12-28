@@ -5,7 +5,7 @@ using KeePassGate.Ui;
 
 namespace KeePassGate.Diagnostics
 {
-    /// <summary>What became of a line handed to a <see cref="LineWriter{T}"/>.</summary>
+    /// <summary>The outcome of handing a line to a <see cref="LineWriter{T}"/>.</summary>
     internal enum Handed
     {
         /// <summary>Queued, and written in its turn.</summary>
@@ -67,8 +67,8 @@ namespace KeePassGate.Diagnostics
         private readonly int _bound;
         private readonly Action<IReadOnlyList<T>> _write;
 
-        // What counts a dropped line on the line queued last, or null for a queue that lets a
-        // caller that may not wait go past its bound.
+        // Counts a dropped line on the line queued last. Null for a queue that lets a caller exceed
+        // the bound when it may not wait.
         private readonly Action<T, T> _dropped;
 
         // The lines handed over and not yet written, the lines the writer is writing at their
@@ -92,9 +92,9 @@ namespace KeePassGate.Diagnostics
         /// The writer of a queue that lets a caller that may not wait go past its bound, and
         /// starts it.
         /// </summary>
-        /// <param name="name">What the writer's thread is called.</param>
+        /// <param name="name">The name of the writer's thread.</param>
         /// <param name="bound">
-        /// How many lines may wait for the writer before a line waits for room.
+        /// The number of lines that may wait for the writer before a line waits for room.
         /// </param>
         /// <param name="write">Writes the lines of a pass, as the constructor below states.</param>
         internal LineWriter(string name, int bound, Action<IReadOnlyList<T>> write)
@@ -103,7 +103,7 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// Makes the queue, with room for <paramref name="bound"/> lines, and starts the writer.
+        /// Creates the queue, with room for <paramref name="bound"/> lines, and starts the writer.
         /// </summary>
         /// <remarks>
         /// Made last by its owner, once everything <paramref name="write"/> reads is set. A
@@ -111,10 +111,10 @@ namespace KeePassGate.Diagnostics
         /// alive: an exit waits for it no longer than `PluginFiles.ExitWait`. At normal priority,
         /// which it never leaves, for the reason <see cref="WriteInTurn"/> gives.
         /// </remarks>
-        /// <param name="name">What the writer's thread is called.</param>
+        /// <param name="name">The name of the writer's thread.</param>
         /// <param name="bound">
-        /// How many lines may wait for the writer before a line waits for room or is dropped, at
-        /// least one.
+        /// The number of lines that may wait for the writer before a line waits for room or is
+        /// dropped, at least one.
         /// </param>
         /// <param name="write">
         /// Writes the lines of a pass, never fewer than a line nor more than
@@ -128,9 +128,9 @@ namespace KeePassGate.Diagnostics
         /// Counts a line dropped at the bound, the second, on the line queued last, the first,
         /// which the dropped line would have followed, or null for a queue that lets a caller that
         /// may not wait go past its bound. Called under the queue's lock, so it takes no lock and
-        /// throws nothing. What it writes to a line is read by <paramref name="write"/> once the
-        /// writer has taken that line, and is final by then: only the line queued last is written
-        /// to, and only until the writer takes it.
+        /// throws nothing. <paramref name="write"/> reads what this adds to a line once the writer
+        /// has taken that line, and it is final by then: only the line queued last is written to,
+        /// and only until the writer takes it.
         /// </param>
         internal LineWriter(string name, int bound, Action<IReadOnlyList<T>> write, Action<T, T> dropped)
         {
@@ -150,11 +150,11 @@ namespace KeePassGate.Diagnostics
         /// and answers what became of it.
         /// </summary>
         /// <remarks>
-        /// What this runs on its caller's thread is the queue's lock, the wait for room where the
-        /// queue is full and the caller may wait, the line added or counted, and the writer's event
-        /// set. Below the bound a line goes into room already made for it, and setting the event
-        /// costs a little more where the writer waits on it than where it is busy, so the cost
-        /// depends on the writer and never on the line.
+        /// On its caller's thread, this takes the queue's lock, waits for room where the queue is
+        /// full and the caller may wait, adds or counts the line, and sets the writer's event.
+        /// Below the bound a line goes into room already made for it, and setting the event costs a
+        /// little more where the writer waits on it than where it is busy, so the cost depends on
+        /// the writer and never on the line.
         ///
         /// **Past the bound, a caller that may wait waits for room**, with no limit on the wait,
         /// and its line is then queued. The lines the writer is writing count against the bound
@@ -247,8 +247,8 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// Tells the writer to end once it has written every line handed over, without waiting for
-        /// it: <see cref="Drain"/> is the wait.
+        /// Closes the writer without waiting for it. The writer ends once it has written every line
+        /// handed over, and <see cref="Drain"/> waits for that.
         /// </summary>
         /// <remarks>
         /// For the plugin stopping, which is KeePass exiting and also a load the plugin refused,
@@ -393,7 +393,7 @@ namespace KeePassGate.Diagnostics
         /// pass took, a pass that never grows past the room it was made with, and the owner's
         /// write, which is total by what its owner keeps true of it.
         ///
-        /// **What waits for storage that does not answer is the queue, and past its bound the
+        /// **While storage does not answer, the queue waits for it, and past its bound so do the
         /// callers that may wait.** A write takes as long as the storage makes it take, and every
         /// line handed over meanwhile waits behind the lines it is writing, up to the bound, past
         /// which each caller that may wait waits for room, and a line from a caller that may not is
@@ -457,7 +457,7 @@ namespace KeePassGate.Diagnostics
         /// </summary>
         /// <remarks>
         /// Copied rather than read in place, since a caller can queue a line while the pass is
-        /// written, which a reading of the queue itself would then meet. Where the pass takes every
+        /// written, which a reading of the queue itself would then meet. If the pass takes every
         /// line queued, the line queued last is among them and is no longer the line a drop is
         /// counted on, since the owner reads what was counted on a line once its pass has taken it.
         /// </remarks>

@@ -49,14 +49,14 @@
          `System.Text.Json` was measured at nine on this framework, one of them
          `System.Runtime.CompilerServices.Unsafe`, which wants a binding redirect a plugin cannot
          supply because the only configuration file in play is KeePass's own. The counts are on the
-         `spikes/json-reading` branch. What stays written here is the policy over what it parses, which
+         `spikes/json-reading` branch. Only the policy over what it parses stays written here, which
          is a decision rather than a grammar. -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
   <!-- The routing document is embedded rather than shipped beside the plugin, so the routing table
-       cannot be edited apart from the assembly that serves it. What is embedded is the file with
-       `Version` written into its `info.version`, which the file holds a placeholder for, since YAML
+       cannot be edited apart from the assembly that serves it. The build embeds a copy with
+       `Version` written into its `info.version`, where the file holds a placeholder, since YAML
        cannot read a version from anywhere: so a version is moved in `Directory.Build.props` alone,
        and a patch to the client alone changes nothing under this directory. A file without the
        placeholder, or with it twice, fails the build. Written beside the rest of the build's own
