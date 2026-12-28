@@ -11,7 +11,7 @@ the one file that changed, and refuses it if they fail.
 It is deliberately not a second opinion. The rules live in `.markdownlint-cli2.yaml` and
 `cspell.yaml`, the same two files `build.ps1 -Task Lint` reads, and it spells only the files
 `cspell.yaml` includes, so a file that passes the hook passes the gate, and a file the gate never
-reads is not read here either. What the hook buys is the distance between the two: a misspelling
+reads is not read here either. The hook buys the distance between the two: a misspelling
 found at the edit costs a sentence, and the same misspelling found at the gate costs a rebuild and
 a rerun.
 

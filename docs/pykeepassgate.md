@@ -67,9 +67,9 @@ credentials = api.pair(
 print(credentials.profiles)
 ```
 
-**Print what came back rather than what was asked for.** The operator may have cleared a profile,
-and `credentials.profiles` is what they approved. A client that assumes it got what it asked for
-discovers otherwise as a refusal on some later request, a long way from the cause.
+**Print the returned profiles rather than the requested profiles.** The operator may have cleared a
+profile, and `credentials.profiles` is what they approved. A client that assumes it got what it
+asked for discovers otherwise as a refusal on some later request, a long way from the cause.
 
 **`pair` prints both keys.** The **client key** is the key the KPG tab knows this client by, which
 every line of the operator's [audit file](audit.md) about it names as `clientKey` and which a
@@ -83,7 +83,7 @@ both again later without connecting. `renew` prints the new certificate's admiss
 prints the admission key of the certificate it gave up. From a program the admission key is
 `credentials.admission_key`, read off the stored certificate, and `whoami` asks the gate for both.
 
-**Ask for a shorter certificate when a year is too long.** `--lifetime 30` on the command line, or
+**Request a shorter certificate when a year is too long.** `--lifetime 30` on the command line, or
 `lifetime=timedelta(days=30)` from a program, asks for one that lasts thirty days. Anything from a
 day to a year will do, in whole days, and anything else is refused before anything is sent. The
 operator picks, from a list with the one asked for chosen already, so the lifetime is another thing
@@ -647,7 +647,7 @@ pykeepassgate show <uuid>
 directly inside one group and needs `L` on that group. No listing holds the recycle bin, a group
 that was the bin, or the plugin's own group. `group` reads one group, its notes included, which
 needs `R` on it. `show` prints every string the entry holds, one to a line, and when it expires:
-notes written over several lines print on one, with `\n` where each break was. The protected ones
+notes written over several lines print on one, with `\n` where each break was. The protected strings
 arrive only when the rule grants `protected`. It and `field`, below, are the two commands that put a
 password on a terminal.
 
@@ -940,8 +940,8 @@ answer is a change on the disk rather than one in memory. An update naming only 
 holds already saves nothing. On a large database that save takes
 seconds, during which KeePass does not respond, and writes take their turn: one kept waiting more
 than 20 seconds behind others is `GateBusy`.
-[`architecture.md`](architecture.md#the-decision-about-a-request) states what else a save carries with
-it.
+[`architecture.md`](architecture.md#the-decision-about-a-request) states what else a save carries
+with it.
 
 ## Limits on a text
 
@@ -957,8 +957,8 @@ field of an entry or its name, a group's name and notes, the name of an attachme
   certain characters is refused too, because KeePass may show such a character as a brace; a space
   between them is enough. Of generated passwords of 20 characters about 1 in 650 is refused:
   generate another, or leave `{` and `%` out of what is generated. A password somebody else chose
-  goes into an attachment, or the operator enters it in KeePass.
-  [Limits on a program's writes](access-control.md#limits-on-a-programs-writes) lists what else an honest
+  goes into an attachment, or the operator enters it in KeePass. [Limits on a program's
+  writes](access-control.md#limits-on-a-programs-writes) lists what else an honest
   program is refused.
 - **`control character`**: the text holds a character it has no use for. A title, a user name, a
   password, a URL and the name of a group are one line: no tab, no line break, none at the end
@@ -970,7 +970,7 @@ field of an entry or its name, a group's name and notes, the name of an attachme
   Word.
 
 The name of a field or an attachment takes none of these characters either, and a field's name no
-brace: the answer is `malformed` or `control character`. **What the entry already holds makes no
+brace: the answer is `malformed` or `control character`. **The entry's existing content makes no
 difference**: a program that reads an entry and writes all of it back is refused over a reference
 the operator put there, so give an update only what is to change.
 
@@ -1232,7 +1232,7 @@ if access.allows("RP"):
     ...     # one profile's rule here reads the protected values too
 ```
 
-**Ask about one rule at a time.** `A` and `P` state how far the verbs of the same rule reach, so a
+**Check one rule at a time.** `A` and `P` state how far the verbs of the same rule reach, so a
 profile granting `R` and another granting `P` do not let this client read a protected value,
 apart from an entry's title and URL, which the gate also serves where one mask holds `R` and
 another `L` with `P`, as a listing shows them. So
@@ -1414,7 +1414,7 @@ except api.RouteRefused:
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. `get` answers its default for that, and for nothing else. |
 | `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed, and is closed as well. Also an `on_wait` that handed back a coroutine, a generator, an async generator or another awaitable, which this client never awaits or iterates, in place of the wait it was called for, with the refusal as its `__context__`: a coroutine or a generator that has not started is closed first, and nothing is slept. While a renewal gives the old certificate up, it is `stopped_by` on the `Renewal` instead. |
 
-**The ones that are worth waiting out state so on the wire.** `GateUnavailable` and the classes
+**The refusals that are worth waiting out state so on the wire.** `GateUnavailable` and the classes
 beneath it are the gate answering `503`, and every `503` it sends carries `Retry-After: 2`. The same
 number whichever refusal it is, because how long a lock, an import or a choice between two
 authorities lasts is the operator's business rather than the gate's. Nothing waits unless asked to:
@@ -1684,7 +1684,7 @@ backup = client.attachment(uuid, "backup.tar", max_response_kilobytes=65536)
 entry = client.entry(uuid, max_response_kilobytes=16384)
 ```
 
-**Or set what every read of a client takes**, which a read given no limit of its own is under:
+**Or set the limit for every read of a client**, which a read given no limit of its own is under:
 
 ```python
 client = GateClient.open(max_response_kilobytes=16384)

@@ -19,7 +19,7 @@ no **X**.
 | | |
 | --- | --- |
 | **Client** | the name the program asked to be called when it paired, or `earlier certificate` on a row under it. A name too long for the column is cut, and the row's tooltip holds it whole; the column is always wide enough for the text of a row under a client, at every display scaling |
-| **Profiles** | how many of the profiles approved for that certificate grant, which is what its rules are worked out from, then in parentheses how many more it holds that this database no longer names, as in `2 (+1)`: the certificate still holds those, and they grant nothing unless the names are added back. The parentheses are left out where there are none. The row's tooltip names each profile, and double-clicking the count, or Space on it, opens the [Assignments](#assignments) page at the client |
+| **Profiles** | the number of profiles approved for that certificate that grant, which is what its rules are worked out from, then in parentheses the number of further profiles it holds that this database no longer names, as in `2 (+1)`: the certificate still holds those, and they grant nothing unless the names are added back. The parentheses are left out where there are none. The row's tooltip names each profile, and double-clicking the count, or Space on it, opens the [Assignments](#assignments) page at the client |
 | **Admitted (UTC)** | when that certificate was approved, to the second |
 | **Until (UTC)** | when that certificate stops working, or why it does not work at all |
 | **X** | on a client's first row: revokes the client, with every certificate it holds |
@@ -120,7 +120,7 @@ clients a synchronize brings. Bringing the page to the front reads the database 
 ## Assignments
 
 The **Assignments** page, after **Clients**, lists each profile each admitted client holds, a line
-for each pair of client and profile. Nothing on it changes anything: what a client holds is
+for each pair of client and profile. Nothing on it changes anything: the profiles a client holds are
 approved when it pairs or renews, and a client or a certificate is taken away on the **Clients**
 page.
 
@@ -287,7 +287,7 @@ does. Once accepted, the certificate is refused from the next request, and
 
 **It ends that certificate alone, and not what was already renewed from it.** A certificate
 that was renewed from it before it was taken away, on this copy of the database, keeps working,
-and so does whatever was renewed onward from that. So where a certificate may have been stolen
+and so does whatever was renewed onward from that. So if a certificate may have been stolen
 and renewed from, taking it away is not enough: **revoke the client**, which refuses every
 certificate of the client, wherever and whenever it was issued. To end a program's access for
 any other reason, revoke the client as well.
@@ -325,8 +325,8 @@ the dialog marks them, where the request came from, and the profiles it holds, a
 anything the new certificate should not carry; nothing can be added. The certificate it holds now
 keeps every profile until the program gives it up, which the reference client does as soon as it
 has stored the new certificate. A profile this database no longer names has a red X in place of a
-box and its name in gray: the new certificate goes without it, as the pointer on either says;
-where no profile the program holds is still named, a notice above the table reads "The new
+box and its name in gray: the new certificate goes without it, as resting the pointer on either
+shows; if no profile the program holds is still named, a notice above the table reads "The new
 certificate reaches no profile.". With more profiles than the table shows, the row at its bottom
 is cut in half while the table is at the top of its rows, as on the pairing dialog. Pick how
 long the new certificate lasts, as

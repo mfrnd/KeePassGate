@@ -40,7 +40,7 @@ whichever directory it came from, and every 2.x release of Bouncy Castle,
 its own Bouncy Castle first, that copy is the one KeePassGate is given, and an older one may lack
 something KeePassGate uses. The plugin compares the copy it was given with the one beside it as it
 starts, and when the one it was given is older it refuses to start and names both, where it would
-name a missing one. Updating the other plugin to a Bouncy Castle at least as new mends it, and so
+name a missing DLL. Updating the other plugin to a Bouncy Castle at least as new mends it, and so
 does removing that plugin.
 
 **From a release**, which is the way most installs go: every release of the plugin on
@@ -271,7 +271,8 @@ saves it before handing a certificate over, and [`pairing.md`](pairing.md) state
 renewal dialog, for an approval, **Refuse until a date** and **Refuse forever**. And every
 change a program makes through the gate is saved as it is made, along with anything else in that
 database that had not been saved yet, an edit made in KeePass included:
-[`architecture.md`](architecture.md#the-decision-about-a-request) states what else follows from that.
+[`architecture.md`](architecture.md#the-decision-about-a-request) states what else follows from
+that.
 
 ## Recreating and deleting
 
@@ -281,8 +282,8 @@ to remove one program: for that, see [`clients.md`](clients.md).
 
 **Delete authority** stops this database being served at all, and the Certificate Authority page
 then shows every authority this database has held as retired. When the Delete takes the last of the
-store's room, described below, the page states as well that [the store is
-full](#a-full-store), and what gives it room.
+store's room, described below, the page states as well that [the store is full](#a-full-store), and
+what gives it room.
 
 Both ask first, and both state how many clients are about to be cut off, because that is the
 number nobody can work out unaided. Both retire the old authority rather than only removing it, so
