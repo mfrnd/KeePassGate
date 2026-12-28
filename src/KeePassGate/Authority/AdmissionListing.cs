@@ -5,16 +5,16 @@ namespace KeePassGate.Authority
 {
     /// <summary>
     /// The admissions of a database's store as the operator's screens list them, `STORE.md` §615:
-    /// each admission in force that reads, with what it comes to, the records that do not read,
-    /// and whether that is all of them.
+    /// each admission in force that reads, with its standing, the records that do not read, and
+    /// whether that is all of them.
     /// </summary>
     /// <remarks>
     /// A store that will not answer and a database that has admitted nobody both produce no
     /// admissions, and telling them apart only in the log made them one answer to every caller.
     /// On the gate that costs nothing, because the safe reply to "may this certificate in" is no
-    /// either way. That is not so in any place the count is shown to a person: an empty list reads
-    /// as nobody being admitted, which is a sentence about who has access, and stating it when
-    /// nothing could be counted tells the operator something false about their own file.
+    /// either way. It matters wherever the count is shown to a person: an empty list reads as
+    /// nobody being admitted, which is a statement about who has access, and making it when nothing
+    /// could be counted tells the operator something false about their own file.
     ///
     /// **Deliberately not a list.** Being enumerable would let a caller write a `foreach` and never
     /// learn there is a question to ask. Reaching the admissions through `Records` costs one word
@@ -38,11 +38,11 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// These admissions, each with what it comes to, the records that do not read, and how
-        /// many clients wait for their admissions to be deleted.
+        /// These admissions, each with its standing, the records that do not read, and how many
+        /// clients wait for their admissions to be deleted.
         /// </summary>
         /// <param name="standing">
-        /// The standing of each admission, an admission absent from it admitting.
+        /// The standing of each admission. An admission absent from it admits.
         /// </param>
         /// <param name="unreadable">
         /// The records of kind `client` in force that do not read as admissions.

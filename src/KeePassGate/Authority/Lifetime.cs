@@ -30,8 +30,8 @@ namespace KeePassGate.Authority
         public const int LongestDays = 365;
 
         /// <summary>
-        /// The lifetime a client that asked for nothing is offered, and the lifetime the issuer
-        /// gives when nobody chose.
+        /// The lifetime offered to a client that asked for none, and given by the issuer when
+        /// nobody chose.
         /// </summary>
         public static readonly TimeSpan Unasked = TimeSpan.FromDays(LongestDays);
 

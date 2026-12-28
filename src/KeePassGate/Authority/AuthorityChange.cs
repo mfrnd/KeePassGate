@@ -3,9 +3,9 @@ using System;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// The outcome when the operator asked for something: done, or refused and why. A result
-    /// rather than an exception, because a refusal is put in front of the operator, on the KPG tab
-    /// or by the authority chooser, and none of them may reach KeePass.
+    /// The outcome of something the operator asked for: done, or refused and why. A result rather
+    /// than an exception, because a refusal is put in front of the operator, on the KPG tab or by
+    /// the authority chooser, and none of them may reach KeePass.
     /// </summary>
     /// <remarks>
     /// **A change that was made carries no words.** The tab shows what changed in what it draws
@@ -34,7 +34,7 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The reason it was refused, which is what the operator is shown. Empty when it was done.
+        /// The reason for a refusal, as the operator is shown it. Empty when the change was made.
         /// </summary>
         public string Message
         {

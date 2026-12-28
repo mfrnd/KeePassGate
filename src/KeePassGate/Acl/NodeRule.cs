@@ -7,8 +7,7 @@ using KeePassGate.Store;
 namespace KeePassGate.Acl
 {
     /// <summary>
-    /// The kind of content a standing version of a profile's row at a node holds, as its text
-    /// reads.
+    /// The kinds of text a standing version of a profile's row at a node can hold.
     /// </summary>
     public enum RowVersionKind
     {
@@ -25,9 +24,7 @@ namespace KeePassGate.Acl
         OutOfForm,
     }
 
-    /// <summary>
-    /// The kind of content a standing version of a node's switch holds, as its text reads.
-    /// </summary>
+    /// <summary>The kinds of text a standing version of a node's switch can hold.</summary>
     public enum SwitchVersionKind
     {
         /// <summary>`sw:deny`: the node refuses every profile its rows do not let through.</summary>
@@ -133,8 +130,8 @@ namespace KeePassGate.Acl
     }
 
     /// <summary>
-    /// The state the store holds of a single object of a node's rules: a profile's row, or the
-    /// node's switch.
+    /// A single object of a node's rules as the store holds it: a profile's row, or the node's
+    /// switch.
     /// </summary>
     public sealed class RuleObject
     {
@@ -177,7 +174,7 @@ namespace KeePassGate.Acl
         /// <summary>The identifier of the version, 32 lowercase hexadecimal characters.</summary>
         public string Id { get; private set; }
 
-        /// <summary>The kind of content the version holds.</summary>
+        /// <summary>The kind of the version's text.</summary>
         public RowVersionKind Kind { get; private set; }
 
         /// <summary>The letters it grants or records; no letter for `off:deny` and for a text out of form.</summary>
@@ -276,8 +273,8 @@ namespace KeePassGate.Acl
         /// </summary>
         /// <remarks>
         /// The identifiers a version names are read only to tell apart versions alike in identifier
-        /// and text, which no reading of a store holds, since an identifier is a single version's:
-        /// so a hold never reads them here.
+        /// and text. No reading of a store holds such versions, since an identifier is a single
+        /// version's, so a hold never reads them here.
         /// </remarks>
         internal static IEnumerable<RuleVersion> Ascending(IEnumerable<RuleVersion> versions)
         {
@@ -326,7 +323,7 @@ namespace KeePassGate.Acl
         /// <summary>The identifier of the version, 32 lowercase hexadecimal characters.</summary>
         public string Id { get; private set; }
 
-        /// <summary>The kind of content the version holds.</summary>
+        /// <summary>The kind of the version's text.</summary>
         public SwitchVersionKind Kind { get; private set; }
 
         /// <summary>The profiles the version records letters for, ascending by ordinal; none unless it inherits.</summary>
@@ -355,10 +352,10 @@ namespace KeePassGate.Acl
     /// <summary>A node's switch: its standing and lost versions, and what the walk reads of them.</summary>
     /// <remarks>
     /// `STORE.md` §617. The switch **refuses** where any standing version refuses, a text out of
-    /// form among them, and where a version is lost, so versions that differ in whether they
-    /// refuse refuse together. A switch that lets the walk go on lets through for a profile what
-    /// every standing version recorded for that profile, and nothing for a profile a version
-    /// recorded nothing for. A switch with no version cuts nothing.
+    /// form among them, and where a version is lost, so versions that differ in whether they refuse
+    /// refuse together. If it lets the walk go on, it lets through for a profile what every
+    /// standing version recorded for that profile, and nothing for a profile a version recorded
+    /// nothing for. A switch with no version cuts nothing.
     /// </remarks>
     public sealed class SwitchRule
     {
@@ -406,7 +403,7 @@ namespace KeePassGate.Acl
     }
 
     /// <summary>
-    /// The rules a node holds for the resolver and the editor, `STORE.md` §617: the row of each
+    /// A node's rules as the resolver and the editor use them, `STORE.md` §617: the row of each
     /// profile and the switch, as the standing and lost versions of their objects read.
     /// </summary>
     /// <remarks>

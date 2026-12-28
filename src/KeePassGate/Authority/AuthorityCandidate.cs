@@ -44,7 +44,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Null when the document will not read, and <see cref="Problems"/> holds the reason.
+        /// The authority's material, or null when the document will not read;
+        /// <see cref="Problems"/> gives the reasons.
         /// </summary>
         public AuthorityMaterial Material
         {
@@ -52,7 +53,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The problems with it, in words an operator can act on. Empty when there are none.
+        /// The problems with the authority, in words an operator can act on. Empty when there are
+        /// none.
         /// </summary>
         public IReadOnlyList<string> Problems
         {

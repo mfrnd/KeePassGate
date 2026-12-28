@@ -22,9 +22,9 @@ namespace KeePassGate.Authority
     }
 
     /// <summary>
-    /// The state of the standing answers about a single client in a reading of the store,
-    /// `STORE.md` §618: the standing versions and the lost versions of `renew:` and the client key,
-    /// and the answer they give together.
+    /// The standing answers about a single client in a reading of the store, `STORE.md` §618: the
+    /// standing versions and the lost versions of `renew:` and the client key, and the answer they
+    /// give together.
     /// </summary>
     /// <remarks>
     /// **Read with no clock.** The answer is a refusal forever, a refusal until a moment, or none;
@@ -157,8 +157,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The answer these standing and lost versions of the client's object give, taken from a
-        /// reading before: no answer where the key is out of form.
+        /// The answer these standing and lost versions of the client's object give, taken from an
+        /// earlier reading: no answer where the key is out of form.
         /// </summary>
         public static RenewalStanding Of(string client, IReadOnlyList<StoreNaming> standing, IReadOnlyList<string> lost)
         {

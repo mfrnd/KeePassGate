@@ -7,7 +7,7 @@ using KeePassGate.Store;
 
 namespace KeePassGate.Acl
 {
-    /// <summary>The reason a change an OK on the KPG tab handed over was not written.</summary>
+    /// <summary>The reason an OK on the KPG tab left a change unwritten.</summary>
     public enum RuleLeftReason
     {
         /// <summary>A version would not fit the longest string the plugin writes, `STORE.md` §643.</summary>
@@ -74,12 +74,12 @@ namespace KeePassGate.Acl
     /// over the reading the write is planned against, under that reading's store key.
     /// </summary>
     /// <remarks>
-    /// **Composed over the write's reading, from what the tab showed.** The rules the store holds
-    /// at the node are read from the reading the write is planned against, so a row is written only
-    /// where that reading does not give it already from a single standing version, and only a
-    /// version that reading holds standing is written anew. A version names what the tab showed at
-    /// the press, so a version that reached the database while the dialog stood is named by nothing
-    /// and stands beside the new version, `STORE.md` §629.
+    /// **Composed over the write's reading, from what the tab showed.** The node's rules are read
+    /// from the reading the write is planned against, so a row is written only where that reading
+    /// does not give it already from a single standing version, and only a version that reading
+    /// holds standing is written anew. A version names what the tab showed at the press, so a
+    /// version that reached the database while the dialog stood is named by nothing and stands
+    /// beside the new version, `STORE.md` §629.
     ///
     /// **A mask recorded is what the tab showed arriving, cut to what arrives now**: never more
     /// than the operator saw, and never more than the node's parent gives in the reading the write
@@ -96,10 +96,10 @@ namespace KeePassGate.Acl
     /// written once whatever the box wrote anew for it; the box writes anew every other rule taken
     /// off that it reaches.
     ///
-    /// **Every change not written is told, and takes nothing else with it.** A change out of form,
-    /// a press the store as the write reads it no longer allows, a version that does not fit and a
-    /// store that cannot be read are each left out and handed back with why, and the rest of the
-    /// OK is written; nothing at all to write is an act of null with nothing handed back.
+    /// **Every change not written is reported, and takes nothing else with it.** A change out of
+    /// form, a press the store as the write reads it no longer allows, a version that does not fit
+    /// and a store that cannot be read are each left out and handed back with why, and the rest of
+    /// the OK is written; nothing at all to write is an act of null with nothing handed back.
     ///
     /// **A version names what it replaces apart from what it settles**, `STORE.md` §617. A version
     /// names in `after` the versions of its own object the tab showed standing and what those name
@@ -667,8 +667,8 @@ namespace KeePassGate.Acl
             }
 
             /// <summary>
-            /// Reports a change or a version not written, once, which leaves it out of every
-            /// composing after.
+            /// Reports a change or a version as not written, once, and leaves it out of every later
+            /// composing.
             /// </summary>
             private void Report(string key, string profile, bool pressed, RuleLeftReason reason)
             {
@@ -924,8 +924,8 @@ namespace KeePassGate.Acl
             }
 
             /// <summary>
-            /// The letters the box's press showed arriving for a profile, no letter where it showed
-            /// none, cut to what arrives now.
+            /// The letters the box's press showed arriving for a profile, cut to what arrives now;
+            /// no letter where it showed none.
             /// </summary>
             private AclGrant BoxArriving(SwitchChange box, string profile)
             {
@@ -934,8 +934,8 @@ namespace KeePassGate.Acl
             }
 
             /// <summary>
-            /// The letters that arrive at the node for a profile in the write's reading: what the
-            /// node's parent gives, nothing above the root, walked once for each profile.
+            /// The letters that arrive at the node for a profile in the write's reading: those the
+            /// node's parent gives, and none above the root. Walked once for each profile.
             /// </summary>
             private AclGrant Now(string profile)
             {
@@ -1044,8 +1044,8 @@ namespace KeePassGate.Acl
             }
 
             /// <summary>
-            /// The identifiers a version renewing a single version names: that version and what it
-            /// names.
+            /// The identifiers named by a version that renews a single version: that version and
+            /// what it names.
             /// </summary>
             private Named Names(string objectText, string id, IEnumerable<string> after, IEnumerable<string> lost)
             {
@@ -1053,10 +1053,11 @@ namespace KeePassGate.Acl
             }
 
             /// <summary>
-            /// The identifiers a version replacing these versions names, `STORE.md` §617: in
-            /// `after` each of these versions and what each names in `after`, and in `lost` the
-            /// lost versions shown and what each names in `lost`, but what `after` names. Both are
-            /// kept to identifiers that can be of this object, <see cref="OfObject"/>.
+            /// The identifiers named by a version that replaces these versions, `STORE.md` §617.
+            /// `after` holds each of these versions and what it names in `after`. `lost` holds the
+            /// lost versions shown and what the replaced versions name in `lost`, except what
+            /// `after` names. Both are kept to identifiers that can be of this object,
+            /// <see cref="OfObject"/>.
             /// </summary>
             /// <remarks>
             /// `lost` is mostly empty, so the identifiers replaced are put in a set only where a
@@ -1079,7 +1080,7 @@ namespace KeePassGate.Acl
             /// <summary>
             /// The identifiers a version names in `after`, less every identifier a ledger in force
             /// names, `STORE.md` §617: the ledger names it for good, so the list stays short in
-            /// every version written after a compaction. `lost` is never cut so.
+            /// every version written after a compaction. `lost` is never cut this way.
             /// </summary>
             private IReadOnlyCollection<string> Trimmed(IReadOnlyCollection<string> after)
             {
@@ -1152,11 +1153,11 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The letters the nodes of the tree give, each node's rules read from a single place: the
-        /// reading's, before the act, or the reading's with the act and the renewals so far laid
-        /// over it, after. Each node's answer is kept once asked for, which holds because the
-        /// nodes are walked the nearer first, and nothing is laid over a node once a node below it
-        /// has asked what it gives.
+        /// The letters the nodes of the tree give, with each node's rules read from a single place:
+        /// from the reading alone, for the letters before the act, or from the reading with the act
+        /// and the renewals so far laid over it, for the letters after. Each node's answer is kept
+        /// once asked for, which holds because the nodes are walked nearest first, and nothing is
+        /// laid over a node once a node below it has asked what it gives.
         /// </summary>
         private sealed class Walks
         {
@@ -1237,9 +1238,9 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The identifiers a version names, `STORE.md` §617: in `after` the versions of its own
-        /// object it replaces and what they name there, and in `lost` the lost versions at its
-        /// place it settles for its own object and what the versions it replaces name there.
+        /// The identifiers a version names, `STORE.md` §617. `after` holds the versions of its own
+        /// object it replaces and what they name there. `lost` holds the lost versions at its place
+        /// that it settles for its own object, and what the versions it replaces name there.
         /// </summary>
         private sealed class Named
         {
@@ -1259,10 +1260,10 @@ namespace KeePassGate.Acl
         /// <summary>A version to compose: its object, its text and what it names, and who asked for it.</summary>
         private sealed class Draft
         {
-            /// <summary>The key the switch's own version is left under.</summary>
+            /// <summary>The key of the switch's own version, should that version be left out.</summary>
             public const string SwitchKey = "switch";
 
-            /// <summary>A version at the node, left under this key where it does not fit.</summary>
+            /// <summary>A version at the node, listed under this key if it does not fit and is left out.</summary>
             public Draft(string key, string profile, string doc, Named names, bool pressed)
             {
                 Key = key;
@@ -1285,8 +1286,8 @@ namespace KeePassGate.Acl
             }
 
             /// <summary>
-            /// The key a version at the node is left under where it does not fit: a row, a version
-            /// written anew, or the switch; none for a version below.
+            /// The key that lists a version at the node as left out if it does not fit: that of a
+            /// row, of a version written anew, or of the switch. A version below has none.
             /// </summary>
             public string Key { get; private set; }
 
@@ -1301,14 +1302,14 @@ namespace KeePassGate.Acl
             public bool Pressed { get; private set; }
 
             /// <summary>
-            /// The key a row's version written for a press of the row is left under.
+            /// The key of the version a press on a row writes, should that version be left out.
             /// </summary>
             public static string RowKey(string profile)
             {
                 return "row " + profile;
             }
 
-            /// <summary>The key a version written anew, or written again, is left under.</summary>
+            /// <summary>The key of a version written anew or again, should that version be left out.</summary>
             public static string VersionKey(string id)
             {
                 return "version " + id;

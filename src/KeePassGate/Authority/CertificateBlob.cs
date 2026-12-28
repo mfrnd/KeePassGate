@@ -2,9 +2,7 @@ using System;
 
 namespace KeePassGate.Authority
 {
-    /// <summary>
-    /// Turns a certificate and its private key into a string, and back.
-    /// </summary>
+    /// <summary>Turns a certificate and its private key into a string and back.</summary>
     /// <remarks>
     /// PKCS#12 with no password, base64 encoded. No password because there is nothing for one to
     /// protect: the database's own encryption is what guards this, and a passphrase here would be
