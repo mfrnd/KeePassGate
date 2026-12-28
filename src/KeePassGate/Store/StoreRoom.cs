@@ -63,9 +63,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The number of items of the next summary entry that are statements of certificates taken
-        /// away that no ledger in force carries and a compaction's ledger would, `STORE.md` §611
-        /// and §643: the items a compaction gives back.
+        /// The number of items of the next summary entry that a compaction gives back, `STORE.md`
+        /// §611 and §643: the statements of certificates taken away that no ledger in force carries
+        /// and a compaction's ledger would.
         /// </summary>
         public int Movable { get; private set; }
 
@@ -130,8 +130,8 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// The share of the room for names that is taken, in whole percent rounded down, 100 at
-        /// most: the next summary entry's content against the longest string the plugin writes, the
-        /// measure of <see cref="Line"/>, `STORE.md` §643.
+        /// most: the next summary entry's content against the longest string the plugin writes.
+        /// <see cref="Line"/> is measured the same way, `STORE.md` §643.
         /// </summary>
         public int NamesFull
         {
@@ -187,7 +187,7 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// The approximate number of writes that still fit, each naming a summary entry more than
-        /// the write before it: none where the next does not fit.
+        /// the write before it: 0 where the next does not fit.
         /// </summary>
         public int Writes
         {
@@ -228,7 +228,9 @@ namespace KeePassGate.Store
             }
         }
 
-        /// <summary>The growth of the store and the room it has left, for the log.</summary>
+        /// <summary>
+        /// The size the store has grown to and the room it has left, for the log.
+        /// </summary>
         public string Grown
         {
             get

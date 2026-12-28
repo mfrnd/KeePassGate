@@ -11,9 +11,9 @@ namespace KeePassGate.Acl
     /// operator may grant, and a client may be approved for.
     /// </summary>
     /// <remarks>
-    /// **A profile is a name on this list, and nothing else makes a profile.** The reach of a name
-    /// is on the nodes, and its holders are in the admissions. Three places, three questions, none
-    /// of them duplicated.
+    /// **A profile is a name on this list, and nothing else makes a profile.** The rules of the
+    /// nodes decide what a name reaches, and the admissions record who holds it. Three places,
+    /// three questions, none of them duplicated.
     ///
     /// **A name is on the list by its records.** An addition puts it there where it names every
     /// removal of that name the reading holds, and a removal takes it off every addition that had

@@ -5,9 +5,9 @@ using System.Linq;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// The effect of a write on the versions it finds replaced, `STORE.md` §617 and §627 step 3:
-    /// the records of kind `version` it deletes, the versions its summary entry restates, and the
-    /// identifiers no entry carries that it tells of with a deletion record.
+    /// Settles the versions a write finds replaced, `STORE.md` §617 and §627 step 3: which records
+    /// of kind `version` it deletes, which versions its summary entry restates, and for which
+    /// identifiers, carried by no entry, it writes a deletion record.
     /// </summary>
     /// <remarks>
     /// **A version replaces only versions of its own object.** A name in `after` is of the naming
@@ -95,12 +95,13 @@ namespace KeePassGate.Store
         public IReadOnlyCollection<string> Told { get; private set; }
 
         /// <summary>
-        /// The effect of a write adding these records on the versions present, settled as above;
-        /// with no version among them, the effect of a write that adds no version, which the room
-        /// counts.
+        /// Works out what a write adding these records does with the versions present, settled as
+        /// above. With no version among the records, the result is that of a write that adds no
+        /// version, which the room counts.
         /// </summary>
-        /// <param name="inForce">The part of the store in force, or null for a write that starts a
-        /// store.</param>
+        /// <param name="inForce">
+        /// The store's contents in force, or null for a write that starts a store.
+        /// </param>
         public static StoreReplaced Settle(StoreInForce inForce, IReadOnlyList<StoreRecord> added)
         {
             var made = new StoreReplaced();
@@ -169,11 +170,12 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The effect of a write adding these records on the versions of a store under its key, and
-        /// the names nothing carries that it tells of.
+        /// Works out what a write adding these records does with the versions of a store under its
+        /// key, and for which names, carried by nothing, it writes a deletion record.
         /// </summary>
-        /// <param name="inForce">The part of the store in force, or null for a write that starts a
-        /// store.</param>
+        /// <param name="inForce">
+        /// The store's contents in force, or null for a write that starts a store.
+        /// </param>
         /// <param name="present">The identifier of every entry of the tree, a record or not.</param>
         /// <param name="held">The identifiers the deletion records of the file name.</param>
         public static StoreReplaced Of(

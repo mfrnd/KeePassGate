@@ -67,9 +67,10 @@ credentials = api.pair(
 print(credentials.profiles)
 ```
 
-**Print the returned profiles rather than the requested profiles.** The operator may have cleared a
-profile, and `credentials.profiles` is what they approved. A client that assumes it got what it
-asked for discovers otherwise as a refusal on some later request, a long way from the cause.
+**Print the profiles the gate returned, not the profiles the program asked for.** The operator may
+have cleared a profile, and `credentials.profiles` is what they approved. A client that assumes it
+got what it asked for discovers otherwise as a refusal on some later request, a long way from the
+cause.
 
 **`pair` prints both keys.** The **client key** is the key the KPG tab knows this client by, which
 every line of the operator's [audit file](audit.md) about it names as `clientKey` and which a
@@ -90,7 +91,7 @@ operator picks, from a list with the one asked for chosen already, so the lifeti
 to read off what came back: `pair` prints when the certificate expires, and so does
 `credentials.expires`. Asking for nothing is offered a year.
 
-## Storage of the identity
+## The stored identity
 
 Pairing stores what it was handed, a private key among it, in one directory per profile:
 `%LOCALAPPDATA%\pykeepassgate\<profile>` on Windows, and `pykeepassgate/<profile>` under
@@ -780,8 +781,8 @@ platform. Input that does not decode is refused, exit 2,
 rather than stored as other text, and so is input that ends before a line, piped or typed: an
 empty value is an empty line, which a pipe sends as a line break and a person as Enter on its own.
 Input holding more than a line is refused too, exit 2 with nothing sent, rather than cut to its
-first: [a value over several lines](#limits-on-a-text), such as a key in PEM, is a program's to
-send. A prompt on Windows refuses a paste of several lines the same way, along with an arrow or
+first: [a value over several lines](#texts-the-gate-refuses), such as a key in PEM, is a program's
+to send. A prompt on Windows refuses a paste of several lines the same way, along with an arrow or
 an editing key, which would add two characters to the value. On Linux and macOS the terminal hands
 over the first line alone, so check the length `add` and the other commands report on standard
 error for a value typed or pasted. **A value piped in is read to the end of input**, and whatever
@@ -940,10 +941,9 @@ answer is a change on the disk rather than one in memory. An update naming only 
 holds already saves nothing. On a large database that save takes
 seconds, during which KeePass does not respond, and writes take their turn: one kept waiting more
 than 20 seconds behind others is `GateBusy`.
-[`architecture.md`](architecture.md#the-decision-about-a-request) states what else a save carries
-with it.
+[`architecture.md`](architecture.md#the-path-of-a-request) states what else a save carries with it.
 
-## Limits on a text
+## Texts the gate refuses
 
 **The gate refuses a text KeePass would do something with**, in every call that writes a text: a
 field of an entry or its name, a group's name and notes, the name of an attachment. The call raises
@@ -970,8 +970,8 @@ field of an entry or its name, a group's name and notes, the name of an attachme
   Word.
 
 The name of a field or an attachment takes none of these characters either, and a field's name no
-brace: the answer is `malformed` or `control character`. **The entry's existing content makes no
-difference**: a program that reads an entry and writes all of it back is refused over a reference
+brace: the answer is `malformed` or `control character`. **A text the entry already holds is refused
+all the same**: a program that reads an entry and writes all of it back is refused over a reference
 the operator put there, so give an update only what is to change.
 
 ## Fields and attachments
@@ -1386,7 +1386,7 @@ except api.RouteRefused:
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
 | `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. If the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
-| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#limits-on-a-text), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and where the file holds something else, every write to the database is `GateBusy` until the operator saves it in KeePass, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the gate could not confirm that the file holds the record, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. `500 internal error` to either hands nothing over as well, though the database may then hold a record of a certificate nobody has. |
+| `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#texts-the-gate-refuses), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and where the file holds something else, every write to the database is `GateBusy` until the operator saves it in KeePass, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the gate could not confirm that the file holds the record, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. `500 internal error` to either hands nothing over as well, though the database may then hold a record of a certificate nobody has. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `refs.resolve` and `refs.resolve_entry` alone: a value they will not give as KeePass would, and the message tells why. A reference searching by anything but a whole identifier, a reference to an entry this client cannot read, a placeholder KeePass replaces and the resolver does not, references going round in a circle or deeper than KeePass follows, or a value that takes more work than `refs.SECONDS` and `refs.CHARACTERS` allow. Use the value as stored, refer by identifier, or ask the operator to let this client read the entry referred to. |
 | `AmbiguousName` | A name only KeePass's own comparison can match, which this client will not guess at: an entry's `title`, `username`, `password`, `url` or `notes`, or a placeholder or a reference standing for such a string, when the entry holds the string under no name spelled exactly so beside a name beyond ASCII or with a null in it, and from `refs.resolve` and `refs.resolve_entry` a placeholder that names a field only in another case beyond ASCII. The message names the string or the placeholder. Rename the field in KeePass to the name spelled exactly, in ASCII. |
@@ -1414,7 +1414,7 @@ except api.RouteRefused:
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. `get` answers its default for that, and for nothing else. |
 | `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed, and is closed as well. Also an `on_wait` that handed back a coroutine, a generator, an async generator or another awaitable, which this client never awaits or iterates, in place of the wait it was called for, with the refusal as its `__context__`: a coroutine or a generator that has not started is closed first, and nothing is slept. While a renewal gives the old certificate up, it is `stopped_by` on the `Renewal` instead. |
 
-**The refusals that are worth waiting out state so on the wire.** `GateUnavailable` and the classes
+**A refusal worth waiting out is marked in the answer itself.** `GateUnavailable` and the classes
 beneath it are the gate answering `503`, and every `503` it sends carries `Retry-After: 2`. The same
 number whichever refusal it is, because how long a lock, an import or a choice between two
 authorities lasts is the operator's business rather than the gate's. Nothing waits unless asked to:
@@ -1684,7 +1684,7 @@ backup = client.attachment(uuid, "backup.tar", max_response_kilobytes=65536)
 entry = client.entry(uuid, max_response_kilobytes=16384)
 ```
 
-**Or set the limit for every read of a client**, which a read given no limit of its own is under:
+**Or set the limit on the client**, for every read that is given none of its own:
 
 ```python
 client = GateClient.open(max_response_kilobytes=16384)

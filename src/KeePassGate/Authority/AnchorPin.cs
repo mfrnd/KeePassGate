@@ -120,14 +120,15 @@ namespace KeePassGate.Authority
                                           || error is ArgumentException
                                           || error is FormatException)
             {
-                // The cases the checks cannot see coming, each fed to the pin by a test of
-                // `AnchorPinTests` that would throw without it. `CryptographicException` is Windows
-                // asked for the bytes of a certificate it no longer holds. `GeneralSecurityException`
-                // is Bouncy Castle refusing a basic constraints or key usage value it cannot parse,
-                // which it parses as it reads the certificate and Windows does not. `IOException` is
-                // a signature whose bit string does not end on a whole byte. `ArgumentException` and
-                // `FormatException` are an anchor's point that is not on its curve or not encoded as
-                // a point at all, which nothing reads until the key is asked for.
+                // The failures the checks cannot foresee, each fed to the pin by a test of
+                // `AnchorPinTests` that would throw without this catch. `CryptographicException` is
+                // Windows asked for the bytes of a certificate it no longer holds.
+                // `GeneralSecurityException` is Bouncy Castle refusing a basic constraints or key
+                // usage value it cannot parse, which it parses as it reads the certificate and
+                // Windows does not. `IOException` is a signature whose bit string does not end on a
+                // whole byte. `ArgumentException` and `FormatException` are an anchor's point that
+                // is not on its curve or not encoded as a point at all, which nothing reads until
+                // the key is asked for.
                 return false;
             }
         }

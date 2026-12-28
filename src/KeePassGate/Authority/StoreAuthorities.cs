@@ -18,13 +18,13 @@ namespace KeePassGate.Authority
     ///
     /// **An authority's document is parsed only where it is asked for**: by the tab, the chooser
     /// and a write, and by the gate once for each authority it builds what it serves with. The
-    /// question of which authority stands is answered from the reading alone.
+    /// reading alone answers which authority stands.
     /// </remarks>
     internal static class StoreAuthorities
     {
         /// <summary>
-        /// The state of the store's authorities, as the tab and the chooser read it: none, retired,
-        /// damaged, whole, or several. The caller owns the result and disposes it.
+        /// Reads the store's authority for the tab and the chooser: none, retired, damaged, whole,
+        /// or several. The caller owns the result and disposes it.
         /// </summary>
         /// <param name="clientRecords">The number of admission records the database holds.</param>
         public static AuthorityReading Read(StoreReading reading, int clientRecords)

@@ -148,16 +148,16 @@ pairing to writing entries.
 | [`docs/`](docs/README.md) | for operators: installing, pairing, writing rules, revoking clients, reading the audit log |
 | [`docs/pykeepassgate.md`](docs/pykeepassgate.md) | for developers writing programs against the API |
 | [`docs/architecture.md`](docs/architecture.md) | an overview of the components |
-| [`DESIGN.md`](DESIGN.md) | the design and its reasons, plus a section that attacks the design |
+| [`DESIGN.md`](DESIGN.md) | the design and the reasons for it, plus a section that attacks it |
 | [`API.md`](API.md) | the reasoning behind the routes, with each route specified in [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) |
 | [`CA.md`](CA.md) | the certificate authority: issuing, claims, validation and revocation |
-| [`PAIRING.md`](PAIRING.md) | the process by which a new program becomes a client, with flow diagrams |
-| [`STORE.md`](STORE.md) | the plugin's data in a database, and the way it is written, read and merged |
+| [`PAIRING.md`](PAIRING.md) | pairing, which turns a new program into a client, with flow diagrams |
+| [`STORE.md`](STORE.md) | the storage of the plugin's data in a database: writing, reading and merging it |
 | [`DECISIONS.md`](DECISIONS.md) | the settled decisions, each with its argument and what it reversed |
-| [`FINDINGS.md`](FINDINGS.md) | facts measured instead of assumed, including beliefs that turned out wrong |
+| [`FINDINGS.md`](FINDINGS.md) | everything that was measured instead of assumed, including what turned out wrong |
 | [`ANALYSIS.md`](ANALYSIS.md) | the original design argument, including conclusions that were later reversed |
 | [`CHANGELOG.md`](CHANGELOG.md) | the changes in each version, and the steps for moving to it |
-| [`SECURITY.md`](SECURITY.md) | the way to report a vulnerability |
+| [`SECURITY.md`](SECURITY.md) | reporting a vulnerability |
 
 ## For contributors
 

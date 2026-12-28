@@ -1,12 +1,12 @@
 # The audit file
 
 Every decision the rules make is written down, allowed or refused, and so is every certificate this
-database issued that the gate turns away: the client that asked, the request it made, the group or
-entry it was about, and the basis of the decision. So is every pairing and renewal the operator
-answers, every client revoked and every certificate taken away on the Clients page, and every
-certificate a client gives up itself. Nothing else in KeePassGate keeps that record, and it is the
-one place where a node the rules refuse and a node that is not there are told apart, because a
-client is told the same `404` for both.
+database issued that the gate turns away. The line records which client asked, what it asked for,
+which group or entry it was about, and what decided it. Every pairing and renewal the operator
+answers is written down too, and so is every client revoked and every certificate taken away on the
+Clients page, and every certificate a client gives up itself. Nothing else in KeePassGate keeps that
+record, and it is the one place where a node the rules refuse and a node that is not there are told
+apart, because a client is told the same `404` for both.
 
 **KeePass's own record of use counts only what a program changes.** KeePass keeps, for every entry,
 when it was last accessed and how many times it has been used. A change the gate makes to an entry
@@ -64,9 +64,9 @@ can read it.
 | `database` | the database that answered: the SHA-256 of its authority's certificate, in hex, whose first sixteen characters are the **Fingerprint** on the Certificate Authority page. Recreating the authority gives the same file a new value here. `null` on the operator's revocation in a database serving no authority once **OK** is through, whatever the reason: its authority will not read, every authority it held is retired, or it holds several authorities that copies of it made separately and none of them has been kept yet. `null` too on a line about the store where the store serves none |
 | `admissionKey` | the certificate the line is about, by its admission key, the fingerprint the Clients page names as **Admission key** in a row's tooltip: the certificate that asked, or a certificate a revocation ended. `null` on a pairing, whose program holds no certificate yet, and on the operator's revocation of a client of which the database admitted no certificate, or whose certificates could not be read as **OK** was applied. `null` too on every line about the store or an authority kept |
 | `clientKey` | the client that certificate belongs to, by its **client key**, which the KPG tab counts and tells clients apart by and which a renewal keeps. The gate assigns it when the client pairs and hands it over in the pairing's answer, and a program takes it from there or from `GET /gate/whoami`, compares it and never computes it. `null` where no admission record stands behind the line, which is a pairing the operator did not approve, a certificate the gate refuses, a certificate taken away on the Clients page whose row admitted nobody, and every line about the store or an authority kept |
-| `operation` | the operation it asked for, by the name the routing table gives it, or `null` for what the operator did in KeePass, which no route asked for |
-| `node` | the group or entry it was about, by UUID, or `null` if it never reached one |
-| `decidedAt` | the node whose rule answered, by UUID, or `null` if no rule did |
+| `operation` | the operation the client asked for, by its name in the routing table, or `null` for something the operator did in KeePass, which no route asked for |
+| `node` | the group or entry the request was about, by UUID, or `null` if it never reached one |
+| `decidedAt` | the group or entry whose rule answered, by UUID, or `null` if no rule did |
 | `decision` | `permitted` or `refused` for the rules; `approved`, `refused`, `unanswered` or `revoked` for an admission; `sealed`, `started`, `kept`, `compacted` or `authority kept` for the store, each described below |
 | `reason` | a few words stating why |
 
@@ -87,8 +87,8 @@ the key stays the program's for good.
 **`permitted` means the rules allowed it, and nothing more.** The line records what the rules
 answered and not what came of the request, so a request can be `permitted` here and still be
 answered with a refusal of its body, `404 no field` or `404 no attachment`, a conflict, `412`,
-a `503` or a failure. None of those gets a line of its own: the outcome of the request is the answer
-the program got. The plugin's log has a warning with the reason for each conflict, `412`,
+a `503` or a failure. None of those gets a line of its own: the program learns from its answer how
+the request ended. The plugin's log has a warning with the reason for each conflict, `412`,
 `busy` and text refused as `placeholder` or `control character`, and an error for a change that was
 not saved, while a body that is `malformed` leaves no line. The log is the place to look when a
 program's writes keep coming back `busy`: some of the reasons, a dialog left open or a database file
@@ -210,8 +210,8 @@ that records what it did.
 
 ## Pairings, renewals and revocations
 
-No rule decides these, and they are written down in the same file and the same form all the same:
-the history of what a program reached starts with how it got in. Their `decision` is the operator's
+No rule decides these, but they are written down in the same file and the same form, because the
+history of what a program reached starts with how it got in. Their `decision` is the operator's
 word or the act's, so `permitted` goes on meaning only that the rules allowed something, and `node`
 and `decidedAt` are always `null`.
 
@@ -227,10 +227,10 @@ admitted nobody: the program was told so, the plugin's log states why, and the a
 it. Nor is there a line when there was nobody to ask: no screen to show the dialog on, or a lock that
 came while the request waited for the screen, so that it was never shown.
 
-**And a change that reached the database is always here.** A pairing, a renewal or a program's
-revocation of itself that reached the database is written down even when a defect in KeePass or in
-another plugin ends the request afterwards. The program is then told `500`, and a pairing or a
-renewal ended that way hands over no certificate, so the program asks again.
+**A pairing, a renewal or a program's revocation of itself that reached the database always has its
+line**, even when a defect in KeePass or in another plugin ends the request afterwards. The program
+is then told `500`, and a pairing or a renewal ended that way hands over no certificate, so the
+program asks again.
 
 **Nothing waits for this file until a thousand lines are waiting for it.** Every line is handed to a
 writer of the plugin's own at once rather than written by whatever recorded it, so a file on slow
@@ -273,7 +273,7 @@ group's identifier.
 
 **Never a profile.** A pairing line does not state what the program asked for or what the operator
 approved, and a renewal line does not state what it kept: the profiles a program holds are in its
-record, and a second copy of them is what is worth stealing.
+record, and a second copy of them would be worth stealing.
 
 ## Sealing the store again
 
@@ -383,7 +383,7 @@ writer like every line, so neither answer waits for the file, and past a thousan
 both wait for room alike. A pairing waits on the operator, and the operator's revocation on
 nobody, so neither is held back.
 
-## A file that is not being written
+## Failed writes
 
 A failed write costs the lines it was writing, up to a thousand, and never the request. A full disk
 or a file somebody opened exclusively is reported in the plugin's log when it begins and the gate

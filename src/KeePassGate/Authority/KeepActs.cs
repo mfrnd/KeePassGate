@@ -90,10 +90,10 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// The reason the store under the key named cannot be kept, or null where its keep's write
-        /// would be taken and leave exactly that key standing over a store that is whole: the keep
-        /// composed and planned over the reading as the write plans it, at the store's line, and
-        /// the store it leaves read in memory. A row of the choice states this reason, and a keep
-        /// is refused for it before anything is held or written.
+        /// would be taken and leave exactly that key standing over a store that is whole. The keep
+        /// is composed and planned over the reading as the write plans it, at the store's line, and
+        /// the store it leaves is read in memory. A row of the choice states this reason, and a
+        /// keep is refused for it before anything is held or written.
         /// </summary>
         /// <param name="line">The line of the store the write goes into, `IGateStore.Line`.</param>
         /// <param name="kept">
@@ -122,10 +122,10 @@ namespace KeePassGate.Authority
         /// <summary>
         /// The reason this keep, composed over this reading, would not keep its store, or null
         /// where its write would be taken and leave the key kept standing alone over a store that
-        /// is whole with room for its next write, `STORE.md` §649: planned as the write plans it, a
-        /// compaction first past the line, and read as the write leaves the store. A keep that
-        /// would take the last item is refused as full by the write itself (`measured-kept-store`
-        /// K10).
+        /// is whole with room for its next write, `STORE.md` §649. The keep is planned as the write
+        /// plans it, a compaction first past the line, and the store is read as the write leaves
+        /// it. A keep that would take the last item is refused as full by the write itself
+        /// (`measured-kept-store` K10).
         /// </summary>
         /// <remarks>
         /// **A single reading as if the key were kept, and a single reading of what the write
@@ -198,9 +198,9 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// The number of clients the stores under the keys a keep sets aside admit, each read as if
-        /// its key were kept, `ClientReaches.Admitted`: what the audit of a store kept counts. Each
-        /// reading takes the checked forms of the writer's, `StoreReading.AsIf`, so what each
-        /// store costs is its authority read, and no version checked again.
+        /// its key were kept, `ClientReaches.Admitted`. The audit records this count for a store
+        /// kept. Each reading takes the checked forms of the writer's, `StoreReading.AsIf`, so each
+        /// store costs a read of its authority, and no version is checked again.
         /// </summary>
         private static int Admitted(StoreReading reading, IReadOnlyList<string> setAside)
         {
@@ -219,9 +219,9 @@ namespace KeePassGate.Authority
     }
 
     /// <summary>
-    /// The refusal to keep a store, `STORE.md` §649: its kind, the word a row of the choice of a
-    /// store shows in its state column, and the reason, which the row's tooltip and the line
-    /// under the list hold.
+    /// A refusal to keep a store, `STORE.md` §649: its kind, which is the word a row of the choice
+    /// of a store shows in its state column, and its reason, shown in the row's tooltip and in the
+    /// line under the list.
     /// </summary>
     internal sealed class KeepRefusal
     {
@@ -250,7 +250,7 @@ namespace KeePassGate.Authority
         public string Kind { get; private set; }
 
         /// <summary>
-        /// The reason the store cannot be kept, a phrase with no stop at its end.
+        /// The reason the store cannot be kept, a phrase with no period at its end.
         /// </summary>
         public string Reason { get; private set; }
     }

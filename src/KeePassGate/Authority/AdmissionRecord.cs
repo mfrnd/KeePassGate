@@ -39,7 +39,7 @@ namespace KeePassGate.Authority
         private static readonly IReadOnlyList<string> Nothing =
             new ReadOnlyCollection<string>(Array.Empty<string>());
 
-        /// <summary>The separator of the names of `profiles`, `STORE.md` §615.</summary>
+        /// <summary>The separator between the names in `profiles`, `STORE.md` §615.</summary>
         private static readonly char[] Space = { ' ' };
 
         private readonly string _admissionKey;
@@ -203,8 +203,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Whether the certificate this admits has expired by <paramref name="now"/>, and false when
-        /// it will not read, which tells nothing either way.
+        /// Whether the certificate this admits has expired by <paramref name="now"/>. Also false
+        /// when the certificate will not read, which proves nothing either way.
         /// </summary>
         /// <remarks>
         /// For the screens that show who regains a removed profile: an expired certificate regains

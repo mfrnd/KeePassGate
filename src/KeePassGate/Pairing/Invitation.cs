@@ -19,8 +19,8 @@ namespace KeePassGate.Pairing
     ///
     /// **It ends by elapsed time**, and so does its challenge, read off the clock it was made by,
     /// so that moving the system clock neither lengthens nor shortens either: see
-    /// <see cref="PairingClock"/>. The expiry it shows and sends is the wall-clock time read when
-    /// it was made.
+    /// <see cref="PairingClock"/>. The expiry it shows and sends is a wall-clock time, read when it
+    /// was made.
     /// </remarks>
     public sealed class Invitation : IDisposable
     {

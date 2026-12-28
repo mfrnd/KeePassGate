@@ -9,13 +9,13 @@ namespace KeePassGate.Acl
     /// </summary>
     /// <remarks>
     /// **The whole rule fits in one cell and stays legible down a column.** A row of eight check
-    /// boxes shows the same thing and shows it eight times as wide, and a list of words wraps. Read
-    /// down a table, `.R...L..` and `.R...LA.` differ in the place the eye is already looking,
-    /// which is the comparison an operator actually makes: this group and the one below it.
+    /// boxes shows the same thing eight times as wide, and a list of words wraps. Read down a
+    /// table, `.R...L..` and `.R...LA.` differ in the place the eye is already looking, which is
+    /// the comparison an operator actually makes: this group and the one below it.
     ///
     /// A dot rather than a blank, and every position always present, because a mask that collapsed
     /// what it does not hold would be read as a shorter list rather than as a narrower rule, and
-    /// `RL` and `LR` would then both be sayable and mean the same thing.
+    /// `RL` and `LR` would then both be possible and mean the same thing.
     ///
     /// **The letter is the first letter of the verb**, upper cased, and nothing chooses it
     /// separately. A second table mapping verbs to letters is a second place to forget one, so the
@@ -27,7 +27,7 @@ namespace KeePassGate.Acl
     /// </remarks>
     public static class VerbMask
     {
-        /// <summary>The character at an empty position. Never a space.</summary>
+        /// <summary>The character in an empty position. Never a space.</summary>
         public const char Absent = '.';
 
         /// <summary>The letters, in order, which is `CRUSDLAP`.</summary>
@@ -45,7 +45,7 @@ namespace KeePassGate.Acl
             }
         }
 
-        /// <summary>The width every mask has.</summary>
+        /// <summary>The width of every mask, in characters.</summary>
         public static int Width
         {
             get { return AclVerbs.Grantable.Count; }
@@ -79,16 +79,16 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The verbs and switches a mask shows a rule to hold, or null for anything that is not
-        /// exactly a mask.
+        /// The verbs and switches a mask stands for, or null for any text that is not exactly a
+        /// mask.
         /// </summary>
         /// <remarks>
         /// Strict, and for the same reason a version's text is: a mask read generously is a rule
-        /// that grants something nobody wrote. The texts it reads are the grant editor's own cell
-        /// text and an inherited rule's mask, both written by <see cref="Of"/>, since neither
-        /// column of the editor is typed into, so a text that is not exactly a mask is a defect to
-        /// refuse rather than a rule to guess at. Every position has to be its own letter or a dot,
-        /// in order, eight of them, and a letter in the wrong column is refused rather than being
+        /// that grants something nobody wrote. It reads the grant editor's own cell text and an
+        /// inherited rule's mask, both written by <see cref="Of"/>, since neither column of the
+        /// editor is typed into. A text that is not exactly a mask is therefore a defect to refuse
+        /// rather than a rule to guess at. Every position has to be its own letter or a dot, in
+        /// order, eight of them, and a letter in the wrong column is refused rather than being
         /// taken to mean the verb it names.
         ///
         /// Case is not enforced, and space around the mask is no part of it. Nothing it reads was

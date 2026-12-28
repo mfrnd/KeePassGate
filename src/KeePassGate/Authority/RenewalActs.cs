@@ -13,13 +13,13 @@ namespace KeePassGate.Authority
     /// composed over from what its writer was shown.
     /// </summary>
     /// <remarks>
-    /// **A version names what its writer was shown**, and nothing that arrived since. A
-    /// version names in `after` each standing version of the client's answer that its writer was
-    /// shown and that still stands, with everything those name in `after`; a lift names in `lost`
-    /// each lost version it was shown that is still lost, with everything the versions it
-    /// replaces name in `lost`, none of them in `after`. A version that arrived by a merge while
-    /// the dialog stood is named by nothing, stands beside the new version, and the stricter of the
-    /// two is the answer: a lift made without having seen a refusal loses to it.
+    /// **A version names what its writer was shown**, and nothing that arrived since. It names in
+    /// `after` each standing version of the client's answer that its writer was shown and that
+    /// still stands, with everything those name in `after`; a lift names in `lost` each lost
+    /// version it was shown that is still lost, with everything the versions it replaces name in
+    /// `lost`, none of them in `after`. A version that arrived by a merge while the dialog stood is
+    /// named by nothing, stands beside the new version, and the stricter of the two is the answer:
+    /// a lift made without having seen a refusal loses to it.
     ///
     /// **A refusal holds no `lost`.** A refusal is given only where nothing refuses, so it never
     /// settles a lost version. **`lost` replaces nothing**: a version settled there that turns up
@@ -192,8 +192,8 @@ namespace KeePassGate.Authority
                     return null;
                 }
 
-                // An identifier a ledger in force names is named for good, and the version names it
-                // no more, `STORE.md` §617 and §618; `lost` is never cut so.
+                // An identifier that a ledger in force names is named for good, so the version no
+                // longer names it, `STORE.md` §617 and §618; `lost` is never cut this way.
                 var ledger = inForce.Ledger;
                 var members = new Dictionary<string, string>(StringComparer.Ordinal)
                 {

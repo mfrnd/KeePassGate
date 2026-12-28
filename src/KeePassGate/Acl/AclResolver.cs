@@ -9,9 +9,8 @@ namespace KeePassGate.Acl
     /// </summary>
     /// <remarks>
     /// A seam rather than KeePass's own types, for the reason every seam here exists: the rules can
-    /// then be reasoned about, and tested, without a password manager in the room. From a group or
-    /// an entry the seam needs what that group or entry holds and what is above it, and nothing
-    /// else.
+    /// then be reasoned about, and tested, without a password manager in the room. The resolver
+    /// needs to know only the rules a group or an entry holds and the group above it.
     /// </remarks>
     public interface IAclNode
     {
@@ -25,13 +24,13 @@ namespace KeePassGate.Acl
         IAclNode Parent { get; }
 
         /// <summary>
-        /// The name of this node in a log or a refusal, never a title and never a value.
+        /// The name a log or a refusal uses for this node, never a title and never a value.
         /// </summary>
         string Name { get; }
 
         /// <summary>
-        /// The value <paramref name="walk"/> returned, with whatever this node lives in held still
-        /// while it read this node and those above it.
+        /// Runs <paramref name="walk"/> and returns its result, with whatever this node lives in
+        /// held still while the walk reads this node and those above it.
         /// </summary>
         /// <remarks>
         /// One walk is one read: a node in KeePass's tree is read on a connection thread while
@@ -41,12 +40,14 @@ namespace KeePassGate.Acl
         T Held<T>(Func<T> walk);
     }
 
-    /// <summary>The reach of an operation into an entry, which a rule answers separately.</summary>
+    /// <summary>
+    /// The part of an entry an operation reaches, which a rule answers for separately.
+    /// </summary>
     public enum AclReach
     {
         /// <summary>
-        /// The node itself, a group or an entry with its fields. The reach of an operation unless
-        /// it declares otherwise.
+        /// The node itself, a group or an entry with its fields. An operation reaches this part
+        /// unless it declares otherwise.
         /// </summary>
         Fields = 0,
 
@@ -78,7 +79,9 @@ namespace KeePassGate.Acl
         }
     }
 
-    /// <summary>The reason a decision came out the way it did, for the audit log.</summary>
+    /// <summary>
+    /// A decision to permit or refuse, with the reason for it, for the audit log.
+    /// </summary>
     public sealed class AclDecision
     {
         internal AclDecision(bool permitted, string reason, string decidedAt)
@@ -153,10 +156,9 @@ namespace KeePassGate.Acl
     /// Above the root nothing arrives. Every question, `Decide`, `DecideAny`, `Arrives` and
     /// `Above`, is answered from that walk and from nothing else, so no entry point can skip a cut.
     ///
-    /// **Nearest wins, per profile.** The walk stops at the first row that answers for the
-    /// profile. The grant of that row is the answer, even when something further up granted more:
-    /// that is how a grant made at the root is taken away in a group without a deny syntax to get
-    /// wrong.
+    /// **Nearest wins, per profile.** The walk stops at the first row that answers for the profile,
+    /// and that row's grant is the answer even when something further up granted more: that is how
+    /// a grant made at the root is taken away in a group without a deny syntax to get wrong.
     ///
     /// **Only ever cut.** The limit and the granted letters are whole masks, and the walk only
     /// intersects them, so the answer for a profile is never wider than any standing version on its
@@ -170,7 +172,7 @@ namespace KeePassGate.Acl
     /// together above this, `AccessCheck` asking a removal's two sides of one profile at a time
     /// and the strip guard in `VaultHandlers` asking each profile on its own.
     ///
-    /// **The reach is asked at the same time as the verb.** An operation reaching an attachment
+    /// **The verb and the reach are asked about together.** An operation reaching an attachment
     /// needs the verb and the switch from the same rule, so a rule granting `read` without it
     /// refuses where it is found rather than sending the walk up to a rule that would have.
     ///
@@ -189,9 +191,7 @@ namespace KeePassGate.Acl
     /// </remarks>
     public static class AclResolver
     {
-        /// <summary>
-        /// The number of levels to walk up the tree before giving up.
-        /// </summary>
+        /// <summary>The number of levels a walk climbs before it gives up.</summary>
         /// <remarks>
         /// A node whose parent chain is a cycle would otherwise be an unbounded walk on a request
         /// thread. KeePass lets groups nest 126 deep, `PwGroup.MaxDepth`, and a rule further above
@@ -214,8 +214,8 @@ namespace KeePassGate.Acl
         private const int FromTheParent = 1;
 
         /// <summary>
-        /// The grants a node under this one inherits: for every profile whose walk from the node
-        /// given ends at a row, what that walk gives.
+        /// The grants a node under this one inherits: for every profile whose walk from the given
+        /// node ends at a row, the letters that walk gives.
         /// </summary>
         /// <remarks>
         /// The same walk `Decide` makes, stopped one question earlier. It exists for the editor,
@@ -297,14 +297,14 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The grant each of these profiles has at this node, and whether any of them is granted
-        /// anything there at all.
+        /// Decides what each of these profiles is granted at this node, and whether any of them is
+        /// granted anything there at all.
         /// </summary>
         /// <remarks>
         /// **The same walk every other question takes, asked one profile, one verb and one switch
-        /// at a time.** For a profile it therefore reports what that profile's own question
-        /// about each verb at this node would be answered, and nothing new decides here. It is the
-        /// node's question alone: a removal also asks the group the node is leaving, and no
+        /// at a time.** For each profile it therefore reports the answer that the profile's own
+        /// question about each verb would get at this node, and nothing new is decided here. It is
+        /// the node's question alone: a removal also asks the group the node is leaving, and no
         /// operation strips a group, so a `D` or an `S` reported here can be a grant no operation
         /// can use at this node. That is what the KPG tab shows for the node's rule, and the answer
         /// is what the rules grant here rather than what would succeed.
@@ -558,9 +558,8 @@ namespace KeePassGate.Acl
                     at);
             }
 
-            // The letters are granted where the row stands, and cut on the way to it: the node that
-            // took the letters away is what decided, a node whose version recorded what arrived
-            // among them.
+            // The row grants the letters, but a node on the way to it cut them. That node is the
+            // one that decided, even when its version did no more than record what arrived there.
             return new AclDecision(false, Limited, walk.Cuts.First(cut => !held(cut.Value)).Key.Name);
         }
 
@@ -649,8 +648,9 @@ namespace KeePassGate.Acl
 
             /// <summary>A climb that has read nothing yet.</summary>
             /// <param name="node">The node the walks start at.</param>
-            /// <param name="walked">The number of levels that count against <see cref="MaxDepth"/>
-            /// already.</param>
+            /// <param name="walked">
+            /// The number of levels that already count against <see cref="MaxDepth"/>.
+            /// </param>
             public Climb(IAclNode node, int walked)
             {
                 _next = node;
@@ -697,21 +697,20 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The place a walk ended, what it gives there, and each node on the way that cut it.
+        /// The result of a walk: where it ended, what it gives there, and each node on the way that
+        /// cut it.
         /// </summary>
         private sealed class Walk
         {
             /// <summary>
-            /// The letters the walk gives the profile: no letter for a refusal and above the root.
+            /// The letters the walk gives the profile, none for a refusal and none above the root.
             /// </summary>
             public AclGrant Letters { get; private set; }
 
             /// <summary>The node the walk ended at, or null where it went past the root.</summary>
             public IAclNode At { get; private set; }
 
-            /// <summary>
-            /// The reason it ended there, where it ended for want of a row that answers.
-            /// </summary>
+            /// <summary>The reason the walk ended there, where no row answered.</summary>
             public string Reason { get; private set; }
 
             /// <summary>The row the walk ended at, refusing or answering; null where it ended otherwise.</summary>

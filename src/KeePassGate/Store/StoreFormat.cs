@@ -8,7 +8,7 @@ using KeePassGate.Transport;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// The marks that tell a node of the plugin's store by what it is: the group by the prefix of
+    /// The format by which a node of the plugin's store is recognized: the group by the prefix of
     /// its identifier, and an entry by the names of its strings, `STORE.md` §606 and §633.
     /// </summary>
     /// <remarks>
@@ -31,9 +31,7 @@ namespace KeePassGate.Store
     /// </remarks>
     public static class StoreFormat
     {
-        /// <summary>
-        /// The prefix of the name of every string the store writes, `STORE.md` §607.
-        /// </summary>
+        /// <summary>The prefix of every string name the store writes, `STORE.md` §607.</summary>
         public const string FieldPrefix = "KPG.";
 
         /// <summary>The kind of record a version is.</summary>
@@ -45,14 +43,12 @@ namespace KeePassGate.Store
         /// <summary>A version's check, `STORE.md` §608.</summary>
         public const string CheckField = "KPG.Mac";
 
-        /// <summary>
-        /// The prefix of the name of each item of a summary entry, `STORE.md` §611.
-        /// </summary>
+        /// <summary>The prefix of every item name in a summary entry, `STORE.md` §611.</summary>
         public const string ItemPrefix = "KPG.S.";
 
         /// <summary>
-        /// The prefix of the name of each string of the statements a ledger carries, numbered
-        /// as an item is, `STORE.md` §611.
+        /// The prefix of the string names under which a ledger carries statements, numbered as
+        /// items are, `STORE.md` §611.
         /// </summary>
         public const string CarriedPrefix = "KPG.W.";
 
@@ -72,13 +68,14 @@ namespace KeePassGate.Store
         public const int HeightLength = 2;
 
         /// <summary>
-        /// The character that ends the node in the object of a profile's rule, the profile's name
-        /// following it, `STORE.md` §609 and §617.
+        /// The separator between the node and the profile's name in the object of a profile's rule,
+        /// `STORE.md` §609 and §617.
         /// </summary>
         public const char ProfileStart = '/';
 
         /// <summary>
-        /// The text the tag of a profile's name is keyed over, before the name, `STORE.md` §609.
+        /// The label before a profile's name in the text the name's tag is keyed over, `STORE.md`
+        /// §609.
         /// </summary>
         /// <remarks>
         /// **The name of no kind and of no other label the store keys under.** Each kind's name

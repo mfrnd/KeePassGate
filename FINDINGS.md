@@ -3,9 +3,10 @@
 <!-- Methods of KeePass's own and a library of Windows', named the way each is named there. -->
 <!-- cspell:ignore Linkify riched Xorred -->
 
-Facts established by building things, kept after the proofs themselves left the mainline for
-branches of their own. Everything here was measured or executed rather than reasoned about, and each
-entry states how, so that a doubtful reader can redo it rather than trust it.
+This document holds the facts established by building things, kept after the proofs themselves left
+the mainline for branches of their own. Everything here was measured or executed rather than
+reasoned about, and each entry states how, so that a doubtful reader can redo it rather than trust
+it.
 
 [`ANALYSIS.md`](ANALYSIS.md) is the argument. This is the evidence. [`DESIGN.md`](DESIGN.md) is what
 was built from it.
@@ -23,7 +24,7 @@ was built from it.
 | Therefore **modern .NET is unreachable in process**. A process has one runtime; `net8.0` needs CoreCLR and `netstandard2.1` excludes .NET Framework | NetCoreServer has never shipped a Framework-consumable target: 5.0.0 is `net5.0` through 8.0.7 at `net8.0` |
 | **`AesGcm` is absent from .NET Framework 4.8**, so no version upgrade unlocks an AEAD | tested on the 4.8.1 runtime |
 | `CertificateRequest.Create(issuer, …)` and `SubjectAlternativeNameBuilder.AddUri` exist, so **the certificate authority needs no third-party library**. Still so on Windows, and the plugin issues through Bouncy Castle all the same, because Mono has no ECDSA and no `CertificateRequest` a .NET Framework build can reach, `spikes/mono-compatibility` | enumerated the API, then issued a real chain with it |
-| **In KeePass on Mono the plugin does not load at all**, because `ControlUiThread`, the queue of turns on KeePass's thread, asks `user32` for that thread as the plugin starts. Once every certificate went through Bouncy Castle, the tests found no failure in the plugin's certificate code as far as a test reaches it: the failures left are put down to Mono's runtime, its WinForms and the plugin's `user32` calls above all, and to the tests' own Windows dependencies, their `SslStream` clients first, which offer no TLS 1.3 on Mono. So the plugin stays Windows only | `spikes/mono-compatibility`, run under Mono 6.8 again after the issuer moved, and recorded beside the first run |
+| **In KeePass on Mono the plugin does not load at all**, because `ControlUiThread`, the queue of turns on KeePass's thread, asks `user32` for that thread as the plugin starts. Once every certificate went through Bouncy Castle, the tests found no failure in the plugin's certificate code as far as a test reaches it: the failures they did find are put down to Mono's runtime, its WinForms and the plugin's `user32` calls above all, and to the tests' own Windows dependencies, their `SslStream` clients first, which offer no TLS 1.3 on Mono. So the plugin stays Windows only | `spikes/mono-compatibility`, run under Mono 6.8 again after the issuer moved, and recorded beside the first run |
 | **A background collection charges a thread for allocation it never made, and a blocking collection does not.** `GC.GetAllocatedBytesForCurrentThread` stayed exact across every blocking collection, on the thread measuring and on another. A window of calls allocating nothing, right after two 8 MiB arrays, was charged in 23 and in 28 of 20000 windows in two runs, 56 to 8128 bytes, with the collection counts unmoved during each; with concurrent collection turned off, with a full blocking `GC.Collect` just before, or inside `GC.TryStartNoGCRegion`, in none of 20000. The plugin's own read of an 8 MiB attachment held in the open, twenty reads to a window, was charged in 207 of 10000 windows, 4096 bytes or more in 118 and at most 8144, and in none of 10000 after a blocking collection or inside a region. The one failure of `StoredBinariesTests` fits it: once in the gate on a hosted runner, a read was charged 7648 bytes against a bound of 4096, at a commit that changed no code the test runs, while the test's own steps, repeated 2500 times here in the test host and out of it, under coverage and not, were never charged a byte. So the two tests holding a read to that bound measure through `Allocated`, right after a full blocking collection. **That is exact only for work that allocates nothing**: with a second thread starting collections, no window allocating nothing after a blocking collection was charged in 24000, though a background collection started inside about 1100 of them, while work allocating 24 bytes was charged 8168 in 2 of 23000. **A region is no surer**: in the test host under coverage, a collection induced from elsewhere ended it in 2 of 16 runs of the two fixtures, and `GC.EndNoGCRegion` then throws | probes on .NET Framework 4.8 with workstation garbage collection and twelve processors, the read through the Debug plugin, 21 December 2026; the failed host tier of per-commit run 50485091141 |
 
 ## 2. Transport
@@ -103,7 +104,7 @@ Recorded because a reader who only sees conclusions will re-make the same mistak
 | Claimed | Actually |
 | --- | --- |
 | TLS 1.3 was a caveat to design around | It is a choice. Requiring it excluded only unsupported Windows while SChannel served it, and no longer turns on the Windows build now that Bouncy Castle does, and it is what makes certificate contents safe |
-| Certificates should not name databases | With TLS 1.3 required the confidentiality objection falls. The remaining point is that **KeePass has no database UUID**: of `PwDatabase`'s `PwUuid` members, `DataCipherUuid` names a cipher and `RecycleBinUuid`, `EntryTemplatesGroup`, `LastSelectedGroup` and `LastTopVisibleGroup` name groups, so the identifier would have to be the root group's |
+| Certificates should not name databases | With TLS 1.3 required the confidentiality objection falls. The remaining obstacle is that **KeePass has no database UUID**: of `PwDatabase`'s `PwUuid` members, `DataCipherUuid` names a cipher and `RecycleBinUuid`, `EntryTemplatesGroup`, `LastSelectedGroup` and `LastTopVisibleGroup` name groups, so the identifier would have to be the root group's |
 | ...and then they should not, after all | The question dissolved rather than being answered. Once each database carries **its own authority**, a certificate is bound to one database by whoever signed it, so naming it again in the claim is a second place to get it wrong. Claims became `kpg://profile/<name>` and the `kpg://any` wildcard went with them, which is what closed the escalation it had introduced |
 | websocket-sharp was the right dependency | It was, while it terminated TLS for us. Selecting a host certificate by SNI made that impossible, and a library parsing only a header block does not earn a submodule. `uHttpSharp` fits the new seam natively with zero changes and is ruled out on **license**, LGPL-2.1, not on fit. See `DESIGN.md` §107 |
 | Vendored code should be subset hard, deleting what is unwanted | Deleting is a dangerous edit in the most dangerous place, and it makes upstream fixes hard to port. Minimum divergence, refuse from outside |
@@ -228,7 +229,7 @@ something plausible rather than by failing.
 | Fact | Evidence |
 | --- | --- |
 | **A control with an `AccessibleName` reports that name to UI automation instead of its text.** A label set up for one kind of test then reads as `KpgApprovalDetailLabel` to the other | the end to end test found the approval dialog, read every text on it, and got the control names back. Set `Name` for the in-process tests, and leave `AccessibleName` off anything whose text is read from the desktop |
-| **`Button.PerformClick()` does nothing on a form that was never shown.** `CanSelect` walks the parents, and an unshown form is not visible, so the click is dropped in silence and the test asserts against a dialog nobody pressed | the dialog answered `TimedOut` after being "clicked". The action of the button is public on the form now, exactly as those of the tab's buttons are, so a test can reach the decision without a window |
+| **`Button.PerformClick()` does nothing on a form that was never shown.** `CanSelect` walks the parents, and an unshown form is not visible, so the click is dropped in silence and the test asserts against a dialog nobody pressed | the dialog answered `TimedOut` after being "clicked". The button's action is public on the form now, exactly as the actions of the tab's buttons are, so a test can reach the decision without a window |
 | **`MainForm.SaveDatabase(PwDatabase, object)` is public and saves the database it is given.** `UIFileSave` saves whichever document is active, which is not necessarily the one a connection resolved to | enumerated `MainForm`, then disassembled it: it takes the active database only when handed null, and falls through to Save As when the database has no path |
 | **KeePass's save reports nothing, and `PwDatabase.Modified` going false is half the signal.** Every write reads it back, and since KeePass clears it from what it did in memory, every write also hashes the file against `PwDatabase.HashOfFileOnDisk` and answers `500 not verified` when the two disagree | measured against a real KDBX4 in the host tier, and asserted there, so a KeePass that stops clearing it fails a test rather than a pairing |
 | **A `GroupForm` can be given its group without being shown**, with `InitEx(group, false, null, database)`, which is what sets the field the watcher reads | the group dialog watcher is tested against the real dialog and the real window notifications |
@@ -269,7 +270,7 @@ dialog's copy.
 
 | Fact | Evidence |
 | --- | --- |
-| **The group and entry dialogs both keep their own copy of a node's custom data**, in `m_sdCustomData`, and write it back over the node when they are accepted. Writing there was what made their OK keep a grant and their Cancel discard it, while a grant was a key of that dictionary. OK keeps a rule and Cancel discards it now by the dialog's result, read as the dialog closes | the host tier wrote through a real `GroupForm` and found the live group untouched, and the end to end tier pressed OK and found the rule in the `.kdbx` afterwards; `SnapshotHazardTests` still measures the copy, and `GrantEditorInRealDialogsTests` that OK writes the rule into the store with the node unchanged and Cancel writes nothing |
+| **The group and entry dialogs both keep their own copy of a node's custom data**, in `m_sdCustomData`, and write it back over the node when they are accepted. Writing there was what made their OK keep a grant and their Cancel discard it, while a grant was a key of that dictionary. Now the dialog's result, read as the dialog closes, decides instead: OK keeps a rule and Cancel discards it | the host tier wrote through a real `GroupForm` and found the live group untouched, and the end to end tier pressed OK and found the rule in the `.kdbx` afterwards; `SnapshotHazardTests` still measures the copy, and `GrantEditorInRealDialogsTests` that OK writes the rule into the store with the node unchanged and Cancel writes nothing |
 | **That copy does not exist while the tab is being built.** KeePass makes it as the dialog loads and announces the window during the same load, so a plugin that captured the field at attach time would capture null and write nowhere | asserted directly while the adapter used the field: after `InitEx` and before the dialog loads, the field is null. The adapter resolved it on every access and read from the node itself, and uses it no more |
 | `PwEntryForm.InitEx` **refuses a null image list**, which a test constructing one has to supply | `ArgumentNullException` on `ilIcons`, from the first attempt |
 | A `DataGridView` cell reaches UI automation as an `Edit` whose name is its column header plus its row, and **a read only one exposes no pattern that operates it**: the value pattern refuses, and there is no invoke, because opening a picker is a decision the panel makes about a click rather than a property of the cell | the end to end test asked, was told the value is read only, and now synthesizes a real pointer and real keystrokes instead |
@@ -287,7 +288,7 @@ design rather than confirming it.
 | --- | --- |
 | **The intersection is not a stage of its own.** Handing the resolver the profiles the admission record carries makes `record INTERSECT acl` structural: there is nowhere the two are compared, and so nowhere they can be compared wrongly | tried to write the comparison and found there was nothing to write. The tests that remain assert the two failure directions instead: a rule about a profile no record carries, and a record naming profiles no rule mentions |
 | **The plugin's own JSON reader refuses a boolean**, so an audit line holding `"permitted":true` could not be read back by the thing that wrote it | asserted it, and changed the format: the decision is a word, `"decision":"permitted"`, which the design named that way anyway. The format later took a bare `null` for a member that does not apply and an array for the profiles a refusal names as removed, and the reader refuses the null, deliberately: nothing in the plugin parses a line back, `AuditEntry` has why |
-| A refusal and a node that is not there have to answer the same thing, or a client that may reach nothing can map the database one identifier at a time | that is what `list` exists to be able to withhold, so the router answers 404 to both and the audit records which it was |
+| A refusal and a node that is not there have to answer the same thing, or a client that may reach nothing can map the database one identifier at a time | `list` exists so that a rule can withhold whether a node is there; the router therefore answers 404 to both, and the audit records which it was |
 
 ## 15. Reading and writing JSON
 
@@ -298,7 +299,7 @@ Json.NET that anybody reading `JsonBody` has to know.
 | Fact | Evidence |
 | --- | --- |
 | **One assembly against nine decides the reader.** `Newtonsoft.Json` arrives alone; `System.Text.Json` brings eight more on this framework, one of them `System.Runtime.CompilerServices.Unsafe`, which wants a binding redirect a plugin cannot supply because the only `app.config` in play is KeePass's | built a throwaway `net48` library against each and counted the output directory |
-| **No schema library is taken**, at fourteen assemblies, twenty, or a license an MIT plugin cannot hold. A body is checked instead by a checker over the subset this wire carries, with a startup refusal of any schema it does not implement, so a subset cannot become a gap | the same counts, and `LICENSE.md` read out of the package |
+| **No schema library is taken**, at fourteen assemblies, twenty, or a license an MIT plugin cannot hold. Instead, a body is checked by a checker for the subset this wire carries, which refuses at startup any schema it does not implement, so a subset cannot become a gap | the same counts, and `LICENSE.md` read out of the package |
 | **Json.NET accepts a trailing comma, a comment, a string or a name in single quotes, a name in no quotes, `\'` inside a string, whitespace beyond JSON's four between the tokens, such as U+00A0, U+2028 or U+3000, and a raw control character in a string.** None carries a member and none changes what the object holds, so all but the last are accepted rather than fought: refusing them is exactly what owning a grammar would have cost. The control character is refused, by `JsonBody` rather than by the grammar, whether it arrives raw or escaped, unless it is a tab, a line feed or a carriage return, because a `.kdbx` drops the rest, section 18 | ran the body fixture against it. The control character matters in the other direction too, because an entry's notes hold paragraphs, so a line break has to survive and what keeps a line break out of a log is escaping on the way out |
 | **Json.NET reports a NUL after the object as the end of its input**, so the check that refuses anything after the closing brace, which asks the reader for one more token, passed a body ending in one, though text after the NUL was refused. So a body holding a NUL is refused before the parser sees it | read the object and one more token from the built plugin, with a NUL alone, a NUL and text, and a NUL and a second object after it |
 | **Json.NET turns any date shaped string into a `DateTime` unless told not to**, so a value would come back reformatted rather than as it was sent | `DateParseHandling.None`, pinned by a test, because this is the sort of default discovered by a client reporting a timestamp it never sent |
@@ -310,19 +311,19 @@ it.
 
 | Fact | Evidence |
 | --- | --- |
-| **A path has to be split before it is decoded**, which is what RFC 3986 section 2.2 states and what this did the other way round. Decoding first turns `%2F` into a separator, so an attachment named `a/b` arrives as one segment too many and matches no route: not refused, not mis-served, impossible to address at all | tried to write the attachment routes and found the name unreachable. Splitting first also stops `+` meaning a space in a path, where that rule never belonged, and lets `notes..txt` be a name rather than a traversal |
+| **A path has to be split before it is decoded**, as RFC 3986 section 2.2 states, and the code did it the other way round. Decoding first turns `%2F` into a separator, so an attachment named `a/b` arrives as one segment too many and matches no route: not refused, not mis-served, impossible to address at all | tried to write the attachment routes and found the name unreachable. Splitting first also stops `+` meaning a space in a path, where that rule never belonged, and lets `notes..txt` be a name rather than a traversal |
 | **`JsonBody`'s 16 KB string ceiling would have made attachment writes a fiction**, capping an upload near 12 KB | counted: base64 of a megabyte body against a reader that refused a string over 16 KB. It is now the same megabyte the transport allows a body, and each route's declared `maxLength` is what actually limits a string |
 | **A `PwEntry` KeePass makes has the five standard strings and one `new PwEntry` has none**, so an entry created through the gate looked wrong in the user interface and made an update of `Password` a create | two host tests failed on a created entry having no `Password` at all |
 | The response side was already wider than the request side before any of this: the status route answers `"ok":true`, and `JsonBody` refuses booleans | asserting an entry read back through the request reader failed, correctly, because a read carries a nested `fields` object |
 
-**The length of the plugin's answers of a bounded shape on the wire, head included**, measured on
-2026-11-15: every whole answer the plugin wrote across its unit and host tests was recorded by a
-probe in `HttpResponse.Write`, which is not kept. The largest refusal was 270 bytes, a `503 busy`
-with `heldUntil`. A pairing's or a renewal's answer was 2399 bytes, and grows with the profiles
-approved. A write's answer was at most 892 bytes, and in the tests' databases the identity was
-467 bytes and the status 237. PyKeePassGate's smallest limit on a read's answer, 1 kilobyte of
-1024 bytes, rests on the first figure, which `HttpResponseTests` holds the largest refusal of
-each kind to, and its reading a pairing and a renewal under a limit of their own on the second.
+**The size on the wire of the plugin's answers of a bounded shape, head included**, was measured on
+2026-11-15: a probe in `HttpResponse.Write`, which is not kept, recorded every whole answer the
+plugin wrote across its unit and host tests. The largest refusal was 270 bytes, a `503 busy` with
+`heldUntil`. A pairing's or a renewal's answer was 2399 bytes, and grows with the profiles approved.
+A write's answer was at most 892 bytes, and in the tests' databases the identity was 467 bytes and
+the status 237. PyKeePassGate's smallest limit on a read's answer, 1 kilobyte of 1024 bytes, rests
+on the first figure, which `HttpResponseTests` holds the largest refusal of each kind to, and its
+reading a pairing and a renewal under a limit of their own on the second.
 
 ## 17. Reconstruction
 
@@ -474,10 +475,10 @@ end to end tier would need a self-hosted one. It is wrong: the runner reports `W
 keystrokes and clicks arrive, and UI Automation describes another process. The whole end to end tier
 passed there, **47 tests, none skipped**, the same count as locally on the day it was read, and the
 pinned KeePass is fetched, hash checked and signature checked on the way. That count is a reading of
-the runner rather than a standing claim about the tier: the suite grows, so what it does there at
-any later commit is what that commit's run shows and nothing here. The screen is 1024x768 with one
-monitor, which is enough for the places the tier moves a real pointer.
-`spikes/hosted-runner-desktop` holds the probe and the numbers.
+the runner rather than a standing claim about the tier: the suite grows, so its result there at any
+later commit is in that commit's run and not here. The screen is 1024x768 with one monitor, which is
+enough for the places the tier moves a real pointer. `spikes/hosted-runner-desktop` holds the probe
+and the numbers.
 
 **Containers were never the alternative.** Linux is the wrong operating system for UI Automation,
 `keybd_event` and WinForms on .NET Framework; Windows containers have no interactive desktop; and
@@ -546,9 +547,9 @@ attachment added or renamed also the tag of a view that lists them. Nothing abou
 reaches is in a tag, so an entry holding no attachment has the same tag whether or not its caller's
 rule reaches attachments, and a rule widened over an entry where nothing new comes into sight moves
 no tag: `TagOfTheCallersViewTests` widens `read` to `read` with `attachments` over such an entry and
-writes under the tag from before. Only the entry's `modified`, which is in every view, is left for a
-caller writing a value blind: its tag moves when a change moves the served second,
-so it misses what the table above has a time missing, and nothing else.
+writes under the tag from before. A caller writing a value blind is left with the entry's
+`modified`, which is in every view: its tag moves when a change moves the served second, so it
+misses what the table above has a time missing, and nothing else.
 
 **An update that writes nothing was a way to guess as well, with no tag in it.** A client whose
 rule held `update` and not `read` sent a value and was told whether the node already held it: a
@@ -644,8 +645,8 @@ an attachment held in the open, a constant in their IL; a file that is loaded ke
 as it was marked; pykeepass marks an attachment protected unless told otherwise, and KeePass holds
 it so.
 
-**The cost of a read of an attachment, built whole and read in place.** In a Release build, each
-form writing its whole answer into a stream that keeps a digest of it and nothing else:
+**The cost of reading an attachment, built whole and read in place.** In a Release build, each form
+writing its whole answer into a stream that keeps a digest of it and nothing else:
 
 | Attachment | Built whole | In place, held in the open | In place, protected |
 | --- | --- | --- | --- |
@@ -660,27 +661,27 @@ for 64 MiB held in the open with nothing allocated, and 47 to 48 ms protected. A
 `ReadData` written as it is sent, the form a read takes where an attachment cannot be read in
 place, kept the attachment alive once for each read and took 122 to 171 ms for 64 MiB.
 
-**The place KeePass keeps a string's value in, and the cost of reading it in pieces.** Read off
-KeePass 2.61.1 and asked of the objects: a `ProtectedString` keeps its value in one of two private
-fields. `m_strPlainText` holds the string for a value that is not protected, whether made from a
-string or from bytes, for a protected value made from a string, and for any value once `ReadString`
-has read it, which hands out that same string every time after. `m_pbUtf8` holds a protected value
-made from bytes, as UTF-8 in a protected `ProtectedBinary` kept as an attachment is, until
-`ReadString` lets it go, which it does after it has set the string; `ReadUtf8` and `Length` leave
-it. Bytes decoded a piece at a time by a single decoder are the string the bytes decode to whole:
-209392 runs over hand-made and random bytes, most of them not UTF-8, cut every 1 to 64 bytes, of
-which none differed, in the text or in whether a decoder that refuses bad bytes refuses them, by a
-probe run for this change and kept nowhere; `StoredStringsTests` and `NodeTagsTests` hold the same
-at the steps the reader cuts at. Text escaped a piece at a time by `JsonConvert.ToString` and joined
-between a single pair of quotes is the text Json.NET's writer writes of the whole, for every
-character from U+0000 to U+FFFF in pieces of 1 to 16384 characters, which `JsonWriterTests` holds.
-Json.NET's own writer hands a string with nothing to escape to the writer under it whole, and copies
-each run between two characters it escapes into a buffer as long as the run: four million characters
-with nothing to escape allocated nothing, the same with a line break at their end 8.4 MB, and with a
-quote in their middle 4.2 MB, measured on Json.NET 13.0.4, which the plugin ships. So a piece of any
-length is escaped in steps of 20480 characters. In a Release build, each answer written into a
-stream that keeps nothing, with no TLS under it, the second and third pass of each, for a single
-value of lines of about eighty characters:
+**A string's value in KeePass's memory, and the cost of reading it in pieces.** Read off KeePass
+2.61.1 and asked of the objects: a `ProtectedString` keeps its value in one of two private fields.
+`m_strPlainText` holds the string for a value that is not protected, whether made from a string or
+from bytes, for a protected value made from a string, and for any value once `ReadString` has read
+it, which hands out that same string every time after. `m_pbUtf8` holds a protected value made from
+bytes, as UTF-8 in a protected `ProtectedBinary` kept as an attachment is, until `ReadString` lets
+it go, which it does after it has set the string; `ReadUtf8` and `Length` leave it. Bytes decoded a
+piece at a time by a single decoder are the string the bytes decode to whole: 209392 runs over
+hand-made and random bytes, most of them not UTF-8, cut every 1 to 64 bytes, of which none differed,
+in the text or in whether a decoder that refuses bad bytes refuses them, by a probe run for this
+change and kept nowhere; `StoredStringsTests` and `NodeTagsTests` hold the same at the steps the
+reader cuts at. Text escaped a piece at a time by `JsonConvert.ToString` and joined between a single
+pair of quotes is the text Json.NET's writer writes of the whole, for every character from U+0000 to
+U+FFFF in pieces of 1 to 16384 characters, which `JsonWriterTests` holds. Json.NET's own writer
+hands a string with nothing to escape to the writer under it whole, and copies each run between two
+characters it escapes into a buffer as long as the run: four million characters with nothing to
+escape allocated nothing, the same with a line break at their end 8.4 MB, and with a quote in their
+middle 4.2 MB, measured on Json.NET 13.0.4, which the plugin ships. So a piece of any length is
+escaped in steps of 20480 characters. In a Release build, each answer written into a stream that
+keeps nothing, with no TLS under it, the second and third pass of each, for a single value of lines
+of about eighty characters:
 
 | Value | Protected, read whole, as before | Protected, in pieces | In the open, by Json.NET, as before | In the open, in steps |
 | --- | --- | --- | --- | --- |
@@ -711,33 +712,31 @@ The entries measured above, read in this form, each value a piece at a time:
 
 Alive at once came to a tenth of a megabyte in every row.
 
-**The cost of a tag on an entry far past the ceiling a read was held to**, measured while a read
-was held to 524288 characters: fifty
-strings of a million characters each, on the development machine in a Release build, through the
-real router and vault. A read of the whole entry was refused then and took no tag. Every other
-request that hands a tag to a client with all fifty values in sight, a listing of the fields or a
-read of the title, digests the fifty megabytes. **Taken inside the hold, that was KeePass's thread
-standing still for every such request**: 45 to 47 milliseconds, with 48 MB allocated for the UTF-8
-form of each value in turn, and 93 to 104 milliseconds and 191 MB for the first request after the
-values were loaded, since KeePass decrypts and decodes each value once when it is read as text and
-then keeps the text. So a read takes its view of the entry inside the hold and asks the view for
-everything else once the hold has ended, `DESIGN.md` §119. Measured the same way after that, the
-hold for those fifty strings is 0.07 to 0.09 milliseconds, and what the request took on its own
-connection's thread, while a tag read every value for every request, depended on how KeePass holds
-the values. Protected and held as bytes, the way a file's are: about 59 milliseconds and 48 MB,
-every time, a copy of each value decrypted, digested and overwritten, a megabyte at a time, since a
-protected value is no longer read the way that makes KeePass keep it as text, below. Held in the
-open: 41 to 43 milliseconds and 0.2 MB, the tag encoding
-a long value a piece at a time. A whole read refused for its size measured the protected values the
-first time, 46 to 73 milliseconds and 48 MB, and was answered in a tenth of a millisecond after
-that, none of it inside the hold. A client that reads the entry without `protected`, the fifty being
-protected, reads none of them: a withheld value is never read. A write takes its tags
-inside its own turn on KeePass's thread, the tag it is asked against and the tag it leaves: 58 to 65
-milliseconds and 48 MB each over the fifty protected strings, 40 to 43 milliseconds over fifty held
-in the open, beside a save of 2.2 seconds for the protected strings and 0.3 seconds for the strings
-held in the open, which the write causes whoever sends it. Each of those figures for a tag is the
-cost of the first tag over a value now, and no tag after it pays it: a digest of each value is
-kept, below.
+**The cost of a tag on an entry far past the ceiling a read was held to**, measured while a read was
+held to 524288 characters: fifty strings of a million characters each, on the development machine in
+a Release build, through the real router and vault. A read of the whole entry was refused then and
+took no tag. Every other request that hands a tag to a client with all fifty values in sight, a
+listing of the fields or a read of the title, digests the fifty megabytes. **Taken inside the hold,
+that was KeePass's thread standing still for every such request**: 45 to 47 milliseconds, with 48 MB
+allocated for the UTF-8 form of each value in turn, and 93 to 104 milliseconds and 191 MB for the
+first request after the values were loaded, since KeePass decrypts and decodes each value once when
+it is read as text and then keeps the text. So a read takes its view of the entry inside the hold
+and asks the view for everything else once the hold has ended, `DESIGN.md` §119. Measured the same
+way after that, the hold for those fifty strings is 0.07 to 0.09 milliseconds, and what the request
+took on its own connection's thread, while a tag read every value for every request, depended on how
+KeePass holds the values. Protected and held as bytes, the way a file's are: about 59 milliseconds
+and 48 MB, every time, a copy of each value decrypted, digested and overwritten, a megabyte at a
+time, since a protected value is no longer read the way that makes KeePass keep it as text, below.
+Held in the open: 41 to 43 milliseconds and 0.2 MB, the tag encoding a long value a piece at a time.
+A whole read refused for its size measured the protected values the first time, 46 to 73
+milliseconds and 48 MB, and was answered in a tenth of a millisecond after that, none of it inside
+the hold. A client that reads the entry without `protected`, the fifty being protected, reads none
+of them: a withheld value is never read. A write takes its tags inside its own turn on KeePass's
+thread, the tag it is asked against and the tag it leaves: 58 to 65 milliseconds and 48 MB each over
+the fifty protected strings, 40 to 43 milliseconds over fifty held in the open, beside a save of 2.2
+seconds for the protected strings and 0.3 seconds for the strings held in the open, which the write
+causes whoever sends it. Each of those figures for a tag is the cost of the first tag over a value
+now, and no tag after it pays it: a digest of each value is kept, below.
 
 **The hold grew with how many strings an entry holds, and a listing's with what it wrote, until both
 were made after the hold.** With the values read after the hold, taking the view stayed inside, and
@@ -772,11 +771,11 @@ the first time and 0.13 to 0.21 milliseconds after; an entry of six strings of t
 takes a tenth of a millisecond either way. The digests kept for ten thousand entries of six strings,
 a third of them protected, come to 12.0 MB, about two hundred bytes for each value, each living as
 long as its value's object. A synchronize needs nothing told: a value a merge changes is held in
-another object, which has no digest kept, `NodeTagsTests`. The visible effect is the first tag over
-a long value taking longer than the tags after it, to a client that sees the value, after anything
-that makes KeePass put the value in another object: a change to it, a lock and unlock, a synchronize
-that takes the entry. The buffers a long value held in the open is encoded through are made for
-each value, which is the 4 MB of the first tag over the fifty.
+another object, which has no digest kept, `NodeTagsTests`. A client that sees a long value can
+notice that the first tag over it takes longer than the tags after it, whenever something has made
+KeePass put the value in another object: a change to it, a lock and unlock, a synchronize that takes
+the entry. The buffers a long value held in the open is encoded through are made for each value,
+which is the 4 MB of the first tag over the fifty.
 
 **A view of an entry can be asked after the hold it was taken in, because KeePass replaces the
 object a value is held in and never changes it.** Read off KeePass 2.61.1, decompiled, and
@@ -806,13 +805,13 @@ KeePass's memory, the values nobody asked for with them, and a protected value w
 gate was in the open from the start. A protected value was read from then on with `ReadUtf8`,
 digested from that copy, or decoded from it where it is served, and the copy overwritten, and is
 read a piece at a time from the bytes KeePass keeps for it since 2026-11-14, above; and a protected
-value is handed to KeePass as bytes, `StoredStrings`. While a tag read every value, that cost the
-copy for every request, where KeePass keeping the text made every request after the first
-cheaper: the 59 milliseconds and 48 MB above, against 40 to 42 milliseconds and 0.2 MB with the
-values left in the open after a first request of 90 milliseconds and 143 MB. With a digest of each
-value kept, above, it was the copy for the first tag over a value, which reads the value a piece at
-a time since, and a copy of each protected title and address a listing shows, for every listing. Its
-limit: a value that is served is a string in the process until the runtime reuses its
+value is handed to KeePass as bytes, `StoredStrings`. While a tag read every value, this cost a copy
+for every request, whereas every request after the first was cheaper with KeePass keeping the text:
+the 59 milliseconds and 48 MB above, against 40 to 42 milliseconds and 0.2 MB with the values left
+in the open after a first request of 90 milliseconds and 143 MB. With a digest of each value kept,
+above, the cost was a copy for the first tag over a value, which reads the value a piece at a time
+since, and a copy of each protected title and address a listing shows, for every listing. None of
+this covers a value that is served: it is a string in the process until the runtime reuses its
 memory, and so is the answer it is written into, and neither can be overwritten.
 
 **KeePass's own save reads some values as text.** `KdbxFile.WriteObject` writes each of an
@@ -824,18 +823,18 @@ in memory, by KeePass's own hand, and a password and a protected custom string w
 each protected value as KeePass held it, in a database whose settings protect the strings it
 flags, and `KeePassContractTests` pins the field and what each of those members does to it.
 
-**The place where the work is done, measured before it was moved**, on the same fifty strings in
-Release, with the view taken inside the hold in every case and every value read with `ReadString`,
-so the first time is KeePass decoding a value and every later time finds the text kept. Values read
-and digested inside: the hold is 93 to 104 milliseconds the first time and 45 to 47 after. Values
-read inside and digested after: 53 milliseconds of hold the first time and 0.04 after, with 45 to 48
-after the hold. Both after: 0.04 milliseconds of hold every time, with 96 to 115 after it the first
-time and 44 to 50 later. Eight strings of 65,536 characters, an entry at its ceiling, cost half a
-millisecond wherever it is done. A hundred attachments of 512 KiB, the most that was served then,
-cost 60 to 90 milliseconds and 50 MB the first time their digests are taken, wherever that is, and
-0.15 after, since a digest is kept against the object. Encoding each value for the digest in pieces
-of 16,384 characters through one buffer gave the digest of the value encoded whole with 0.1 MB
-allocated against 47.7 MB, in 39 to 42 milliseconds against 49 to 56.
+**The cost of the work inside the hold and after it, measured before the work was moved**, on the
+same fifty strings in Release, with the view taken inside the hold in every case and every value
+read with `ReadString`, so the first time is KeePass decoding a value and every later time finds the
+text kept. Values read and digested inside: the hold is 93 to 104 milliseconds the first time and 45
+to 47 after. Values read inside and digested after: 53 milliseconds of hold the first time and 0.04
+after, with 45 to 48 after the hold. Both after: 0.04 milliseconds of hold every time, with 96 to
+115 after it the first time and 44 to 50 later. Eight strings of 65,536 characters, an entry at its
+ceiling, cost half a millisecond wherever it is done. A hundred attachments of 512 KiB, the most
+that was served then, cost 60 to 90 milliseconds and 50 MB the first time their digests are taken,
+wherever that is, and 0.15 after, since a digest is kept against the object. Encoding each value for
+the digest in pieces of 16,384 characters through one buffer gave the digest of the value encoded
+whole with 0.1 MB allocated against 47.7 MB, in 39 to 42 milliseconds against 49 to 56.
 
 **KeePass counts a protected string's characters by decrypting it, the first time it is asked,
 which "measured with nothing decrypted" had wrong.** `ProtectedString.Length` answers from a count
@@ -918,7 +917,7 @@ changes a list, and then what each way of keeping the two apart costs. The probe
 | **A write of the operator's into the store is short beside its reading.** Beside the same ten thousand entries, and a store that starts at the same 282 entries and gains an entry with each write, the store's own write of a Recreate, from its reading in the writer's turn through the plan, every entry it touches asked about and the entries changed, took 13.0 ms at the median and 24.2 at worst; with ten history items on every entry 31.6 and 39.8 ms. The first write of a run without history, 77 ms, is warm-up: every write reads the store afresh and keeps nothing. Left out are the writer's own questions, the redraw of KeePass's window, and making the authority the write carries, which the tab does at the press | `StoreReadingCostTests`, explicit, twenty-one Recreates after a first through the real store, in Release |
 | **An OK on a group's KPG tab costs a version and a deletion record for each node below that follows it.** Beside the same ten thousand entries, an OK at the root group above 200, 2,000 and 9,000 versions that follow it, each written anew, held the thread for 27.8, 321 and 1,824 ms at the median and 32.7, 387 and 2,067 at worst; at 2,000 that is the reading in the writer's turn 81.5 ms, the composition 141, the plan 65.3 and the application 22.0. Opening that group's tab, which reads the versions below, took 11.6, 122 and 529 ms. `STORE.md` §643 has the parts of the composition | `StoreReadingCostTests.What_an_OK_above_versions_that_follow_holds_the_thread_for`, explicit, ten OKs after a first through the real writer, in Release, the median of three series |
 | **Reading a connection's admission by meaning adds little to its hold, and a chain of renewals as long as the store can hold is followed in tens of milliseconds.** Beside the same ten thousand entries and that composed store, an authority the product created and the admissions, the hold a connection is judged in, the gate's own target for the database asked for the admission of its certificate, took 2.6 ms at the median and 3.6 at worst beside a single admission, and 2.8 and 3.9 ms beside ten admissions; with ten history items on every entry 20.6 and 26.4 ms, and 20.7 and 28.4 ms. The store's word alone measured 2.6 ms in the same run, and 20.6 ms with the histories in the same series, so the admission adds less than two runs differ by. Beside a summary entry restating 9,997 certificates taken away, the most that leaves the store room for a write, and no history: 16.9 ms for a pairing's admission, 48 at worst, and 27.2 ms, 57 at worst, for the renewal at the end of a chain in which each of those certificates was renewed from the certificate before it and names the next, so the chain costs about 10 ms over the statements alone. The store at both of the plugin's own ceilings, above, measured 24.6 ms in this run | `StoreReadingCostTests`, explicit, the gate's own target over a database made for it, one timed hold a request, twenty-one runs after a hold that kept the forms, in Release |
-| **A pairing's write is short on KeePass's thread, and its save is what grows.** Beside ten thousand entries in a hundred groups and an authority the product created, pairings in turn, each a new client with a profile, each series on a database of its own: the writer's whole turn with a save that writes nothing, which is the reading with every entry, the plan, the entries asked about, the application, the record read back and the file hashed back, took 7.1 ms at the median and 22.6 at worst, the first write of the series 26; with ten history items on every entry 33.9 and 43.5 ms, the first write 42. With KeePass's own save of the database the turn took 125 ms at the median and 157 at worst; with ten history items on every entry 1.13 seconds at the median and 1.19 at worst. No sum of the plugin's timeouts bounds that save, `DESIGN.md` §119. **A write that walks the tree for each of its steps costs several times that.** In a form in which asking which entries the write touches, deleting, setting back and protecting again each made a map of every entry of the tree, with each identifier written as text, the store's own part took 54.8 ms, 77.1 with the histories, and the turn with the save 167 ms. The write finds each entry it touches by its identifier in the entries its reading's walk passed, `STORE.md` §627 | `StoreReadingCostTests`, explicit, twenty-one pairings after a first through the real writer, in Release, each figure the median of three series of that fixture run in turn with and without those walks |
+| **A pairing's write is short on KeePass's thread, and its save is what grows.** Beside ten thousand entries in a hundred groups and an authority the product created, pairings in turn, each a new client with a profile, each series on a database of its own: the writer's whole turn with a save that writes nothing, which is the reading with every entry, the plan, the entries asked about, the application, the record read back and the file hashed back, took 7.1 ms at the median and 22.6 at worst, the first write of the series 26; with ten history items on every entry 33.9 and 43.5 ms, the first write 42. With KeePass's own save of the database the turn took 125 ms at the median and 157 at worst; with ten history items on every entry 1.13 seconds at the median and 1.19 at worst. No sum of the plugin's timeouts bounds that save, `DESIGN.md` §119. **A write that walks the tree for each of its steps costs several times that.** When the four steps, asking which entries the write touches, deleting, setting back and protecting again, each made a map of every entry of the tree, with each identifier written as text, the store's own part took 54.8 ms, 77.1 with the histories, and the turn with the save 167 ms. The write finds each entry it touches by its identifier in the entries its reading's walk passed, `STORE.md` §627 | `StoreReadingCostTests`, explicit, twenty-one pairings after a first through the real writer, in Release, each figure the median of three series of that fixture run in turn with and without those walks |
 | **The profile names cost a hold little, and a pairing's names cost its write little.** Beside the same ten thousand entries, that composed store and a single admission, the hold a connection is judged in, which reads the names with the admission, took 2.78 ms at the median and 3.95 at worst beside 32 names on the list, against 2.72 ms for the admission alone in the same run; with ten history items on every entry 21.7 ms against 20.6 in the same series. Beside a single name removed and added again 7,936 times, the most that fit the addition's content, each removal an item of the summary entry and the addition naming every removal: 8.85 ms, 14.7 at worst, and 27.3 ms with the history. A pairing that approves 32 names the list does not hold, each an addition of its write, took 18.6 ms at the median and 31.0 at worst for the store's own part with the file hashed back, against 7.1 ms for a pairing whose name the list held; with ten history items on every entry 49.2 against 33.9 ms | `StoreReadingCostTests`, explicit, the gate's own target and the real writer over databases made for them, twenty-one runs after a first, in Release |
 | **Every renewal a write above ever made costs every later hold and every later OK above it, for good, and each cost follows a line.** KeePass keeps the deletion record a renewal leaves, and the list of the version written anew grows until a compaction trims it. Beside the same ten thousand entries and 2,000 versions below the root naming between them 0, 20,000, 100,000 and 400,000 renewals, a hold reading an entry took 31, 39, 55 and 134 ms, about 0.25 microseconds a renewal, where it took 32, 103, 278 and 941 ms while it wrote each deletion record as text and read every list three times; an OK above them took 253, 365, 661 and 1,535 ms, about 3.2 microseconds a renewal, the median of three series. So a hold passes a second after about 1,890 writes above 2,000 versions and an OK after about 115, with the lists untrimmed. **With the versions' lists trimmed by the ledger the OK's line is smaller and the hold's stays**: above 2,000 versions naming 400,000 renewals an OK not applied took 434 ms where untrimmed it took 1,328, and applied 559 against 1,378, so an OK still grows by about 0.45 microseconds a renewal, where untrimmed it grew by 3.2, since every OK reads and checks the ledger afresh; above 9,000 naming 360,000, 1,549 against 2,598 and 1,565 against 3,046; a hold reading an entry 117 ms against 130, and 238 against 250, every deletion record still answered, by the ledger in the place of the lists. `STORE.md` §643 has the runs, and §644 what would take either line away | `StoreReadingCostTests.What_a_hold_and_an_OK_cost_after_this_many_renewals` and `What_a_hold_and_an_OK_cost_with_the_lists_trimmed`, explicit, in Release, the second the two shapes interleaved run by run, twenty-one runs after a first, other processes taking about 5% of the processors |
 | **A standing answer to a renewal costs every hold a few microseconds, and its write costs what a pairing's does, its save included.** Beside ten thousand entries without history, that composed store and a single admission whose client is among those answered, the hold a connection is judged in took 2.75 ms beside no answer, 3.40 ms beside 100 clients each holding a standing answer and 9.53 ms beside 1,000, about 7 microseconds an answer; each of those clients answered ten times, every version naming those before it with a deletion record each, 3.74 and 12.5 ms. The hold parses no text. The renewal dialog's refusal forever, written and saved in a turn of the writer, took 5.7 ms at the median for the store's own part with a save that writes nothing and the file hashed back, and 124 ms with KeePass's own save; with ten history items on every entry 33.9 ms and 1.17 seconds, against 7.1 and 125 ms, 33.9 ms and 1.13 seconds for a pairing's write in the same series. A version holds 275 to 305 bytes in the store's strings and its item 195 to 225, naming a single identifier, and each further answer about the client adds 33 characters to both and a deletion record. `STORE.md` §643 has the figures | `StoreReadingCostTests`, explicit, the gate's own target and the real writer over databases made for them, twenty-one runs after a first, in Release |
@@ -928,7 +927,7 @@ changes a list, and then what each way of keeping the two apart costs. The probe
 | **Two processes append to one file and set it aside without losing a line, each opening it for the append right alone and sharing it for writing and removal.** Twelve seconds each, both writing passes of up to twenty lines as fast as they could on .NET Framework 4.8: on a local disk 342,930 lines, and over `\\localhost\C$` 15,903, every line whole and in the file. With the file set aside at 200,000 bytes, hundreds of times on the disk, no append failed and no file below the bound was set aside; over SMB one rename was refused and the next attempt made it. Two machines writing one file on a share were not measured. | `PluginFiles.Append` and `PluginFiles.SetAside`, `DESIGN.md` §120. `PluginFilesTests` holds both on one file. |
 | **The question of which store to keep costs KeePass's thread under a second at the ceiling on keys, once each reading takes the checked forms of the reading it is made from, and counting the clients of every store set aside for every row cost it half a minute.** Beside ten thousand entries in a hundred groups, thirty-two copies of one database, each with a first authority made apart, a client and a name, synchronized in, every key standing: the store's reading took 26 ms at the median, 50 with ten history items on every entry. The reading and `StoreChoice.From`, which reads each store as if its key were kept and plans its keep to tell whether it can be kept, took 36.1 s at the median and 36.7 at worst, 35.8 s with the histories, while the plan of each row counted the clients of the 31 stores the keep would set aside, each read afresh as if its key were kept; planned without that count, which only the audit line of a keep written names, 4.88 s and 4.97 at worst, 4.79 s with the histories, while each row read the store under its key as if that key were kept three times and the store its keep leaves twice; read once each, the plan and the compaction due beside it made over the row's own reading and the plan handing on what it read of the store the keep leaves, 2.20 s at the median and 2.23 at worst, 2.21 s with the histories. A row costs about 69 ms, nearly all of it two readings of the whole file: about 25 ms the reading as if its key were kept, which checks every record under every key afresh, and about 33 ms the reading of the store its keep leaves, the file read afresh with the keep applied; its authority takes about 6 ms and composing its keep about 2. A keep written counts the clients set aside once, after its plan is taken, and took 1.18 s, 1.16 with the histories, about 0.8 s of it reading each of the 31 stores set aside as if its key were kept. Timed part by part over two, three, eight and thirty-two keys, in later series where the question over 32 keys took 2.55 s and the keep 1.27 to 1.28 s, the readings of the whole file were most of it from eight keys up and each store's authority most of it below: over 32 keys the readings as if each key were kept took 0.90 to 0.92 s between them, those of what each keep leaves 1.23 to 1.24 s, the authorities 0.21 s and composing the keeps 0.08 to 0.09 s, and in the keep written, counting the clients set aside took 1.03 to 1.08 s, 31 readings and 31 authorities; the question with its reading left out took 98 to 104 ms over 8 keys, the readings 18 and 23 to 26 ms and the authorities 47, 25 to 30 ms over 3 keys and 16 to 17 over 2, the authorities 12 to 21 of those. **Each reading made from the store takes the checked forms of the reading it is made from**, the reading as if a key were kept those of the store's reading and the reading of what a keep leaves those of the reading as if its key were kept, as a gate's reading takes the forms of the reading before it, so a version the store holds is checked once in a question and not once a key: the question over 32 keys took 0.71 to 0.78 s at the median, 0.74 with the histories, the readings as if each key were kept 35 to 38 ms between them and those of what each keep leaves 0.33 to 0.34 s, nearly all of it each keep's own records checked under every key found, and the authorities 0.20 s; the keep written 0.33 to 0.43 s, 0.24 to 0.25 s of it counting the clients set aside, nearly all of that reading the 31 authorities. Over 8 keys the question with its reading left out took 72 ms, over 3 keys 21 to 22 and over 2 keys 14 to 18. In Debug the question over 32 keys took 2.69 s and then 0.86, and the keep 1.43 s and then 0.37 | `StoreReadingCostTests.What_the_question_of_which_store_to_keep_holds_the_thread_for_over_32_keys`, explicit, five runs after a first and a keep written after them, in Release, before and after the count was left out and before and after each row read its store once, the parts of a row timed apart in three runs; and part by part, `Where_the_question_of_which_store_to_keep_and_the_keep_spend_the_thread`, five runs after a first, two series in Release and one in Debug before the readings took the forms and as many after; each reading's answers held to a reading made afresh by `StoreWriteShapeTests` over every step of the sequences of a store kept |
 | **A ledger of replaced entries costs a hold what the deletion records it answers cost, about a microsecond each, and a compaction at the most names a summary entry holds costs its OK a few tens of milliseconds.** Beside ten thousand entries in a hundred groups, a ledger naming 30,000 summary entries, each deleted with a deletion record the ledger answers, beside a summary entry naming nothing: the hold a connection is judged in took 22.4 ms at the median and 47.0 at worst, the first hold, which reads the ledger's names from its strings, 24.0 ms; beside a ledger of 300,000 such names 271 ms at the median, 357 at worst and 229 the first, so the names kept with the checked form save a hold little, and what each hold pays for is the deletion records KeePass keeps, which the ledger answers by a lookup, about 0.9 microseconds each. The compaction's write over a summary entry naming 7,940 summary entries, the most that leaves the store room for its next write, each deleted with a deletion record, composed over the writer's reading, planned and applied, took 36.6 ms at the median and 59.5 at worst, the first write of the series 90.9 ms | `StoreReadingCostTests.What_a_hold_costs_beside_a_ledger_of_this_many_names` and `What_a_compaction_s_write_at_the_most_names_a_summary_entry_holds_holds_the_thread_for`, explicit, twenty-one holds after a first and five writes after a first, each a database of its own, in Release, the median of three series on a quiet machine, the worst the worst of them |
-| **A ledger carrying the statements of certificates taken away costs a hold about two microseconds a statement, and a compaction carrying 30,000 costs its write about three tenths of a second.** Beside ten thousand entries in a hundred groups, a ledger carrying 30,000 statements, each under an identifier of its own, beside a summary entry holding no item for them: the hold a connection is judged in took 60.3 ms at the median and 84.3 at worst, the first hold, which reads the ledger's strings of statements, 64 to 81 ms, where the same hold beside a ledger naming 30,000 summary entries took 21.4 to 22.0 ms in the same series. The cost to each hold is uniting the statements with the store's records, items and deletion records, by identifier and by certificate, since their texts are read once and kept with the checked form. The compaction's write over a ledger carrying 29,000 statements and a summary entry holding an item for 1,000 more, whose ledger carries all 30,000, composed over the writer's reading, planned and applied, took 299 ms at the median and 336 at worst, the first write of a series 340 to 470 ms, where a compaction naming 7,940 summary entries took 35.5 ms in the same run. A growth of fifty clients renewing weekly and giving each old certificate up reaches 30,000 statements in about eleven years | `StoreReadingCostTests.What_a_hold_costs_beside_a_ledger_carrying_30000_statements` and `What_a_compaction_s_write_carrying_30000_statements_holds_the_thread_for`, explicit, twenty-one holds after a first and five writes after a first, each a database of its own, in Release, the median of three series, the worst the worst of them |
+| **A ledger carrying the statements of certificates taken away costs a hold about two microseconds a statement, and a compaction carrying 30,000 costs its write about three tenths of a second.** Beside ten thousand entries in a hundred groups, a ledger carrying 30,000 statements, each under an identifier of its own, beside a summary entry holding no item for them: the hold a connection is judged in took 60.3 ms at the median and 84.3 at worst, the first hold, which reads the ledger's strings of statements, 64 to 81 ms, where the same hold beside a ledger naming 30,000 summary entries took 21.4 to 22.0 ms in the same series. Each hold pays for uniting the statements with the store's records, items and deletion records, by identifier and by certificate, and not for their texts, which are read once and kept with the checked form. The compaction's write over a ledger carrying 29,000 statements and a summary entry holding an item for 1,000 more, whose ledger carries all 30,000, composed over the writer's reading, planned and applied, took 299 ms at the median and 336 at worst, the first write of a series 340 to 470 ms, where a compaction naming 7,940 summary entries took 35.5 ms in the same run. A growth of fifty clients renewing weekly and giving each old certificate up reaches 30,000 statements in about eleven years | `StoreReadingCostTests.What_a_hold_costs_beside_a_ledger_carrying_30000_statements` and `What_a_compaction_s_write_carrying_30000_statements_holds_the_thread_for`, explicit, twenty-one holds after a first and five writes after a first, each a database of its own, in Release, the median of three series, the worst the worst of them |
 | **Whether a client's write into a frozen store is answered `frozen` is judged from what the reading counts, since planning a compaction to ask it held the thread for most of a second.** Beside ten thousand entries in a hundred groups, a store frozen for want of an item, 9,999 items and 7,901 summary entries named: the guard of a client's write, which asked it by composing, planning and applying the compaction over its hold's reading, held the thread for 722 ms at the median and 933 at worst, the plan alone about 550 ms of it, beside 19 to 37 ms for the same store's word; over a store frozen for want of names, 5,000 items and 7,951 summary entries named, 224 ms at the median and 260 at worst. Judged from the items left and the entries holding the store key, `CompactActs.LeftWithoutRoom`, the guard took 36.5 ms at the median and 72.9 at worst over the first store and 25.1 and 47.2 over the second, about what a reading costs: the word over the same stores took 21.9 and 25.6 ms at the median | `StoreReadingCostTests.What_the_question_of_a_client_s_write_costs_over_a_frozen_store`, explicit, twenty-one holds after a first, in Release, the median of three series, the worst the worst of them, the second store composed over in a single series |
 | **A file can bring a store key for each of its entries, and the reading's work under each key grew with the keys times the versions.** Entries each an authority under a key of its own, which anybody can make since a key is found by passing under itself: the second reading of 300 such entries took 0.7 s and of 1,000 took 19 s, past the five seconds a hold may run, the first 15 s. With answers filed by the key's name, nothing judged past 32 keys found and each key's tags kept with it, 2 ms and 1 ms, the first 38 and 61 ms; and for 20,000 such entries 35 ms, against 14 ms for 20,000 entries of the same shape that give no key, where the tags made at every reading took it to 509 ms | `StoreReadingBoundTests`, in Release, before and after the ceiling of `StoreFormat.MaxKeys`, the last explicit |
 | **KeePass changes some live entries in place outside its dialogs**, so a hold over the structure alone would not be exact: placeholders that generate a value, opening an attachment, editing several entries at once, XML Replace, the OTP generator settings and a merge's database properties | KeePass 2.61.1's IL, every caller of the in-place mutators of an entry's dictionaries |
@@ -978,7 +977,7 @@ with both privileges enabled, and once from an elevated PowerShell, holding both
 | **A rename that replaces the previous file asks the previous file's ACL as well**: refused when the previous file allows only appending and its directory refuses removal, done when either lets it go | the probe's replacing cases |
 | **A reader holding the previous file holds that rename off whatever it shares**, the right to delete included, where `File.Delete` lets the name go on this Windows | the probe, with a reader sharing reading alone and a reader sharing everything, and `File.Delete` and then `File.Move` under the second |
 
-## 25. Changes by hand to an entry in KeePass's window
+## 25. Manual changes to an entry in KeePass's window
 
 **A person's change in KeePass's window was believed to reach an entry only through the menus and
 the entry dialog's save, and KeePass reaches an entry in more ways than either.** Measured in
@@ -1022,7 +1021,7 @@ foreground window. `DESIGN.md` §120 is what this corrected.
 
 | Fact | Evidence |
 | --- | --- |
-| **Below normal, the writer fell into writing about a line every 9.4 to 13 seconds**, after keeping up for one to ten seconds, and stayed there for up to three and a half minutes, until a catch-up of a thousand lines in under a second whose cause is not known. It was erratic which runs fell into it, and when | three runs at fifty lines a second, and a burst of a thousand followed by ten a second, run three times warm and once with a writer that had never written |
+| **Below normal, the writer fell into writing about a line every 9.4 to 13 seconds**, after keeping up for one to ten seconds, and stayed there for up to three and a half minutes, until a catch-up of a thousand lines in under a second whose cause is not known. There was no pattern to which runs fell into it, or when | three runs at fifty lines a second, and a burst of a thousand followed by ten a second, run three times warm and once with a writer that had never written |
 | **The thousand-line queue filled 21 to 30 seconds into fifty lines a second, and 9.5 seconds into two hundred**, and from then on all thirty-two connection threads were held, an arrival getting in only as a line went out | the queue sampled through the runs at fifty a second and one at two hundred |
 | **The longest held call waited 96 to 151 seconds at fifty a second, and 183 seconds at two hundred**, with 37 to 71 calls a run held over a second, and 22 still held and the queue still full two minutes after the load ended | each call into `Record` timed on its own thread |
 | **At normal priority under the same load nothing backed up**: the queue peaked at 2 and 11 lines, and the longest call took 34 ms, so the hold is the priority and not the disk | the runs at fifty and two hundred a second repeated with the writer raised to normal priority as it started, Windows' raise left on |
@@ -1043,7 +1042,7 @@ foreground window. `DESIGN.md` §120 is what this corrected.
 | **At normal priority with Windows' raise turned off, under the same load, nothing backed up and nothing stopped**: over eight runs at twenty, fifty and two hundred lines a second, a burst followed by ten a second and a burst of a thousand alone, the queue peaked at 1 to 11 lines, no call into `Record` took longer than 1.3 ms, every line was in the file as the load ended, no stretch with lines queued and the file not growing lasted longer than 0.06 s, and the sampler's longest wait was 111 ms, against 96 ms with no other program busy | the build that runs the writer at normal priority with the raise off, two runs at each rate, one of each burst, and a run at fifty a second with nothing else busy |
 | **Without the raise, the wake costs the caller a few hundredths of a millisecond, and with it more than a millisecond**: where the writer waited for each line, at twenty and fifty a second, the median call into `Record` took 0.021 to 0.024 ms, against 1.267, 1.465 and 1.510 ms for the same build with the raise left on, 0.006 to 0.009 ms below normal in the same batch, and 0.014 ms with no other program busy; where it was mostly busy, at two hundred a second and in the burst alone, 0.004 and 0.003 ms and under 0.05 ms at the 99th percentile, against a median of 0.006 ms and 4.1 ms at the 99th percentile at two hundred a second with the raise | the same timing, in the same runs, and the same build with the raise left on, twice at fifty a second alternated with two more runs without it, which matched, and once each at twenty and two hundred |
 
-## 27. The text in KeePass's entry view
+## 27. Text as KeePass's entry view shows it
 
 **A text was believed to be shown in KeePass as it is stored, so that judging what is stored judged
 all that KeePass evaluates, and a link in the pane under its entry list is evaluated as it is
@@ -1169,10 +1168,10 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
   reads a value.** `PwDatabase.MergeInDbProperties` is the whole of it, run at the end of every
   `MergeIn`, which is File then Synchronize and File then Import alike. So no method removes a key
   the target holds, a removal travels nowhere, and a key that is only ever added and never changed
-  survives every KeePass merge, whatever the clocks read. The effect of each method on a key both
-  sides hold is in `CustomDataMergeRuleTests`, which pins it against the pinned KeePass, and
-  `spikes/revocation-merge` holds the probe that measured every method in both directions and with
-  the times lost on either side.
+  survives every KeePass merge, whatever the clocks read. `CustomDataMergeRuleTests` pins what each
+  method does with a key both sides hold, against the pinned KeePass, and `spikes/revocation-merge`
+  holds the probe that measured every method in both directions and with the times lost on either
+  side.
 - **KeePassXC keeps the plugin's keys when it saves and replaces them when it merges.** Measured on
   `spikes/revocation-merge` from 2.4.1 to 2.8.0: a save keeps every key and value and usually drops
   the per-key times, and from 2.4.2 a merge hands the database it merges into the other copy's
@@ -1281,7 +1280,7 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
   first save for seventeen to twenty-two seconds, and on four processors answered some of them
   `503 busy`. `GateListener.Started` serves each connection on a thread of its own for that reason.
   `GateListenerTests.Connections_that_send_nothing_leave_the_thread_pool_free`.
-- **KeePass's own two busy signals show nothing about an ordinary dialog.**
+- **KeePass's own two busy signals give no sign of an ordinary dialog.**
   `MainForm.UIIsInteractionBlocked` is raised only through `UIBlockInteraction`, whose callers in
   2.61.1 are save, save as, opening a database, search, the Find menu's reports, duplicate entry
   removal, the status dialog and logger, the shell command action and file search.
@@ -1292,8 +1291,8 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
   dialog, and the dialogs that write back are covered by `GroupDialogs`, one at a time.
   `KeePassContractTests` pins both calls, and a save raising the first and an export the second, in
   `The_main_window_still_says_when_it_has_blocked_itself` and
-  `An_export_still_shows_in_the_count_of_windows_KeePass_is_waiting_on`. **Nor do they show anything
-  about XML Replace**, under Tools then Database Tools, which merges into the live database with
+  `An_export_still_shows_in_the_count_of_windows_KeePass_is_waiting_on`. **Nor do they give any sign
+  of XML Replace**, under Tools then Database Tools, which merges into the live database with
   KeePass's progress window as its status logger, pumping on every step, and raises neither: a group
   created under the root there makes the merge throw out of `ApplyDeletions`, after the write's own
   save. So there is a third signal, the plugin's own: `GroupDialogs.Working` answers whether
@@ -1412,13 +1411,13 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
   `AutoScaleDimensions` of 6 by 13, so a larger system font makes a larger dialog: the settings
   dialog's own first page goes from 449 by 314 at font height 13 to 599 by 410 at 16, 674 by 482 at
   19 and 974 by 628 at 26. A page that fits at one scaling therefore fits at all of them, and a test
-  that grows the text while holding the room is measuring something that cannot happen. The case
-  that does happen is a window of ours that does not scale while its contents do, which is what a
-  fixed `ClientSize` with no `AutoScaleMode` buys, and a page put on a dialog after the dialog has
-  scaled, which nothing scales unless told to: `TabPageInjector` scales each one by its dialog's
-  own factor as it attaches it. `GateTabFitsTests.Everything_still_fits_when_the_display_is_scaled`.
-- **`Button.PerformClick()` does nothing on a form that was never shown**, silently. The action of a
-  button is public on the form, as it is on the tab, so tests reach the decision rather than the
+  that grows the text while holding the room is measuring something that cannot happen. Two cases do
+  happen: a window of ours that does not scale while its contents do, which is what a fixed
+  `ClientSize` with no `AutoScaleMode` buys, and a page put on a dialog after the dialog has scaled,
+  which nothing scales unless told to: `TabPageInjector` scales each one by its dialog's own factor
+  as it attaches it. `GateTabFitsTests.Everything_still_fits_when_the_display_is_scaled`.
+- **`Button.PerformClick()` does nothing on a form that was never shown**, silently. A button's
+  action is public on the form, as it is on the tab, so tests reach the decision rather than the
   control.
 - **A control made visible before its parent has a window gets a window of its own at once**, and
   when the parent's arrives WinForms moves the control in `Controls` to where its window lands,
@@ -1451,11 +1450,11 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
 - **A caret cannot be hidden from another process, and both calls report nothing about it.**
   `HideCaret` hides a caret only if a window in the **calling process** owns it, and `DestroyCaret`
   destroys one only under the same condition; `AttachThreadInput` shares an input queue rather than
-  ownership, so it does not bridge that. Both return as though they had worked. The way that does
-  work is moving the focus to a control that draws no caret, which UI automation can do across the
-  boundary. Do not ask the window which control that is: a `NumericUpDown` publishes no editable
-  child, so its row answers as a focused `Pane`, while a grid cell does publish as a focused `Edit`
-  and would be moved off a picture that was already steady. The caller names the control.
+  ownership, so it does not bridge that. Both return as though they had worked. Moving the focus to
+  a control that draws no caret does work, and UI automation can do that across the boundary. Do not
+  ask the window which control that is: a `NumericUpDown` publishes no editable child, so its row
+  answers as a focused `Pane`, while a grid cell does publish as a focused `Edit` and would be moved
+  off a picture that was already steady. The caller names the control.
 - **UI automation's managed client leaves a thread no AppDomain can unload.** The first walk into
   a window's controls loads the client-side providers into the domain that asks, and their
   `WinEventTracker` starts a queue on a background thread waiting in native code with no timeout
@@ -1574,9 +1573,9 @@ Equally load bearing: **KeePass's save reports nothing to its caller.** `MainFor
 `void`, shows its own warnings, and leaves the caller no way to ask whether anything reached the
 disk. The only signal it gives is `PwDatabase.Modified`, which a successful save clears, so that is
 what a write is believed on. Every write waits for its save on KeePass's thread and reads back what
-it wrote, pairing's among them rather than pairing's alone as this once stated, and it waits for a
-turn from the one queue on that thread, with a bounded wait, never `Invoke`, which has none.
-`DESIGN.md` §119 explains why that wait is safe.
+it wrote, pairing's among them rather than pairing's alone as this document once stated, and it
+waits for a turn from the one queue on that thread, with a bounded wait, never `Invoke`, which has
+none. `DESIGN.md` §119 explains why that wait is safe.
 
 **`Modified` alone turned out to be too generous, and a write is now believed on two things.**
 KeePass clears the flag from what it did in memory, so a save that wrote the file and then failed
@@ -1597,10 +1596,10 @@ The code behind a measurement lives on a branch of its own, which is never merge
 proofs and gathers what they settled in its own `RESULTS.md`. A spike lives on its own branch so
 that no mainline history has to carry it being added and deleted again.
 
-**The way the screenshots are taken was worked out on another.** `spikes/window-capture` holds the
-survey of what Windows offers for getting one window into a file, and what was measured on these
-dialogs: two methods were tried and found wrong before the one in use. The mainline has only
-the method and the reason; the alternatives are on that branch.
+**The method for taking the screenshots was worked out on another.** `spikes/window-capture` holds
+the survey of what Windows offers for getting one window into a file, and what was measured on these
+dialogs: two methods were tried and found wrong before the one in use. The mainline has only the
+method and the reason; the alternatives are on that branch.
 
 **The measurements the transport rests on are on two more.** `spikes/tls-and-certificates` holds
 what was measured about TLS and X.509 on .NET Framework, and `spikes/build-environment` whether the
@@ -1613,8 +1612,8 @@ drives a desktop GUI on `windows-latest` and answers yes: the end to end tier ru
 runner, with no self-hosted machine and no container. It is a claim about somebody else's runner
 image, so it is kept runnable too.
 
-**The way a read holds KeePass's thread still was measured on another.** `spikes/keepass-thread`
-holds the probes behind `DESIGN.md` §119's reads: what a read meets while KeePass changes the tree,
-what holding the thread costs, and which way of taking a turn leaves the operator's input and
-KeePass's timers alone. Each is a claim about KeePass or WinForms that a later release could make
-false, so they are kept runnable as well.
+**A read's hold on KeePass's thread was measured on another.** `spikes/keepass-thread` holds the
+probes behind `DESIGN.md` §119's reads: what a read meets while KeePass changes the tree, what
+holding the thread costs, and which way of taking a turn leaves the operator's input and KeePass's
+timers alone. Each is a claim about KeePass or WinForms that a later release could make false, so
+they are kept runnable as well.

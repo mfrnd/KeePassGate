@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// The reader of the strings of a version: each value's length, asked before anything of it
-    /// is read, and then the value.
+    /// Reads the strings of a version: the length of each value, asked before anything of it is
+    /// read, and then the value.
     /// </summary>
     /// <remarks>
     /// The objects are whatever holds a value where the version came from, which in KeePass is a
@@ -123,16 +123,17 @@ namespace KeePassGate.Store
         /// The object holding the entry's title where it holds one, read only where the title is
         /// asked for, `Title`; null for none.
         /// </param>
-        /// <param name="titles">The reader of <paramref name="title"/>; null where there is no
-        /// title.</param>
+        /// <param name="titles">
+        /// Reads <paramref name="title"/>; null where there is no title.
+        /// </param>
         /// <param name="place">
         /// The path of the group the entry sits in, worked out only where it is asked for,
         /// `Place`; null where there is no tree.
         /// </param>
         /// <param name="size">
-        /// The weight of each version of the entry against the history's size limit, by its place
-        /// in <paramref name="versions"/>, worked out only where it is asked for, `Size`; null
-        /// where there is no tree.
+        /// Answers the size of a version of the entry as the history's size limit counts it, by its
+        /// place in <paramref name="versions"/>, worked out only where it is asked for, `Size`;
+        /// null where there is no tree.
         /// </param>
         public StoreCandidate(
             byte[] identifier,
@@ -188,10 +189,11 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The weight of a version of the entry against the history's size limit, in KeePass's own
-        /// measure, `STORE.md` §622 and §636: the current version, 0, as an item made of it when asked
-        /// would weigh, and an item of the history, from 1 for the newest, as it weighs there; 0
-        /// where there is no tree. No reading asks for it.
+        /// The size of a version of the entry as the history's size limit counts it, in KeePass's
+        /// own measure, `STORE.md` §622 and §636. The current version, 0, counts as it would if a
+        /// history item were made of it when asked, and an item of the history, from 1 for the
+        /// newest, as it counts there. The size is 0 where there is no tree. No reading asks for
+        /// it.
         /// </summary>
         public long Size(int version = 0)
         {

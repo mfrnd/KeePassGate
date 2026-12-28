@@ -39,8 +39,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The start of the input of a client key's digest, ahead of the certificate's DER:
-        /// ASCII, with no terminator, since it never varies.
+        /// The prefix of the input to a client key's digest, ahead of the certificate's DER: ASCII,
+        /// with no terminator, since it never varies.
         /// </summary>
         public const string ClientKeyLabel = "kpg-client-key";
 

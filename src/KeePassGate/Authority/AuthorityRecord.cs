@@ -37,7 +37,7 @@ namespace KeePassGate.Authority
         internal const string MisfiledProblem = "The authority is filed under a digest that is not its own.";
 
         /// <summary>
-        /// The start of a problem that is an exception, before the exception's own message.
+        /// The prefix of a problem that is an exception, followed by the exception's own message.
         /// </summary>
         internal const string CouldNotReadProblem = "The authority could not be read: ";
 

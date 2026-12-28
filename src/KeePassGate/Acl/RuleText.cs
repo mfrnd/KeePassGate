@@ -29,14 +29,13 @@ namespace KeePassGate.Acl
     internal static class RuleText
     {
         /// <summary>
-        /// The start of the text of a version of a row that grants, the letters granted following
-        /// it.
+        /// The prefix of a row version that grants, followed by the letters granted.
         /// </summary>
         public const string RowStart = "row:";
 
         /// <summary>
-        /// The start of the text of a version of a row that takes the rule off, the letters that
-        /// arrived following it.
+        /// The prefix of a row version that takes the rule off, followed by the letters that
+        /// arrived.
         /// </summary>
         public const string TakenOffStart = "off:";
 
@@ -47,8 +46,8 @@ namespace KeePassGate.Acl
         public const string SwitchRefusing = "sw:deny";
 
         /// <summary>
-        /// The start of the text of a version of the switch that inherits, an item for each
-        /// profile that letters arrived for following it.
+        /// The prefix of a switch version that inherits, followed by an item for each profile that
+        /// letters arrived for.
         /// </summary>
         public const string SwitchInheriting = "sw:inherit";
 
@@ -121,8 +120,8 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The kind the text of a version of a row reads as, with the letters it grants or records
-        /// in <paramref name="letters"/>, no letter for `off:deny` and for a text out of form;
+        /// Reads the text of a version of a row: its kind, and in <paramref name="letters"/> the
+        /// letters it grants or records, no letter for `off:deny` and for a text out of form;
         /// total.
         /// </summary>
         public static RowVersionKind ReadRow(string text, out AclGrant letters)
@@ -155,9 +154,9 @@ namespace KeePassGate.Acl
         }
 
         /// <summary>
-        /// The kind the text of a version of the switch reads as, with the letters it records for
-        /// each profile it names in <paramref name="letters"/>, none for `sw:deny` and for a text
-        /// out of form; total.
+        /// Reads the text of a version of the switch: its kind, and in <paramref name="letters"/>
+        /// the letters it records for each profile it names, none for `sw:deny` and for a text out
+        /// of form; total.
         /// </summary>
         public static SwitchVersionKind ReadSwitch(string text, out IReadOnlyDictionary<string, AclGrant> letters)
         {

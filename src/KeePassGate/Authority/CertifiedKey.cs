@@ -330,8 +330,8 @@ namespace KeePassGate.Authority
         /// its structure before anything in it is derived at a count nobody has bounded.
         /// </summary>
         /// <remarks>
-        /// Throws the exceptions the ASN.1 it reads throws, and <see cref="From"/> answers those as
-        /// it answers Bouncy Castle's own reading.
+        /// Lets an exception of the ASN.1 reading through, and <see cref="From"/> answers it as it
+        /// answers an exception of Bouncy Castle's own reading.
         /// </remarks>
         private static bool IsShapedAsStored(byte[] pkcs12)
         {

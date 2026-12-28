@@ -5,7 +5,7 @@ using KeePassGate.Store;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// The kind the text of a version of a standing answer to a renewal reads as, `STORE.md` §618.
+    /// The kinds of text a version of a standing answer to a renewal can hold, `STORE.md` §618.
     /// </summary>
     internal enum RenewalTextKind
     {
@@ -46,7 +46,7 @@ namespace KeePassGate.Authority
         public const string Forever = "refuse:forever";
 
         /// <summary>
-        /// The start of the text of a version that refuses until a moment, the moment following it.
+        /// The prefix of a version that refuses until a moment, followed by the moment.
         /// </summary>
         public const string UntilStart = "refuse:until:";
 
@@ -60,7 +60,7 @@ namespace KeePassGate.Authority
         private const int MomentLength = 20;
 
         /// <summary>
-        /// The start of an object of an answer: the type `renew` and the end of a type.
+        /// The prefix of the object of an answer: the type `renew` and the end of a type.
         /// </summary>
         private static readonly string ObjectStart = StoreKinds.RenewType + StoreKinds.ObjectTypeEnd;
 
@@ -106,8 +106,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The kind a text reads as, with the moment of a refusal until a moment in
-        /// <paramref name="moment"/>, and the minimum for every other text; total.
+        /// Reads a text: its kind, and in <paramref name="moment"/> the moment of a refusal until a
+        /// moment, the minimum for every other text; total.
         /// </summary>
         public static RenewalTextKind Read(string text, out DateTimeOffset moment)
         {

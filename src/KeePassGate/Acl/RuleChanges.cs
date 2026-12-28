@@ -5,7 +5,7 @@ using System.Linq;
 namespace KeePassGate.Acl
 {
     /// <summary>
-    /// The kind of change a press on a profile's row of the KPG tab of a node's dialog asks for.
+    /// The change that a press on a profile's row asks for, on the KPG tab of a node's dialog.
     /// </summary>
     public enum RowChangeKind
     {
@@ -27,11 +27,10 @@ namespace KeePassGate.Acl
     /// tab showed them at that press.
     /// </summary>
     /// <remarks>
-    /// **The press holds what the tab showed, and nothing read at OK.** A version the OK writes
-    /// names what the tab showed at the press and never a version that reached the database while
-    /// the dialog stood, `STORE.md` §629, so the rules shown are held here with the press, and the
-    /// letters shown arriving with them, and the versions below the node that the write above may
-    /// renew.
+    /// **Holds what the tab showed, and nothing read at OK.** A version the OK writes names what
+    /// the tab showed at the press and never a version that reached the database while the dialog
+    /// stood, `STORE.md` §629. So the press is held here together with the rules shown, the letters
+    /// shown arriving with them, and the versions below the node that the write above may renew.
     /// </remarks>
     public sealed class RowChange
     {
@@ -64,7 +63,7 @@ namespace KeePassGate.Acl
             Below = Kept(below);
         }
 
-        /// <summary>The kind of change the press asks for.</summary>
+        /// <summary>The change the press asks for.</summary>
         public RowChangeKind Kind { get; private set; }
 
         /// <summary>The profile whose row was pressed.</summary>

@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace KeePassGate.Store
 {
-    /// <summary>The content of bytes 9 and 10 of a record's identifier, `STORE.md` §609.</summary>
+    /// <summary>The number in bytes 9 and 10 of a record's identifier, `STORE.md` §609.</summary>
     public enum StoreNumber
     {
         /// <summary>Zero.</summary>
@@ -56,7 +56,7 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// The means by which a summary entry restates a record of a kind, `STORE.md` §658.
+    /// The item, if any, by which a summary entry restates a record of a kind, `STORE.md` §658.
     /// </summary>
     public enum StoreRestated
     {
@@ -95,8 +95,8 @@ namespace KeePassGate.Store
         public StoreForm Form { get; private set; }
 
         /// <summary>
-        /// True when the member is read where it is present and a content without it still reads as
-        /// its kind.
+        /// Whether a content without the member still reads as its kind. The member is read where
+        /// it is present.
         /// </summary>
         public bool Optional { get; private set; }
     }
@@ -135,7 +135,7 @@ namespace KeePassGate.Store
         /// <summary>The kind, as `KPG.Kind` and an item's `kind` name it.</summary>
         public string Name { get; private set; }
 
-        /// <summary>The prefix of the subject, the member's value following it.</summary>
+        /// <summary>The prefix of the subject, which the member's value follows.</summary>
         public string SubjectPrefix { get; private set; }
 
         /// <summary>The member whose value ends the subject, or null where the subject is the prefix alone.</summary>
@@ -307,7 +307,7 @@ namespace KeePassGate.Store
         public const string StoreSubject = "store";
 
         /// <summary>
-        /// The character that separates the type of a version's object from the rest, `STORE.md`
+        /// The separator between the type of a version's object and the rest of it, `STORE.md`
         /// §658.
         /// </summary>
         public const char ObjectTypeEnd = ':';
@@ -344,9 +344,9 @@ namespace KeePassGate.Store
                 true, StoreRestated.BySameMember, "authority",
                 Members(new StoreMember("authority", StoreForm.Text)),
                 Members(new StoreMember(Hash, StoreForm.TagAndSubject))),
-            // A member an admission's meaning reads is held where present and as a text, so a
-            // member out of the form `STORE.md` §615 gives it admits nobody and stops nothing,
-            // §658.
+            // The members that give an admission its meaning are held as text, and only where
+            // present. So a member out of the form `STORE.md` §615 gives it admits nobody and stops
+            // nothing, §658.
             new StoreKind(
                 Client, "client:", "client", StoreNumber.None,
                 Members(

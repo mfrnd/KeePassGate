@@ -227,8 +227,8 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Removes one invitation, recording in the log what became of it. False when it was not
-        /// there to remove.
+        /// Removes one invitation and logs what became of it. False when it was not there to
+        /// remove.
         /// </summary>
         private bool Take(string invitationId, string outcome)
         {
@@ -330,8 +330,9 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Called with the lock held. The lines it wants logged go on the list for the caller to
-        /// log once the lock is back, because logging can reach a file.
+        /// Drops every invitation that has expired. Called with the lock held, so its log lines go
+        /// on the list for the caller to log once the lock is released, because logging can reach a
+        /// file.
         /// </summary>
         private void Sweep(ICollection<string> said)
         {

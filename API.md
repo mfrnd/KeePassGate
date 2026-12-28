@@ -1,11 +1,11 @@
 # The API
 
-The reasons the routes are shaped the way they are, and what was deliberately left out of them.
+This document explains the shape of the routes and records what was deliberately left out of them.
 
-**The answers of each route are the routing document's**,
-[`src/KeePassGate/Spec/openapi.yaml`](src/KeePassGate/Spec/openapi.yaml), which ships inside the
-plugin and is read at startup: the statuses, the shapes and the limits, stated beside the operation,
-schema, parameter or response they belong to, and the reason any one of them is so in a comment
+**The routing document defines what each route answers.**
+[`src/KeePassGate/Spec/openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) ships inside the plugin and
+is read at startup. It holds the statuses, the shapes and the limits, each beside the operation,
+schema, parameter or response it belongs to, and gives the reason for any one of them in a comment
 beside it, where a section number in the 500 block marks whatever something cites. This document
 holds what spans the API, which no one key could carry. If the two disagree, the routing
 document is right and this is out of date.
@@ -58,7 +58,7 @@ entry is there from `getEntryAccess` if from nothing else, and a caller that may
 is shown the names it carries, so telling a missing part from a missing entry shows it nothing
 the entry does not show already. A caller that may only update or strip is told the word as well,
 the maintainer's ruling of 2026-12-19, since a conditional write already tells it a part that is
-there from a part that is not. An entry out of reach is answered as it was, since an entry not there
+there from a part that is not. An entry out of reach is answered as before, since an entry not there
 and an entry refused are still one answer. On those routes a protected value the caller may not
 write or strip is `no field`, and so is a string whose name begins `KPG.`, so
 that neither reads differently from a name the entry does not hold. `openapi.yaml` §515 has the
@@ -111,16 +111,16 @@ source can already do it in two calls, each properly decided and each recorded.
 **Recursive delete.** A group that still holds something is refused, for the reason `deleteGroup`
 gives.
 
-**Optimistic concurrency was here, and both halves of what this stated were wrong.** It read "an
+**Optimistic concurrency was on this list, and both halves of its entry were wrong.** It read "an
 `If-Match` over the modification time is the obvious shape and nothing needs it yet". Something
 did: the operator asked for it, for the lost update below. And the modification time turned out
 not to be a shape at all once it was measured. §410 has what replaced it.
 
-**A group's expiry.** KeePass keeps an expiry on a group as well as on an entry, and a group's is
-neither served nor accepted. KeePass does nothing with it but draw the group with its expired icon:
-the entries inside an expired group are listed, searched and auto-typed as any others, so there is
-nothing in it for a client to heed. An entry's own is served and set, which `Entry` and
-`EntryFields` state.
+**A group's expiry.** KeePass keeps an expiry on groups as well as on entries, and a group's expiry
+is neither served nor accepted. KeePass does nothing with it but draw the group with its expired
+icon: the entries inside an expired group are listed, searched and auto-typed as any others, so
+there is nothing in it for a client to heed. An entry's own expiry is served and can be set, as
+`Entry` and `EntryFields` describe.
 
 **An entry's auto-type settings**, whether it auto-types, its sequence and the windows it is
 associated with, are neither served nor accepted, and adding them would be a way around the rules
@@ -175,10 +175,10 @@ KeePass's own window, and an entry keeps only as many revisions as Database Sett
 client that changes it more often than that has pushed out every revision from before it started, as
 `docs/access-control.md` warns the operator.
 
-**Nodes and strings reserved for the plugin.** The plugin's own group, with everything in it, every
-entry that carries a string whose name begins `KPG.`, now or in its history, wherever it sits, the
-recycle bin included, are out of reach as the recycle bin is: in no listing and no sweep, not
-readable, in no tag, not offered by the routes that answer what a client may do at a node, and
+**Nodes and strings reserved for the plugin.** The plugin's own group with everything in it, and
+every entry that carries a string whose name begins `KPG.`, now or in its history and wherever it
+sits, the recycle bin included, are out of reach as the recycle bin is: in no listing and no sweep,
+not readable, in no tag, not offered by the routes that answer what a client may do at a node, and
 answered like a node that is not there, §401. Reading, changing or stripping a string of such a name
 on any other entry is answered as a string the entry does not carry, `no field`, §401, and a body
 that would make such a string is `400 malformed`, through `createField` and among the fields of
@@ -321,11 +321,11 @@ tag and was measured before it was used, `FINDINGS.md` under "Possible sources f
 node": it steps every half to one and a half milliseconds, so two changes inside one step share it;
 a synchronize takes the other copy's strings at an equal time and leaves it alone; a move does not
 touch it; and a plugin that never calls `Touch` moves nothing. A digest of what the routes serve
-misses none of those, for whatever its caller may read. It covers what the routes serve
-that caller, as they serve them: the times to the
-second, which is all a file keeps of them, the strings as a read decodes them, and an attachment's
-bytes at any size, since a read hands an attachment out whatever its size, §412. An attachment's
-size stood for its bytes above the largest the gate handed out, while a read was held to that.
+misses none of those, for whatever its caller may read. It covers what the routes serve that caller,
+as they serve it: the times to the second, which is all a file keeps of them, the strings as a read
+decodes them, and an attachment's bytes at any size, since a read hands an attachment out whatever
+its size, §412. An attachment's size stood for its bytes above the largest the gate handed out,
+while a read was held to that.
 
 **It is an HMAC under a key derived from the database's host certificate**, as the database stores
 it, which no client holds: the gate key would have been the obvious choice and every paired client
@@ -349,8 +349,8 @@ them: a node gone is `404`, a name taken or a group not empty `409`, and a dialo
 `503 busy`, whatever the tag is. An update that would change nothing is asked the condition too,
 under the same lock, and then writes nothing, for a caller that may read every value it names; for
 any other caller it is written like any change, so that a guess at a value it may not read costs
-the same right or wrong. The values a caller may read are read off its view of the node, the view
-its tag is taken of, so a protected title or URL a listing shows the caller counts as read, on
+the same right or wrong. The caller's view of the node, the same view its tag is taken of, decides
+which values it may read, so a protected title or URL a listing shows the caller counts as read, on
 `protected` beside `list` as well as beside `read`. A read's is decided against the tag it is
 answered
 with, and the tag and what it is answered with are of one moment: a group's are taken inside the
@@ -435,14 +435,14 @@ counted over what its caller would be handed, and answered `413` past that, the 
 has both forms measured: the two hundred fields are about a hundred megabytes of short-lived
 pieces, with a tenth of a megabyte alive at once, and a quarter less time.
 
-**The amount of an answer a client holds is the client's to decide.** The gate hands out an entry
-of any size, so the bound on what a client reads is its own: a read by PyKeePassGate takes at
-most `max_response_kilobytes` of its answer, 4096 kilobytes of 1024 bytes unless raised for
-that read or for the client, and refuses a larger answer whole. An entry past that is read with
-the limit raised or a field at a time, `listFields` and then `readField`. The limit is given for
-each read by the operator's ruling of 2026-11-15, which reversed a single setting of the client,
-in bytes, that every answer was read under; an exchange with a bounded answer, a pairing's among
-them, is read under a limit of its own, `DESIGN.md` §144.
+**The client decides how much of an answer it holds.** The gate hands out an entry of any size, so
+the bound on what a client reads is its own: a read by PyKeePassGate takes at most
+`max_response_kilobytes` of its answer, 4096 kilobytes of 1024 bytes unless raised for that read or
+for the client, and refuses a larger answer whole. An entry past that is read with the limit raised
+or a field at a time, `listFields` and then `readField`. The limit is given for each read by the
+operator's ruling of 2026-11-15, which reversed a single setting of the client, in bytes, that every
+answer was read under; an exchange with a bounded answer, a pairing's among them, is read under a
+limit of its own, `DESIGN.md` §144.
 
 **The names are listed in a single answer, written as it is sent.** `listFields` serves names
 and nothing else, and no write is refused for how many strings an entry holds, so the names
@@ -500,8 +500,8 @@ beside the tag taken before it and the TLS under it, for as long as its peer tak
 within the budget a connection is given to have its answer read. A client holding
 `read` on an entry it or another client can grow can keep a connection's thread that busy, on
 each of the connections the transport serves at once. PyKeePassGate raises on an answer past
-its own limit and does not go on to read field by field: the strings to fetch of an entry too
-large for it are its caller's decision.
+its own limit and does not go on to read field by field: its caller decides which strings to fetch
+of an entry past that limit.
 
 **A tag is still taken over the whole of a caller's view, however large, and it reads each value
 once.** Every answer that hands a tag out, a listing of the fields and a read of a short field among
@@ -613,11 +613,10 @@ them finds one identifier and keeps the later entry.
 
 Every write goes through the plugin's single writer: it takes one lock, marshals to the thread that
 owns the database, makes the change, calls KeePass's own save, and does not answer until KeePass
-shows that there is nothing unsaved. A `200` that meant "in memory, maybe" would be a lie an agent
-cannot detect. An update that asks for nothing new saves nothing, and its `200` is about the
-database KeePass holds. The routing document's own description, `openapi.yaml` §501, states how a
-client meets that: a read that finds a change before its save lands, and the revision a change
-leaves.
+reports nothing left unsaved. A `200` that meant "in memory, maybe" would be a lie an agent cannot
+detect. An update that asks for nothing new saves nothing, and its `200` is about the database
+KeePass holds. The routing document's own description, `openapi.yaml` §501, states how a client
+meets that: a read that finds a change before its save lands, and the revision a change leaves.
 
 ## The version is the contract's §411
 

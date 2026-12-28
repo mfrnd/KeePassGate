@@ -7,9 +7,9 @@ namespace KeePassGate.Acl
     /// Every group and entry in a database a rule can be in force at, one node at a time.
     /// </summary>
     /// <remarks>
-    /// A seam because reaching every group and entry means KeePass, and counting the rules in
-    /// force at them is worth testing without KeePass. The code behind it walks the tree; the code
-    /// above it knows each node by its identifier and reads the rules from the plugin's store,
+    /// A seam because reaching every group and entry means KeePass, and counting the rules in force
+    /// at them is worth testing without KeePass. The implementation walks the tree; the caller
+    /// knows each node by its identifier and reads the rules from the plugin's store,
     /// `StoredRules`.
     ///
     /// **Read, and never written.** Removing a profile takes it off the database's list and
@@ -45,9 +45,9 @@ namespace KeePassGate.Acl
         string Id { get; }
 
         /// <summary>
-        /// The name of the node, a group's name or an entry's title, read when it is asked
-        /// for: what the dialog that seals the store again names a rule's node by, `STORE.md` §625,
-        /// as <see cref="IRuledNodes.Held"/> hands the node over.
+        /// The node's name, a group's name or an entry's title, read when it is asked for. The
+        /// dialog that seals the store again names a rule's node by it, `STORE.md` §625, as
+        /// <see cref="IRuledNodes.Held"/> hands the node over.
         /// </summary>
         string Title { get; }
     }

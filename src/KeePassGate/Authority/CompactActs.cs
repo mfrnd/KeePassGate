@@ -15,22 +15,22 @@ namespace KeePassGate.Authority
     /// statement the ledger carries, `StoreWrite`.
     /// </summary>
     /// <remarks>
-    /// **It changes no answer.** The restated part of its write is composed over the store before
-    /// the ledger, as every write's is, so a version only a summary entry it replaces restated
-    /// stands after it as before, `STORE.md` §611.
+    /// **It changes no answer.** The items its write restates are composed over the store before
+    /// the ledger, as every write's are, so a version that only a replaced summary entry restated
+    /// stands after the compaction as before, `STORE.md` §611.
     ///
     /// **Composed again over every later reading**, `StoreAct.Again`: a summary entry that lands
     /// under the dialog, from a pairing or from a merge, is named by the ledger written at OK, so
     /// what the press showed decides nothing of what is written.
     ///
     /// **A compaction is refused where there is nothing to do**: where the next summary entry would
-    /// name no more than the summary entries in force, at most a single ledger is present, a ledger
-    /// in force carries every statement in force and names everything a version in force names in
-    /// `after`, as right after a compaction or a seal; on a store that is
-    /// not whole, which only the seal writes into; and where the store it leaves would still be
-    /// full, `STORE.md` §643: a compaction takes the names of the summary entry and, of its items,
-    /// the statements of certificates taken away, so it gives no room to a store that is full for
-    /// want of item names that are none of those.
+    /// name no more than the summary entries in force, at most a single ledger is present, and a
+    /// ledger in force carries every statement in force and names everything a version in force
+    /// names in `after`, as right after a compaction or a seal. It is refused as well on a store
+    /// that is not whole, which only the seal writes into, and where the store it leaves would
+    /// still be full, `STORE.md` §643: a compaction takes the names of the summary entry and, of
+    /// its items, the statements of certificates taken away, so it gives no room to a store that is
+    /// full for want of item names that are none of those.
     /// </remarks>
     internal static class CompactActs
     {
@@ -38,7 +38,8 @@ namespace KeePassGate.Authority
         public const string Name = "Compact store";
 
         /// <summary>
-        /// The reason a compaction is refused where it would name nothing it does not name already.
+        /// The reason a compaction is refused where it would name nothing that is not named
+        /// already.
         /// </summary>
         public const string Nothing = "there is nothing to compact";
 
@@ -84,7 +85,7 @@ namespace KeePassGate.Authority
         /// </remarks>
         /// <param name="plugin">The plugin's own version, as <see cref="StoreWrite.Plan"/> takes it.</param>
         /// <param name="line">
-        /// The number of summary entries the next summary entry names at which a write compacts
+        /// The number of summary entries the next summary entry has to name for a write to compact
         /// first: <see cref="StoreRoom.Line"/> wherever the plugin writes.
         /// </param>
         /// <param name="kept">
@@ -209,12 +210,12 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The reason no compaction is composed over this reading, or null where a compaction is: a
-        /// store that is not whole, and a store with nothing to compact, whose next summary entry
-        /// would name no more than the summary entries in force beside at most a single ledger, a
-        /// ledger in force carrying every statement in force and naming everything a version in
-        /// force names in `after`, `STORE.md` §617: while a version names what no ledger names, a
-        /// compaction moves it.
+        /// The reason no compaction is composed over this reading, or null where one is composed.
+        /// It is refused where the store is not whole, and where there is nothing to compact: the
+        /// next summary entry would name no more than the summary entries in force, at most a
+        /// single ledger is present, and a ledger in force carries every statement in force and
+        /// names everything a version in force names in `after`, `STORE.md` §617. While a version
+        /// names what no ledger names, a compaction moves it.
         /// </summary>
         private static string Refusal(StoreReading reading)
         {
@@ -315,9 +316,9 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// The reason the compaction of the store this reading holds would leave it with no room
-        /// for its next write, or null where it would leave room, `STORE.md` §643: what
-        /// <see cref="Withheld"/> answers of a frozen store, judged with nothing composed, planned
-        /// or applied.
+        /// for its next write, or null where it would leave room, `STORE.md` §643. The answer is
+        /// the one <see cref="Withheld"/> gives for a frozen store, without composing, planning or
+        /// applying anything.
         /// </summary>
         /// <remarks>
         /// **Asked in every hold of a client's write**, the guard's, the pairing dialog's and the
@@ -346,8 +347,8 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// The reason the compaction of this store would leave it with no room for its next write,
-        /// by what it keeps, or null where it would leave room: no entry holding the store key, or
-        /// no item left once the statements are moved.
+        /// judged by what it keeps, or null where it would leave room: no entry holding the store
+        /// key, or no item left once the statements are moved.
         /// </summary>
         private static string Kept(StoreInForce inForce)
         {
@@ -378,8 +379,8 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// The reason the store this reading holds is not compacted, or null where a compaction's
-        /// write would be taken and leave the store whole: what the Store page withholds the press
-        /// for.
+        /// write would be taken and leave the store whole. The Store page withholds the press for
+        /// this reason.
         /// </summary>
         public static string Withheld(StoreReading reading)
         {

@@ -26,10 +26,10 @@ namespace KeePassGate.Authority
     }
 
     /// <summary>
-    /// The state a read of the store found. Damage is a state of its own rather than a failure to
-    /// report, because the operator's answer differs: an absent authority is created, a damaged one
-    /// has to be recreated, and telling the two apart is the difference between one click and a
-    /// support question.
+    /// The result of reading a store for its authority. Damage is a state of its own rather than a
+    /// failure to report, because the operator's answer differs: an absent authority is created, a
+    /// damaged one has to be recreated, and telling the two apart is the difference between one
+    /// click and a support question.
     ///
     /// **Several authorities are a state of their own as well**, rather than a kind of damage.
     /// Nothing in them is wrong, and recreating is the wrong answer to them: what the operator has
@@ -75,7 +75,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The problems, in words an operator can act on. Empty when there are none.
+        /// The problems with the authority, in words an operator can act on. Empty when there are
+        /// none.
         /// </summary>
         public IReadOnlyList<string> Problems
         {
