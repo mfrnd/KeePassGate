@@ -7,8 +7,8 @@ using KeePassGate.Diagnostics;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the plugin is and whether it is serving, on its own window, reached from the Tools
-    /// menu.
+    /// The plugin's own window, reached from the Tools menu, showing what the plugin is and whether
+    /// it is serving.
     /// </summary>
     /// <remarks>
     /// **This is about the plugin, not about a database**, which is why it is not on the database
@@ -17,7 +17,7 @@ namespace KeePassGate.Ui
     /// install, and while working out why a client cannot connect. A tab inside a database's
     /// settings can answer neither, and it was spending its 314 pixels of height on them.
     ///
-    /// **It does not say which version is loaded**, and that is a deletion rather than an
+    /// **It does not show which version is loaded**, and that is a deletion rather than an
     /// oversight. KeePass has a plugins dialog of its own that lists every plugin with its version,
     /// which is where somebody checking one looks and where the answer is right for all of them at
     /// once. Repeating it here was a row on a small window that another window already owns.
@@ -27,14 +27,14 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class GateStatusForm : Form
     {
-        /// <summary>What the window is called, for the tests that drive it.</summary>
+        /// <summary>The name of the window, for the tests that drive it.</summary>
         public const string FormName = "KpgStatusForm";
 
-        /// <summary>What the title bar says, and what the end to end test looks for.</summary>
+        /// <summary>The text of the title bar, which the end to end test looks for.</summary>
         public const string Caption = GateName.Product;
 
         /// <summary>
-        /// How far below its own top edge a box starts drawing what it holds.
+        /// The distance from the top edge of a box to where it starts drawing what it holds.
         /// </summary>
         /// <remarks>
         /// A label beside a box is read with the first line inside it, so the box sits this much
@@ -47,7 +47,7 @@ namespace KeePassGate.Ui
         private readonly Font _titleFont;
         private readonly Func<int, string> _apply;
 
-        /// <summary>What the box was showing when the window opened.</summary>
+        /// <summary>The port the box was showing when the window opened.</summary>
         private readonly decimal _opened;
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace KeePassGate.Ui
             // defends against a legitimate client asking for too much, and an address another
             // machine can reach is a different argument that nobody has made yet.
             //
-            // A list that cannot be emptied says both true things at once. It is a decision the
+            // A list that cannot be emptied shows two truths at once: the address is a decision the
             // plugin made, not a fact of the network, and there is exactly one option today. The
             // day a threat model admits a second interface, this grows a row instead of a design.
             _addresses = new CheckedListBox
@@ -231,11 +231,10 @@ namespace KeePassGate.Ui
             facts.Controls.Add(addressName, 0, rows.Count);
             facts.Controls.Add(_addresses, 1, rows.Count);
 
-            // What the next start takes, so that pressing OK without touching it changes nothing
-            // unless the next start takes no port at all: `_opened` is what an untouched OK is
-            // measured against. The socket the gate is on now
-            // is the row above, and after a port is written down the two differ for the rest of
-            // the session.
+            // The box opens on the port the next start takes, so that pressing OK without touching
+            // it changes nothing, unless the next start takes no port at all. An untouched OK is
+            // measured against `_opened`. The socket the gate is on now is in the row above, and
+            // after a port is written down the two differ for the rest of the session.
             _opened = Starting(gate, chosen);
             _takesNothing = GatePort.Refuse(chosen) != null;
 
@@ -287,7 +286,7 @@ namespace KeePassGate.Ui
                 MaximumSize = new Size(LogicalToDeviceUnits(390), 0),
                 Margin = new Padding(0, 0, 0, LogicalToDeviceUnits(Spacing.Gap)),
 
-                // Nothing to say means no room taken. An empty label still reserves a line, and
+                // Nothing to show means no room taken. An empty label still reserves a line, and
                 // this one is written only when OK is refused, since an accepted OK closes the
                 // window: shown, it was a blank band between the table and the advice on almost
                 // every visit.
@@ -322,8 +321,8 @@ namespace KeePassGate.Ui
                 Margin = new Padding(0, 0, LogicalToDeviceUnits(Spacing.Gap), 0)
             };
 
-            // Taking what is in the box is what OK now does, and it is the only thing that does
-            // it: pressing Cancel, or closing the window, leaves the port where it was.
+            // OK takes the port in the box, and nothing else does: pressing Cancel, or closing the
+            // window, leaves the port where it was.
             ok.Click += delegate
             {
                 WindowHandlers.Run("OK on the plugin's window could not be carried out", () =>
@@ -399,7 +398,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         public bool Changed { get; private set; }
 
-        /// <summary>What the last press of OK said, or null when it has said nothing.</summary>
+        /// <summary>The answer the last press of OK gave, or null when it has given none.</summary>
         public string Result
         {
             get { return _result.Text.Length == 0 ? null : _result.Text; }
@@ -473,12 +472,15 @@ namespace KeePassGate.Ui
             return Said(Kept(wanted));
         }
 
-        /// <summary>What OK says when the box was not moved, which writes nothing.</summary>
+        /// <summary>
+        /// The answer OK gives when the box was not moved, in which case OK writes nothing.
+        /// </summary>
         /// <remarks>
-        /// Only a box showing the socket the gate is on can say the gate is listening there. One
-        /// that opened on the choice or on the default, because the gate is on nothing or on a port
-        /// the box cannot show, says that nothing changed: it used to say "Saved", naming a save
-        /// that never happened and a port the next start would not take.
+        /// The answer names the gate as listening only when the box shows the port the gate is on.
+        /// A box that opened on the choice or on the default, because the gate is on nothing or on
+        /// a port the box cannot show, gets the answer that nothing was changed. That answer used
+        /// to be "Saved", naming a save that never happened and a port the next start would not
+        /// take.
         /// </remarks>
         private string Untouched(int wanted)
         {
@@ -487,7 +489,7 @@ namespace KeePassGate.Ui
                 : "Nothing was changed.";
         }
 
-        /// <summary>What OK says once the port has been written down.</summary>
+        /// <summary>The answer OK gives once the port has been written down.</summary>
         /// <remarks>
         /// Typing the port the gate is listening on is how a port waiting for the next start is
         /// taken back, and the answer names it as that, rather than telling the operator to pair
@@ -515,15 +517,15 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the box starts on: what the next start takes. When that is no port at all, the box
-        /// offers the port the gate is on, or the default when it is on none it can show, and OK
-        /// writes it.
+        /// The port the box starts on, which is the port the next start takes. When the next start
+        /// takes none, the box offers the port the gate is on, or the default when the gate is on
+        /// none the box can show, and OK writes it.
         /// </summary>
         /// <remarks>
         /// **The choice rather than the socket**, and it used to be the socket. The two differ for
         /// the whole of the session after a port is written down, since nothing rebinds, and a box
         /// showing the socket then left the port waiting for the next start shown nowhere at all,
-        /// under a label saying the box is the port to listen on. Typing the socket's port back
+        /// under a label that calls the box the port to listen on. Typing the socket's port back
         /// was an untouched OK and wrote nothing, so a waiting port could be moved but never taken
         /// back from here. The socket is the row above the box, and the box is the setting.
         /// </remarks>
@@ -541,12 +543,12 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Where the gate moves at the next start, when that is not where it is listening now, or
-        /// null.
+        /// The sentence that names the address the gate moves to at the next start, or null when
+        /// the gate does not move.
         /// </summary>
         /// <remarks>
-        /// Said in words as well as shown in the box, because the box alone is a number beside a
-        /// row naming another one, and which of the two is waiting is the thing to be sure of.
+        /// Stated in words as well as shown in the box, because the box alone is a number beside a
+        /// row naming another one, and the operator has to be sure which of the two is waiting.
         /// </remarks>
         public static string Waiting(IGateStatus gate, int chosen)
         {
@@ -561,7 +563,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the window says, without a window.
+        /// The rows of the window's table, built without a window.
         /// </summary>
         /// <remarks>
         /// Public and static for the same reason every other decision here is: the wording is worth
@@ -584,8 +586,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Where the gate is listening, or that it is not. The address is always loopback, and
-        /// saying so is the answer to the question this is usually opened for.
+        /// The address the gate is listening on, or that it is not listening. The address is always
+        /// loopback, and showing that answers the question this window is usually opened for.
         /// </summary>
         private static string Where(IGateStatus gate)
         {
@@ -600,7 +602,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What to do about what the table says.
+        /// The advice under the table, on what to do about what the table shows.
         /// </summary>
         /// <remarks>
         /// **A gate that is down is down for the session**, because the port is bound once at
@@ -632,8 +634,8 @@ namespace KeePassGate.Ui
         /// Ends a fragment so the next sentence can follow it.
         /// </summary>
         /// <remarks>
-        /// What goes in front is a reason from somewhere else, and Windows's own socket messages
-        /// end without a stop: without this, "Only one usage of each socket address is normally
+        /// The fragment is a reason from somewhere else, and Windows's own socket messages end
+        /// without a stop. Without this, "Only one usage of each socket address is normally
         /// permitted Nothing reaches any database" is one run-on line and reads as one sentence
         /// nobody finished writing.
         /// </remarks>

@@ -14,8 +14,8 @@ namespace KeePassGate.Ui
         /// the tab page.
         /// </summary>
         /// <param name="dialog">
-        /// The host dialog, so that a panel can find what it is about. What that means is the
-        /// factory's business: the code that attaches the tab knows nothing of databases.
+        /// The host dialog, so that a panel can find what it is about. The factory alone knows how
+        /// to read it: the code that attaches the tab knows nothing of databases.
         /// </param>
         Control CreatePanel(Form dialog);
     }

@@ -37,7 +37,9 @@ namespace KeePassGate.Ui
         {
         }
 
-        /// <summary>Puts what <see cref="Excluded"/> makes of the text on the clipboard.</summary>
+        /// <summary>
+        /// Puts the text on the clipboard, as the data object <see cref="Excluded"/> makes of it.
+        /// </summary>
         /// <remarks>
         /// `SetDataObject` rather than `SetText`, for the two arguments it takes. `copy: true`
         /// renders the text onto the clipboard now instead of leaving a promise to produce it when
@@ -55,15 +57,15 @@ namespace KeePassGate.Ui
         /// The text, with the formats that ask Windows and any clipboard manager to let it pass.
         /// </summary>
         /// <remarks>
-        /// **What this buys is narrow and worth stating.** Clipboard history keeps the last
-        /// twenty-five entries until they are cleared by hand, and the cloud clipboard sends them
-        /// to a person's other machines, so a code copied out of this box outlived its ten minutes
-        /// in two places nobody looks at. Excluding it is what KeePass does with everything it
-        /// copies, and these are the same four format names KeePass uses.
+        /// **The protection this buys is narrow and worth stating.** Clipboard history keeps the
+        /// last twenty-five entries until they are cleared by hand, and the cloud clipboard sends
+        /// them to a person's other machines, so a code copied out of this box outlived its ten
+        /// minutes in two places nobody looks at. Excluding it is what KeePass does with everything
+        /// it copies, and these are the same four format names KeePass uses.
         ///
-        /// **What it does not buy is any defense against a program running as this user.** The
-        /// clipboard is readable by all of them and `DESIGN.md` §125 concedes that throughout. This
-        /// stops the copy being written down where nobody asked it to be, and nothing more.
+        /// **It is no defense against a program running as this user.** Every such program can read
+        /// the clipboard, and `DESIGN.md` §125 concedes that throughout. This stops the copy being
+        /// written down where nobody asked it to be, and nothing more.
         ///
         /// Built apart from the copy so a test can read the formats without taking the developer's
         /// clipboard away, which is the same reason the panel takes its clipboard through a seam.

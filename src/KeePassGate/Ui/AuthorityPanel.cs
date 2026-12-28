@@ -42,20 +42,20 @@ namespace KeePassGate.Ui
     public sealed class AuthorityPanel : UserControl
     {
         /// <summary>
-        /// What OK and Cancel mean for everything on this tab, in one line.
+        /// States in one line what OK and Cancel mean for everything on this tab.
         /// </summary>
         /// <remarks>
         /// Kept to one line on purpose, and that is a measurement rather than a preference: the tab
         /// is 449 by 314, nothing on it scrolls, and a sentence that wraps costs a whole line the
-        /// pages underneath do not have. It says the two things that are true and useful: which
+        /// pages underneath do not have. It states the two things that are true and useful: which
         /// button makes any of this real, and that the file is written when the database is
         /// saved. `GateTabFitsTests` is what fails when it grows back.
         ///
-        /// **This sentence used to say the opposite**, and the reversal is the point. The tab wrote
-        /// at once, which was safe, because KeePass's settings dialog copies nothing this plugin
-        /// writes and so never undid any of it. It was still wrong: a dialog with OK and
-        /// Cancel on it says nothing has happened yet, and a tab inside one that has already
-        /// happened is a tab lying about the buttons around it.
+        /// **This sentence used to state the opposite**, and the reversal is the point. The tab
+        /// wrote at once, which was safe, because KeePass's settings dialog copies nothing this
+        /// plugin writes and so never undid any of it. It was still wrong: a dialog with OK and
+        /// Cancel on it tells the operator that nothing has happened yet, and a tab inside it that
+        /// has already acted is lying about the buttons around it.
         ///
         /// Shorter since the operator's ruling of 2026-11-09, which cut the clients page's words:
         /// the same two things, as one instruction.
@@ -64,8 +64,8 @@ namespace KeePassGate.Ui
             "Changes apply on OK, then save the database.";
 
         /// <summary>
-        /// What the invitation box, and the copy button as tall as it, drop by to sit centered on
-        /// the Invite button beside them.
+        /// The number of pixels by which the invitation box, and the copy button as tall as it, are
+        /// lowered to sit centered on the Invite button beside them.
         /// </summary>
         /// <remarks>
         /// At the default font a button is 24 pixels tall and a one line box 20, so two is half the
@@ -98,8 +98,8 @@ namespace KeePassGate.Ui
         private readonly List<Label> _wrapping = new List<Label>();
 
         /// <summary>
-        /// What the anchor and the usage answered for each record's certificate, by admission key,
-        /// under the authority named by <see cref="_judgedBy"/>.
+        /// The gate's verdict on the anchor and the usage of each record's certificate, by
+        /// admission key, under the authority named by <see cref="_judgedBy"/>.
         /// </summary>
         /// <remarks>
         /// Kept, because asking is not cheap: the pin reads the anchor again and checks its own
@@ -166,9 +166,9 @@ namespace KeePassGate.Ui
         private readonly StorePanel _store;
 
         /// <summary>
-        /// Where a copied invitation goes. Settable for the same reason the button's work is a
-        /// public method: a test that took the developer's clipboard away every time it ran would
-        /// be a test nobody runs.
+        /// The clipboard a copied invitation goes to. Settable for the same reason the button's
+        /// work is a public method: a test that took the developer's clipboard away every time it
+        /// ran would be a test nobody runs.
         /// </summary>
         internal IClipboard Clipboard { get; set; }
 
@@ -264,7 +264,7 @@ namespace KeePassGate.Ui
             Padding = new Padding(Spacing.Gap);
 
             // Neither axis scrolls. KeePass gives a settings tab a fixed area and the content has
-            // to fit it: a scroll bar here would hide the half of the tab that says what the
+            // to fit it: a scroll bar here would hide the half of the tab that states what the
             // buttons cost. `GateTabFitsTests` measures this against the real dialog, so content
             // that outgrows the tab fails a test rather than appearing on somebody's screen.
             AutoScroll = false;
@@ -428,29 +428,28 @@ namespace KeePassGate.Ui
             _inviting.Controls.Add(_token);
             _inviting.Controls.Add(_copy);
 
-            // What is said comes before what is pressed. The column flows top down and renders in
-            // the order things are added, so these two go in first: an operator reads what this
-            // page is about and why the button is or is not alive, and then reaches the button.
-            // Reversed, the reason a dead button is dead sat underneath it, which is past the
-            // point where somebody has already tried to press it.
+            // The text comes before the button. The column flows top down and renders in the order
+            // things are added, so these two lines go in first: an operator reads what this page is
+            // about and why the button is or is not alive, and then reaches the button. In the
+            // reverse order, the reason a dead button is dead sat underneath it, past the point
+            // where somebody has already tried to press it.
             //
             // Nothing under this one. The line below it qualifies it and the two are one band.
-            // Collapsed while it has nothing to state, which is whenever no code is out: the box
-            // shows that itself, and an empty line still takes its height from the list.
+            // Collapsed while it is empty, which is whenever no code is out: the box shows that
+            // itself, and an empty line still takes its height from the list.
             _invitation = NewTextLabel(GateTab.InvitationLabelName, new Padding(0));
             _invitation.Visible = false;
             invitation.Controls.Add(_invitation);
 
-            // Under the invitation, because it qualifies what was just handed out. The column
-            // flows top down, so what is added after it renders below it. Collapsed when there is
-            // nothing to say, so the page is not permanently a line shorter for a state most
-            // visits are never in.
+            // Under the invitation, because it qualifies what was just handed out. The column flows
+            // top down, so what is added after it renders below it. Collapsed while it is empty, so
+            // the page is not permanently a line shorter for a state most visits are never in.
             _notice = NewTextLabel(GateTab.InviteNoticeName, new Padding(0));
             _notice.ForeColor = RowTints.Warning(SystemInformation.HighContrast);
             _notice.Visible = false;
             invitation.Controls.Add(_notice);
 
-            // And the button last, under both lines that say what it is for.
+            // And the button last, under both lines that explain it.
             invitation.Controls.Add(_inviting);
 
             // Under the widgets that hand an invitation out, because the list is what an invitation
@@ -487,17 +486,17 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("the KPG tab could not answer a profile edit", Describe);
             };
 
-            // What the last press did, below the pages rather than on a page. Every page has
-            // something to say here: the authority page has three buttons and the clients page has
-            // an invitation, a copy and a revocation, and while this label lived on the authority
-            // page an invitation that could not be made reported itself onto a page the operator
-            // was not looking at.
+            // The result of the last press goes below the pages rather than on a page, because
+            // every page has something to report here: the authority page has three buttons and the
+            // clients page has an invitation, a copy and a revocation. While this label lived on
+            // the authority page, an invitation that could not be made was reported on a page the
+            // operator was not looking at.
             var footer = NewColumn("KpgAuthorityFooter", DockStyle.Bottom);
             _result = NewTextLabel(GateTab.ResultLabelName, new Padding(0, Spacing.Gap, 0, 0));
 
-            // Nothing to say means no room taken. The band sizes itself to its content, so an
-            // empty label still reserves a line and the pages above it are a line shorter than
-            // they could be, for the whole time the operator has pressed nothing.
+            // An empty line takes no room. The band sizes itself to its content, so an empty label
+            // would still reserve a line, and the pages above it would be a line shorter than they
+            // could be for the whole time the operator has pressed nothing.
             _result.Visible = false;
             _result.TextChanged += delegate
             {
@@ -507,11 +506,11 @@ namespace KeePassGate.Ui
 
             footer.Controls.Add(_result);
 
-            // **Under every page rather than on one of them**, for the reason the line above it is:
-            // what it says is true of the whole tab. It used to sit at the bottom of the authority
-            // page, where an operator revoking a client on the clients page never saw it and was
-            // never told that the revocation was waiting for OK like everything else. It is also
-            // the last thing above the dialog's own OK button, which is what it is about.
+            // **Under every page rather than on one of them**, like the line above it, because it
+            // holds for the whole tab. It used to sit at the bottom of the authority page, where an
+            // operator revoking a client on the clients page never saw it and never learned that
+            // the revocation was waiting for OK like everything else. It is also the last thing
+            // above the dialog's own OK button, which is what it is about.
             footer.Controls.Add(
                 NewTextLabel(GateTab.NoticeLabelName, new Padding(0, Spacing.Tight, 0, 0), ImmediateNotice));
 
@@ -620,8 +619,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Asks which of several authorities to keep, in the dialog KeePass's main window raises
-        /// for the same question, and keeps the answer. Nothing happens if none is kept.
+        /// Lets the operator choose which of several authorities to keep, in the dialog KeePass's
+        /// main window raises for the same question, and keeps the answer. Nothing happens if none
+        /// is kept.
         /// </summary>
         /// <remarks>
         /// **The choice waits for this dialog's OK**, like everything else on the tab, and that is
@@ -642,10 +642,11 @@ namespace KeePassGate.Ui
                         return null;
                     }
 
-                    // Where the audit is writing, as the plugin opened it, rather than the variable
-                    // read again: a relative path is made whole once, against the directory KeePass
-                    // started in, and made whole again here it named wherever KeePass's working
-                    // directory had moved to since. No path is an audit nobody can read.
+                    // The path the audit is writing to, as the plugin opened it, rather than the
+                    // variable read again. A relative path is made whole once, against the
+                    // directory KeePass started in. Made whole again here, it named wherever
+                    // KeePass's working directory had moved to since. No path is an audit nobody
+                    // can read.
                     var audit = AuditPath == null ? null : AuditPath();
                     choice = AuthorityChoice.From(
                         reading,
@@ -799,8 +800,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Shows what a stopped store lost and what the seal keeps, and answers whether the operator
-        /// pressed Seal again. Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// Shows what a stopped store lost and what the seal keeps, and returns whether the
+        /// operator pressed Seal again. Settable for the reason <see cref="AskWhichToKeep"/> is.
         /// </summary>
         internal Func<SealSummary, bool> AskToSeal { get; set; }
 
@@ -811,8 +812,8 @@ namespace KeePassGate.Ui
         /// happens if the answer is no, or where the store is not stopped.
         /// </summary>
         /// <remarks>
-        /// **What the dialog shows is the store as it stands at the press**, and what OK writes is
-        /// the seal composed again over the store as it stands then, `StoreAct.Again`.
+        /// **The dialog shows the store as it stands at the press.** OK composes the seal again
+        /// over the store as it stands by then, `StoreAct.Again`, and writes that.
         /// </remarks>
         public void SealAgain()
         {
@@ -932,7 +933,7 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <param name="cost">The line counting the clients that would have to pair again, or null
         /// where none is counted.</param>
-        /// <param name="standing">How many store keys stand.</param>
+        /// <param name="standing">The number of store keys that stand.</param>
         public static string StartAgainQuestion(string cost, int standing)
         {
             return Paragraphs(
@@ -963,11 +964,11 @@ namespace KeePassGate.Ui
         /// happens if the answer is no.
         /// </summary>
         /// <remarks>
-        /// **What the dialog shows is the store as it stands at the press**, the compaction planned
-        /// and applied in memory before it opens, so that no dialog is shown over a compaction OK
-        /// could not write; what OK writes is the compaction composed again over the store as it
-        /// stands then, `StoreAct.Again`, before every other act held. **What it counts is the
-        /// store that compaction is composed over**, as the Store page counts it,
+        /// **The dialog shows the store as it stands at the press.** The compaction is planned and
+        /// applied in memory before it opens, so that no dialog is shown over a compaction OK could
+        /// not write. OK composes the compaction again over the store as it stands by then,
+        /// `StoreAct.Again`, and writes that before every other act held. **The dialog counts the
+        /// store that compaction is composed over**, as the Store page does,
         /// <see cref="CompactionGround"/>, and the press is refused where that store has nothing to
         /// compact.
         /// </remarks>
@@ -1024,10 +1025,11 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Shows what a compaction moves, the room before and after it, how many summary entries
-        /// replaced and how many versions replaced it moves the names of and how many statements of
-        /// certificates taken away it moves out of the summary entry, and answers whether the
-        /// operator pressed Compact. Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// Shows what a compaction moves, and returns whether the operator pressed Compact. It
+        /// takes the room before and after the compaction, then three counts: the replaced summary
+        /// entries and the replaced versions whose names the compaction moves, and the statements
+        /// of certificates taken away that it moves out of the summary entry. Settable for the
+        /// reason <see cref="AskWhichToKeep"/> is.
         /// </summary>
         internal Func<int, int, int, int, int, bool> AskToCompact { get; set; }
 
@@ -1095,8 +1097,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Where the gate's audit is writing, which the chooser reads each client's last request
-        /// from, or null for a tab with no audit behind it.
+        /// The path the gate's audit is writing to, from which the chooser reads each client's last
+        /// request. Null for a tab with no audit behind it.
         /// </summary>
         public Func<string> AuditPath { get; set; }
 
@@ -1209,10 +1211,10 @@ namespace KeePassGate.Ui
                 if (invitation == null)
                 {
                     // The book refuses only when it has been disposed, which is KeePass shutting
-                    // down under an open dialog. It used to say there were too many invitations
-                    // outstanding, which cannot happen: a new one replaces whatever that database
-                    // had, so the count never reaches a ceiling and the sentence named a state
-                    // nobody could ever be in or do anything about.
+                    // down under an open dialog. The message used to blame too many outstanding
+                    // invitations, which cannot happen: a new invitation replaces whatever that
+                    // database had, so the count never reaches a ceiling, and the sentence named a
+                    // state nobody could ever be in or do anything about.
                     Said("The plugin is shutting down, so no code was made.");
                     return;
                 }
@@ -1240,12 +1242,12 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// The clipboard is readable by everything running as this user, which is worth being clear
         /// about and is not a change: `DESIGN.md` §125 concedes local code execution as the user
-        /// throughout, and the token is already on screen in a box built to be copied out of. What
-        /// this adds is one gesture, not one exposure.
+        /// throughout, and the token is already on screen in a box built to be copied out of.
+        /// Copying adds one gesture, not one exposure.
         ///
-        /// What the copy is marked with is a different question, and `SystemClipboard` answers it:
-        /// clipboard history and the cloud clipboard keep a copy where nobody looks and long past
-        /// the invitation's own minutes, so the copy asks to be left out of both.
+        /// Marking the copy is a separate matter, and `SystemClipboard` does it: clipboard history
+        /// and the cloud clipboard keep a copy where nobody looks and long past the invitation's
+        /// own minutes, so the copy asks to be left out of both.
         ///
         /// Nothing clears the clipboard afterwards. A plugin that wiped somebody's clipboard on a
         /// timer would be taking away whatever they copied next, and the invitation expires on its
@@ -1264,7 +1266,7 @@ namespace KeePassGate.Ui
             // **Asked again at the press**, because the code in the box can have run out, or been
             // spent, since the band was last brought up to date, and a copy of it is a code the
             // gate drops without a word. The band is brought up to date instead, which empties the
-            // box and says there is no code.
+            // box and shows that there is no code.
             var outstanding = OutstandingCodes(DateTimeOffset.UtcNow);
             if (!outstanding.Any)
             {
@@ -1445,8 +1447,13 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>The first page, the invitation band and the buttons, from one reading.</summary>
-        /// <param name="unwritable">Why nothing is written into the store in this session, or null, for the Store page.</param>
-        /// <param name="unsealable">Why a stopped store cannot be sealed again, or null, for the Store page.</param>
+        /// <param name="unwritable">
+        /// The reason nothing is written into the store in this session, or null, for the Store
+        /// page.
+        /// </param>
+        /// <param name="unsealable">
+        /// The reason a stopped store cannot be sealed again, or null, for the Store page.
+        /// </param>
         private void DescribeAuthority(
             AuthorityReading reading,
             StoreReading stored,
@@ -1493,11 +1500,11 @@ namespace KeePassGate.Ui
                 // a code handed out for one is a code whose redemption answers with a failure
                 // about a state only the operator can do anything about.
                 //
-                // And an authority the gate can see. One that is still waiting for this dialog's
-                // OK would hand out a code that cannot be spent, or worse, on a recreate, one that
-                // is spent against the authority this dialog is about to replace: the client pairs,
-                // is issued a certificate, and OK invalidates it. The notice beside the button says
-                // what to do; the button being dead is what stops somebody doing it anyway.
+                // And an authority the gate can see. One that is still waiting for this dialog's OK
+                // would hand out a code that cannot be spent, or worse, on a recreate, one that is
+                // spent against the authority this dialog is about to replace: the client pairs, is
+                // issued a certificate, and OK invalidates it. The notice beside the button
+                // explains what to do, and the dead button stops somebody from inviting anyway.
                 //
                 // And a store that takes a pairing. The gate answers a pairing `frozen` over a full
                 // store whose compaction gives it no room, `STORE.md` §643 and §656, and a pairing
@@ -1604,7 +1611,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why a code handed out now could not be redeemed, or nothing when it could.
+        /// The reason a code handed out now could not be redeemed, or nothing when it could.
         /// </summary>
         /// <remarks>
         /// **One band, whichever reason applies**, because they answer one question and the page
@@ -1700,10 +1707,10 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// A pairing writes its approved names into the live store and saves, while the tab holds
         /// its acts about names until OK. Each act is composed again at OK against the store as it
-        /// stands, so a name an approval added is not thrown away by OK. What is left is the
-        /// direction nothing can decide: an operator who is part way through taking a profile out,
-        /// and approves a client for it in the middle of that, presses OK and removes the name
-        /// from the list, and the client is admitted to a profile that grants nothing anywhere.
+        /// stands, so a name an approval added is not thrown away by OK. One case remains that
+        /// nothing can decide: an operator is part way through taking a profile out, approves a
+        /// client for it in the middle of that, and presses OK. The name leaves the list, and the
+        /// client is admitted to a profile that grants nothing anywhere.
         ///
         /// Separate from `AuthorityIsWaiting` rather than folded into it, because that one also
         /// decides whether the notice about invalidated invitations is shown, and a buffered
@@ -1724,10 +1731,10 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// The clients page is the one place on this tab where waiting costs something, and it is
         /// not obvious from where the operator is standing: they created an authority, the first
-        /// page says there is one, and a client pairing against the gate is answered out of the
-        /// database KeePass is holding, which has not been told. Recreating counts for the same
-        /// reason with a worse ending, since the certificate a client would be issued is one this
-        /// dialog's OK is about to invalidate.
+        /// page shows it, and a client pairing against the gate is answered out of the database
+        /// KeePass is holding, which does not have it yet. Recreating counts for the same reason
+        /// with a worse ending, since the certificate a client would be issued is one this dialog's
+        /// OK is about to invalidate.
         /// </remarks>
         public bool AuthorityIsWaiting
         {
@@ -1744,8 +1751,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Puts what is outstanding on the clients page: the line, the caption, the box and the
-        /// copy button, and when the line next has to change.
+        /// Shows the outstanding codes on the clients page, in the line, the caption, the box and
+        /// the copy button, and schedules the line's next change.
         /// </summary>
         private void ShowOutstanding(Outstanding outstanding)
         {
@@ -1760,7 +1767,7 @@ namespace KeePassGate.Ui
             _token.Placeholder = outstanding.Any ? string.Empty : InvitationText.None;
 
             // Offering to renew a code only while there is one to renew: the first press
-            // renews nothing, and the line just set says so.
+            // renews nothing, and the line just set shows that.
             var caption = outstanding.Any ? GateTab.RenewInviteButtonText : GateTab.InviteButtonText;
             if (!string.Equals(_invite.Text, caption, StringComparison.Ordinal))
             {
@@ -1772,16 +1779,15 @@ namespace KeePassGate.Ui
                 PerformLayout();
             }
 
-            // A code that is no longer outstanding is a code that has been spent, has run out,
-            // or belonged to an authority that has since been deleted or replaced. In every one
-            // of those the box stops showing it: leaving it there put a code on screen beside a
-            // line saying there is none, and the one on screen was the one that no longer
-            // works, which is exactly the string somebody would copy and hand over.
+            // A code that is no longer outstanding is a code that has been spent, has run out, or
+            // belonged to an authority that has since been deleted or replaced. In every one of
+            // those the box stops showing it: leaving it there put a code on screen beside a line
+            // stating that there was none, and a dead code on screen is exactly the string somebody
+            // would copy and hand over.
             //
-            // **Asked of the invitations rather than of the sentence.** Comparing the line
-            // against one of the things it can say missed the other two, and the case it missed
-            // by name was a deleted authority, where the box kept a code for something that no
-            // longer exists.
+            // **Asked of the invitations rather than of the sentence.** Comparing the line with one
+            // of its possible texts missed the other two. One case it missed was a deleted
+            // authority, where the box kept a code for something that no longer exists.
             if (!outstanding.Any)
             {
                 _token.Text = string.Empty;
@@ -1790,7 +1796,7 @@ namespace KeePassGate.Ui
             // Last, and after the box has been settled. Copying needs something to copy, which
             // is a different question from whether a new invitation can be made, and reading it
             // before the line above left the button enabled over an empty box: pressing it then
-            // did nothing at all, said nothing, and looked exactly like a clipboard failure.
+            // did nothing at all, reported nothing, and looked exactly like a clipboard failure.
             _copy.Enabled = !string.IsNullOrEmpty(_token.Text);
 
             ShowNotice(outstanding.Any);
@@ -1801,16 +1807,16 @@ namespace KeePassGate.Ui
         /// Wakes the clients page when its line next changes, for as long as a code is out.
         /// </summary>
         /// <remarks>
-        /// **The line counts down and the box empties on the clock, not only on a redraw.** It
-        /// used to be worked out when the page was drawn and at no other time, so an operator who
-        /// handed out a code and left the page in front was told it was good for ten more minutes
-        /// at minute eleven, with the code in the box and the copy button alive: the gate had
-        /// swept it by then and dropped every connection that used it, without a word. The line
-        /// counts whole minutes rounding up, so it changes as what is left crosses a whole minute,
-        /// and the code goes when nothing is left; the timer is set for the next of those and a
-        /// moment more. It stops when nothing is outstanding and when the panel goes. What
-        /// `AdmissionNotice` says against polling is about records, which only the writer can say
-        /// have landed; nothing announces a clock.
+        /// **The line counts down and the box empties on the clock, not only on a redraw.** The
+        /// line used to be worked out when the page was drawn and at no other time, so an operator
+        /// who handed out a code and left the page in front was told it was good for ten more
+        /// minutes at minute eleven, with the code in the box and the copy button alive: the gate
+        /// had swept it by then and dropped every connection that used it, without a word. The line
+        /// counts whole minutes rounding up, so it changes as the time left crosses a whole minute,
+        /// and the code goes when no time is left; the timer is set for the next of those and a
+        /// moment more. It stops when nothing is outstanding and when the panel goes.
+        /// `AdmissionNotice` argues against polling, but about records, whose landing only the
+        /// writer can announce. Nothing announces a clock.
         /// </remarks>
         private void Schedule(Outstanding outstanding)
         {
@@ -1833,13 +1839,13 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How long after a line's change or a code's end the page wakes, so that what it reads
-        /// then is on the far side of it.
+        /// The time the page waits past a line's change or a code's end before it wakes, so that
+        /// what it reads then is on the far side of it.
         /// </summary>
         private static readonly TimeSpan Late = TimeSpan.FromMilliseconds(200);
 
         /// <summary>
-        /// Brings the invitation band up to date with the clock. What the timer does, and public
+        /// Brings the invitation band up to date with the clock. This is the timer's work, public
         /// for the reason every button's work is: a test cannot wait on a timer that no message
         /// loop is running.
         /// </summary>
@@ -1872,7 +1878,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the clients page says about outstanding codes, and whether there is one at all.
+        /// The clients page's text about outstanding codes, and whether any code is outstanding.
         /// </summary>
         /// <remarks>
         /// Two answers rather than one sentence, because the caller has to decide whether the box
@@ -1903,7 +1909,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the tab says about outstanding codes, whether any of them is live, and when the
+        /// The tab's text about outstanding codes, whether any of them is live, and when the
         /// soonest of them runs out.
         /// </summary>
         private sealed class Outstanding
@@ -2173,10 +2179,10 @@ namespace KeePassGate.Ui
                     _inviting.SetFlowBreak(_invite, under);
                 }
 
-                // **Never narrower than a whole code.** Where even a line of its own is too
-                // narrow, the row runs past the page, which that test sees, rather than the box
-                // cutting the code off, which no test saw: at 100 percent the last character was
-                // missing whenever there was a code in the box.
+                // **Never narrower than a whole code.** If even a line of its own is too narrow,
+                // the row runs past the page, which that test sees, rather than the box cutting the
+                // code off, which no test saw: at 100 percent the last character was missing
+                // whenever there was a code in the box.
                 var width = Math.Max(under ? line : beside, code);
 
                 if (width > 0 && _token.Width != width)
@@ -2187,7 +2193,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How much width whatever this control sits on really offers.
+        /// The width really offered by whatever this control sits on.
         /// </summary>
         /// <remarks>
         /// Asked of the page, or of the panel above the pages, rather than of the band the control
@@ -2240,7 +2246,7 @@ namespace KeePassGate.Ui
                 // by exactly those two pixels.
                 Padding = new Padding(Spacing.Gap, 0, Spacing.Gap, Spacing.Tight),
 
-                // Same rule as the tab itself. What is on a page has to fit the page.
+                // The same rule as for the tab itself: the content of a page has to fit the page.
                 AutoScroll = false
             };
         }
@@ -2256,8 +2262,8 @@ namespace KeePassGate.Ui
                 WrapContents = false,
                 AutoScroll = false,
 
-                // A band docked to an edge has to say how tall it is; one that fills does not, and
-                // measuring it would fight whatever it was given.
+                // A band docked to an edge has to set its own height. A band that fills does not,
+                // and measuring it would fight whatever height it was given.
                 AutoSize = dock != DockStyle.Fill,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink
             };
@@ -2354,7 +2360,7 @@ namespace KeePassGate.Ui
         private const string PreferredCodeFamily = "Consolas";
 
         /// <summary>
-        /// How wide the box has to be to show a whole code, its frame included.
+        /// The width the box needs to show a whole code, its frame included.
         /// </summary>
         /// <remarks>
         /// Measured the way a text box measures its own text, and in the box's own font, so that it
@@ -2376,9 +2382,9 @@ namespace KeePassGate.Ui
         /// Draws the widest facts the table can ever hold, which this database does not.
         /// </summary>
         /// <remarks>
-        /// For measurement. What has to fit the tab is the longest each value can ever be, and a
-        /// database created a moment ago holds none of them. The next reading replaces whatever is
-        /// put here, so this cannot leave anything on screen that outlives it.
+        /// For measurement. The tab has to fit the longest each value can ever be, and a database
+        /// created a moment ago holds none of them. The next reading replaces whatever is put here,
+        /// so this cannot leave anything on screen that outlives it.
         ///
         /// **Composed here, in the font the values are drawn in**, because the widest fingerprint
         /// is a question about that font: <see cref="AuthorityDescription.LongestFacts"/> spells it
@@ -2474,25 +2480,27 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// **Asked of the database, not of the store it hands out.** The database can be gone by
-        /// now: KeePass locks or closes it while this dialog is open, which is a state
-        /// `PendingDatabase.Apply` names and answers. What that leaves is a store over nothing,
-        /// never a null one, because every implementation here builds one on demand and the tab's
-        /// own buffer wraps whatever that answers with. Reading through it finds no keys, which
-        /// reads exactly like a database that has no authority yet, so the tab offered Create for a
-        /// database that was not there. `IsOpen` is the question with an answer, and
-        /// `AdmittedClients` and `Revoke` were already asking it.
+        /// now: KeePass locks or closes it while this dialog is open, a state
+        /// `PendingDatabase.Apply` names and answers. That leaves a store over nothing, never a
+        /// null store, because every implementation here builds a store on demand and the tab's own
+        /// buffer wraps the result. Reading through it finds no keys, which looks exactly like a
+        /// database that has no authority yet, so the tab offered Create for a database that was
+        /// not there. `IsOpen` is the question with an answer, and `AdmittedClients` and `Revoke`
+        /// were already asking it.
         /// </remarks>
         private AuthorityReading Read()
         {
             return _service == null || !_database.IsOpen ? null : _service.Read();
         }
 
-        /// <summary>What the first page says, from the redraw's one reading.</summary>
+        /// <summary>
+        /// Describes the authority for the first page, from the redraw's one reading.
+        /// </summary>
         /// <remarks>
-        /// The listing itself rather than its records: whether it could be made at all is what
-        /// tells a database that admitted nobody from one this could not read, and the two say
-        /// opposite things to an operator deciding whether to recreate the authority. And how far
-        /// each record gets with the gate, so that the expiry warnings count the records the
+        /// Takes the listing itself rather than its records, because only the listing tells a
+        /// database that admitted nobody from a database that could not be read, and the two mean
+        /// opposite things to an operator deciding whether to recreate the authority. Takes the
+        /// gate's verdict on each record too, so that the expiry warnings count the records the
         /// clients page lists as clients and no others.
         /// </remarks>
         private static AuthorityDescription DescribeNow(
@@ -2504,9 +2512,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How many clients recreating or deleting the authority cuts off, read now rather than
-        /// remembered: each client that gets in once, by its client key, judged by
-        /// `ClientReaches` as the clients page judges its rows.
+        /// The number of clients that recreating or deleting the authority cuts off, read now
+        /// rather than remembered. Each client that gets in counts once, by its client key, judged
+        /// by `ClientReaches` as the clients page judges its rows.
         /// </summary>
         /// <remarks>
         /// A client that renewed holds two admissions until it gives the older certificate up, and
@@ -2520,13 +2528,13 @@ namespace KeePassGate.Ui
         /// has ever described itself, and the number would then be zero in a sentence telling the
         /// operator what they are about to lose. A wrong count there is worse than a slow count.
         ///
-        /// **It is not cheap, and this remark used to say it was**: a quarter of a millisecond,
-        /// counting the two imports alone, while Windows imported the blobs. Measured whole, a
-        /// read of the authority was about 44 milliseconds then on the machine the review ran on,
-        /// and is about 4 now that Bouncy Castle parses them. Either is the right price for one
-        /// press of Recreate or Delete, which is when this runs. What was not affordable was the
-        /// redraw reading the authority three times and asking about every record each time, and
-        /// `Describe` reads it once and keeps what the pin answered.
+        /// **It is not cheap, although this remark used to claim that it was**: a quarter of a
+        /// millisecond, counting the two imports alone, while Windows imported the blobs. Measured
+        /// whole, a read of the authority was about 44 milliseconds then on the machine the review
+        /// ran on, and is about 4 now that Bouncy Castle parses them. Either is the right price for
+        /// one press of Recreate or Delete, which is when this runs. The redraw was not affordable:
+        /// it read the authority three times and asked about every record each time. `Describe` now
+        /// reads it once and keeps what the pin answered.
         /// </remarks>
         private int CountRecords()
         {
@@ -2589,7 +2597,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the list revokes through: the revocation is held, and the tab is read again so the
+        /// Revokes a client for the list. The revocation is held, and the tab is read again so the
         /// count on the authority page stops naming a client that is no longer admitted.
         /// </summary>
         private string RevokeAndDescribe(string clientKey)
@@ -2604,8 +2612,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the list takes a certificate away through: the act is held, and the tab is read
-        /// again so the page shows the client's other certificates as OK would leave them.
+        /// Takes a certificate away for the list. The act is held, and the tab is read again so the
+        /// page shows the client's other certificates as OK would leave them.
         /// </summary>
         private string TakeAwayAndDescribe(string admissionKey)
         {
@@ -2619,8 +2627,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the list lifts a standing answer through: the lift is held in what the dialog
-        /// holds, and the tab is read again so the row shows what OK would leave.
+        /// Lifts a standing answer for the list. The lift is held with the dialog's other changes,
+        /// and the tab is read again so the row shows what OK would leave.
         /// </summary>
         private string AllowRenewalAndDescribe(string clientKey)
         {
@@ -2807,8 +2815,8 @@ namespace KeePassGate.Ui
         {
             if (_database == null || !_database.IsOpen)
             {
-                // Read rather than unreadable: there is no database to have admitted anybody,
-                // and the tab says that in its own words on the page above this one.
+                // Read rather than unreadable: there is no database to have admitted anybody, and
+                // the page above this one shows that in the tab's own words.
                 return new AdmissionListing(Array.Empty<AdmissionRecord>(), true);
             }
 
@@ -2853,14 +2861,14 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How far each of those records' certificates gets with the gate before the gate looks
-        /// at the record itself, by admission key.
+        /// The gate's verdict on each of those records' certificates before it looks at the record
+        /// itself, by admission key.
         /// </summary>
         /// <remarks>
         /// **Asked in the gate's order, through the gate's own questions.** `ClientCredentials`
         /// pins the anchor, then asks for client authentication, then the dates, and only then
         /// looks the record up, so a certificate any of the first three refuses is refused
-        /// whatever its record says. The clients page asked the first alone, and a record
+        /// whatever its record states. The clients page asked the first alone, and a record
         /// carrying this authority's own host certificate, or a certificate not valid yet, was
         /// listed as a client admitted until next year: a page promising access nobody has. Such
         /// records arrive by a merge or a partial restore carrying records past the authority that
@@ -2870,7 +2878,7 @@ namespace KeePassGate.Ui
         ///
         /// **An absent, damaged or undecided authority makes every record a stranger**, and that
         /// is an answer rather than a gap: nothing is served for such a database at all, so no
-        /// record in it reaches anything. The first page says the same in words, and the two
+        /// record in it reaches anything. The first page states the same in words, and the two
         /// agreeing is the point.
         ///
         /// **Every answer the pin gives is one**, about the certificate rather than the machine.
@@ -2923,7 +2931,10 @@ namespace KeePassGate.Ui
             return reaches;
         }
 
-        /// <summary>What the gate asks of one record's certificate before the record, in its order.</summary>
+        /// <summary>
+        /// The gate's verdict on one record's certificate before it looks at the record, asked in
+        /// the gate's own order.
+        /// </summary>
         /// <remarks>
         /// **A record that cannot be asked about is answered for itself**, as the stranger the gate
         /// answers the same certificate with, since `ClientCredentials.For` refuses whatever it
@@ -2966,16 +2977,15 @@ namespace KeePassGate.Ui
         /// when it did, `STORE.md` §615.
         /// </summary>
         /// <remarks>
-        /// **This waits the way every other button on this tab waits**, which is to say it goes
-        /// into what the dialog is holding and reaches the database when the dialog is accepted.
-        /// A revocation that acted at once would be the one gesture on this tab behaving
-        /// differently from the rest, and the one that loses a disagreement like that is always the
-        /// one somebody assumed.
+        /// **This waits the way every other button on this tab waits**: it goes into what the
+        /// dialog is holding and reaches the database when the dialog is accepted. A revocation
+        /// that acted at once would be the one gesture on this tab behaving differently from the
+        /// rest, and the one that loses a disagreement like that is always the one somebody
+        /// assumed.
         ///
         /// **The cost of that is worth naming.** Immediacy is something a security control would
         /// rather have: an operator who revokes a client and then leaves the dialog open has taken
-        /// nothing away. What it buys is one model for the whole tab, and a Cancel that means
-        /// Cancel.
+        /// nothing away. Waiting buys one model for the whole tab, and a Cancel that means Cancel.
         ///
         /// **An act of the plugin's store**, a record of kind `revoked` holding the client key,
         /// held by the dialog's buffer and composed again at OK against the store as it stands
@@ -3158,15 +3168,15 @@ namespace KeePassGate.Ui
                     _log.Error("the database could not be marked as modified", error);
                 }
 
-                // Nothing said, and the line collapses so the page gets its height back.
+                // No message, and the line collapses so the page gets its height back.
                 //
-                // What a sentence would add is the word for something already on screen. The
-                // table above fills in, empties, or shows a different fingerprint; the buttons
-                // swap over between create and delete; and what recreating costs is in the
-                // question the operator answers before pressing anything, which is the only
-                // moment that number is any use to them.
+                // A sentence would only repeat what is already on screen. The table above fills in,
+                // empties, or shows a different fingerprint; the buttons swap over between create
+                // and delete; and what recreating costs is in the question the operator answers
+                // before pressing anything, which is the only moment that number is any use to
+                // them.
                 //
-                // A failure still says so, because nothing else on the page would.
+                // A failure is still reported, because nothing else on the page would show it.
                 Said(string.Empty);
             }
             else
@@ -3198,8 +3208,8 @@ namespace KeePassGate.Ui
         /// The longest line the band under the pages can ever hold.
         /// </summary>
         /// <remarks>
-        /// For measurement, like <see cref="DrawLongestFacts"/>. What has to fit the tab is the
-        /// longest this band can be, which is a refusal carrying somebody else's exception message,
+        /// For measurement, like <see cref="DrawLongestFacts"/>. The tab has to fit the longest
+        /// line this band can show, which is a refusal carrying somebody else's exception message,
         /// rather than a sentence a third of that. A band measured against the short one fits while
         /// the long one arrives on somebody's screen, and the room for the long one is what the
         /// gate's address and the version leaving this tab pay for.

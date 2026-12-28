@@ -118,8 +118,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How tall a list is for this many rows, header and border included, estimated for a list
-        /// that has no window handle yet.
+        /// The height of a list for this many rows, header and border included, estimated for a
+        /// list that has no window handle yet.
         /// </summary>
         /// <remarks>
         /// An estimate only, and not the size a dialog is shown at: <see cref="Fit"/> replaces it
@@ -132,17 +132,19 @@ namespace KeePassGate.Ui
             return (row * (RowsFor(rows, fewest, most) + 1)) + (SystemInformation.BorderSize.Height * 4) + Spacing.Tight;
         }
 
-        /// <summary>How many rows a list is sized for: all of them, between the fewest and the most.</summary>
+        /// <summary>
+        /// The number of rows a list is sized for: all of them, between the fewest and the most.
+        /// </summary>
         public static int RowsFor(int rows, int fewest, int most)
         {
             return Math.Max(fewest, Math.Min(most, rows));
         }
 
         /// <summary>
-        /// How tall the header of the lists is and how tall a row, read off whichever list has a
-        /// row to read. The lists of a chooser are drawn in a single font and a single view, so
-        /// what any list reports is true of the others; with no row in any there is nothing to
-        /// measure, and the estimate stands.
+        /// Reads the height of the header and of a row off whichever list has a row to read. The
+        /// lists of a chooser are drawn in a single font and a single view, so what any list
+        /// reports is true of the others. With no row in any list there is nothing to measure, and
+        /// the estimate stands.
         /// </summary>
         /// <remarks>
         /// **Measured, because the estimate is wrong exactly where it matters.** A list in details
@@ -174,8 +176,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Makes a list exactly as tall as its frame, its header and this many rows, so that rows it
-        /// can show never need a scroll bar and the rows beyond them get a scroll bar.
+        /// Sets a list's height to exactly its frame, its header and this many rows, so that a
+        /// scroll bar appears only when the list holds more rows than that.
         /// </summary>
         public static void Fit(ListView list, int header, int row, int shown)
         {

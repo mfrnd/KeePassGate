@@ -10,8 +10,8 @@ using KeePassGate.Store;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the gate asks of an admission record's certificate, asked the way the clients page asks
-    /// it, so that every page and dialog calling something a client means the same thing.
+    /// Asks of an admission record's certificate what the gate asks, in the way the clients page
+    /// does, so that every page and dialog means the same thing by a client.
     /// </summary>
     /// <remarks>
     /// **One judgment, wherever clients are counted or listed.** The clients page marks a row the
@@ -24,8 +24,8 @@ namespace KeePassGate.Ui
     public static class ClientReaches
     {
         /// <summary>
-        /// What is asked before the dates: whether <paramref name="authority"/> issued the
-        /// certificate, and for a client to present.
+        /// Answers the questions asked before the dates: whether <paramref name="authority"/>
+        /// issued the certificate, and whether it was issued for a client to present.
         /// </summary>
         /// <remarks>
         /// A matter of the two certificates alone, which is why the clients page keeps the answer
@@ -61,8 +61,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Whether the client <paramref name="record"/> admits gets in at <paramref name="now"/>:
-        /// everything the clients page asks of its row, its end included. What a count of clients
-        /// counts.
+        /// everything the clients page asks of its row, the certificate's end included. A count of
+        /// clients counts those that get in.
         /// </summary>
         /// <remarks>
         /// A record whose certificate cannot be asked about gets nobody in, as the stranger the
@@ -97,11 +97,11 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How many clients a reading of the store admits as the clients page counts them: each
-        /// client key with an admission the page lists as admitting that gets in at
-        /// <paramref name="now"/>, under the authority served, or while several authorities wait
-        /// to be chosen between, under each that reads, judged as it would stand were that
-        /// authority kept. None where nothing is in force.
+        /// The number of clients a reading of the store admits, as the clients page counts them. A
+        /// client key counts when it has an admission that the page lists as admitting and that
+        /// gets in at <paramref name="now"/>, judged under the authority served. While several
+        /// authorities wait to be chosen between, it is judged under each that reads, as it would
+        /// stand were that authority kept. Zero when nothing is in force.
         /// </summary>
         /// <remarks>
         /// **The single count of clients a command cuts off**: what Recreate, Delete and Start

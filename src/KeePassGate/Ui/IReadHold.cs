@@ -27,8 +27,8 @@ namespace KeePassGate.Ui
     public interface IReadHold
     {
         /// <summary>
-        /// What <paramref name="read"/> returned, having run on the calling thread while KeePass's
-        /// thread waited for it.
+        /// Runs <paramref name="read"/> on the calling thread while KeePass's thread waits for it,
+        /// and returns its result.
         /// </summary>
         /// <remarks>
         /// **Throws `VaultUnsettled` when the read cannot be trusted**, which a handler answers as
@@ -46,11 +46,11 @@ namespace KeePassGate.Ui
         /// holds, and 0 inside none and on KeePass's own thread.
         /// </summary>
         /// <remarks>
-        /// **What lets a hold read the plugin's store once**, `STORE.md` §620: inside a hold by a
+        /// **This lets a hold read the plugin's store once**, `STORE.md` §620. Inside a hold by a
         /// connection the tree cannot move, so every question of that hold is answered from the
-        /// reading made for it, and a reading is used by no other hold. On KeePass's own thread
-        /// the tree can move between two questions of a single turn, so nothing is shared there,
-        /// and every question reads afresh.
+        /// reading made for it, and no other hold uses that reading. On KeePass's own thread the
+        /// tree can move between two questions of a single turn, so nothing is shared there, and
+        /// every question reads afresh.
         /// </remarks>
         long Stamp { get; }
     }

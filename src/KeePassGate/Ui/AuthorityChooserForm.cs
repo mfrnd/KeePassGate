@@ -20,7 +20,7 @@ namespace KeePassGate.Ui
     ///   made and how many clients it admitted; the full fingerprint and those clients follow for
     ///   whichever one is selected. Until when each is valid is not shown, because an authority
     ///   and its host certificate are issued for a hundred years.
-    /// - **Which clients an authority admitted is the evidence**, so each one is listed with its
+    /// - **The clients an authority admitted are the evidence**, so each client is listed with its
     ///   profiles, when it was admitted, and the last request the audit holds for it. The copy
     ///   that everything still uses is usually the one to keep.
     /// - **Keeping takes a press.** Enter reaches nothing and Escape cancels, and so does every
@@ -41,21 +41,25 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class AuthorityChooserForm : Form
     {
-        /// <summary>What choosing does, shown once and in full.</summary>
+        /// <summary>States once, in full, what choosing an authority does.</summary>
         public const string Consequence =
             "Keeping an authority retires every other authority for good, and the clients those " +
             "admitted stop working.";
 
-        /// <summary>What answering on more than one copy does, shown before any of them is answered.</summary>
+        /// <summary>
+        /// States, before any copy is answered, what answering on more than one copy does.
+        /// </summary>
         public const string OneCopy =
             "Answer this on one copy of the database, and synchronize before answering on another: " +
             "copies that keep different authorities retire every authority, and then nothing is " +
             "served at all.";
 
-        /// <summary>What a client with nothing in the audit shows as its last request.</summary>
+        /// <summary>Shown as the last request of a client the audit holds nothing for.</summary>
         public const string NeverSeen = "none in the audit";
 
-        /// <summary>What every client shows when the audit could not be read at all.</summary>
+        /// <summary>
+        /// Shown as the last request of every client when the audit could not be read at all.
+        /// </summary>
         public const string Unknown = "unknown";
 
         private const int FewestAuthorityRows = 2;
@@ -300,8 +304,9 @@ namespace KeePassGate.Ui
         {
             if (_authorities.SelectedItems.Count == 0)
             {
-                // A click between rows clears the list's selection. What was selected stays, so
-                // Keep never keeps something other than what the details below describe.
+                // A click between rows clears the list's selection. The authority selected before
+                // stays the choice, so Keep never keeps anything but what the details below
+                // describe.
                 return;
             }
 
@@ -347,7 +352,7 @@ namespace KeePassGate.Ui
             return what + " holds " + count.ToString(CultureInfo.InvariantCulture) + " certificate authorities.";
         }
 
-        /// <summary>What a client's last request reads as.</summary>
+        /// <summary>A client's last request, as its row shows it.</summary>
         public static string LastRequest(ChoiceClient client, bool known)
         {
             if (!known)
@@ -362,9 +367,9 @@ namespace KeePassGate.Ui
         /// Enter reaches nothing, wherever the focus is.
         /// </summary>
         /// <remarks>
-        /// Asked only once a control has declined the key, so an open list still takes it. What
-        /// this takes away is the form's own handling, which presses the default button, and the
-        /// default button is whichever button has the focus.
+        /// Asked only once a control has declined the key, so an open list still takes it. This
+        /// takes away the form's own handling, which presses the default button, and the default
+        /// button is whichever button has the focus.
         /// </remarks>
         protected override bool ProcessDialogKey(Keys keyData)
         {
@@ -388,8 +393,8 @@ namespace KeePassGate.Ui
         /// view draws its header through the theme, and under the visual styles KeePass turns on, a
         /// themed header is taller than a row. Sized as though the header were one more row, the
         /// list of two authorities came out a few pixels short and grew a scroll bar with both rows
-        /// in plain sight. Where the first row starts and how tall it is are asked of the list
-        /// itself, which answers for the theme, the font and the scaling in use.
+        /// in plain sight. The list itself is asked where its first row starts and how tall that
+        /// row is, and it answers for the theme, the font and the scaling in use.
         ///
         /// Before `base.OnLoad`, which is where a modal dialog is centered on its owner, so that it
         /// is centered at the size it is shown at.
@@ -445,7 +450,7 @@ namespace KeePassGate.Ui
             _fingerprint.Text = option == null ? string.Empty : option.Fingerprint;
             _keep.Enabled = option != null && option.CanKeep;
 
-            // Why this one cannot be kept, when it cannot, and nothing otherwise. The line is
+            // Shows why the selected authority cannot be kept, and nothing otherwise. The line is
             // there either way, so that selecting a row does not make the dialog jump.
             _detail.Text = option != null && !option.CanKeep
                 ? "This one cannot be read, so it cannot be kept: " + option.Problem
@@ -472,9 +477,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How many clients an authority has: each client once, by its client key, since a client
-        /// that renewed is listed below once per certificate and is still one client, and two
-        /// programs that paired under one name are two.
+        /// The number of clients an authority has: each client once, by its client key, since a
+        /// client that renewed is listed below once per certificate and is still one client, and
+        /// two programs that paired under one name are two.
         /// </summary>
         private static int Clients(AuthorityOption option)
         {

@@ -8,18 +8,18 @@ namespace KeePassGate.Ui
     /// own that enables it.
     /// </summary>
     /// <remarks>
-    /// **What enables it.** `MainForm.UIBlockInteraction` is `Enabled = !UIIsInteractionBlocked()`,
-    /// and KeePass brackets a save, a synchronize and every other operation that blocks the window
-    /// with a call to block it and a call to unblock it, so the closing call assigns
-    /// `Enabled = true`. For KeePass that is harmless under its own dialogs, because each of them
-    /// is registered with `GlobalWindowManager`, and its periodic trigger, which is what runs a
-    /// synchronize or a save with nobody asking, fires only while that manager counts no window.
-    /// It is not harmless under this plugin's dialogs, which are not registered, the approval
-    /// dialogs on purpose, `PAIRING.md` §308, so the trigger fires inside their modal loops and a
-    /// synchronize or a save it runs ends by unblocking the window behind them. And this plugin
-    /// saves inside a modal loop itself, deliberately: a write to a node no open dialog is holding
-    /// is allowed, and the write and its save happen together, which is inside whatever dialog the
-    /// operator has open at the time.
+    /// **The call that enables it is `MainForm.UIBlockInteraction`**, which assigns
+    /// `Enabled = !UIIsInteractionBlocked()`. KeePass brackets a save, a synchronize and every
+    /// other operation that blocks the window with a call to block it and a call to unblock it, so
+    /// the closing call assigns `Enabled = true`. For KeePass that is harmless under its own
+    /// dialogs, because each of them is registered with `GlobalWindowManager`, and its periodic
+    /// trigger, which is what runs a synchronize or a save with nobody asking, fires only while
+    /// that manager counts no window. It is not harmless under this plugin's dialogs, which are not
+    /// registered, the approval dialogs on purpose, `PAIRING.md` §308, so the trigger fires inside
+    /// their modal loops and a synchronize or a save it runs ends by unblocking the window behind
+    /// them. And this plugin saves inside a modal loop itself, deliberately: a write to a node no
+    /// open dialog is holding is allowed, and the write and its save happen together, which is
+    /// inside whatever dialog the operator has open at the time.
     ///
     /// **`ShowDialog` disables the owner natively and leaves `Control.Enabled` true.** So the pair
     /// of assignments moves the managed property twice and the window twice, and the second of
@@ -32,10 +32,10 @@ namespace KeePassGate.Ui
     ///
     /// **Natively rather than through `Control.Enabled`**, because the managed property is not what
     /// is wrong. It reads true before the save and true after it, exactly as WinForms left it, and
-    /// assigning it again would be a third change to the half that was already right. What is
-    /// wrong is the window, which is also what the modal loop itself set, and which that loop sets
-    /// back when it ends: that is what makes putting it back here a restoration rather than
-    /// something that has to be undone later.
+    /// assigning it again would be a third change to the half that was already right. The window is
+    /// the half that is wrong. The modal loop itself had disabled it, and enables it again when it
+    /// ends, so disabling it here is a restoration rather than something that has to be undone
+    /// later.
     ///
     /// **And only when a modal loop had disabled it.** A save with no dialog open runs on an
     /// enabled window and leaves an enabled window, and disabling the window then would take it

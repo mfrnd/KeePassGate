@@ -35,8 +35,8 @@ namespace KeePassGate.Ui
         public bool Confirm(string title, string question)
         {
             // Owned by whatever is in front, the way KeePass's own `MessageService` does it. An
-            // ownerless box raised from inside a modal dialog can be ordered behind it, leaving
-            // the operator with a dialog that will not respond and nothing saying why.
+            // ownerless box raised from inside a modal dialog can be ordered behind it, leaving the
+            // operator with a dialog that will not respond and nothing to explain it.
             return MessageBox.Show(
                 Form.ActiveForm,
                 question,

@@ -16,12 +16,13 @@ namespace KeePassGate.Ui
     /// </summary>
     /// <remarks>
     /// Modeled on <see cref="PairingApprovalForm"/>, whose layout, measurements, countdown and
-    /// grace it shares, and which says why each of them is what it is. What differs is what a
-    /// renewal is.
+    /// grace it shares, and which explains why each of them is what it is. The differences come
+    /// from what a renewal is.
     ///
     /// - **Nothing is approved by default.** It comes up without taking the focus, Enter and
     ///   Escape refuse, and Approve has no mnemonic and is never the default button, as on the
-    ///   pairing dialog: <see cref="ApprovalDialog"/> says why. Approving takes a press of its own.
+    ///   pairing dialog: <see cref="ApprovalDialog"/> gives the reason. Approving takes a press of
+    ///   its own.
     /// - **The profiles can be narrowed and never widened.** They are a row each for the profiles
     ///   the client's record holds, in the pairing dialog's table: a profile the database still
     ///   names checked, and a profile it no longer names with a red X in place of a box and its
@@ -44,21 +45,23 @@ namespace KeePassGate.Ui
         /// <summary>The line at the top of the dialog.</summary>
         public const string Title = "A client is asking to renew a certificate.";
 
-        /// <summary>What approving gives and what it leaves, stated once.</summary>
+        /// <summary>States once what approving gives and what it leaves.</summary>
         /// <remarks>
-        /// What happens to the client's current certificate, which is what the operator acts
-        /// on: unchecking a profile narrows the new certificate and nothing else.
+        /// The text states what happens to the client's current certificate, which is what the
+        /// operator acts on: unchecking a profile narrows the new certificate and nothing else.
         /// </remarks>
         public const string Consequence =
             "Approve issues a new certificate. The current certificate keeps every profile until the " +
             "client gives that certificate up.";
 
-        /// <summary>Which answers save this database, stated under <see cref="Consequence"/>.</summary>
+        /// <summary>
+        /// Names the answers that save this database, under <see cref="Consequence"/>.
+        /// </summary>
         /// <remarks>
         /// Visible rather than in a tooltip, since a save is what decides whether the operator's
         /// answer outlasts KeePass: Approve's record and a refusal that stands are written and
         /// saved before the client is answered, and the two other ways to refuse keep nothing in
-        /// the database. How the save is ordered against the answer is `PAIRING.md`'s.
+        /// the database. `PAIRING.md` sets out the order of the save and the answer.
         /// </remarks>
         public const string Saves = "Approve, Refuse until a date and Refuse forever save this database.";
 
@@ -66,8 +69,9 @@ namespace KeePassGate.Ui
         public const string SavesName = "KpgRenewalSaves";
 
         /// <summary>
-        /// What the table underneath is: every profile the client's record holds, a profile the new
-        /// certificate omits with an X in place of a box, <see cref="OmitsTip"/>.
+        /// The line that introduces the table underneath: every profile the client's record holds,
+        /// with an X in place of the box for a profile the new certificate omits,
+        /// <see cref="OmitsTip"/>.
         /// </summary>
         public const string ProfilesHeld = ProfilesHeldName + ":";
 
@@ -86,7 +90,7 @@ namespace KeePassGate.Ui
         /// <summary>The name of the notice <see cref="NoProfilesHeld"/>.</summary>
         internal const string NoticeName = "KpgRenewalNotice";
 
-        /// <summary>What UI automation reads as the whole of the dialog's content.</summary>
+        /// <summary>The name UI automation reads for the whole of the dialog's content.</summary>
         internal const string LayoutRead = "Renewal request";
 
         /// <summary>
@@ -156,13 +160,13 @@ namespace KeePassGate.Ui
         /// </summary>
         private readonly DateTime _lastDay;
 
-        /// <summary>How long the operator gets, counted the way the pairing dialog counts it.</summary>
+        /// <summary>The time the operator gets, counted as the pairing dialog counts it.</summary>
         private readonly TimeSpan _allowed;
         private readonly Stopwatch _elapsed = Stopwatch.StartNew();
 
         /// <summary>
-        /// How far the countdown stands ahead of the stopwatch: none, unless a test moved it on,
-        /// <see cref="TickASecondOn"/>.
+        /// The time by which the countdown is ahead of the stopwatch: none, unless a test moved it
+        /// on, <see cref="TickASecondOn"/>.
         /// </summary>
         private TimeSpan _ahead;
 
@@ -273,7 +277,7 @@ namespace KeePassGate.Ui
             layout.Controls.Add(Line("KpgRenewalConsequence", Consequence, Font));
             layout.Controls.Add(Line(SavesName, Saves, Font));
 
-            // Where the record holds no profile this database still names, a notice above the
+            // If the record holds no profile this database still names, a notice stands above the
             // line naming the table, in bold, as the pairing dialog shows its notice: the line
             // stays, since the table is still the profiles the client holds, and Approve issues a
             // certificate with no profile, which is what the notice states.
@@ -454,10 +458,10 @@ namespace KeePassGate.Ui
             layout.Dock = DockStyle.Fill;
             Controls.Add(layout);
 
-            // Both keys refuse, as on the pairing dialog, and refuse once. What else refusing can
-            // mean is on the menu and nowhere else, so no key and no dismissal can give an answer
-            // that outlasts this request. `RefuseByKey` is what answers them; these two are what
-            // draws Refuse as the button they reach.
+            // Both keys refuse, as on the pairing dialog, and refuse once. Everything else refusing
+            // can mean is on the menu and nowhere else, so no key and no dismissal can give an
+            // answer that outlasts this request. `RefuseByKey` answers the keys; these two lines
+            // draw Refuse as the button they reach.
             CancelButton = _refuse;
             AcceptButton = _refuse;
 
@@ -664,7 +668,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the operator decided. A dialog dismissed rather than answered has refused once,
+        /// The operator's decision. A dialog dismissed rather than answered has refused once,
         /// and one nobody touches at all has timed out.
         /// </summary>
         public RenewalApproval Answer()
@@ -742,7 +746,7 @@ namespace KeePassGate.Ui
             return new ToolStripMenuItem(text) { Name = name };
         }
 
-        /// <summary>What a choice from the Refuse button's menu does.</summary>
+        /// <summary>Carries out a choice from the Refuse button's menu.</summary>
         private void Chosen(ToolStripItem item)
         {
             if (item == null)
@@ -859,7 +863,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Offers a day while there is one to name, and says why not when there is none.
+        /// Offers to refuse until a day while there is a day to name, and otherwise shows the
+        /// reason it cannot.
         /// </summary>
         private void ShowUntil()
         {

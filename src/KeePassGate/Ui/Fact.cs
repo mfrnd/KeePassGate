@@ -1,7 +1,7 @@
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// One row of a table on screen: what it is called, and what it says.
+    /// One row of a table on screen: a name and its value.
     /// </summary>
     /// <remarks>
     /// A name and a value rather than a sentence, because these are read by scanning rather than by
@@ -26,8 +26,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What this row in particular holds, in its tooltip, where the tooltip a table gives every
-        /// row of the name does not reach; null for none.
+        /// The tooltip for what this row in particular holds, which the tooltip a table gives every
+        /// row of the name does not cover; null for none.
         /// </summary>
         public string Help { get; private set; }
 
@@ -38,13 +38,13 @@ namespace KeePassGate.Ui
         public string Value { get; private set; }
 
         /// <summary>
-        /// What to call the control showing this fact, so it can be found by what it is rather than
-        /// by what it currently says.
+        /// The name of the control showing this fact, so it can be found by what it is rather than
+        /// by what it currently shows.
         /// </summary>
         /// <remarks>
         /// Built from the fact's own name rather than written down beside it, because a fact added
-        /// later would otherwise arrive with no name and nothing would say so. Letters and digits
-        /// only, each word starting upper case: what is left is a name rather than a sentence.
+        /// later would otherwise arrive with no name, unnoticed. Letters and digits only, each word
+        /// starting upper case: what is left is a name rather than a sentence.
         /// </remarks>
         public string ControlName(bool value)
         {

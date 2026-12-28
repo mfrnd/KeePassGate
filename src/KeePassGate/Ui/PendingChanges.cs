@@ -71,11 +71,11 @@ namespace KeePassGate.Ui
     /// </summary>
     /// <remarks>
     /// **This reverses a decision, and the reason is what an operator expects a dialog to mean.**
-    /// Every button on the KPG tab used to write at once and mark the database as having
-    /// something to save. That was safe, because KeePass's database settings dialog keeps no copy
-    /// of anything the tab wrote and therefore never undid any of it, and it was wrong anyway: a
-    /// dialog with OK and Cancel on it says that nothing has happened yet, and a tab inside one that
-    /// has already happened is a tab lying about the buttons around it. Cancel now means Cancel.
+    /// Every button on the KPG tab used to write at once and mark the database as having something
+    /// to save. That was safe, because KeePass's database settings dialog keeps no copy of anything
+    /// the tab wrote and therefore never undid any of it, and it was wrong anyway: a dialog with OK
+    /// and Cancel on it tells the operator that nothing has happened yet, and a tab inside it that
+    /// has already acted is lying about the buttons around it. Cancel now means Cancel.
     ///
     /// **A decorator rather than a change to the pages**, so that nothing above this knows. Each
     /// page reads and writes exactly as it did, through the same seams; what it is holding is a
@@ -249,26 +249,26 @@ namespace KeePassGate.Ui
         public IReadOnlyList<StoreAct> Landed { get; private set; } = Array.Empty<StoreAct>();
 
         /// <summary>
-        /// What the seal the last <see cref="Apply"/> wrote came to, for the audit's line, or null
+        /// The result of the seal the last <see cref="Apply"/> wrote, for the audit's line, or null
         /// where it wrote no seal, `STORE.md` §625.
         /// </summary>
         public SealLanded Sealed { get; private set; }
 
         /// <summary>
-        /// What the store started again that the last <see cref="Apply"/> wrote came to, for the
-        /// audit's line, or null where it wrote no start, `STORE.md` §632.
+        /// The result of the start the last <see cref="Apply"/> wrote, for the audit's line, or
+        /// null where it wrote no start, `STORE.md` §632.
         /// </summary>
         public StoreStarted Started { get; private set; }
 
         /// <summary>
-        /// What the store kept that the last <see cref="Apply"/> wrote set aside, for the audit's
-        /// line, or null where it wrote no keep, `STORE.md` §649.
+        /// The result of the keep the last <see cref="Apply"/> wrote, with the keys it set aside,
+        /// for the audit's line, or null where it wrote no keep, `STORE.md` §649.
         /// </summary>
         public StoreKeptStore Kept { get; private set; }
 
         /// <summary>
-        /// What the compaction the last <see cref="Apply"/> wrote named, for the audit's line, or
-        /// null where it wrote no compaction, `STORE.md` §643.
+        /// The result of the compaction the last <see cref="Apply"/> wrote, with the counts of what
+        /// it named, for the audit's line, or null where it wrote no compaction, `STORE.md` §643.
         /// </summary>
         public StoreCompacted Compacted { get; private set; }
 
@@ -279,8 +279,8 @@ namespace KeePassGate.Ui
         /// the acts composed against the store as it stands, and by reading alone.
         /// </summary>
         /// <remarks>
-        /// What the Profiles page's line names as why a name the last press added does not show,
-        /// `DatabaseProfiles.Overtaken`: an addition never overrules a removal made apart.
+        /// The Profiles page's line gives this as the reason a name the last press added does not
+        /// show, `DatabaseProfiles.Overtaken`: an addition never overrules a removal made apart.
         /// </remarks>
         public IReadOnlyList<string> OvertakenNow()
         {
@@ -307,28 +307,29 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Ignored rather than deferred. What marks the database is a change actually reaching it,
-        /// which is <see cref="Apply"/>, because a database marked for a change that was then
-        /// canceled is a database asking to be saved for nothing.
+        /// Ignored rather than deferred. A change marks the database when it actually reaches it,
+        /// in <see cref="Apply"/>, because a database marked for a change that was then canceled is
+        /// a database asking to be saved for nothing.
         /// </summary>
         /// <remarks>
-        /// **What this buys is a Cancel that leaves nothing to save.** On OK, KeePass's own
-        /// handler for the settings dialog marks the database changed whatever the tab did, after
-        /// the tab has applied what it held, so an OK that changed nothing still asks for a save.
+        /// **A Cancel therefore leaves nothing to save.** On OK, KeePass's own handler for the
+        /// settings dialog marks the database changed whatever the tab did, after the tab has
+        /// applied what it held, so an OK that changed nothing still asks for a save.
         /// </remarks>
         public void MarkModified()
         {
-            // Deliberately nothing. What reaches the database is decided by what `Apply`
-            // actually writes, not by who asked for a mark.
+            // Deliberately nothing. Only what `Apply` actually writes reaches the database, whoever
+            // asked for a mark.
         }
 
         /// <summary>
         /// Writes everything that was waiting, and marks the database if anything landed.
         /// </summary>
         /// <param name="landed">
-        /// Run once the plugin's store holds what this wrote into it, and only where the store's
+        /// Runs once the plugin's store holds what this wrote into it, and only where the store's
         /// write wrote anything: the audit lines of what the clients page ended are written there.
-        /// What it throws reaches the caller once the buffer is let go. Null for nothing.
+        /// An exception it throws reaches the caller once the buffer is let go. Null to run
+        /// nothing.
         /// </param>
         /// <returns>True when the database now holds something it did not before.</returns>
         public bool Apply(Action landed = null)
@@ -505,13 +506,14 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Logs what the seal that landed wrote, and keeps it for the audit's line: the stop's
-        /// reason, each version granting nothing by its object, each key the store was set aside
-        /// for that the seal keeps this store over by the first characters of its name, each
-        /// damaged entry deleted by the first characters of its identifier, each object that
-        /// refuses after the seal, and each version left out, `STORE.md` §625. The entries
-        /// the write deleted and the stop it lifted are the write's own, so a merge between the
-        /// buffer's last reading and the write changes nothing the line names.
+        /// Logs the seal that landed, and keeps its result for the audit's line, `STORE.md` §625.
+        /// The log names the stop's reason, each version granting nothing by its object, each
+        /// object that refuses after the seal, and each version left out. It names each key the
+        /// store was set aside for, over which the seal now keeps this store, by the first
+        /// characters of the key's name, and each damaged entry deleted, by the first characters of
+        /// its identifier. The entries the write deleted and the stop it lifted are the write's
+        /// own, so a merge between the buffer's last reading and the write changes nothing the line
+        /// names.
         /// </summary>
         private void Seal(StoreAct seal, StoreSealed lifted)
         {
@@ -702,8 +704,9 @@ namespace KeePassGate.Ui
     }
 
     /// <summary>
-    /// What a seal written at the settings dialog's OK came to, `STORE.md` §625: why the store
-    /// was stopped, and the identifiers of what it wrote and of the damaged entries it deleted.
+    /// The result of a seal written at the settings dialog's OK, `STORE.md` §625: the reason the
+    /// store was stopped, and the identifiers of what the seal wrote and of the damaged entries it
+    /// deleted.
     /// </summary>
     public sealed class SealLanded
     {
@@ -714,7 +717,9 @@ namespace KeePassGate.Ui
             Deleted = deleted;
         }
 
-        /// <summary>Why the store was stopped, as the store the write was planned over held it.</summary>
+        /// <summary>
+        /// The reason the store was stopped, as given by the store the write was planned over.
+        /// </summary>
         public string Stopped { get; private set; }
 
         /// <summary>
@@ -733,10 +738,10 @@ namespace KeePassGate.Ui
     /// </summary>
     /// <remarks>
     /// **Beside the buffer rather than in it**, because an answer for this session is no record of
-    /// any database: it is the plugin's memory, `PAIRING.md` §312. What it shares with the buffer
-    /// is the rule the whole tab follows, that nothing happens until OK. So the page reads through
-    /// this, and an answer lifted here stops showing at once, and the plugin's own set is told
-    /// only by <see cref="Apply"/>. Cancel is <see cref="Discard"/>, and the gate goes on refusing.
+    /// any database: it is the plugin's memory, `PAIRING.md` §312. This class follows the same rule
+    /// as the buffer and the whole tab: nothing happens until OK. The page reads through this
+    /// class, so an answer lifted here stops showing at once, but only <see cref="Apply"/> lifts it
+    /// in the plugin's own set. Cancel is <see cref="Discard"/>, and the gate goes on refusing.
     ///
     /// One per dialog, for the reason the buffer is: two settings dialogs open at once each hold
     /// their own pending changes, and each one's OK applies what was pressed on it.
@@ -798,7 +803,7 @@ namespace KeePassGate.Ui
             return lifted;
         }
 
-        /// <summary>Forgets what was lifted on the page, which is what Cancel means.</summary>
+        /// <summary>Forgets the answers lifted on the page, which is what Cancel means.</summary>
         public void Discard()
         {
             _lifted.Clear();

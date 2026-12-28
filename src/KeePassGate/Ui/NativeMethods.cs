@@ -9,11 +9,12 @@ namespace KeePassGate.Ui
     /// name.
     /// </summary>
     /// <remarks>
-    /// What WinForms and .NET Framework leave unanswered: whether a window is enabled as Windows
-    /// sees it, which window owns another, how a taskbar entry is flashed, how a window is kept out
-    /// of screen captures, which windows a thread has open that no form stands for, where an edit
-    /// control draws its text, how a file is renamed by what its access control lists allow and
-    /// nothing else, and how a thread is kept from the raise Windows gives it as a wait ends.
+    /// These calls answer what WinForms and .NET Framework leave unanswered: whether a window is
+    /// enabled as Windows sees it, which window owns another, how a taskbar entry is flashed, how a
+    /// window is kept out of screen captures, which windows a thread has open that no form stands
+    /// for, where an edit control draws its text, how a file is renamed by what its access control
+    /// lists allow and nothing else, and how a thread is kept from the raise Windows gives it as a
+    /// wait ends.
     ///
     /// **Each declaration is called once, by the method of its name in this class**, which is what
     /// the rest of the plugin calls. CodeQL reports every declaration of unmanaged code and every
@@ -96,7 +97,9 @@ namespace KeePassGate.Ui
             return User32.IsWindowVisible(window);
         }
 
-        /// <summary>Where an edit control draws its text, inside its border and its margins.</summary>
+        /// <summary>
+        /// The area in which an edit control draws its text, inside its border and its margins.
+        /// </summary>
         internal static System.Drawing.Rectangle GetEditRectangle(IntPtr edit)
         {
             var area = new Rect();
@@ -199,10 +202,15 @@ namespace KeePassGate.Ui
             public char FileName;
         }
 
-        /// <summary>What <see cref="EnumThreadWindows"/> calls for each window, false to stop.</summary>
+        /// <summary>
+        /// The callback <see cref="EnumThreadWindows"/> calls for each window. Returning false
+        /// stops the enumeration.
+        /// </summary>
         internal delegate bool EnumWindowsProc(IntPtr window, IntPtr parameter);
 
-        /// <summary>What <see cref="FlashWindowEx"/> is told: which window, how, and how long.</summary>
+        /// <summary>
+        /// The argument of <see cref="FlashWindowEx"/>: which window to flash, how, and how long.
+        /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         internal struct FlashInfo
         {

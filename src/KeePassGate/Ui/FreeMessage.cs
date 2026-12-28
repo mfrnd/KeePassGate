@@ -30,18 +30,24 @@ namespace KeePassGate.Ui
         private readonly GateIncidents _incidents;
         private readonly IGateLog _log;
 
-        /// <summary>Tells through this prompt, over this window, once KeePass is free.</summary>
+        /// <summary>
+        /// Puts messages in front of the operator through this prompt, over this window, once
+        /// KeePass is free.
+        /// </summary>
         /// <param name="window">
         /// A window on KeePass's thread that outlives whatever the message is about, where the
-        /// message is posted to; null for a KeePass that names no main window, where the log alone
-        /// tells.
+        /// message is posted to; null for a KeePass that names no main window, where only the log
+        /// reports it.
         /// </param>
-        /// <param name="prompt">What puts the message in front of the operator.</param>
+        /// <param name="prompt">The prompt that puts the message in front of the operator.</param>
         /// <param name="busy">
-        /// Why KeePass is part way through work of its own, or null where it is not, asked on its
-        /// thread; null where nobody can be asked, which tells at once.
+        /// Gives the reason KeePass is part way through work of its own, or null when it is not.
+        /// Asked on KeePass's thread. Itself null when nobody can be asked, and a message is then
+        /// shown at once.
         /// </param>
-        /// <param name="incidents">Where a defect in telling is counted, or a count of its own.</param>
+        /// <param name="incidents">
+        /// Counts a defect in showing a message. Null for a count of this object's own.
+        /// </param>
         public FreeMessage(Control window, IOperatorPrompt prompt, Func<string> busy, GateIncidents incidents, IGateLog log)
         {
             if (prompt == null)
@@ -56,8 +62,12 @@ namespace KeePassGate.Ui
             _incidents = incidents ?? new GateIncidents(_log);
         }
 
-        /// <summary>Tells the operator, from any thread, under this title.</summary>
-        /// <param name="untold">What the log and the incident state where it could not be told.</param>
+        /// <summary>
+        /// Puts the news in front of the operator, from any thread, under this title.
+        /// </summary>
+        /// <param name="untold">
+        /// The text of the log line and of the incident when the news could not be shown.
+        /// </param>
         public void Tell(string title, string news, string untold)
         {
             if (_window == null)
@@ -78,8 +88,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Tells at once where KeePass is not part way through work of its own, and otherwise at the
-        /// first `Application.Idle` at which KeePass is not.
+        /// Shows the news at once when KeePass is not part way through work of its own, and
+        /// otherwise at the first `Application.Idle` at which it is not.
         /// </summary>
         private void WhenFree(string title, string news, string untold)
         {
@@ -98,7 +108,9 @@ namespace KeePassGate.Ui
             Application.Idle += idle;
         }
 
-        /// <summary>Why KeePass is busy, or null where it is not or nobody can be asked.</summary>
+        /// <summary>
+        /// The reason KeePass is busy, or null where it is not or nobody can be asked.
+        /// </summary>
         private string Asked()
         {
             if (_busy == null)

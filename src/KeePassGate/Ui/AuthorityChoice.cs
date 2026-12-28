@@ -11,13 +11,13 @@ namespace KeePassGate.Ui
     /// out of the database once so the dialog showing it reads nothing itself.
     /// </summary>
     /// <remarks>
-    /// Separate from the dialog for the reason `AuthorityDescription` is separate from the tab:
-    /// what is said is worth testing, and a form is not worth testing it through.
+    /// Separate from the dialog for the reason `AuthorityDescription` is separate from the tab: the
+    /// wording is worth testing, and not worth testing through a form.
     ///
-    /// **Which clients an authority admitted is asked through `AnchorPin`**, the gate's own first
-    /// question, rather than read off anything the record says about itself. A record carries no
-    /// authority; its certificate chains to one or to none, and that is what decides which
-    /// candidate losing would cost that client.
+    /// **The clients an authority admitted are found through `AnchorPin`**, the gate's own first
+    /// question, rather than read off anything the record states about itself. A record names no
+    /// authority. Its certificate chains to one or to none, and that decides which candidate takes
+    /// the client with it when another is kept.
     /// </remarks>
     public sealed class AuthorityChoice
     {
@@ -209,7 +209,9 @@ namespace KeePassGate.Ui
         /// <summary>Whether it reads whole, which is the only way it can be kept.</summary>
         public bool CanKeep { get; }
 
-        /// <summary>What is wrong with it, cut to fit, or null when nothing is.</summary>
+        /// <summary>
+        /// The reason it cannot be read, cut to fit, or null when it reads whole.
+        /// </summary>
         public string Problem { get; }
 
         /// <summary>
@@ -257,8 +259,8 @@ namespace KeePassGate.Ui
         public string Name { get; }
 
         /// <summary>
-        /// Which client this certificate belongs to, `AdmissionRecord.ClientKey`, which is what the
-        /// count of an authority's clients counts.
+        /// The key of the client this certificate belongs to, `AdmissionRecord.ClientKey`. The
+        /// clients of an authority are counted by it.
         /// </summary>
         public string ClientKey { get; }
 

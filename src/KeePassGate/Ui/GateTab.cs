@@ -3,8 +3,8 @@ using System.Collections.Generic;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the plugin's page on a KeePass dialog is called. The control names are part of the
-    /// contract rather than decoration: the end to end test drives a real KeePass through UI
+    /// The names and texts of the plugin's page on a KeePass dialog. The control names are part of
+    /// the contract rather than decoration: the end to end test drives a real KeePass through UI
     /// automation and finds the page, its text and its buttons by these.
     /// </summary>
     public static class GateTab
@@ -15,7 +15,7 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// Short because this strip is not ours. KeePass puts several of its own tabs on the
         /// dialogs this plugin decorates and any other plugin may add one, so every character
-        /// spent here is width taken from everybody, and the icon says whose tab it is in a
+        /// spent here is width taken from everybody, and the icon shows whose tab it is in a
         /// third of the room.
         /// </remarks>
         public const string Text = GateName.OnATab;
@@ -25,11 +25,12 @@ namespace KeePassGate.Ui
         public const string PanelControlName = "KpgTabPanel";
 
         /// <summary>
-        /// What the item under the Tools menu says: the name in full, and the short form after it.
+        /// The text of the item under the Tools menu: the name in full, with the short form after
+        /// it.
         /// </summary>
         /// <remarks>
         /// A menu item is a line of its own and costs nobody any width, so this is the one place
-        /// that can afford to say both. It is also the only place that can teach the abbreviation:
+        /// that can afford to show both. It is also the only place that can teach the abbreviation:
         /// somebody who has seen `KPG` on three tabs finds out here what it stands for.
         /// </remarks>
         public const string MenuItemText = GateName.Full;
@@ -39,10 +40,14 @@ namespace KeePassGate.Ui
         /// <summary>The table on that window: where the gate is listening, and what has gone wrong.</summary>
         public const string StatusFactsName = "KpgStatusFacts";
 
-        /// <summary>The line under it saying what to do about what it says.</summary>
+        /// <summary>
+        /// The line under the table, with advice on what to do about what the table shows.
+        /// </summary>
         public const string StatusAdviceName = "KpgStatusAdvice";
 
-        /// <summary>Where the operator types the port the gate should listen on.</summary>
+        /// <summary>
+        /// The box in which the operator types the port the gate should listen on.
+        /// </summary>
         public const string StatusPortBoxName = "KpgStatusPortBox";
 
         /// <summary>
@@ -55,10 +60,10 @@ namespace KeePassGate.Ui
         /// a legitimate client asking for more than it should, and an address another machine can
         /// reach is a different argument that has not been made.
         ///
-        /// Saying so as a list with one entry that cannot be turned off says two true things at
-        /// once: that this is a choice the plugin makes rather than a fact of the network, and that
-        /// there is exactly one option today. A second entry, when a threat model arrives that
-        /// allows one, is then a row rather than a redesign.
+        /// A list with one entry that cannot be turned off shows two true things at once: that this
+        /// is a choice the plugin makes rather than a fact of the network, and that there is
+        /// exactly one option today. A second entry, when a threat model arrives that allows one,
+        /// is then a row rather than a redesign.
         /// </remarks>
         public const string StatusAddressListName = "KpgStatusAddressList";
 
@@ -77,11 +82,12 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// **OK and Cancel, and nothing else**, which is a deletion rather than a rename. This
-        /// window had Apply and Close: Apply acted at once and Close did nothing, so the pair said
-        /// that a setting was already live and that leaving was free. Neither is a thing a dialog
-        /// with two buttons in the bottom right corner is read as saying, and everything else this
-        /// plugin puts in front of an operator is a dialog with two buttons in the bottom right
-        /// corner. One shape for all of them, and it is Windows's shape rather than one of ours.
+        /// window had Apply and Close: Apply acted at once and Close did nothing, so the pair told
+        /// the operator that a setting was already live and that leaving was free. Nobody expects
+        /// either from a dialog with two buttons in the bottom right corner, and everything else
+        /// this plugin puts in front of an operator is a dialog with two buttons in the bottom
+        /// right corner. One shape for all of them, and it is Windows's shape rather than one of
+        /// ours.
         /// </remarks>
         public const string StatusOkButtonName = "KpgStatusOkButton";
 
@@ -91,14 +97,15 @@ namespace KeePassGate.Ui
 
         public const string StatusCancelButtonText = "Cancel";
 
-        /// <summary>What the last press of OK did.</summary>
+        /// <summary>The result of the last press of OK.</summary>
         public const string StatusResultLabelName = "KpgStatusResultLabel";
 
-        /// <summary>One sentence saying what state the authority is in.</summary>
+        /// <summary>One sentence naming the state the authority is in.</summary>
         public const string StatusLabelName = "KpgStatusLabel";
 
         /// <summary>
-        /// What the authority is, as a table: a name in one column and a value in the other.
+        /// The facts about the authority, as a table: a name in one column and a value in the
+        /// other.
         /// </summary>
         public const string FactsTableName = "KpgFactsTable";
 
@@ -108,7 +115,7 @@ namespace KeePassGate.Ui
         /// <summary>The standing notice that nothing on this tab lands before OK.</summary>
         public const string NoticeLabelName = "KpgNoticeLabel";
 
-        /// <summary>What the last button press did.</summary>
+        /// <summary>The result of the last button press.</summary>
         public const string ResultLabelName = "KpgResultLabel";
 
         public const string CreateButtonName = "KpgCreateButton";
@@ -126,7 +133,7 @@ namespace KeePassGate.Ui
         public const string InviteButtonName = "KpgInviteButton";
 
         /// <summary>
-        /// What the button that hands a code out says while no code is outstanding.
+        /// The caption of the button that hands a code out, while no code is outstanding.
         /// </summary>
         /// <remarks>
         /// Not the caption it has once a code is out, because the first press renews nothing: the
@@ -136,8 +143,9 @@ namespace KeePassGate.Ui
         public const string InviteButtonText = "Invite";
 
         /// <summary>
-        /// What the same button says while a code is outstanding. "Renew" rather than "Invite",
-        /// because pressing it again does not add a second code: it replaces the one that is there.
+        /// The caption of the same button, while a code is outstanding. "Renew" rather than
+        /// "Invite", because pressing it again does not add a second code: it replaces the one that
+        /// is there.
         /// </summary>
         /// <remarks>
         /// Two words, and it used to be five. "One-time" and "client" were both stated again beside
@@ -163,7 +171,9 @@ namespace KeePassGate.Ui
 
         public const string AuthorityPageName = "KpgAuthorityPage";
 
-        /// <summary>Spelled out rather than abbreviated, because the tab strip above it says KPG.</summary>
+        /// <summary>
+        /// Spelled out rather than abbreviated, because the tab strip above it reads KPG.
+        /// </summary>
         public const string AuthorityPageText = "Certificate Authority";
 
         public const string ClientsPageName = "KpgClientsPage";
@@ -195,9 +205,11 @@ namespace KeePassGate.Ui
         /// </summary>
         public const string InvitationBoxName = "KpgInvitationBox";
 
-        /// <summary>What the approval dialog calls the invitation this request is against.</summary>
+        /// <summary>
+        /// The approval dialog's label for the invitation this request is against.
+        /// </summary>
         /// <remarks>
-        /// Here rather than at the one place that says it, because `Fact.ControlName` derives the
+        /// Here rather than at the one place that shows it, because `Fact.ControlName` derives the
         /// control's identifier from this text and the screenshot fixture has to cover that
         /// control. A caption reworded in the dialog and copied by hand into the fixture leaves
         /// the fixture matching nothing, and matching nothing is silent: no bar is painted, no
@@ -205,27 +217,35 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string InvitationIdFactName = "Invitation id";
 
-        /// <summary>What the same dialog calls the address the client reached the gate from.</summary>
+        /// <summary>
+        /// The same dialog's label for the address the client reached the gate from.
+        /// </summary>
         public const string PeerFactName = "Connected from";
 
         /// <summary>The icon button beside the box, which puts the token on the clipboard.</summary>
         public const string CopyButtonName = "KpgCopyButton";
 
-        /// <summary>What a screen reader calls the tab's contents, which have no caption.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the tab's contents, which have no caption.
+        /// </summary>
         public const string PanelAccessibleLabel = GateName.Product + " settings for this database";
 
-        /// <summary>What a screen reader calls the box holding an invitation code.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the box holding an invitation code.
+        /// </summary>
         public const string InvitationBoxLabel = "Invitation code";
 
-        /// <summary>What a screen reader calls the list of addresses to listen on.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the list of addresses to listen on.
+        /// </summary>
         public const string StatusAddressListLabel = "Addresses to listen on";
 
-        /// <summary>What a screen reader calls the port box.</summary>
+        /// <summary>The name a screen reader announces for the port box.</summary>
         public const string StatusPortBoxLabel = "Port to listen on";
 
         /// <summary>
-        /// What UI automation and a screen reader read off the copy button, since an icon has no
-        /// caption for them to read. Every other button on this tab is found by its own text.
+        /// The name UI automation and a screen reader read off the copy button, since an icon has
+        /// no caption for them to read. Every other button on this tab is found by its own text.
         /// </summary>
         public const string CopyButtonLabel = "Copy the invitation";
 
@@ -242,12 +262,12 @@ namespace KeePassGate.Ui
             "The code lives in this KeePass's memory only. The first client to use it spends it, " +
             "and " + RenewInviteButtonText + " replaces it.";
 
-        /// <summary>What is outstanding, and until when.</summary>
+        /// <summary>The invitation that is outstanding, and until when.</summary>
         public const string InvitationLabelName = "KpgInvitationLabel";
 
         /// <summary>
-        /// Where the clients page says why the button under it would hand out a code nothing
-        /// could redeem.
+        /// The band on the clients page that explains why the button under it would hand out a code
+        /// nothing could redeem.
         /// </summary>
         /// <remarks>
         /// One band for every such reason rather than one band each, because they answer the same
@@ -257,13 +277,13 @@ namespace KeePassGate.Ui
         /// **Every reason is one line**, and that is a measurement. The band sits over the client
         /// list, which takes whatever the band leaves, and on the most crowded page the longest
         /// reason, at three lines, left the list 72 pixels where `GateTabFitsTests` holds it to 90.
-        /// So each sentence says what is wrong and what to do about it, and stops.
+        /// So each sentence states what is wrong and what to do about it, and stops.
         /// </remarks>
         public const string InviteNoticeName = "KpgInviteNotice";
 
         /// <summary>
-        /// What it says while an authority change is waiting for OK, which is the one thing the
-        /// waiting arrangement costs an operator.
+        /// The text it shows while an authority change is waiting for OK, which is the one thing
+        /// the waiting arrangement costs an operator.
         /// </summary>
         /// <remarks>
         /// A client pairs against the gate, and the gate answers out of the database KeePass is
@@ -272,26 +292,26 @@ namespace KeePassGate.Ui
         /// or issued a certificate that OK is about to invalidate. Neither is a failure anybody
         /// would connect back to a dialog they had not finished with.
         ///
-        /// Shown only while there is something to say, because a warning that is always there is a
+        /// Shown only while there is something to tell, because a warning that is always there is a
         /// warning nobody reads.
         /// </remarks>
         public const string PendingAuthorityNotice =
             "The authority change is not applied yet. Press OK and reopen this dialog to pair.";
 
         /// <summary>
-        /// What it shows while a change that leaves no authority, a delete, is waiting for OK.
+        /// The text it shows while a change that leaves no authority, a delete, is waiting for OK.
         /// </summary>
         /// <remarks>
         /// The notice above tells the operator to press OK and reopen the dialog to pair, and after
         /// a delete there is nothing to pair with once OK has been pressed: the line beside it
-        /// already states that the database has no authority. What is left to tell is that the
+        /// already states that the database has no authority. All that is left to tell is that the
         /// change has not been made yet.
         /// </remarks>
         public const string PendingDeleteNotice =
             "Deleting the authority is not applied yet. It takes effect when OK is pressed.";
 
         /// <summary>
-        /// What it shows while a seal of the store is waiting for OK, and the store holds an
+        /// The text it shows while a seal of the store is waiting for OK, and the store holds an
         /// authority to pair with once OK has landed it, `STORE.md` §625.
         /// </summary>
         /// <remarks>
@@ -303,36 +323,36 @@ namespace KeePassGate.Ui
             "The seal is not applied yet. Press OK and reopen this dialog to pair.";
 
         /// <summary>
-        /// What it shows while a store kept is waiting for OK, `STORE.md` §649: the gate answers
-        /// out of the store as it stands until OK, so a code handed out now would pair against a
-        /// store not served yet.
+        /// The text it shows while a kept store is waiting for OK, `STORE.md` §649: the gate
+        /// answers out of the store as it stands until OK, so a code handed out now would pair
+        /// against a store not served yet.
         /// </summary>
         public const string PendingKeepNotice =
             "The store is not kept yet. Press OK and reopen this dialog to pair.";
 
         /// <summary>
-        /// What it shows while a seal of a store that holds no authority is waiting for OK: there
-        /// is nothing to pair with once OK has landed it, and no authority is being deleted.
+        /// The text it shows while a seal of a store that holds no authority is waiting for OK:
+        /// there is nothing to pair with once OK has landed it, and no authority is being deleted.
         /// </summary>
         public const string PendingSealNoAuthorityNotice =
             "The seal is not applied yet. It takes effect when OK is pressed.";
 
         /// <summary>
-        /// What it shows over a store that is full and given no room by a compaction, `STORE.md`
-        /// §643 and §656: the gate answers a pairing `frozen` there, so the button that hands a
-        /// code out is off, as every press the store could only refuse is. What gives the store
-        /// room is on the Certificate Authority page.
+        /// The text it shows over a store that is full and given no room by a compaction,
+        /// `STORE.md` §643 and §656: the gate answers a pairing `frozen` there, so the button that
+        /// hands a code out is off, as every press the store could only refuse is. The way to give
+        /// the store room is on the Certificate Authority page.
         /// </summary>
         public const string FullStoreNotice = "Invite is off: the store is full.";
 
         /// <summary>
-        /// What it says while a profile edit is waiting for OK.
+        /// The text it shows while a profile edit is waiting for OK.
         /// </summary>
         /// <remarks>
         /// The profile names are what this tab and pairing both write, and they write them
         /// differently: the tab holds its acts until OK, pairing writes live and saves. A client
         /// approved while an edit is buffered is approved against a list that is about to change
-        /// under it, so the invite button is dead for that span, and this is what states so.
+        /// under it, so the invite button is dead for that span, and this text explains it.
         ///
         /// The remedy is the remedy above, because the state is the same state: something on this
         /// tab has not reached the database, and OK is what puts it there.
@@ -357,7 +377,7 @@ namespace KeePassGate.Ui
         /// be measured against.
         /// </summary>
         /// <remarks>
-        /// Here rather than in the test that measures it, so that a further reason to say
+        /// Here rather than in the test that measures it, so that a further reason to show
         /// something above the invite button is measured by adding it to this rather than by
         /// somebody remembering to. `GateTabFitsTests` is what reads it, and it picks the widest in
         /// the band's own font: more characters is not more pixels in a proportional font, and
@@ -418,15 +438,15 @@ namespace KeePassGate.Ui
         public const string ApprovalLifetimeName = "KpgApprovalLifetime";
 
         /// <summary>
-        /// What a screen reader calls that choice, whose own text is the answer rather than the
-        /// question.
+        /// The name a screen reader announces for that choice, whose own text is the answer rather
+        /// than the question.
         /// </summary>
         public const string ApprovalLifetimeLabel = "Certificate lifetime";
 
         public const string ApprovalCountdownName = "KpgApprovalCountdown";
 
         /// <summary>
-        /// What the countdown says, with the seconds left in place of the placeholder.
+        /// The text of the countdown, with the seconds left in place of the placeholder.
         /// </summary>
         /// <remarks>
         /// Here rather than inside the dialog, because the documentation fixture waits for this
@@ -451,11 +471,15 @@ namespace KeePassGate.Ui
 
         public const string RenewalCountdownName = "KpgRenewalCountdown";
 
-        /// <summary>What the renewal dialog's countdown says, with the seconds left in place.</summary>
+        /// <summary>
+        /// The text of the renewal dialog's countdown, with the seconds left in place.
+        /// </summary>
         public const string RenewalCountdownFormat =
             "Times out in {0} s; nothing is issued.";
 
-        /// <summary>What the renewal dialog calls the moment the client's record was written.</summary>
+        /// <summary>
+        /// The renewal dialog's label for the moment the client's record was written.
+        /// </summary>
         /// <remarks>
         /// Each of the two moments names its zone, because every moment on screen is printed in
         /// UTC and a bare moment reads as local time, wrong by the operator's own offset on the one
@@ -463,7 +487,9 @@ namespace KeePassGate.Ui
         /// </remarks>
         public const string RenewalAdmittedFactName = "Admitted (UTC)";
 
-        /// <summary>What it calls the end of the certificate the client holds now.</summary>
+        /// <summary>
+        /// The same dialog's label for the end of the certificate the client holds now.
+        /// </summary>
         public const string RenewalExpiresFactName = "Certificate expires (UTC)";
 
         /// <summary>
@@ -472,7 +498,8 @@ namespace KeePassGate.Ui
         public const string RefuseMenuName = "KpgRefuseMenu";
 
         /// <summary>
-        /// What a screen reader calls that menu, which has no text of its own to name it.
+        /// The name a screen reader announces for that menu, which has no text of its own to name
+        /// it.
         /// </summary>
         public const string RefuseMenuLabel = "Ways of refusing";
 
@@ -484,28 +511,28 @@ namespace KeePassGate.Ui
 
         public const string RefuseForeverName = "KpgRefuseForever";
 
-        /// <summary>What pressing Refuse itself does, offered in the menu as well.</summary>
+        /// <summary>The same as pressing Refuse itself, offered in the menu as well.</summary>
         public const string RefuseOnceText = "Refuse once";
 
         public const string RefuseThisSessionText = "Refuse in this session";
 
         /// <summary>
-        /// The one choice that asks something more, which is what the three dots say. ASCII
+        /// The one choice that asks something more, which is what the three dots show. ASCII
         /// rather than the ellipsis character, as every string here is.
         /// </summary>
         public const string RefuseUntilText = "Refuse until a date...";
 
         /// <summary>
         /// The same choice on a certificate's last day, when there is no day left to name, grayed
-        /// out and saying why rather than leaving the operator to guess.
+        /// out and giving the reason rather than leaving the operator to guess.
         /// </summary>
         public const string RefuseUntilEndingText = "Refuse until a date (the certificate ends today)";
 
         public const string RefuseForeverText = "Refuse forever";
 
         /// <summary>
-        /// What a screen reader is told about the Refuse button beyond its caption, which says what
-        /// a press does and not what else the button offers.
+        /// The description a screen reader adds to the caption of the Refuse button, which names
+        /// what a press does and not what else the button offers.
         /// </summary>
         public const string RefuseButtonDescription =
             "Refuses once. Alt and Down open the other ways of refusing.";
@@ -516,8 +543,8 @@ namespace KeePassGate.Ui
         public const string RefuseUntilCalendarName = "KpgRefuseUntilCalendar";
 
         /// <summary>
-        /// What a screen reader calls the calendar, whose own text is a date rather than what the
-        /// date is for.
+        /// The name a screen reader announces for the calendar, whose own text is a date rather
+        /// than what the date is for.
         /// </summary>
         public const string RefuseUntilCalendarLabel = "The day renewals are asked about again";
 
@@ -628,7 +655,7 @@ namespace KeePassGate.Ui
 
         public const string StartAgainButtonText = "Start store again";
 
-        /// <summary>What the button does, in its tooltip.</summary>
+        /// <summary>The button's tooltip, which states what the button does.</summary>
         public const string StartAgainButtonHelp =
             "Makes a new store under a new key and sets every earlier store of this database aside.";
 
@@ -676,7 +703,9 @@ namespace KeePassGate.Ui
 
         public const string ChooseStoreButtonText = "Choose store";
 
-        /// <summary>What Choose store does, in its tooltip, `STORE.md` §649.</summary>
+        /// <summary>
+        /// The tooltip of Choose store, which states what the button does, `STORE.md` §649.
+        /// </summary>
         public const string ChooseStoreButtonHelp =
             "Lists every store key this database holds and keeps the store under the key chosen, setting the store that "
             + "stands aside. The clients of the store set aside stop working and pair again. Written at OK.";
@@ -685,7 +714,10 @@ namespace KeePassGate.Ui
 
         public const string CompactButtonText = "Compact store";
 
-        /// <summary>What the button does, in its tooltip, since the page states it nowhere else.</summary>
+        /// <summary>
+        /// The button's tooltip, which states what the button does, since the page states it
+        /// nowhere else.
+        /// </summary>
         public const string CompactButtonHelp =
             "Moves the names of replaced summary entries and of replaced versions into a record of their own, which "
             + "takes in any earlier such record, and gives the store its room back under the key it has. Nothing a client "
@@ -710,7 +742,7 @@ namespace KeePassGate.Ui
 
         public const string ReleaseBinsButtonText = "Former bins";
 
-        /// <summary>What the button does, in its tooltip.</summary>
+        /// <summary>The button's tooltip, which states what the button does.</summary>
         public const string ReleaseBinsButtonHelp =
             "Lists the groups that were this database's recycle bin, each out of every program's reach with what it "
             + "holds. A group released is served again, under the rules, at OK.";

@@ -6,9 +6,9 @@ using System.Windows.Forms;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the pairing dialog and the renewal dialog share about being raised by somebody else's
-    /// program: neither takes the focus, and no key the operator meant for something else answers
-    /// one with a yes.
+    /// The base of the pairing dialog and the renewal dialog, which somebody else's program raises:
+    /// neither takes the focus, and no key the operator meant for something else answers one with a
+    /// yes.
     /// </summary>
     /// <remarks>
     /// `PAIRING.md` §303 and §312. A client chooses when either dialog comes up, and the operator
@@ -33,7 +33,9 @@ namespace KeePassGate.Ui
     /// </remarks>
     public abstract class ApprovalDialog : Form
     {
-        /// <summary>What UI automation reads as the table of facts about the request.</summary>
+        /// <summary>
+        /// The name UI automation reads for the table of facts about the request.
+        /// </summary>
         /// <remarks>
         /// **Every part of an approval dialog that UI automation reads has a name of its own**, or
         /// is hidden: a part with none is read by the name of the part before it, so the table of
@@ -41,10 +43,12 @@ namespace KeePassGate.Ui
         /// </remarks>
         internal const string DetailsRead = "Details";
 
-        /// <summary>What UI automation reads as the row of the countdown and the buttons.</summary>
+        /// <summary>
+        /// The name UI automation reads for the row of the countdown and the buttons.
+        /// </summary>
         internal const string AnswerRead = "Answer";
 
-        /// <summary>What UI automation reads as the buttons.</summary>
+        /// <summary>The name UI automation reads for the buttons.</summary>
         internal const string ButtonsRead = "Buttons";
 
         private const int TopmostStyle = 0x00000008;
@@ -159,7 +163,9 @@ namespace KeePassGate.Ui
             get { return true; }
         }
 
-        /// <summary>Topmost by its style rather than by <see cref="Form.TopMost"/>, as the remarks say.</summary>
+        /// <summary>
+        /// Topmost by its style rather than by <see cref="Form.TopMost"/>, as the remarks describe.
+        /// </summary>
         protected override CreateParams CreateParams
         {
             get
@@ -197,8 +203,8 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// Asked only once a control has declined the key, so an open list still picks with Enter
-        /// and closes with Escape. What this takes away is the form's own handling, which presses
-        /// the default button, and the default button is whichever button has the focus.
+        /// and closes with Escape. This takes away the form's own handling, which presses the
+        /// default button, and the default button is whichever button has the focus.
         /// </remarks>
         protected override bool ProcessDialogKey(Keys keyData)
         {

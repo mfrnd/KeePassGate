@@ -38,10 +38,10 @@ namespace KeePassGate.Ui
         /// </param>
         /// <param name="tell">Raises the admission notice, which the KPG tab listens to.</param>
         /// <param name="incidents">
-        /// Where a defect in what is told is counted, or null for nowhere.
+        /// Counts a defect in raising the notice. Null to count it nowhere.
         /// </param>
         /// <param name="log">
-        /// Where a window that has gone is written down, or null for nowhere.
+        /// Records a window that has gone. Null to record it nowhere.
         /// </param>
         public SessionAnswerNotice(
             SessionRefusals refusals,

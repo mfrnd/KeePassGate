@@ -3,7 +3,7 @@ using System.Linq;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// How much of somebody else's message a page of this plugin will show.
+    /// Cuts somebody else's message to the length a page of this plugin will show.
     /// </summary>
     /// <remarks>
     /// **The text is not this plugin's to choose the length of.** An exception message comes from

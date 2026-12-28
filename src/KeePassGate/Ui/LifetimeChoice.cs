@@ -8,16 +8,16 @@ using KeePassGate.Authority;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// The row on an approval dialog that says how long the certificate will last, and lets the
+    /// The row on an approval dialog that shows how long the certificate will last, and lets the
     /// operator change it before approving.
     /// </summary>
     /// <remarks>
-    /// **The client proposes and the operator picks**, `CA.md` §207. What is offered is the five
-    /// presets `Lifetime` names, and what the client asked for when that is not one of them, as a
-    /// choice of its own in its place by length. The one asked for is marked, so the operator can
-    /// see that the preselected choice came from the client rather than from the dialog; a client
-    /// that asked for nothing has a year preselected, which is what every client was given before
-    /// it could ask.
+    /// **The client proposes and the operator picks**, `CA.md` §207. The choices are the five
+    /// presets `Lifetime` names, and the lifetime the client asked for when that is not one of
+    /// them, as a choice of its own in its place by length. The lifetime asked for is marked, so
+    /// the operator can see that the preselected choice came from the client rather than from the
+    /// dialog; a client that asked for nothing has a year preselected, which is what every client
+    /// was given before it could ask.
     ///
     /// **A list rather than a box to type into**, for the reason nothing on the grant editor is
     /// typed into: a number typed by hand is a lifetime nobody meant, and the ones worth giving
@@ -35,20 +35,22 @@ namespace KeePassGate.Ui
     /// </remarks>
     internal sealed class LifetimeChoice : TableLayoutPanel
     {
-        /// <summary>What marks the lifetime the client asked for.</summary>
+        /// <summary>The mark on the lifetime the client asked for.</summary>
         public const string AskedSuffix = " (asked)";
 
-        /// <summary>What the row says in front of the choice.</summary>
+        /// <summary>The caption of the row, in front of the choice.</summary>
         public const string Caption = "The certificate lasts";
 
-        /// <summary>What UI automation reads as the row.</summary>
+        /// <summary>The name UI automation reads for the row.</summary>
         internal const string Read = "Lifetime";
 
         private readonly IReadOnlyList<TimeSpan> _offered;
         private readonly ComboBox _box;
 
         /// <summary>The row, offering the presets and what the client asked for among them.</summary>
-        /// <param name="asked">What the client asked for, or null for nothing.</param>
+        /// <param name="asked">
+        /// The lifetime the client asked for, or null when it asked for none.
+        /// </param>
         /// <param name="font">The dialog's own, which every width here is measured in.</param>
         /// <param name="picked">
         /// The lifetime to open on where it differs from what the client asked for: what the
@@ -117,8 +119,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What is chosen now, which is what approving gives the certificate, and a year when
-        /// nothing is, as when nothing was asked for.
+        /// The lifetime chosen now, which approving gives the certificate. A year when nothing is
+        /// chosen, as when nothing was asked for.
         /// </summary>
         public TimeSpan Chosen
         {
@@ -130,8 +132,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What is offered, shortest first: the presets, and what the client asked for when that
-        /// is not one of them.
+        /// The lifetimes offered, shortest first: the presets, and what the client asked for when
+        /// that is not one of them.
         /// </summary>
         public static IReadOnlyList<TimeSpan> Offered(TimeSpan? asked)
         {
@@ -146,13 +148,15 @@ namespace KeePassGate.Ui
             return offered;
         }
 
-        /// <summary>How a choice reads: "30 days", and "30 days (asked)" for the one asked for.</summary>
+        /// <summary>
+        /// The text of a choice: "30 days", and "30 days (asked)" for the lifetime asked for.
+        /// </summary>
         public static string Listed(TimeSpan lifetime, TimeSpan? asked)
         {
             return Lifetime.Shown(lifetime) + (asked.HasValue && asked.Value == lifetime ? AskedSuffix : string.Empty);
         }
 
-        /// <summary>Which choice the dialog opens on: the lifetime given, or a year.</summary>
+        /// <summary>The choice the dialog opens on: the lifetime given, or a year.</summary>
         public static int Preselected(IReadOnlyList<TimeSpan> offered, TimeSpan? asked)
         {
             var at = asked.HasValue ? IndexOf(offered, asked.Value) : -1;

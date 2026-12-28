@@ -13,13 +13,13 @@ namespace KeePassGate.Ui
     /// <see cref="PendingDatabase"/> for the dialog's answer, because it is the database's. An
     /// invitation is the plugin's memory and never reaches the database, so nothing would take it
     /// back, and a code copied off a dialog that was then canceled would stay good for its whole
-    /// lifetime. A dialog offering OK and Cancel says nothing has happened yet, so Cancel takes
-    /// back every invitation made on it, and so does closing it any other way.
+    /// lifetime. A dialog offering OK and Cancel tells the operator that nothing has happened yet,
+    /// so Cancel takes back every invitation made on it, and so does closing it any other way.
     ///
-    /// **Not held back the way the database's changes are**, because a code that only began to
-    /// work at OK would be refused to a program given it while the dialog was still open, which is
-    /// the worse surprise. So a program can pair while the dialog is open, and a code spent that
-    /// way stays spent whatever the dialog says next: the record it wrote is the database's, and
+    /// **Not held back the way the database's changes are**, because a code that only began to work
+    /// at OK would be refused to a program given it while the dialog was still open, which is the
+    /// worse surprise. So a program can pair while the dialog is open, and a code spent that way
+    /// stays spent however the dialog is then closed: the record it wrote is the database's, and
     /// taking that back is a revocation.
     ///
     /// **A code this replaced stays replaced.** Renewing drops the old code at once, and Cancel
@@ -93,7 +93,9 @@ namespace KeePassGate.Ui
         /// <summary>
         /// The dialog closed without OK, so every invitation made on it that nobody has used goes.
         /// </summary>
-        /// <returns>How many were still outstanding and are now withdrawn.</returns>
+        /// <returns>
+        /// The number of invitations that were still outstanding and are now withdrawn.
+        /// </returns>
         public int Discard()
         {
             List<string> made;

@@ -21,8 +21,8 @@ namespace KeePassGate.Ui
     ///
     /// - **Nothing is approved by default.** It comes up without taking the focus, Escape and
     ///   Enter both refuse, and Approve has no mnemonic and is never the default button;
-    ///   <see cref="ApprovalDialog"/> says why. Approving takes a deliberate press. A dialog that
-    ///   can be dismissed into a yes is a dialog that will be.
+    ///   <see cref="ApprovalDialog"/> gives the reason. Approving takes a deliberate press. A
+    ///   dialog that can be dismissed into a yes is a dialog that will be.
     /// - **The profiles are confirmed rather than accepted.** They arrive as a request and leave as
     ///   whatever is still checked, because the caller asking for something is not the same as the
     ///   operator agreeing to it. So does the lifetime: what the client asked for is preselected,
@@ -32,7 +32,7 @@ namespace KeePassGate.Ui
     /// - **Dismissing it is refusing it.** The close box, Alt and F4, the window menu and the
     ///   taskbar all end the dialog without a button being pressed, and somebody was at the screen
     ///   for every one of them. Only the countdown answers for an operator who is not.
-    /// - **Every string on it is what the request said**, and the request came from outside. Names
+    /// - **Every string on it comes from the request**, and the request came from outside. Names
     ///   and profiles have already been checked to be plain names by the time they reach here.
     /// </remarks>
     public sealed class PairingApprovalForm : ApprovalDialog
@@ -53,8 +53,8 @@ namespace KeePassGate.Ui
         private readonly Button _refresh;
 
         /// <summary>
-        /// What shows the tooltip of Refresh while Refresh is disabled, once the pointer has rested
-        /// on Refresh for the tooltips' delay, <see cref="Pointing"/>.
+        /// The timer that shows the tooltip of Refresh while Refresh is disabled, once the pointer
+        /// has rested on Refresh for the tooltips' delay, <see cref="Pointing"/>.
         /// </summary>
         private readonly Timer _resting;
 
@@ -62,8 +62,8 @@ namespace KeePassGate.Ui
         private bool _onRefresh;
 
         /// <summary>
-        /// Where the latest move of the mouse over the line above the table was, on the screen:
-        /// where the tooltip of a disabled Refresh comes up, <see cref="ShowRefreshTip"/>.
+        /// The screen position of the latest mouse move over the line above the table, where the
+        /// tooltip of a disabled Refresh comes up, <see cref="ShowRefreshTip"/>.
         /// </summary>
         private Point _moved;
 
@@ -130,7 +130,7 @@ namespace KeePassGate.Ui
         private bool _stopped;
 
         /// <summary>
-        /// What approving costs, stated once. Separate from the table above it because this is a
+        /// States once what approving costs. Separate from the table above it because this is a
         /// sentence to read rather than a value to check.
         /// </summary>
         /// <remarks>
@@ -145,9 +145,10 @@ namespace KeePassGate.Ui
             " tab revokes the client.";
 
         /// <summary>
-        /// What the table underneath is, named in terms of what the client asked for rather than as
-        /// a bare "these", whatever the states in it: the heading of the boxes carries what a check
-        /// does, and the tooltip of each state's cell what Approve does for a profile in it.
+        /// The line that introduces the table underneath. It names what the client asked for rather
+        /// than a bare "these", whatever the states in the table: the heading of the boxes carries
+        /// what a check does, and the tooltip of each state's cell what Approve does for a profile
+        /// in that state.
         /// </summary>
         public const string ProfilesAsked = ProfilesAskedName + ":";
 
@@ -195,7 +196,7 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// The same warning the Profiles page gives before a removed name is added back, because
         /// approving a removed name here is exactly that: pairing writes the approved names onto
-        /// the list. Which clients regain the name is in its row, in a column of its own.
+        /// the list. The clients that regain the name are in its row, in a column of their own.
         /// </remarks>
         public const string RemovedTip = "Approve restores the profile for every rule and client still naming the profile.";
 
@@ -232,11 +233,11 @@ namespace KeePassGate.Ui
         /// <see cref="NewState"/>; and what is read out after its name as its box.
         /// </summary>
         /// <remarks>
-        /// **What changed, and to what the cell now reads**, in a sentence that names no profile
-        /// and no client: a highlight alone left the operator looking for the change, and a state
-        /// cell that went empty showed nothing at all. **The state before the clients**: where the
-        /// state changed, what Approve does is what changed, and the clients follow from the state,
-        /// <see cref="ChangeTip"/>.
+        /// **It states what changed, and what the cell now reads**, in a sentence that names no
+        /// profile and no client: a highlight alone left the operator looking for the change, and a
+        /// state cell that went empty showed nothing at all. **The state before the clients**:
+        /// where the state changed, what Approve does is what changed, and the clients follow from
+        /// the state, <see cref="ChangeTip"/>.
         /// </remarks>
         public const string NowAddsTip = "The row changed after the profile was first shown: Approve now also adds the profile.";
 
@@ -260,13 +261,13 @@ namespace KeePassGate.Ui
         public const string ClientsChangedTip = "The row changed after the profile was first shown: clients were added and removed.";
 
         /// <summary>
-        /// What changed in a profile's row after the profile was first shown, the tooltip of the
-        /// row and what is read out last as its box, or null for a row that did not change.
+        /// States what changed in a profile's row after the profile was first shown. It is the
+        /// tooltip of the row and is read out last as its box. Null for a row that did not change.
         /// </summary>
         /// <remarks>
-        /// **Each sentence true of the row as it stands**: a state that changed is told by what the
-        /// state cell reads now, whatever it read in between, and the clients by whether any were
-        /// added or removed since the profile was first shown, `PairingRequest.ChangeOf`.
+        /// **Each sentence true of the row as it stands**: a changed state is described by what the
+        /// state cell reads now, whatever it read in between, and changed clients by whether any
+        /// were added or removed since the profile was first shown, `PairingRequest.ChangeOf`.
         /// </remarks>
         public static string ChangeTip(PairingRequest request, string profile)
         {
@@ -351,9 +352,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What Approve does for a profile in the state the dialog shows it in, the tooltip of its
-        /// state's cell: <see cref="NewTip"/> or <see cref="RemovedTip"/>, and null for a name on
-        /// the list, which has no state.
+        /// The tooltip of a profile's state cell, on what Approve does for a profile in the state
+        /// shown: <see cref="NewTip"/> or <see cref="RemovedTip"/>. Null for a name on the list,
+        /// which has no state.
         /// </summary>
         /// <remarks>
         /// **On the cell rather than under the table**: a line for each state under the table
@@ -458,8 +459,8 @@ namespace KeePassGate.Ui
         public const string ReadingStopped = "The database cannot be read.";
 
         /// <summary>
-        /// What UI automation reads as Refresh, which has a picture and no text of its own to be
-        /// read by.
+        /// The name UI automation reads for Refresh, which has a picture and no text of its own to
+        /// be read by.
         /// </summary>
         public const string RefreshName = "Refresh";
 
@@ -474,12 +475,12 @@ namespace KeePassGate.Ui
         /// </summary>
         public const string RefreshShowsTip = "Refresh shows the change. (F5)";
 
-        /// <summary>What UI automation reads as the whole of the dialog's content.</summary>
+        /// <summary>The name UI automation reads for the whole of the dialog's content.</summary>
         internal const string LayoutRead = "Pairing request";
 
         /// <summary>
-        /// What UI automation reads as the line above the table: its name, the words beside
-        /// Refresh and Refresh.
+        /// The name UI automation reads for the line above the table, which holds the table's name,
+        /// the words beside Refresh, and Refresh itself.
         /// </summary>
         internal const string StatusRead = "Status";
 
@@ -493,7 +494,7 @@ namespace KeePassGate.Ui
         private readonly Font _valueFont;
 
         /// <summary>
-        /// How long the operator gets, and how much of it has gone.
+        /// The time the operator gets, with a stopwatch for the part of it that has gone.
         /// </summary>
         /// <remarks>
         /// A stopwatch rather than two readings of the wall clock. The connection thread waiting on
@@ -508,8 +509,8 @@ namespace KeePassGate.Ui
         private readonly Stopwatch _elapsed = Stopwatch.StartNew();
 
         /// <summary>
-        /// How far the countdown stands ahead of the stopwatch: none, unless a test moved it on,
-        /// <see cref="TickASecondOn"/>.
+        /// The time by which the countdown is ahead of the stopwatch: none, unless a test moved it
+        /// on, <see cref="TickASecondOn"/>.
         /// </summary>
         private TimeSpan _ahead;
 
@@ -598,8 +599,8 @@ namespace KeePassGate.Ui
             // direction: at 125% the profile list showed one row of what was asked for and at 150%
             // it showed none, while every profile stayed checked and Approve granted all of them.
             //
-            // **No automatic scaling**, because there is nothing for it to do. What the content is
-            // sized from is measured below in the font the dialog is built at, which on a scaled
+            // **No automatic scaling**, because there is nothing for it to do. The content is sized
+            // from what is measured below, in the font the dialog is built at, which on a scaled
             // display is already the larger one; `AutoScaleMode.Font` was set here with no
             // dimensions to scale from, so it did nothing at any display scaling, and acted only
             // when the font changed after the dialog was built, which nothing does. **The insets
@@ -820,7 +821,7 @@ namespace KeePassGate.Ui
             // window, `OnLoad`.
             _profiles.Lay(true);
 
-            // How long the certificate lasts, under the profiles because both are what approving
+            // The lifetime of the certificate, under the profiles because both are what approving
             // grants, and over the footer because the buttons are what acts on them.
             _lifetime = new LifetimeChoice(request.Lifetime, Font, request.Picked);
 
@@ -828,12 +829,12 @@ namespace KeePassGate.Ui
             // panel lays every child out at its own left one. A cell is what `Anchor` answers to.
             // The width is the table's, the widest thing on the dialog, since a column that sized
             // itself to its widest child would put the right edge wherever the buttons happen to
-            // end and right align them against themselves.
-            // One row of two, the countdown and the answers, and nothing else: what states a change
-            // of the database stands beside Refresh above the table. What is left is a sentence
-            // and what is right is the pair of buttons, and putting them on separate rows spent a
-            // line of the dialog on nothing. The left column takes the slack so the right column
-            // ends where the content does, which is what puts the buttons against the edge.
+            // end and right align them against themselves. One row of two, the countdown and the
+            // answers, and nothing else: the words about a change of the database stand beside
+            // Refresh above the table. The countdown is on the left and the pair of buttons on the
+            // right, and putting them on separate rows spent a line of the dialog on nothing. The
+            // left column takes the slack so the right column ends where the content does, which is
+            // what puts the buttons against the edge.
             var footer = new TableLayoutPanel
             {
                 Name = "KpgApprovalFooter",
@@ -1084,10 +1085,10 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// **No catch here**: the tick and the press already run under the handler that counts
-        /// what a window event throws, `WindowHandlers.Run`, and catching it here as well would be a
-        /// further place that catches everything. What this adds is that the dialog is left
-        /// refusing nothing it cannot read: Approve and Refresh disabled, the line stating that the
-        /// database cannot be read, Refuse enabled until the dialog ends.
+        /// what a window event throws, `WindowHandlers.Run`, and catching it here as well would be
+        /// a further place that catches everything. This leaves the dialog refusing nothing it
+        /// cannot read: Approve and Refresh disabled, the line stating that the database cannot be
+        /// read, Refuse enabled until the dialog ends.
         /// </remarks>
         private AskedProfiles Reading()
         {
@@ -1216,9 +1217,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Tells the dialog whether the pointer stands on Refresh while Refresh is disabled: the
-        /// tooltip of Refresh comes up once the pointer has rested there for the tooltips' delay,
-        /// and goes as the pointer leaves Refresh or Refresh is enabled.
+        /// Records whether the pointer stands on Refresh while Refresh is disabled. The tooltip of
+        /// Refresh comes up once the pointer has rested there for the tooltips' delay, and goes as
+        /// the pointer leaves Refresh or Refresh is enabled.
         /// </summary>
         /// <remarks>
         /// **A disabled control is told of no pointer**, so that left to itself the tooltip of a
@@ -1328,9 +1329,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How tall a button of text is in the dialog's font, as Refuse and Approve are: the side
-        /// of Refresh, a square, so that Refresh is as tall as the answers at every scaling, its
-        /// picture in its middle, and as large with a picture or without one.
+        /// The height of a button of text in the dialog's font, as Refuse and Approve are. Refresh
+        /// is a square with this side, so that it is as tall as the answers at every scaling, with
+        /// its picture in its middle, and as large with a picture as without one.
         /// </summary>
         /// <remarks>
         /// **Measured on a button of text built as Refuse is**: a button holding a picture and no
@@ -1353,7 +1354,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How wide a line of this dialog's text is allowed to be, measured in this font.
+        /// The greatest width of a line of this dialog's text, measured in this font.
         /// </summary>
         /// <remarks>
         /// Fifty-six characters is the measurement, because that is a decision about reading
@@ -1449,7 +1450,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the operator decided. A dialog dismissed rather than answered has refused, and one
+        /// The operator's decision. A dialog dismissed rather than answered has refused, and one
         /// nobody touches at all has timed out.
         /// </summary>
         public PairingApproval Answer()
@@ -1500,8 +1501,8 @@ namespace KeePassGate.Ui
 
             // Captioned as an identifier rather than as the invitation, because the clients page
             // shows the same identifier beside the code and this is what it is checked against. A
-            // row saying "Invitation" reads as though it were the code, which is the one thing this
-            // dialog does not show.
+            // row captioned "Invitation" reads as though it were the code, which is the one thing
+            // this dialog does not show.
             facts.Add(new Fact(GateTab.InvitationIdFactName, request.InvitationId));
 
             if (!string.IsNullOrEmpty(request.Peer))
@@ -1605,7 +1606,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What is still checked, by name, which is what the operator approved.
+        /// The names of the profiles still checked, which are what the operator approved.
         /// </summary>
         /// <remarks>
         /// The names are each row's profile, never its text read out, and the table is built from
@@ -1660,8 +1661,8 @@ namespace KeePassGate.Ui
         /// **`CloseReason` cannot tell those apart**, which is the trap in doing this the obvious
         /// way: `Form.Close` reports `UserClosing` whoever called it, so the countdown's own close
         /// arrives looking exactly like a press on the title bar and would spend the invitation of
-        /// an operator who was never there. What separates them is whether an answer has already
-        /// been given, which is what `Decide` records.
+        /// an operator who was never there. They differ in whether an answer has already been
+        /// given, which `Decide` records.
         ///
         /// **Windows ending the session needs nobody at the screen**, so that close, the only one
         /// `CloseReason` does tell apart, answers nothing.
@@ -1734,7 +1735,7 @@ namespace KeePassGate.Ui
         private sealed class StatusLine : Label
         {
             /// <summary>
-            /// How the line is both drawn and measured, which has to be a single answer.
+            /// The flags used both to draw and to measure the line, which have to be the same.
             /// </summary>
             private const TextFormatFlags Shape = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
 

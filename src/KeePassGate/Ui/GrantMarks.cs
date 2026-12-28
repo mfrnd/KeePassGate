@@ -7,18 +7,18 @@ using System.Windows.Forms;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the grant table draws on a row beyond the row's texts, `STORE.md` §657: the bracket
-    /// binding the rows of a group, the letters in bold where the rows of a group differ, and the
-    /// color behind the row.
+    /// The marks the grant table draws on a row beyond the row's texts, `STORE.md` §657: the
+    /// bracket binding the rows of a group, the letters in bold where the rows of a group differ,
+    /// and the color behind the row.
     /// </summary>
     /// <remarks>
     /// **Worked out where the rows are painted, from the rows the sheet hands over.** A group is
-    /// the rows of a profile bound together, which the sheet puts next to each other: the
-    /// versions of a rule made in copies of the database, or a limit under its inherited rule.
-    /// What the rows of a group differ in is read off the masks that read place by place, and a
-    /// place where those masks do not all hold the same character is drawn in bold on each of
-    /// them, so the eye reading down the column finds what the versions disagree on in the same
-    /// place on each. A missing or unreadable row and a mask struck through take no bold.
+    /// the rows of a profile bound together, which the sheet puts next to each other: the versions
+    /// of a rule made in copies of the database, or a limit under its inherited rule. The masks
+    /// that read are compared place by place, and a place where they do not all hold the same
+    /// character is drawn in bold on each of them, so the eye reading down the column finds what
+    /// the versions disagree on in the same place on each. A missing or unreadable row and a mask
+    /// struck through take no bold.
     ///
     /// **A mark beside the words, never in their place.** Each row keeps its word in the State
     /// column, its tooltip and its accessible text; the bracket and the bold letters are drawn in
@@ -34,8 +34,9 @@ namespace KeePassGate.Ui
     internal sealed class GrantMarks
     {
         /// <summary>
-        /// How a text box cell lays out text that does not wrap, which is where a mask drawn a
-        /// letter at a time has to start for its letters to stand where the column measured them.
+        /// The layout a text box cell uses for text that does not wrap. A mask drawn a letter at a
+        /// time has to start where this layout does, for its letters to stand where the column
+        /// measured them.
         /// </summary>
         private const TextFormatFlags Drawn = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
                                               | TextFormatFlags.NoPrefix | TextFormatFlags.PreserveGraphicsClipping;
@@ -84,9 +85,9 @@ namespace KeePassGate.Ui
 
         /// <summary>The marks of each row, in the order of the rows.</summary>
         /// <param name="writes">
-        /// Whether the tab's OK writes the changes on the rows. Where a reading made again found
+        /// Whether the tab's OK writes the changes on the rows. If a reading made again found
         /// the database no longer taking rules, a change stays on its row and is not marked as a
-        /// change, since the light yellow tells that OK writes the change.
+        /// change, since the light yellow means that OK writes the change.
         /// </param>
         public static IList<GrantMarks> Of(IList<GrantRow> rows, bool writes)
         {
@@ -138,7 +139,7 @@ namespace KeePassGate.Ui
             return Scaled(Spacing.Gap, font);
         }
 
-        /// <summary>How thick the bracket's line is drawn, at the size of this text.</summary>
+        /// <summary>The thickness of the bracket's line, at the size of this text.</summary>
         public static int Stroke(Font font)
         {
             return Scaled(Spacing.Tight, font);

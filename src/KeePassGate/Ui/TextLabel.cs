@@ -33,17 +33,17 @@ namespace KeePassGate.Ui
     ///
     /// **A word too wide for the label is broken rather than cut off**, which GDI's own wrapping
     /// will not do: `TextFormatFlags.WordBreak` breaks lines between words, so a single run with no
-    /// space in it is drawn to the edge and clipped there, with nothing on screen to say that
-    /// anything is missing. Most text has spaces in it and never meets this. The text that does not is exactly
-    /// the text that matters most here, because a name a client chose for itself is shown to an
-    /// operator who is being asked to approve it: a name with no spaces and fifty characters would
-    /// be shown as its first thirty, and the operator would be comparing a string the client got to
-    /// choose the visible half of.
+    /// space in it is drawn to the edge and clipped there, with nothing on screen to show that
+    /// anything is missing. Most text has spaces in it and never meets this. The text that does not
+    /// is exactly the text that matters most here, because a name a client chose for itself is
+    /// shown to an operator who is being asked to approve it: a name with no spaces and fifty
+    /// characters would be shown as its first thirty, and the operator would be comparing a string
+    /// the client got to choose the visible half of.
     /// </remarks>
     public sealed class TextLabel : Label
     {
         /// <summary>
-        /// How the text is both drawn and measured, which has to be one answer.
+        /// The flags used both to draw and to measure the text, which have to be the same.
         /// </summary>
         /// <remarks>
         /// `WordBreak` because these wrap; `NoPrefix` because an ampersand in a database's own text
@@ -57,7 +57,7 @@ namespace KeePassGate.Ui
             | TextFormatFlags.Left;
 
         /// <summary>
-        /// How wide this may be when it is asked how tall it needs to be.
+        /// The width to assume when the label is asked how tall it needs to be.
         /// </summary>
         /// <remarks>
         /// **A docked label is asked how tall it is without being told how wide.** WinForms
@@ -230,9 +230,9 @@ namespace KeePassGate.Ui
             {
                 var width = Available(proposedSize);
 
-                // What the text may use, which is not what the label may use. Taking the padding
-                // off before measuring and adding it back afterwards is what makes a padded label
-                // wrap in the room it will actually be drawn in.
+                // The room the text may use, which is not the room the label may use. Taking the
+                // padding off before measuring and adding it back afterwards is what makes a padded
+                // label wrap in the room it will actually be drawn in.
                 var room = width == int.MaxValue ? int.MaxValue : Math.Max(1, width - Padding.Horizontal);
 
                 var measured = TextRenderer.MeasureText(

@@ -89,10 +89,12 @@ namespace KeePassGate.Ui
         /// <summary>The panel the rows scroll in.</summary>
         internal const string RowsName = "KpgProfileRows";
 
-        /// <summary>What UI automation reads as the row of headings.</summary>
+        /// <summary>The name UI automation reads for the row of headings.</summary>
         internal const string HeadingsRead = "Headings";
 
-        /// <summary>How a cell's line is drawn and measured, which has to be a single answer.</summary>
+        /// <summary>
+        /// The flags used both to draw and to measure a cell's line, which have to be the same.
+        /// </summary>
         private const TextFormatFlags LineShape =
             TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
 
@@ -142,7 +144,7 @@ namespace KeePassGate.Ui
         /// <summary>A table of profiles with a column of boxes first and these columns of text after it.</summary>
         /// <param name="box">The column of boxes: its name and its heading.</param>
         /// <param name="columns">The columns of text, in order.</param>
-        /// <param name="mostRows">How many rows of a single line the view shows at most before it scrolls.</param>
+        /// <param name="mostRows">The most single-line rows shown before the view scrolls.</param>
         public ProfileTable(ProfileColumn box, IReadOnlyList<ProfileColumn> columns, int mostRows)
         {
             _box = box ?? throw new ArgumentNullException(nameof(box));
@@ -695,7 +697,7 @@ namespace KeePassGate.Ui
             base.Dispose(disposing);
         }
 
-        /// <summary>What ends a line of a cell's text.</summary>
+        /// <summary>The strings that end a line of a cell's text.</summary>
         private static readonly string[] LineEnds = { "\r\n", "\n" };
 
         /// <summary>The lines of a cell's text, a single empty line for none.</summary>
@@ -755,7 +757,7 @@ namespace KeePassGate.Ui
             _line = Math.Max(Font.Height, _boxSize.Height);
         }
 
-        /// <summary>How wide a cell has to be to hold this text whole on a line.</summary>
+        /// <summary>The width a cell needs to hold this text whole on a line.</summary>
         private int Fitting(string text)
         {
             return TextRenderer.MeasureText(text ?? string.Empty, Font, Size.Empty, LineShape).Width + (2 * _inset);
@@ -957,7 +959,7 @@ namespace KeePassGate.Ui
         /// </summary>
         private sealed class ProfileBox : CheckBox
         {
-            /// <summary>What the second press of a left double click arrives as.</summary>
+            /// <summary>The message the second press of a left double click arrives as.</summary>
             private const int DoubleClickMessage = 0x0203;
 
             /// <summary>
@@ -1073,13 +1075,13 @@ namespace KeePassGate.Ui
             /// <summary>The color of the line along the row's bottom.</summary>
             public Color Rule { get; set; }
 
-            /// <summary>How far round the box the focus is drawn, in pixels.</summary>
+            /// <summary>The distance from the box to the focus drawn round it, in pixels.</summary>
             public int Around { get; set; }
 
             /// <summary>Whether the row draws an X in place of a box, <see cref="Omit"/>.</summary>
             public bool Crossed { get; set; }
 
-            /// <summary>Where a box sits on the row, which the X is drawn inside.</summary>
+            /// <summary>The rectangle of a box on the row, which the X is drawn inside.</summary>
             public Rectangle CrossAt { get; set; }
 
             /// <summary>The color of the X, <see cref="CrossColor"/>.</summary>
@@ -1157,10 +1159,10 @@ namespace KeePassGate.Ui
         /// </summary>
         private sealed class RowsPanel : Panel
         {
-            /// <summary>What a single notch of a wheel reports.</summary>
+            /// <summary>The value a single notch of a wheel reports.</summary>
             private const int WheelNotch = 120;
 
-            /// <summary>What the scroll bar sends as it scrolls the view.</summary>
+            /// <summary>The message the scroll bar sends as it scrolls the view.</summary>
             private const int ScrollMessage = 0x0115;
 
             /// <summary>

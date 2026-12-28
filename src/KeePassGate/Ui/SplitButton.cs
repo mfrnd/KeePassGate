@@ -7,14 +7,14 @@ using KeePassGate.Diagnostics;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// A button with an arrow beside its caption: pressing the caption does what the button says,
+    /// A button with an arrow beside its caption: pressing the caption does what the caption names,
     /// and the arrow, or Alt and Down while it has the focus, opens a menu of what else it can mean.
     /// </summary>
     /// <remarks>
     /// **WinForms has no split button**, so this is one built from a button and a menu, and drawn to
     /// look like the platform's. The button keeps everything a button is: a press, Space, the
     /// letter its caption underlines, being a form's accept button, and what a screen reader is
-    /// told. What is added is the arrow, and what pressing it does.
+    /// told. This class adds the arrow, and what pressing it does.
     ///
     /// **Drawn by the base class first**, as <see cref="CopyButton"/> is, so its frame, its states
     /// and its focus rectangle are those of the button beside it on whatever theme is running. The
@@ -43,15 +43,17 @@ namespace KeePassGate.Ui
     internal sealed class SplitButton : Button
     {
         /// <summary>
-        /// How far the line between the caption and the arrow stays from the button's top and
-        /// bottom edges, inside the frame the theme draws.
+        /// The distance between the line that separates the caption from the arrow and the button's
+        /// top and bottom edges, inside the frame the theme draws.
         /// </summary>
         private const int SeparatorInset = 4;
 
         private readonly ContextMenuStrip _menu;
         private readonly IGateLog _log;
 
-        /// <summary>What was chosen while the menu was open, acted on once it has closed.</summary>
+        /// <summary>
+        /// The item chosen while the menu was open, acted on once the menu has closed.
+        /// </summary>
         private ToolStripItem _chosen;
 
         /// <summary>
@@ -110,8 +112,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How wide the arrow's part of the button is at a font: a little more than a line of its
-        /// text is tall, so that it grows with the text the way the caption does.
+        /// The width of the arrow's part of the button in this font: a little more than the height
+        /// of a line of text, so that it grows with the text the way the caption does.
         /// </summary>
         public static int ArrowPartWidth(Font font)
         {
@@ -173,7 +175,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What one key does to this button beyond what a button does with it. True when it was
+        /// Handles a key this button takes and an ordinary button does not. True when the key was
         /// taken: Alt and Down open the menu, as they open a list on a dialog.
         /// </summary>
         private bool Press(Keys keyData)

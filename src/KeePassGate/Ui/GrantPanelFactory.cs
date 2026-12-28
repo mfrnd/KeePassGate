@@ -8,7 +8,7 @@ using KeePassGate.Diagnostics;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What a group or entry dialog is about, as the grant editor needs it.
+    /// Finds the group or entry a dialog is about, as the grant editor needs it.
     /// </summary>
     /// <remarks>
     /// A seam for the same reason every other seam here exists: reading a KeePass dialog means
@@ -17,13 +17,15 @@ namespace KeePassGate.Ui
     /// </remarks>
     public interface INodeDialogSource
     {
-        /// <summary>What the editor is given for this dialog, all of it from a single reading.</summary>
+        /// <summary>
+        /// Reads the editor's input for this dialog, all of it in a single reading.
+        /// </summary>
         NodeTab TabFor(Form dialog);
     }
 
     /// <summary>
-    /// Where the changes an OK on a node's dialog holds are written, `STORE.md` §629: into the
-    /// plugin's store, as a write of the operator's own.
+    /// Writes the changes an OK on a node's dialog holds, `STORE.md` §629, into the plugin's store,
+    /// as a write of the operator's own.
     /// </summary>
     public interface INodeRules
     {
@@ -35,12 +37,18 @@ namespace KeePassGate.Ui
         string Write(RuleChanges changes);
     }
 
-    /// <summary>What the tab reads of the store: the node's rules, what arrives, the names, and whether a change can be written.</summary>
+    /// <summary>
+    /// The tab's reading of the store: the node's rules, what arrives, the names, and whether a
+    /// change can be written.
+    /// </summary>
     public sealed class GrantReading
     {
         /// <summary>A node's rules, what arrives at the node, and the names, as a reading holds them.</summary>
         /// <param name="names">The profiles the database names, or null for a reading that asks nothing about the list.</param>
-        /// <param name="readOnlyReason">Why a change could not be written as this reading stands, or null where a change can be written.</param>
+        /// <param name="readOnlyReason">
+        /// The reason a change could not be written as this reading stands, or null where a change
+        /// can be written.
+        /// </param>
         public GrantReading(NodeRule rule, AclInheritance above, IEnumerable<string> names, string readOnlyReason)
         {
             Rule = rule ?? NodeRule.None;
@@ -58,20 +66,25 @@ namespace KeePassGate.Ui
         public string ReadOnlyReason { get; private set; }
     }
 
-    /// <summary>What the editor is given for a dialog.</summary>
+    /// <summary>The editor's input for a dialog.</summary>
     public sealed class NodeTab
     {
-        /// <summary>What the editor is given for a dialog about no group or entry.</summary>
+        /// <summary>The editor's input for a dialog about no group or entry.</summary>
         public static readonly NodeTab None = new NodeTab(null, null, null, null);
 
-        /// <summary>What the editor is given for a dialog: the sheet, the line at the top, and where the tab reads and writes.</summary>
+        /// <summary>
+        /// The editor's input for a dialog: the sheet, the line at the top, and where the tab reads
+        /// and writes.
+        /// </summary>
         /// <param name="sheet">The sheet for this dialog, or null where the dialog is about no node.</param>
-        /// <param name="scope">What the tab's first line holds for this dialog.</param>
+        /// <param name="scope">The text of the tab's first line for this dialog.</param>
         /// <param name="again">
         /// The node's rules, what arrives and the names, read again when a record lands, or null
         /// where nothing is read again.
         /// </param>
-        /// <param name="rules">Where OK writes what the sheet holds, or null where nothing is written.</param>
+        /// <param name="rules">
+        /// Writes what the sheet holds at OK, or null where nothing is written.
+        /// </param>
         public NodeTab(GrantSheet sheet, string scope, Func<GrantReading> again, INodeRules rules)
         {
             Sheet = sheet;
@@ -94,14 +107,14 @@ namespace KeePassGate.Ui
     /// tab holds when the dialog closes with OK.
     /// </summary>
     /// <remarks>
-    /// A dialog with nothing behind it still gets a panel, telling so. Refusing to attach would
-    /// leave an operator looking for a tab that is missing for reasons nobody can see, which is
-    /// exactly the shape of a bug report nobody can act on.
+    /// A dialog with nothing behind it still gets a panel, which states that. Refusing to attach
+    /// would leave an operator looking for a tab that is missing for reasons nobody can see, which
+    /// is exactly the shape of a bug report nobody can act on.
     ///
     /// **The sheet outlives the panel**, as the settings dialog's buffer does: KeePass's own
     /// handler of the dialog's close takes the dialog off the window manager, which detaches the
-    /// page and disposes the panel, before the handler subscribed here runs. What is written is
-    /// what the sheet holds, which needs no panel.
+    /// page and disposes the panel, before the handler subscribed here runs. The write takes what
+    /// the sheet holds, which needs no panel.
     /// </remarks>
     public sealed class GrantPanelFactory : IGatePanelFactory
     {
@@ -117,15 +130,15 @@ namespace KeePassGate.Ui
         /// Raised when a record lands, which is when a pairing may have named a profile the
         /// database did not, or null for tabs told nothing.
         /// </param>
-        /// <param name="prompt">How the operator is told of rules an OK did not keep.</param>
+        /// <param name="prompt">Tells the operator of rules an OK did not keep.</param>
         /// <param name="window">
         /// A window on KeePass's thread that outlives every node dialog, where the message of rules
         /// not kept is posted to, so that KeePass has handled the dialog's result first; null for a
-        /// KeePass that names no main window, where the log alone tells of rules not kept.
+        /// KeePass that names no main window, where the log alone reports rules not kept.
         /// </param>
         /// <param name="incidents">
-        /// Where a defect in the handler of a dialog's close is counted: the plugin's own, which
-        /// the Tools window reads, or a count of its own where none is given.
+        /// Counts a defect in the handler of a dialog's close: the plugin's own count, which the
+        /// Tools window reads, or a count of the factory's own where none is given.
         /// </param>
         public GrantPanelFactory(
             INodeDialogSource nodes,
@@ -154,8 +167,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why KeePass is part way through work of its own, or null where it is not: the question
-        /// the writer asks before a write. Null where nobody can be asked, which tells at once.
+        /// The reason KeePass is part way through work of its own, or null where it is not: the
+        /// question the writer asks before a write. The property itself is null where nobody can be
+        /// asked, and the operator is then told at once.
         /// </summary>
         public Func<string> Busy { get; set; }
 
@@ -244,9 +258,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the operator is told of a dialog's close: null for any close but OK and for an OK
-        /// with nothing pressed, and otherwise what the write answers, or that no change was kept
-        /// where the tab stopped taking presses while the dialog was open.
+        /// The message for the operator after a dialog closes: null for any close but OK and for an
+        /// OK with nothing pressed, and otherwise what the write answers, or that no change was
+        /// kept where the tab stopped taking presses while the dialog was open.
         /// </summary>
         private static string Kept(Form dialog, GrantSheet sheet, INodeRules rules)
         {

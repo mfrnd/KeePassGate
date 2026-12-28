@@ -28,15 +28,15 @@ namespace KeePassGate.Ui
     /// own, which folds at 400 pixels, so there a key does go onto the line below its label.
     ///
     /// Folded on characters rather than on measured pixels, because a tooltip is drawn in whatever
-    /// font the desktop gives it and this has no window to ask. What that costs is a ragged right
-    /// edge on a proportional font, which is what a paragraph looks like anyway.
+    /// font the desktop gives it and this has no window to ask. The cost is a ragged right edge on
+    /// a proportional font, which is what a paragraph looks like anyway.
     ///
     /// **And every line is marked left to right**, for the reason <see cref="LeftToRight"/> gives.
     /// </remarks>
     public static class Tooltips
     {
         /// <summary>
-        /// How wide a tooltip line gets before it is folded, in characters.
+        /// The width at which a tooltip line is folded, in characters.
         /// </summary>
         /// <remarks>
         /// Wide enough that a short explanation stays on one line, and narrow enough that a long

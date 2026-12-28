@@ -11,8 +11,9 @@ using KeePassGate.Store;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the KPG tab says about an authority, and which buttons that leaves available. Separate
-    /// from the panel because wording is worth testing and a form is not worth testing it through.
+    /// Describes an authority for the KPG tab: the texts shown about it, and the buttons its state
+    /// leaves available. Separate from the panel because the wording is worth testing, and not
+    /// worth testing through a form.
     /// </summary>
     public sealed class AuthorityDescription
     {
@@ -44,8 +45,8 @@ namespace KeePassGate.Ui
             "Every authority this database has held is retired, so nothing is served.";
 
         /// <summary>
-        /// How a database comes to have retired every authority it held, and what is left to do,
-        /// shown under <see cref="RetiredHeadline"/>.
+        /// Explains how a database comes to have retired every authority it held, and what is left
+        /// to do. Shown under <see cref="RetiredHeadline"/>.
         /// </summary>
         public const string RetiredLine =
             "Deleting an authority retires it for good, and so does keeping another authority in its " +
@@ -96,8 +97,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What this authority is, as a table: a name and a value each, in the order they should be
-        /// read. Empty when there is no authority to describe.
+        /// The facts about this authority as a table, a name and a value each, in the order they
+        /// should be read. Empty when there is no authority to describe.
         /// </summary>
         public IReadOnlyList<Fact> Facts
         {
@@ -105,7 +106,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What is wrong or about to be, one sentence each. Separate from the facts because these
+        /// Current and upcoming problems, one sentence each. Separate from the facts because these
         /// are read rather than scanned, and because most of the time there are none.
         /// </summary>
         public IReadOnlyList<string> Details
@@ -178,7 +179,9 @@ namespace KeePassGate.Ui
         /// </summary>
         public const string SplitLine = "KeePass asks which store to keep; Start store again is the other way out.";
 
-        /// <summary><see cref="SplitLine"/> where the page offers no start.</summary>
+        /// <summary>
+        /// The line in place of <see cref="SplitLine"/> where the page offers no start.
+        /// </summary>
         public const string SplitAskLine = "KeePass asks which store to keep.";
 
         /// <summary>
@@ -190,7 +193,9 @@ namespace KeePassGate.Ui
         /// <summary>The line under a stopped store whose seal the page offers.</summary>
         public const string SealLine = "Seal store again lifts the stop. The losses are shown first.";
 
-        /// <summary>What the line under a stopped store the seal cannot lift begins with, its reason following.</summary>
+        /// <summary>
+        /// The start of the line under a stopped store the seal cannot lift. The reason follows it.
+        /// </summary>
         /// <remarks>
         /// **No colon of its own**, since the reason can carry a colon: the seal's write refused for
         /// its room is named with the room's reason after a colon.
@@ -262,13 +267,14 @@ namespace KeePassGate.Ui
         /// paired then.
         ///
         /// **Create and Recreate are off where the store would refuse the write or be left held
-        /// back by it**, a store left full among it, `AuthorityService.IssueRefusal`, with a line
-        /// naming the button and why: the page offers no press that could only be refused. Where
-        /// the store would be left full, which past the line is only where a compaction gives it
-        /// no room, the line names Start store again where the page offers it, since a start
-        /// leaves room, and otherwise names no command, <see cref="Off"/>. The
-        /// panel offers no second start while a start waits for OK, and the store it reads then
-        /// is the store the start leaves, which no single Create or Recreate leaves full.
+        /// back by it**, a store left full among it, `AuthorityService.IssueRefusal`. The page
+        /// offers no press that could only be refused, and a line names the button and the reason.
+        /// If the store would be left full, the line names Start store again where the page offers
+        /// it, since a start leaves room, and otherwise names no command, <see cref="Off"/>. A
+        /// store past the line at which a write compacts it first is left full only where a
+        /// compaction gives it no room. The panel offers no second start while a start waits for
+        /// OK, and the store it reads then is the store the start leaves, which no single Create or
+        /// Recreate leaves full.
         ///
         /// **Over a store a compaction gives no room the line states that the store is full** and
         /// what gives it room, in the place of the line naming the button, <see cref="FullLine"/>:
@@ -280,15 +286,17 @@ namespace KeePassGate.Ui
         /// **Whether the page offers Start store again over a whole store** is
         /// `AuthorityService.StartOffered`, the question every refusal naming the start asks.
         /// </remarks>
-        /// <param name="unwritable">Why nothing is written into the store in this session, or null.</param>
+        /// <param name="unwritable">
+        /// The reason nothing is written into the store in this session, or null.
+        /// </param>
         /// <param name="issueRefusal">
-        /// Why the write of a Create or a Recreate over the store would not be taken or would leave
-        /// the store held back, or null where it would be taken and leave the store whole.
+        /// The reason the store would not take the write of a Create or a Recreate, or would be
+        /// left held back by it. Null where it would take the write and stay whole.
         /// </param>
         /// <param name="unsealable">
-        /// Why a stopped store cannot be sealed again, the seal composed and planned over it, or
-        /// null where it can, `STORE.md` §625: a stopped store whose seal OK would write is the one
-        /// store held back that the page offers a command on.
+        /// The reason a stopped store cannot be sealed again, found by composing and planning the
+        /// seal over it, or null where it can, `STORE.md` §625. A stopped store whose seal OK would
+        /// write is the one store held back that the page offers a command on.
         /// </param>
         internal AuthorityDescription Under(StoreReading store, string unwritable, string issueRefusal, string unsealable)
         {
@@ -376,13 +384,15 @@ namespace KeePassGate.Ui
             };
         }
 
-        /// <summary>What the page is headed with under a store that holds the gate back.</summary>
+        /// <summary>The page's headline over a store that holds the gate back.</summary>
         internal static string HeldBackHeadline(string word)
         {
             return "The store of this database is " + word + ".";
         }
 
-        /// <summary>What a store that holds the gate back is, and what it costs, `STORE.md` §656.</summary>
+        /// <summary>
+        /// Describes a store that holds the gate back, and what that costs, `STORE.md` §656.
+        /// </summary>
         /// <remarks>
         /// **Only what is so, and no remedy**: what ends a state is a command of the tab's, and a
         /// page naming a command it does not hold sends the operator looking for a button that is
@@ -403,9 +413,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Why a button is off where the store would refuse its write, or be left held back by it
-        /// for a reason other than room: a fixed sentence, since no write of the authority's over
-        /// a whole store is known to meet such a reason, and the page is measured whole with it.
+        /// The reason a button is off when the store would refuse its write, or would be left held
+        /// back by it for a reason other than room. The sentence is fixed, since no write of the
+        /// authority's over a whole store is known to meet such a reason, and the page is measured
+        /// whole with it.
         /// </summary>
         public const string NotTaken = "the store would not take the write as it stands";
 
@@ -449,12 +460,15 @@ namespace KeePassGate.Ui
                   + "; a full store " + FullCostTail;
         }
 
-        /// <summary>What a full store costs, at the end of <see cref="Fullness"/>, `STORE.md` §643 and §656.</summary>
+        /// <summary>
+        /// States what a full store costs, at the end of <see cref="Fullness"/>, `STORE.md` §643
+        /// and §656.
+        /// </summary>
         internal const string FullCost = "A full store " + FullCostTail;
 
         /// <summary>
-        /// What a full store takes: no write that needs room, which is what is true of a store
-        /// that serves every read and refuses a pairing, a renewal and a certificate given up.
+        /// States that a full store takes no write that needs room, which is true of a store that
+        /// serves every read and refuses a pairing, a renewal and a certificate given up.
         /// </summary>
         private const string FullCostTail = "takes no write that needs room.";
 
@@ -465,9 +479,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the line of a frozen store begins with, `STORE.md` §643 and §656: a write that needs
-        /// room, an item more or a longer `after`, is refused, a pairing, a renewal and a
-        /// certificate given up among them, and a write that fits is taken.
+        /// The start of the line over a frozen store, `STORE.md` §643 and §656. The store refuses
+        /// every write that needs room, for one more item or a longer `after`, a pairing, a renewal
+        /// and a certificate given up among them. It takes a write that fits.
         /// </summary>
         public const string FullStart = "The store is full, and takes no write that needs room.";
 
@@ -487,20 +501,21 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What to say about this authority, given the records it admits and how far each gets
-        /// with the gate before its dates.
+        /// Describes this authority, given the records it admits and the gate's verdict on each
+        /// before it looks at the dates.
         /// </summary>
         /// <remarks>
-        /// The records are a parameter rather than an overload that defaults them away. One existed
-        /// and every caller that took it silently lost the client expiry warnings, which is the
-        /// failure this class was given records to prevent: a client stops being admitted one
-        /// morning with nothing having said so. Null still means "not asked for", and now a caller
-        /// has to write it down. The same goes for the reaches, where null counts every record.
+        /// The records are a parameter rather than an overload that defaults them away. Such an
+        /// overload existed, and every caller that took it silently lost the client expiry
+        /// warnings. This class was given records to prevent exactly that failure: a client that
+        /// stops being admitted one morning without any warning. Null still means "not asked for",
+        /// and now a caller has to write it down. The same goes for the reaches, where null counts
+        /// every record.
         /// </remarks>
         /// <param name="reaches">
-        /// What the gate asks before a record's dates, by admission key, as the clients page is
-        /// told it: a record the gate refuses before its dates is left out of the expiry
-        /// warnings, which exist to say that a client is about to stop being admitted.
+        /// The gate's verdict on each record before it looks at the dates, by admission key, as the
+        /// clients page gets it. A record the gate refuses before its dates is left out of the
+        /// expiry warnings, which exist to warn that a client is about to stop being admitted.
         /// </param>
         public static AuthorityDescription Of(
             AuthorityReading reading,
@@ -530,8 +545,8 @@ namespace KeePassGate.Ui
                         DamagedHeadline, null, Damage(reading), false, true, true);
 
                 case AuthorityPresence.Undecided:
-                    // Recreating and deleting both still mean what they say: every one of the
-                    // candidates is retired either way, so both are offered. Creating is not,
+                    // Recreating and deleting both still do what their names promise: every one of
+                    // the candidates is retired either way, so both are offered. Creating is not,
                     // because there is no absence to fill.
                     return new AuthorityDescription(
                         UndecidedHeadline, null, Undecided(reading), false, true, true)
@@ -547,12 +562,12 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What is true of a database holding several authorities, and what to do about it.
+        /// Describes a database that holds several authorities, and what to do about it.
         /// </summary>
         /// <remarks>
-        /// Why before what, because the state is surprising and nothing the operator did on this
-        /// machine explains it: two copies of the file each made an authority of their own, and a
-        /// merge brought both back. What it costs is that nothing is served, which is the part a
+        /// The cause comes before the cost, because the state is surprising and nothing the
+        /// operator did on this machine explains it: two copies of the file each made an authority
+        /// of their own, and a merge brought both back. The cost is that nothing is served, which a
         /// client somewhere is already finding out.
         /// </remarks>
         private static IEnumerable<string> Undecided(AuthorityReading reading)
@@ -569,9 +584,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What is shown under a database that serves no authority: nothing where it never had a
-        /// store key, which can hold no admission; under a retirement, that it was retired, and the
-        /// records it still holds as inert.
+        /// The lines under a database that serves no authority. There are none where the database
+        /// never had a store key, since it can hold no admission. After a retirement they report
+        /// the retirement, and the records the database still holds as inert.
         /// </summary>
         private static IEnumerable<string> Absence(AuthorityReading reading)
         {
@@ -597,7 +612,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What is wrong with an authority that will not read, and what that costs.
+        /// Names the problems of an authority that will not read, and what they cost.
         /// </summary>
         /// <remarks>
         /// **The problems are cut, because one of them carries somebody else's exception message.**
@@ -629,18 +644,17 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What there is to know, one name and one value at a time. A reader asking when this stops
+        /// The rows of the table, one name and one value at a time. A reader asking when this stops
         /// working should be answered by looking rather than by parsing a sentence.
         /// </summary>
         private static IEnumerable<Fact> FactsOf(AuthorityReading reading)
         {
-            // Two rows. The tab is 449 by 314 and every row costs the same seventeen pixels, so
-            // the table holds what an operator opens this tab to ask: which authority this is, and
-            // how many records of programs it has let in, two for a program that renewed until it
-            // gives the old certificate up, `docs/clients.md`. No date is among them. When the
-            // authority was created answers nothing anybody asks here, and the authority and its
-            // host certificate are good for a hundred years, so until when says nothing either,
-            // `CA.md` §219.
+            // Two rows. The tab is 449 by 314 and every row costs the same seventeen pixels, so the
+            // table holds what an operator opens this tab to ask: which authority this is, and how
+            // many records of programs it has let in, two for a program that renewed until it gives
+            // the old certificate up, `docs/clients.md`. No date is among them. Nobody asks here
+            // when the authority was created, and the authority and its host certificate are good
+            // for a hundred years, so nobody asks when they end either, `CA.md` §219.
             return new List<Fact>
             {
                 new Fact("Fingerprint", CertificateDigest.Shorten(reading.Material.AuthorityDigest)),
@@ -690,18 +704,19 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// **Composed by what composes the page, and joined the way the page joins it.** This was
-        /// one paragraph written out by hand, with a remark saying `GateTabFitsTests` kept it in
-        /// step, which that test cannot do: it measures what it is given, and cut to six characters
-        /// every test stayed green. It held neither of the two lines `Damage` adds, mixed damage
-        /// with warnings that are never on screen with it, and was joined with spaces where the
-        /// page puts each detail on a line of its own. Now each is what the page's own composer
-        /// says for the longest input it can be given, and <see cref="DetailText"/> joins it.
+        /// one paragraph written out by hand, with a remark that `GateTabFitsTests` kept it in
+        /// step. That test cannot do so: it measures what it is given, and with the paragraph cut
+        /// to six characters every test stayed green. The paragraph held neither of the two lines
+        /// `Damage` adds, mixed damage with warnings that are never on screen with it, and was
+        /// joined with spaces where the page puts each detail on a line of its own. Now the page's
+        /// own composer makes each text from the longest input it can be given, and
+        /// <see cref="DetailText"/> joins them.
         ///
-        /// **What is still written down is which inputs can arrive together**, each beside the
-        /// code that decides it: `AuthorityRecord.LongestProblems` for the problems one authority
-        /// can be reported with at once, and here for the warnings, where a listing that could
-        /// not be made is said in place of the records it could not read, so the longer of those
-        /// two is taken rather than both.
+        /// **Only the choice of inputs that can arrive together is still written down**, each
+        /// beside the code that decides it. `AuthorityRecord.LongestProblems` holds the problems
+        /// one authority can be reported with at once. The warnings are chosen here: a listing that
+        /// could not be made is reported in place of the records it could not read, so the longer
+        /// of those two is taken rather than both.
         ///
         /// **The problem that ends in an exception's message is a cut one**, which is what bounds
         /// a damaged page at all: `Damage` cuts it at `Clipped.Limit`, and the message given here
@@ -774,21 +789,23 @@ namespace KeePassGate.Ui
             return lines.OrderByDescending(line => line.Length).First();
         }
 
-        /// <summary>What stands in for an exception's message where the longest page is composed.</summary>
+        /// <summary>
+        /// Stands in for an exception's message where the longest page is composed.
+        /// </summary>
         private const string Thrown =
             "the key set for this certificate is not available on this machine, and the profile it " +
             "would have been read from could not be loaded either. Ask whoever administers this computer.";
 
         /// <summary>
-        /// What is about to stop working. A client that expires is not a failure anybody sees
-        /// coming otherwise: it simply stops being admitted one morning.
+        /// Warns about the clients that are about to stop working. Nobody sees that coming
+        /// otherwise: a client that expires simply stops being admitted one morning.
         /// </summary>
         /// <remarks>
-        /// **Only records the gate would get as far as the dates of.** One from another
-        /// authority, one issued for something other than a client, and one not valid yet are
-        /// refused before their end matters, and the clients page names them so; warning that one
-        /// of them expires within the month had the operator looking to pair again a program the
-        /// other page said had never reached the database at all.
+        /// **Only records whose dates the gate would look at.** A record from another
+        /// authority, a record issued for something other than a client, and a record not valid yet
+        /// are refused before their end matters, and the clients page names them so. A warning that
+        /// such a record expires within the month sent the operator off to pair a program again,
+        /// although the clients page showed that it had never reached the database at all.
         ///
         /// **By client rather than by record**, which is the client key every record carries. A
         /// client that renewed keeps the record it renewed from until it gives that certificate
@@ -836,7 +853,7 @@ namespace KeePassGate.Ui
 
             // Short, because these share one line with each other and with the records that cannot
             // be read, and that line is the tallest thing the tab ever has to fit. An expired client
-            // is refused, which is what expired means here and does not need saying twice.
+            // is refused, which is what expired means here and does not need stating twice.
             if (expired > 0)
             {
                 lines.Add(Expired(expired));
@@ -849,8 +866,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// For each client, by its client key, the record the gate would get as far as the dates
-        /// of that ends last.
+        /// For each client, by its client key, the record that ends last among those whose dates
+        /// the gate would look at.
         /// </summary>
         private static IEnumerable<AdmissionRecord> Newest(
             IReadOnlyList<AdmissionRecord> records, IDictionary<string, ClientReach> reaches)
@@ -886,17 +903,17 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How far ahead of this certificate's end it is warned about: the last third of its own
-        /// life, and never more than <see cref="LongestClientWarning"/>.
+        /// The time from the first warning to this certificate's end: the last third of the
+        /// certificate's own life, and never more than <see cref="LongestClientWarning"/>.
         /// </summary>
         /// <remarks>
         /// **Scaled to the certificate, because how long one lasts is the operator's pick from what
         /// the client asked, a day at the shortest.** A fixed thirty days warned about a week-long
-        /// certificate from the moment it was issued, and a warning that is always there says
-        /// nothing. A third is when ACME clients usually renew a
-        /// ninety-day certificate, thirty days before its end, which is long enough to act on
-        /// without being most of the certificate's life; the cap keeps a year-long certificate
-        /// warned about thirty days ahead, as every client was when every one lasted a year.
+        /// certificate from the moment it was issued, and a warning that is always there warns of
+        /// nothing. A third is when ACME clients usually renew a ninety-day certificate, thirty
+        /// days before its end, which is long enough to act on without being most of the
+        /// certificate's life; the cap keeps a year-long certificate warned about thirty days
+        /// ahead, as every client was when every one lasted a year.
         ///
         /// Over its life as issued, `notBefore` to `notAfter`, so the five minutes the issuer
         /// backdates by count too, and a certificate cut short at its authority's end is warned
@@ -928,10 +945,10 @@ namespace KeePassGate.Ui
         /// Without this the tab counts one thing and warns about another: the fact is every stored
         /// key, and only the readable ones can be checked for expiry, so a damaged record made the
         /// two numbers disagree with nothing on screen to explain it. The client it belonged to is
-        /// refused, which is the safe half, and this is the half an operator can act on: the
-        /// sentence says where, because the clients page lists such a record by its key, with an
-        /// X that takes it away, where it used to be listed nowhere and the one way to be rid of it
-        /// on this tab was to recreate the authority and have every client pair again.
+        /// refused, which is the safe half, and this is the half an operator can act on. The
+        /// sentence names the Clients page, because that page lists such a record by its key, with
+        /// an X that takes it away. The record used to be listed nowhere, and the one way to be rid
+        /// of it on this tab was to recreate the authority and have every client pair again.
         /// </remarks>
         private static void Unreadable(
             ICollection<string> lines, AdmissionListing clients, int stored)
@@ -960,7 +977,7 @@ namespace KeePassGate.Ui
             lines.Add(Unreadable(stored - clients.Records.Count));
         }
 
-        /// <summary>What is said when the admission records could not be listed at all.</summary>
+        /// <summary>Shown when the admission records could not be listed at all.</summary>
         private const string CouldNotList =
             "The admission records could not be read, so this says nothing about who is admitted.";
 
@@ -1004,9 +1021,9 @@ namespace KeePassGate.Ui
         /// **The fingerprint is sixteen of whichever hex digit is widest in that font.** A real
         /// fingerprint is the start of a random digest, so it can be all wide digits, and every
         /// digit once is narrower: in bold Microsoft Sans Serif, Segoe UI and Tahoma,
-        /// `0123456789abcdef` measured 115 or 116 pixels where sixteen zeros measured 119. Which
-        /// digit is widest depends on the font, so the font is asked, as `GateTabFitsTests` asks
-        /// the invitation line's. The count shares the column and is narrower at any count.
+        /// `0123456789abcdef` measured 115 or 116 pixels where sixteen zeros measured 119. The
+        /// widest digit depends on the font, so the font is asked, as `GateTabFitsTests` asks the
+        /// invitation line's. The count shares the column and is narrower at any count.
         /// </remarks>
         // cspell:ignore Tahoma
         public static IReadOnlyList<Fact> LongestFacts(Font values)

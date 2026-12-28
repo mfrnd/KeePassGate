@@ -11,15 +11,15 @@ namespace KeePassGate.Ui
     /// The profiles this database knows about, and the two things an operator does to them.
     /// </summary>
     /// <remarks>
-    /// **A profile is a name, and this is where names come from.** What one reaches is written on
-    /// the groups and entries; who holds one is in the admission records. Before this page there was
-    /// no third place, so the set was whatever somebody had typed, and a typo made a profile that
+    /// **A profile is a name, and this is where names come from.** The groups and entries hold what
+    /// a profile reaches, and the admission records hold who has it. Before this page there was no
+    /// third place, so the set was whatever somebody had typed, and a typo made a profile that
     /// existed, granted nothing, and looked exactly like the one that was meant.
     ///
     /// **Deleting one takes it off this list and nothing else.** A client holds only the names its
-    /// record carries that this list still names, so a name taken off it grants nothing, whatever
-    /// a rule says; the rules stay where they are, inert, and adding the name again puts them back
-    /// in force. The page says how many rules stay.
+    /// record carries that this list still names, so a name taken off it grants nothing, whatever a
+    /// rule gives it; the rules stay where they are, inert, and adding the name again puts them
+    /// back in force. The page tells how many rules stay.
     ///
     /// It waits the way everything else on this tab waits: the dialog's OK is what puts any of it
     /// into the database, and saving is what puts it on disk.
@@ -31,19 +31,21 @@ namespace KeePassGate.Ui
         public const string ListName = "KpgProfileGrid";
 
         /// <summary>
-        /// What a screen reader calls the grid, which has no caption of its own to be called by.
+        /// The name a screen reader announces for the grid, which has no caption of its own.
         /// </summary>
         /// <remarks>
-        /// The same rule that gives the box below it one, and for the same reason: a control with
-        /// no text announces nothing, and a table is one of the kinds `CONVENTIONS.md` names. It
-        /// is a phrase rather than the lookup name, which stays where the desktop tests read it,
+        /// The same rule that gives the box below it a name, and for the same reason: a control
+        /// with no text announces nothing, and a table is one of the kinds `CONVENTIONS.md` names.
+        /// It is a phrase rather than the lookup name, which stays where the desktop tests read it,
         /// on `Name`.
         /// </remarks>
         public const string ListLabel = "Profiles this database names";
 
         public const string NameBoxName = "KpgProfileNameBox";
 
-        /// <summary>What a screen reader calls the box a profile name is typed into.</summary>
+        /// <summary>
+        /// The name a screen reader announces for the box a profile name is typed into.
+        /// </summary>
         public const string NameBoxLabel = "Profile name";
 
         public const string AddButtonName = "KpgProfileAddButton";
@@ -55,25 +57,23 @@ namespace KeePassGate.Ui
         /// <summary>The row the label, the box and the Add button sit in.</summary>
         public const string AddingRowName = "KpgProfileAddingRow";
 
-        /// <summary>
-        /// What a profile is, said where one is made.
-        /// </summary>
+        /// <summary>The explanation of what a profile is, shown where a profile is made.</summary>
         /// <remarks>
         /// A name on its own explains nothing: somebody typing into an empty box beside a button
-        /// has no way of knowing whether they are naming a person, a machine or a permission. It
-        /// is none of those, and saying what it is here is the difference between the page being
-        /// usable on a first visit and being a form with a box on it.
+        /// has no way of knowing whether they are naming a person, a machine or a permission. It is
+        /// none of those, and explaining it here is the difference between the page being usable on
+        /// a first visit and being a form with a box on it.
         ///
-        /// In front of the box rather than above it, because the row is one gesture and a line
-        /// over it would be a second band on a page that has none to spare. **The button gives up
-        /// its noun to pay for it**: "Add profile" beside a label that has just said the word
-        /// profile was saying it twice, and "Add" is unambiguous next to the only box on the row.
+        /// In front of the box rather than above it, because the row is one gesture and a line over
+        /// it would be a second band on a page that has none to spare. **The button gives up its
+        /// noun to pay for it**: "Add profile" repeated a word the label beside it already has, and
+        /// "Add" is unambiguous next to the only box on the row.
         /// </remarks>
         public const string NameLabelText = "A profile is what a rule grants to:";
 
         public const string ResultLabelName = "KpgProfileResultLabel";
 
-        /// <summary>The column that takes a profile away, and what it says.</summary>
+        /// <summary>The column that takes a profile away, and the mark it shows.</summary>
         public const string RemoveColumnName = "KpgProfileRemoveColumn";
 
         public const string RemoveMark = "X";
@@ -84,7 +84,7 @@ namespace KeePassGate.Ui
         /// </summary>
         public const string RemoveHeading = "Remove profile";
 
-        /// <summary>What the page says when the database names no profiles at all.</summary>
+        /// <summary>The text shown when the database names no profiles at all.</summary>
         public const string NobodyText =
             "No profile is named yet. Add one here, or approve a new one when a client asks to pair.";
 
@@ -118,7 +118,7 @@ namespace KeePassGate.Ui
         /// </summary>
         public event EventHandler<AssignmentsAskedEventArgs> AssignmentsAsked;
 
-        /// <summary>What the heading of the column counting clients shows under the pointer.</summary>
+        /// <summary>The tooltip of the heading of the column counting clients.</summary>
         public static readonly string ClientsTip = Tooltips.Wrapped(
             "The number of clients holding this profile, counting those the gate lets in. Double-click a "
             + "count, or press Space on it, to see them on the Assignments page.");
@@ -126,7 +126,7 @@ namespace KeePassGate.Ui
         private readonly List<string> _shown = new List<string>();
 
         /// <summary>
-        /// What the box drops by to sit centered on the Add button beside it.
+        /// The distance by which the box is lowered to sit centered on the Add button beside it.
         /// </summary>
         /// <remarks>
         /// At the default font a button is 24 pixels tall and a one line box 20, so two is half the
@@ -136,7 +136,8 @@ namespace KeePassGate.Ui
         private const int BoxNudge = 2;
 
         /// <summary>
-        /// What the label drops by to sit level with the text inside the box beside it.
+        /// The distance by which the label is lowered to sit level with the text inside the box
+        /// beside it.
         /// </summary>
         /// <remarks>
         /// A box draws its own border and inset above the first line of what it holds, three pixels
@@ -214,7 +215,7 @@ namespace KeePassGate.Ui
             // each key to the control it is addressed to before delivering it, and gives the ones
             // no control claims to the form's own buttons instead. A single line text box claims
             // Enter from nobody, so the key never arrived as a key at all and a `KeyDown` handler
-            // for it never ran: this hook is where the box says the key is one of its own.
+            // for it never ran: this hook is where the box claims the key as its own.
             _name.PreviewKeyDown += delegate(object sender, PreviewKeyDownEventArgs about)
             {
                 WindowHandlers.Run("Enter could not be kept for the profile's name", () => Claiming(about));
@@ -288,19 +289,19 @@ namespace KeePassGate.Ui
             Describe();
         }
 
-        /// <summary>What the list is showing, in order.</summary>
+        /// <summary>The names the list is showing, in order.</summary>
         public IReadOnlyList<string> Shown
         {
             get { return _shown; }
         }
 
-        /// <summary>What the last gesture said, or null when it has said nothing.</summary>
+        /// <summary>The message of the last gesture, or null when it left none.</summary>
         public string Result
         {
             get { return _result.Text.Length == 0 ? null : _result.Text; }
         }
 
-        /// <summary>What the box holds, which is what Add would take.</summary>
+        /// <summary>The text in the box, which is what Add would take.</summary>
         public string Typed
         {
             get { return _name.Text; }
@@ -309,9 +310,9 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Whether the database's store takes a write of the operator's in this session, which
-        /// adding and removing a name need, `STORE.md` §636. Where it does not, the row that adds
+        /// adding and removing a name need, `STORE.md` §636. If it does not, the row that adds
         /// a name and the column of X are off the page, as the clients page shows no X, and the
-        /// first page of the tab states why.
+        /// first page of the tab states the reason.
         /// </summary>
         /// <remarks>
         /// Off rather than refused once pressed: a command offered and then refused is a press the
@@ -333,7 +334,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Which keys this box wants delivered to it rather than to the dialog it is on.
+        /// Claims the keys this box wants delivered to it rather than to the dialog it is on.
         /// </summary>
         /// <remarks>
         /// Enter and nothing else. Escape belongs to the dialog, which is where an operator backing
@@ -358,14 +359,14 @@ namespace KeePassGate.Ui
             about.IsInputKey = true;
         }
 
-        /// <summary>What a key pressed in the name box does.</summary>
+        /// <summary>Acts on a key pressed in the name box.</summary>
         /// <remarks>
         /// Separate from the handler, and public, for the reason every decision on every panel here
         /// is: a key cannot be delivered to a form that was never shown, so a test driving the
         /// control would be driving nothing. This is the whole of what the handler does.
         ///
-        /// What it cannot say is whether the key ever gets here, which is decided by `Claiming` and
-        /// by the form, and is measured on a window that has been shown.
+        /// This method cannot tell whether the key ever gets here. `Claiming` and the form decide
+        /// that, and it is measured on a window that has been shown.
         /// </remarks>
         public void Typing(KeyEventArgs typed)
         {
@@ -509,7 +510,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the line holds once a name the last gesture added has been removed in another copy
+        /// The message shown once a name the last gesture added has been removed in another copy
         /// while the dialog stood, so that OK will not add it.
         /// </summary>
         public static string RemovedMeanwhile(string name)
@@ -519,9 +520,9 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What the line holds once a name the last gesture added is not shown for any other
-        /// reason: the store stands otherwise than when the name was added, so that OK will not
-        /// add it.
+        /// The message shown when a name the last gesture added is missing from the list for any
+        /// other reason: the store no longer stands as it did when the name was added, so that OK
+        /// will not add it.
         /// </summary>
         public static string CannotBeAdded(string name)
         {
@@ -541,15 +542,16 @@ namespace KeePassGate.Ui
 
             grid.Columns.Add(ListGrid.Filling("Profile"));
 
-            // How many groups and entries have a rule for it, which is how many rules removing it
-            // leaves inert and adding it back puts back in force.
+            // The number of groups and entries that have a rule for the profile. Removing it leaves
+            // that many rules inert, and adding it back puts them back in force.
             grid.Columns.Add(ListGrid.Fitted("Rules"));
 
-            // How many admitted clients hold it, which is the other half of what removing it would
-            // cost. The rules count says what would stop being granted; this says who would stop
-            // being granted it, and the two are different databases' worth of consequence: a
-            // profile with rules and no clients is one somebody wrote ahead of the client, and a
-            // profile with clients and no rules is one that grants nothing to anybody holding it.
+            // The number of admitted clients that hold the profile, which is the other half of what
+            // removing it would cost. The rules count shows what would stop being granted, and this
+            // count shows who would stop being granted it. The two are different databases' worth
+            // of consequence: a profile with rules and no clients is one somebody wrote ahead of
+            // the client, and a profile with clients and no rules is one that grants nothing to
+            // anybody holding it.
             var clients = ListGrid.Fitted("Clients");
             clients.ToolTipText = ClientsTip;
             grid.Columns.Add(clients);
@@ -572,10 +574,10 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **WinForms moves a child in `Controls` to match its window**, the hazard
         /// `ClientList.OnLayout` measured on the clients page. On a database naming no profile the
-        /// line saying so is made visible before the page has a window, is given a window there and
-        /// then, and when the page's window arrives is moved ahead of the gesture's line, which
-        /// has none yet: every later answer then docked under the standing sentence rather than
-        /// above it, the reverse of the order this page was built in. Docking reads that order
+        /// line that reports it is made visible before the page has a window, is given a window
+        /// there and then, and when the page's window arrives is moved ahead of the gesture's line,
+        /// which has none yet: every later answer then docked under the standing sentence rather
+        /// than above it, the reverse of the order this page was built in. Docking reads that order
         /// and nothing else here does, so it is put back where it is about to be read.
         /// </remarks>
         protected override void OnLayout(LayoutEventArgs e)
@@ -713,13 +715,11 @@ namespace KeePassGate.Ui
         }
     }
 
-    /// <summary>
-    /// What the profiles page reads and changes.
-    /// </summary>
+    /// <summary>Everything the profiles page reads and changes.</summary>
     /// <remarks>
     /// A seam because everything behind it is a database: the list in the plugin's store, the rules
-    /// on every node, and the write that marks KeePass as having something to save. What the page
-    /// does with the answers is worth testing without any of that.
+    /// on every node, and the write that marks KeePass as having something to save. The logic the
+    /// page applies to the answers is worth testing without any of that.
     /// </remarks>
     public interface IProfiles
     {
@@ -727,14 +727,14 @@ namespace KeePassGate.Ui
         IReadOnlyList<string> Names();
 
         /// <summary>
-        /// How many groups and entries have a rule for each profile, whatever it grants, all of
-        /// them in one count. A profile no node names is absent rather than zero.
+        /// The number of groups and entries that have a rule for each profile, whatever it grants,
+        /// all of them in one count. A profile no node names is absent rather than zero.
         /// </summary>
         IReadOnlyDictionary<string, int> Rules();
 
         /// <summary>
-        /// How many admitted clients hold each profile, all of them in one count. A profile no
-        /// client holds is absent rather than zero.
+        /// The number of admitted clients that hold each profile, all of them in one count. A
+        /// profile no client holds is absent rather than zero.
         /// </summary>
         IReadOnlyDictionary<string, int> Clients();
 
@@ -742,7 +742,8 @@ namespace KeePassGate.Ui
         string Add(string name);
 
         /// <summary>
-        /// What adding a name would bring back into force, in words, or null when nothing would.
+        /// The rules that adding a name would bring back into force, in words, or null when there
+        /// are none.
         /// </summary>
         /// <remarks>
         /// Removing a profile leaves every rule naming it where it is, inert, so adding the same
@@ -757,7 +758,9 @@ namespace KeePassGate.Ui
         /// </summary>
         string Remove(string name);
 
-        /// <summary>What the last removal did, in words, or null when it has done nothing.</summary>
+        /// <summary>
+        /// The result of the last removal, in words, or null when it has done nothing.
+        /// </summary>
         string LastRemoval { get; }
 
         /// <summary>
@@ -765,10 +768,10 @@ namespace KeePassGate.Ui
         /// the name that the press did not see stands in the database.
         /// </summary>
         /// <remarks>
-        /// What tells the page's line, for a name the last gesture added that a redraw does not
-        /// show, whether a removal made apart is why, or the store standing otherwise than when
-        /// the name was added: the authority it was added under gone, or the store split or
-        /// stopped under the dialog.
+        /// When a redraw does not show a name the last gesture added, this tells the page's line
+        /// the reason: a removal made apart, or a store that no longer stands as it did when the
+        /// name was added. The authority the name was added under can be gone, or the store split
+        /// or stopped under the dialog.
         /// </remarks>
         bool Overtaken(string name);
     }
@@ -777,8 +780,8 @@ namespace KeePassGate.Ui
     /// The answers for a dialog with no database behind it: no names, and nothing can be changed.
     /// </summary>
     /// <remarks>
-    /// A page that is present and says so beats a page that is missing, which is the same reason
-    /// the tab appears at all on a dialog it cannot find a database for.
+    /// A page that is present and reports this beats a page that is missing, which is the same
+    /// reason the tab appears at all on a dialog it cannot find a database for.
     /// </remarks>
     public sealed class NoProfiles : IProfiles
     {

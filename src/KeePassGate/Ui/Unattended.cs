@@ -27,13 +27,13 @@ namespace KeePassGate.Ui
     /// of the handler that posted the work, following that handler's own work across the post, and
     /// what it catches goes to the same `GateIncidents` the handlers' own catch-alls report to.
     ///
-    /// **What is being kept out is WinForms' own error dialog.** An exception let out of a
-    /// callback `BeginInvoke` is running is handed to `Application.OnThreadException` as well as
-    /// being stored for `EndInvoke`, and KeePass registers no `Application.ThreadException`
-    /// handler and sets no unhandled exception mode, so WinForms goes modal inside the password
-    /// manager, with what that costs set out in `DESIGN.md` §141. Nothing here calls `EndInvoke`,
-    /// so without this guard the dialog is the only thing that would ever mention the failure.
-    /// `FINDINGS.md` records the measurement.
+    /// **This keeps out WinForms' own error dialog.** An exception let out of a callback
+    /// `BeginInvoke` is running is handed to `Application.OnThreadException` as well as being
+    /// stored for `EndInvoke`, and KeePass registers no `Application.ThreadException` handler and
+    /// sets no unhandled exception mode, so WinForms goes modal inside the password manager, with
+    /// what that costs set out in `DESIGN.md` §141. Nothing here calls `EndInvoke`, so without this
+    /// guard the dialog is the only thing that would ever mention the failure. `FINDINGS.md`
+    /// records the measurement.
     /// </remarks>
     internal static class Unattended
     {
@@ -45,8 +45,8 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// **Only the running of the work is guarded.** A control that has gone, or that never got
         /// a window, refuses the post from here, on the calling thread, where the caller is still
-        /// standing and can say what it was unable to say. Catching that here as well would take
-        /// the two failures, one of them ordinary and one of them a defect, and report them alike.
+        /// standing and can report the refusal itself. Catching that here as well would take the
+        /// two failures, one of them ordinary and one of them a defect, and report them alike.
         /// </remarks>
         public static void Post(Control control, Action work, Action<Exception> failed)
         {
@@ -82,9 +82,9 @@ namespace KeePassGate.Ui
                     catch (Exception)
                     {
                         // A reporter that fails while reporting has nowhere left to report to, and
-                        // letting it out is exactly the modal dialog this method exists to
-                        // prevent. `GateIncidents.Record` swallows a failing log for the same
-                        // reason and says so in the same words.
+                        // letting it out is exactly the modal dialog this method exists to prevent.
+                        // `GateIncidents.Record` swallows a failing log for the same reason and
+                        // explains it in the same words.
                     }
                 }
             }));

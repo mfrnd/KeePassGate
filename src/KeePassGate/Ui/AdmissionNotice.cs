@@ -3,8 +3,8 @@ using System;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// Says that an admission record has landed in a database, or that a client's own revocation
-    /// has, so that anything drawn from the records can read them again.
+    /// Announces that an admission record has landed in a database, or that a client's own
+    /// revocation has, so that anything drawn from the records can read them again.
     /// </summary>
     /// <remarks>
     /// **The clients page is the reason this exists.** Records are read from the live database on
@@ -25,15 +25,14 @@ namespace KeePassGate.Ui
     /// **And it is raised once KeePass's progress window closed**, `GroupDialogs.WorkEnded`, since
     /// a synchronize under the settings dialog can bring a client or a revocation.
     ///
-    /// **Said rather than polled.** A timer would have to run whenever that page is showing, ask
-    /// the database on every tick for a list that changes a few times a year, and still answer
-    /// late by up to its own interval. What the writer knows exactly is the moment a record is on
-    /// the disk, and that is one line at the end of the one method that puts it there.
+    /// **Announced rather than polled.** A timer would have to run whenever that page is showing,
+    /// ask the database on every tick for a list that changes a few times a year, and still answer
+    /// late by up to its own interval. The writer knows the exact moment a record is on the disk,
+    /// and announcing it takes one line at the end of the one method that puts it there.
     ///
     /// **It carries nothing, deliberately.** A page reads its own database when it hears this, so
     /// naming the database in the event would only let a page decide not to do something it can do
-    /// for nothing. What it must not do is read somebody else's database, and it cannot: it has
-    /// only its own.
+    /// for nothing. It must not read somebody else's database, and it cannot: it has only its own.
     /// </remarks>
     public interface IAdmissionNotice
     {
@@ -64,7 +63,7 @@ namespace KeePassGate.Ui
     {
         public event EventHandler Landed;
 
-        /// <summary>Says a record landed, to whoever is listening.</summary>
+        /// <summary>Announces that a record landed, to whoever is listening.</summary>
         public void Raise()
         {
             var listening = Landed;

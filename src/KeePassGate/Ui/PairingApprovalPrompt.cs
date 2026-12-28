@@ -17,9 +17,9 @@ namespace KeePassGate.Ui
     /// connection thread.
     /// </summary>
     /// <remarks>
-    /// The marshal is synchronous, as every write's is. What is exceptional here is the dialog:
-    /// `DESIGN.md` §119 lets no other request put a window in front of the operator. What keeps
-    /// the wait from becoming a deadlock: the wait is bounded, the dialog closes itself, and a
+    /// The marshal is synchronous, as every write's is. The dialog is the exceptional part:
+    /// `DESIGN.md` §119 lets no other request put a window in front of the operator. Three things
+    /// keep the wait from becoming a deadlock: the wait is bounded, the dialog closes itself, and a
     /// request that gets no answer fails rather than holds on.
     ///
     /// **One object for both, because they wait their turn for the same screen.** A renewal raised
@@ -45,7 +45,9 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class PairingApprovalPrompt : IPairingApproval, IRenewalApproval, IApprovalScreen
     {
-        /// <summary>How much longer than the dialog this waits before giving up on it.</summary>
+        /// <summary>
+        /// The time this waits beyond the dialog's own before giving up on the dialog.
+        /// </summary>
         public static readonly TimeSpan Grace = TimeSpan.FromSeconds(15);
 
         /// <summary>
@@ -83,13 +85,15 @@ namespace KeePassGate.Ui
         /// <summary>The plugin's writes, or null where there are none to wait for.</summary>
         private readonly IWriterState _writes;
 
-        /// <summary>Where a dialog taken away is written down, or null where nothing is.</summary>
+        /// <summary>Records a dialog taken away. Null where nothing is recorded.</summary>
         private readonly AdmissionAudit _audit;
 
         /// <summary>KeePass's main window, held disabled under the dialog, or null.</summary>
         private readonly Control _mainWindow;
 
-        /// <summary>What reads the picture of Refresh on the pairing dialog, or null.</summary>
+        /// <summary>
+        /// Reads the picture of Refresh on the pairing dialog. Null for no picture.
+        /// </summary>
         private readonly Func<Image> _refreshPicture;
 
         /// <summary>
@@ -102,8 +106,9 @@ namespace KeePassGate.Ui
         private string _showingFor;
 
         /// <summary>
-        /// What the audit records of the request being put to the operator if a lock or a close
-        /// takes its dialog away, or null; touched only on KeePass's thread, as the dialog is.
+        /// Writes the audit's record of the request being put to the operator if a lock or a close
+        /// takes its dialog away. Null for no record. Touched only on KeePass's thread, as the
+        /// dialog is.
         /// </summary>
         private Action _unanswered;
 
@@ -127,9 +132,9 @@ namespace KeePassGate.Ui
 
         /// <summary>The same, and writing down a dialog a lock or a close takes away.</summary>
         /// <param name="audit">
-        /// Where the line for a dialog taken away unanswered is recorded, on KeePass's thread as it
-        /// is taken away, or null where nothing is written down. The handlers write every other
-        /// answer, and leave this line to the screen.
+        /// Records the line for a dialog taken away unanswered, on KeePass's thread as it is taken
+        /// away. Null where nothing is written down. The handlers write every other answer, and
+        /// leave this line to the screen.
         /// </param>
         public PairingApprovalPrompt(IUiThread ui, IWriterState writes, AdmissionAudit audit, IGateLog log)
             : this(ui, writes, audit, null, log)
@@ -214,10 +219,10 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Reads what a pairing's dialog is built from and puts the dialog up over it, on KeePass's
-        /// thread in the turn the screen gave the request; no dialog over a reading that does not
-        /// serve, `PairingApproval.Unserved`, or that failed, which is answered as a request the
-        /// screen could not put to anybody.
+        /// Takes the reading a pairing's dialog is built from and puts the dialog up over it, on
+        /// KeePass's thread in the turn the screen gave the request. A reading that does not serve
+        /// gets no dialog, `PairingApproval.Unserved`, and neither does a reading that failed,
+        /// which is answered as a request the screen could not put to anybody.
         /// </summary>
         /// <param name="up">Marks the moment the dialog comes up, called once it does.</param>
         /// <remarks>
@@ -231,11 +236,12 @@ namespace KeePassGate.Ui
         /// <see cref="Locked"/>, which writes its line.
         ///
         /// **A dialog shown again comes up only where a row differs from the dialog before**,
-        /// `PairingRequest.Differs`, so that its notice is true wherever it stands. Where every row
-        /// reads as before, a change that went back between the write and this reading, or a
-        /// further removal of a profile the dialog before already showed as restored, the approval
-        /// given there is given again over this reading, `PairingRequest.AsBefore`, as a tick
-        /// taking the same reading under the dialog would have it, and the request writes it.
+        /// `PairingRequest.Differs`, so that its notice is true wherever it stands. If every row
+        /// reads as before, the approval given there is given again over this reading,
+        /// `PairingRequest.AsBefore`, as a tick taking the same reading under the dialog would have
+        /// it, and the request writes it. That happens after a change that went back between the
+        /// write and this reading, or after a further removal of a profile the dialog before
+        /// already showed as restored.
         /// </remarks>
         private PairingApproval Shown(PairingRequest request, TimeSpan allowed, Action up)
         {
@@ -265,7 +271,10 @@ namespace KeePassGate.Ui
             return Dialog(shown, allowed);
         }
 
-        /// <summary>Why a pairing whose reading failed as its dialog was to come up was put to nobody.</summary>
+        /// <summary>
+        /// The reason given when a pairing was put to nobody because its reading failed as the
+        /// dialog was to come up.
+        /// </summary>
         internal const string Unread = "the database could not be read as the dialog was to come up";
 
         /// <summary>
@@ -310,8 +319,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// What puts a message of the plugin's own in front of the operator once KeePass is free,
-        /// or null where nothing does, which leaves the log alone to tell.
+        /// Puts a message of the plugin's own in front of the operator once KeePass is free. Null
+        /// where nothing does, which leaves only the log.
         /// </summary>
         /// <remarks>
         /// Settable rather than a constructor argument, as the writer's question about a merge is:
@@ -339,7 +348,10 @@ namespace KeePassGate.Ui
             messages.Tell(GateName.Full, news, Untold);
         }
 
-        /// <summary>What the log and the incident state of an answer that could not be told.</summary>
+        /// <summary>
+        /// The text of the log line and of the incident when the operator could not be told of an
+        /// answer.
+        /// </summary>
         internal const string Untold = "the operator could not be told of an answer to a renewal that was not kept as given";
 
         /// <summary>
@@ -446,16 +458,16 @@ namespace KeePassGate.Ui
         /// dialog comes up, and not where it answers without a dialog.
         /// </param>
         /// <param name="timeout">
-        /// How long the operator is given, and the longest this waits for the screen.
+        /// The time the operator is given, and the longest this waits for the screen.
         /// </param>
         /// <param name="left">
-        /// How long from now the dialog may stand at most, so that what follows it still fits the
+        /// The longest the dialog may stand from now, so that what follows it still fits the
         /// pairing budget.
         /// </param>
-        /// <param name="what">What is being asked, for the log: a pairing or a renewal.</param>
+        /// <param name="what">The kind of request, for the log: a pairing or a renewal.</param>
         /// <param name="unanswered">
-        /// What the audit records of the request if a lock or a close takes its dialog away, or
-        /// null for nothing.
+        /// Writes the audit's record of the request if a lock or a close takes its dialog away.
+        /// Null for no record.
         /// </param>
         /// <param name="place">
         /// The place on the screen the request keeps between its dialogs, which keeps the screen
@@ -534,9 +546,9 @@ namespace KeePassGate.Ui
                     try
                     {
                         // Asked on KeePass's thread for the reason a write asks there: the turn
-                        // waits for KeePass to be idle, and a dialog of WinForms' own shown inside a
-                        // save is idle enough to start one.
-                        // What it answers is not asked: whether the dialog came up is `cameUp`.
+                        // waits for KeePass to be idle, and a dialog of WinForms' own shown inside
+                        // a save is idle enough to start one. The result of the call is not used:
+                        // `cameUp` records whether the dialog came up.
                         _ui.Run(
                             () =>
                             {
@@ -557,15 +569,15 @@ namespace KeePassGate.Ui
                                     return;
                                 }
 
-                                // **What is left of the pairing budget, and never more than the
-                                // operator's own time.** The dialog's countdown starts when it is
-                                // built, so a dialog that came up behind another, or behind a busy
-                                // KeePass, used to give the operator the whole of their time on
-                                // purpose, and took the pairing past its budget: the socket closed
-                                // under the write, with the invitation spent and the record saved
-                                // and no certificate handed back. The operator's ruling of
-                                // 2026-11-16 gives it what is left instead, which its countdown
-                                // starts from, and shows nothing that could not be read.
+                                // **The dialog gets the rest of the pairing budget, and never more
+                                // than the operator's own time.** The dialog's countdown starts
+                                // when it is built, so a dialog that came up behind another, or
+                                // behind a busy KeePass, used to give the operator the whole of
+                                // their time on purpose, and took the pairing past its budget: the
+                                // socket closed under the write, with the invitation spent and the
+                                // record saved and no certificate handed back. The operator's
+                                // ruling of 2026-11-16 gives it what is left instead, which its
+                                // countdown starts from, and shows nothing that could not be read.
                                 var remaining = left - waiting.Elapsed;
                                 if (remaining < Shortest)
                                 {
@@ -577,9 +589,9 @@ namespace KeePassGate.Ui
                                     return;
                                 }
 
-                                // **Where the dialog comes up, and nowhere before it**: a pairing's
-                                // reading comes first, and a reading that puts no dialog up was
-                                // seen by nobody, late or not.
+                                // **Called only when the dialog comes up.** A pairing's reading
+                                // comes first, and when a reading puts up no dialog, nobody saw
+                                // one, late or not.
                                 Action up = () =>
                                 {
                                     if (remaining < timeout)
@@ -665,8 +677,8 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// Waits for the plugin's write in flight to end, for no longer than what is left, and
-        /// says whether it did.
+        /// Waits for the plugin's write in flight to end, for no longer than the time left, and
+        /// returns whether it did.
         /// </summary>
         private bool Quiet(TimeSpan left)
         {
@@ -725,7 +737,7 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
-        /// How the log line ends: "was approved" or "was refused once", and "went unanswered"
+        /// The end of the log line: "was approved" or "was refused once", and "went unanswered"
         /// for a countdown that ran out, whose reason does not read after "was".
         /// </summary>
         internal static string Outcome(PairingDecision decision, string reason)

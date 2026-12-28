@@ -7,35 +7,35 @@ using KeePassGate.Pairing;
 namespace KeePassGate.Ui
 {
     /// <summary>
-    /// What the tab says about outstanding invitations. Separate from the panel because the wording
+    /// The tab's texts about outstanding invitations. Separate from the panel because the wording
     /// carries a warning the operator has to act on, and a form is a poor place to test one.
     /// </summary>
     public static class InvitationText
     {
         /// <summary>
-        /// What the empty code box shows in gray, which is whenever there is no code an operator
-        /// could hand to anybody.
+        /// Shown in gray in the empty code box, whenever there is no code an operator could hand to
+        /// anybody.
         /// </summary>
         /// <remarks>
-        /// **In the box and not on that line**, the operator's ruling of 2026-11-09: a line over an
-        /// empty box stating that it is empty spent a line of the page on what the box can show by
-        /// itself. See `CodeBox`, which keeps it out of the box's text.
+        /// **In the box and not on a line over it**, the operator's ruling of 2026-11-09: a line
+        /// over an empty box stating that it is empty spent a line of the page on what the box can
+        /// show by itself. See `CodeBox`, which keeps it out of the box's text.
         /// </remarks>
         public const string None = "No code is outstanding.";
 
         /// <summary>
-        /// Said after the copy button, because a copy that worked and a copy that did nothing look
+        /// Shown after the copy button, because a copy that worked and a copy that did nothing look
         /// identical on screen.
         /// </summary>
         public const string Copied = "The code is on the clipboard.";
 
         /// <summary>
-        /// Said when the copy button is pressed over a code that is no longer outstanding.
+        /// Shown when the copy button is pressed over a code that is no longer outstanding.
         /// </summary>
         /// <remarks>
-        /// It has run out or been spent since the page last looked, and the gate drops a
-        /// connection that presents it without saying anything, so nothing is copied and the box
-        /// is emptied: handing it over would send somebody off to fail.
+        /// It has run out or been spent since the page last looked, and the gate silently drops a
+        /// connection that presents it, so nothing is copied and the box is emptied: handing the
+        /// code over would send somebody off to fail.
         /// </remarks>
         public const string NotCopied = "That code is no longer outstanding, so nothing was copied.";
 
@@ -50,7 +50,7 @@ namespace KeePassGate.Ui
             "This database has no authority, so there is nothing to invite anybody to.";
 
         /// <summary>
-        /// Said when the authority on screen has not reached the database yet.
+        /// Shown when the authority on screen has not reached the database yet.
         /// </summary>
         /// <remarks>
         /// The tab reads its own unapplied changes, so an authority created a moment ago describes
@@ -61,13 +61,13 @@ namespace KeePassGate.Ui
             "This authority has not been applied yet. Press OK, reopen this dialog, and invite then.";
 
         /// <summary>
-        /// Said when a profile edit on this dialog has not reached the database yet.
+        /// Shown when a profile edit on this dialog has not reached the database yet.
         /// </summary>
         /// <remarks>
-        /// The button is dead in this state, so nothing an operator does with it reaches this.
-        /// What does is a profile typed on the second page after the clients page was last drawn,
-        /// which leaves a live button over a list that is about to change under whoever is
-        /// approved next.
+        /// The button is dead in this state, so nothing an operator does with it reaches this. A
+        /// profile typed on the second page after the clients page was last drawn does reach it:
+        /// that leaves a live button over a list that is about to change under whoever is approved
+        /// next.
         /// </remarks>
         public const string ProfilesWaiting =
             "A profile change has not been applied yet. Press OK, reopen this dialog, and invite then.";
@@ -121,13 +121,13 @@ namespace KeePassGate.Ui
                 return "The code has just run out.";
             }
 
-            // What changes from one look to the next, and nothing else: the minutes and the name.
-            // Three things about a code used to be a line of their own under it, and then a
-            // second line of this one: that it lives in memory, that the first client to use it
-            // spends it, and that renewing replaces it. They read the same on every visit, so they
-            // are the box's tooltip now, `GateTab.InvitationBoxHelp`, the operator's ruling of
-            // 2026-11-09, and the client list has the line back. No full stop after the name,
-            // which would read as part of it.
+            // Only the parts that change from one look to the next: the minutes and the name. Three
+            // things about a code used to be a line of their own under it, and then a second line
+            // of this one: that it lives in memory, that the first client to use it spends it, and
+            // that renewing replaces it. They read the same on every visit, so they are the box's
+            // tooltip now, `GateTab.InvitationBoxHelp`, the operator's ruling of 2026-11-09, and
+            // the client list has the line back. No full stop after the name, which would read as
+            // part of it.
             return "Expires in " + minutes.ToString(CultureInfo.InvariantCulture) + " min; "
                 + "the approval dialog shows " + soonest.Id;
         }

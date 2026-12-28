@@ -35,7 +35,8 @@ namespace KeePassGate.Ui
     public sealed class DialogKeys : IDisposable
     {
         /// <summary>
-        /// What each form had before its first outstanding token took it, and how many hold it.
+        /// The buttons each form had before its first outstanding token took them, and the number
+        /// of tokens that hold them.
         /// </summary>
         /// <remarks>
         /// Weakly keyed, so a form that closes with a token nobody let go of is not kept alive by
