@@ -458,7 +458,9 @@ explicit in the same way: it times, and counts the bytes allocated for, working 
 of a reading and walking every node where every version names many others, run alone since
 allocations are counted for the whole application domain. `StoreReadingBoundTests` holds a single
 explicit test beside its gated ones: it times a second reading of 20,000 entries that each bring a
-store key against 20,000 that bring none, for the figures `STORE.md` §649 quotes.
+store key against 20,000 that bring none, for the figures `STORE.md` §649 quotes. The bounds of the
+gated tests are on the processor time of the reading thread, so that a busy machine does not fail
+them.
 
 **The cost of a write above is timed there as well**, in
 `The_time_an_OK_above_versions_that_follow_holds_the_thread`: an OK at the root group above
