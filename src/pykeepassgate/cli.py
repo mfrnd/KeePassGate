@@ -23,14 +23,14 @@ it; `4` from `add` alone, `UuidTaken`, the identifier its key gives taken alread
 sending its create. A reader that stops reading, as `head` does, ends a command with `1` and nothing
 more. A script can branch on that without reading English.
 
-**What a command prints is chosen with `-o`/`--output`**, on every command: `plain`, lines for a
-person, and `json`, one document for a program such as `jq`. A choice rather than a `--json`
-switch, so that another format is one more choice. Both say the same things under the same rules:
-a value the rule withholds is named as withheld and never printed as empty, and what the gate did
-not say is left out rather than printed as nothing. Only what a command found is formatted; a
-failure is a sentence on standard error and an exit code either way, and is printed beside what
-was found only where something was: `renew` that kept the certificate before, `revoke` whose
-files would not all go, and `status` answered that the gate is not serving.
+**The format of the output is chosen with `-o`/`--output`**, on every command: `plain`, lines for a
+person, and `json`, one document for a program such as `jq`. A choice rather than a `--json` switch,
+so that another format is one more choice. Both print the same things under the same rules: a value
+the rule withholds is named as withheld and never printed as empty, and what the gate did not send
+is left out rather than printed as nothing. Only what a command found is formatted; a failure is a
+sentence on standard error and an exit code either way, and is printed beside what was found only
+where something was: `renew` that kept the certificate before, `revoke` whose files would not all
+go, and `status` answered that the gate is not serving.
 
 **A file or a pipe is UTF-8**, whatever the code page, as Python 3.15 makes them by default: a
 listing written to a file or a pipe on Windows was encoded as cp1252 and died part way through
@@ -92,23 +92,23 @@ from .model import TITLE, URL
 #: Everything went wrong that this program knows how to be wrong about.
 FAILED = 1
 
-#: What `add` exits with where the answer to its create was lost and the repeats `create_entry`
+#: The exit code of `add` when the answer to its create was lost and the repeats `create_entry`
 #: makes ran out, so that whether the entry was made is not known: `CreateUncertain`.
 UNCERTAIN = 3
 
-#: What `add` exits with where the identifier its create key gives is taken already, `UuidTaken`,
+#: The exit code of `add` when the identifier its create key gives is taken already, `UuidTaken`,
 #: with or without `--create-key`. Nothing beyond that is claimed: the script that chose the key
 #: knows whether it used it before, and so whether this is its own earlier try having landed.
 TAKEN = 4
 
-#: What a shell reports for a program ended by Ctrl+C: 128 and the number of SIGINT.
+#: The exit code a shell reports for a program ended by Ctrl+C: 128 and the number of SIGINT.
 INTERRUPTED = 130
 
-#: Where `pair` dials without `--port`: the library's own default, so the two cannot differ.
+#: The port `pair` dials without `--port`: the library's own default, so the two cannot differ.
 DEFAULT_PORT = api.DEFAULT_PORT
 
-#: What `-o`/`--output` chooses between, the default first: lines for a person, as every command
-#: has always printed, and one JSON document for a program.
+#: The formats `-o`/`--output` chooses between, the default first: lines for a person, as every
+#: command has always printed, and one JSON document for a program.
 OUTPUTS = ("plain", "json")
 
 
@@ -181,9 +181,9 @@ def _command(argv: list[str] | None) -> int:
         _report(f"uuid: {taken.uuid}")
         return TAKEN
     except GateError as error:
-        # The exception hierarchy already says what happened in a sentence a person can act on, so
-        # the command line adds nothing to it beyond the class name for anybody grepping. That
-        # covers a profile nothing has paired under, which is `NotPaired`.
+        # The exceptions already describe what happened in a sentence a person can act on, so the
+        # command line adds nothing to it beyond the class name for anybody grepping. That covers a
+        # profile nothing has paired under, which is `NotPaired`.
         _report(f"{type(error).__name__}: {error}")
         return FAILED
     except _Unwritten as lost:
@@ -280,7 +280,7 @@ def _silenced() -> None:
 
 
 class _Refused(Exception):
-    """What a command cannot do as given, found where it cannot return exit code 2 itself."""
+    """A command that cannot be done as given, found where it cannot return exit code 2 itself."""
 
 
 #: The sentence each help text that reads standard input ends on: `_secret` reads to
@@ -291,7 +291,7 @@ _PIPED = (
     "close the pipe"
 )
 
-#: What `_secret` refuses input that ended before a line with.
+#: The message `_secret` refuses input with when it ended before a line.
 _NO_LINE = (
     "input ended before a line was read, so there is no value to send: an empty value is an "
     "empty line"
@@ -971,7 +971,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-#: What `head` asks about, by the read command each kind is named after.
+#: The resource `head` asks about, by the read command each kind is named after.
 HEADS = {
     "status": "the status route",
     "whoami": "the identity the gate admits this client under",
@@ -988,7 +988,7 @@ HEADS = {
 
 
 def _formatted(parser: argparse.ArgumentParser) -> None:
-    """How a command prints what it found, which `_emit` reads."""
+    """The format a command prints what it found in, which `_emit` reads."""
     parser.add_argument(
         "-o",
         "--output",
@@ -1002,7 +1002,7 @@ def _formatted(parser: argparse.ArgumentParser) -> None:
 
 
 def _emit(arguments: argparse.Namespace, document: object, lines: Iterable[str]) -> None:
-    """What a command found, in the format `--output` chose.
+    """Print what a command found, in the format `--output` chose.
 
     `lines` is the plain form, each through `_printable` here, so that no caller has to remember
     which of its values another writer could have chosen: a name, an identifier, a subject or a
@@ -1089,13 +1089,13 @@ def _moment(when: datetime) -> str:
 
 
 def _said(document: dict[str, object], key: str, when: datetime | None) -> None:
-    """A moment the gate may not have said, set only when it did: absent is not empty."""
+    """Set a moment only when the gate gave it: absent is not empty."""
     if when is not None:
         document[key] = _moment(when)
 
 
 def _stored(credentials: api.Credentials) -> dict[str, object]:
-    """What a pairing or a renewal stored, as `-o json` prints it, and nothing it holds."""
+    """The identity a pairing or a renewal stored, as `-o json` prints it, without its secrets."""
     return {
         "subject": credentials.subject,
         "clientKey": credentials.client_key,
@@ -1108,7 +1108,7 @@ def _stored(credentials: api.Credentials) -> dict[str, object]:
 
 
 def _valued(parser: argparse.ArgumentParser) -> None:
-    """Where a field's value comes from: an argument, or standard input when there is none."""
+    """The source of a field's value: an argument, or standard input when there is none."""
     parser.add_argument(
         "--value",
         help=(
@@ -1173,11 +1173,11 @@ def _left(document: dict[str, object], etag: str | None) -> dict[str, object]:
 
 
 def _shared(parser: argparse.ArgumentParser) -> None:
-    # One slot, so saying it twice is an error rather than a silent precedence. Both name
-    # the directory an identity lives in. `--profile` chooses the usual place for a name and
-    # `--directory` gives one outright, and `pair --directory D --profile work` used to store
-    # where `status --profile work` would not look. Exit code 2, which the module docstring
-    # already reserves for arguments that are wrong.
+    # One slot, so giving both is an error rather than a silent precedence. Both name the directory
+    # an identity lives in. `--profile` chooses the usual place for a name and `--directory` gives
+    # one outright, and `pair --directory D --profile work` used to store where
+    # `status --profile work` would not look. Exit code 2, which the module docstring already
+    # reserves for arguments that are wrong.
     where = parser.add_mutually_exclusive_group()
     where.add_argument(
         "--profile",
@@ -1198,7 +1198,7 @@ def _shared(parser: argparse.ArgumentParser) -> None:
 
 
 def _dialed(parser: argparse.ArgumentParser) -> None:
-    """Where to open the socket, for the commands that open one.
+    """The options for the socket, for the commands that open one.
 
     Not on `identity`, which answers out of the stored identity and never connects: an option that
     cannot change what a command does is an option that misleads whoever reads `--help`.
@@ -1260,7 +1260,7 @@ def _dialed(parser: argparse.ArgumentParser) -> None:
 
 
 def _limited(parser: argparse.ArgumentParser) -> None:
-    """How much of its answer to take, for the commands that read what grows with the database.
+    """The limit on an answer's size, for the commands that read what grows with the database.
 
     The plugin serves every listing whole and an entry or an attachment at any size, so those
     answers have no bound of their own and the option is theirs. Not on a command whose answer
@@ -1336,7 +1336,7 @@ def _protected_value(text: str) -> tuple[str, str | None]:
 
 
 def _host(text: str) -> str:
-    """Where to dial, refused here as an argument rather than as a traceback out of the dial.
+    """The host to dial, refused here as an argument rather than as a traceback out of the dial.
 
     A label over 63 characters or a label holding a lone surrogate, which argv from a name that was
     not UTF-8 brings on POSIX, left the dial as `UnicodeError`, which is no `GateError`.
@@ -1395,10 +1395,11 @@ def _budget(text: str) -> float:
 
 
 def _days(text: str) -> timedelta:
-    """How long a certificate should last, refused here as an argument rather than by the library.
+    """The lifetime to ask for, refused here as an argument rather than by the library.
 
-    The library refuses one it will not ask for with a `ValueError`, which is not a `GateError`
-    and would leave `main` as a traceback. The bounds are the library's, read rather than copied.
+    The library refuses a lifetime it will not ask for with a `ValueError`, which is not a
+    `GateError` and would leave `main` as a traceback. The bounds are the library's, read rather
+    than copied.
     """
     shortest, longest = api.SHORTEST_LIFETIME, api.LONGEST_LIFETIME
     with contextlib.suppress(ValueError, OverflowError):
@@ -1495,8 +1496,9 @@ def _shown(when: datetime | None, expired: bool) -> str:
     return f"{when:%Y-%m-%dT%H:%M:%SZ}" + (" (expired)" if expired else "")
 
 
-#: What ends a line, or moves back along one, wherever it is printed: every control character,
-#: and the separators Unicode keeps for lines and paragraphs, which `str.splitlines` breaks on.
+#: The characters that end a line, or move back along one, wherever they are printed: every control
+#: character, and the separators Unicode keeps for lines and paragraphs, which `str.splitlines`
+#: breaks on.
 _LINE_BREAKING = frozenset(("Cc", "Zl", "Zp"))
 
 
@@ -1518,7 +1520,7 @@ def _printable(text: str) -> str:
 
 
 class _Dialing(TypedDict, total=False):
-    """What a command that dials may pass on, each key only when the command line gave it."""
+    """The settings a command that dials may pass on, each only when the command line gave it."""
 
     connection_timeout: float
     retry_busy_timeout: float
@@ -1527,12 +1529,12 @@ class _Dialing(TypedDict, total=False):
 
 
 def _dialing(arguments: argparse.Namespace) -> _Dialing:
-    """What the command line asked of a connection, and nothing at all for what it did not.
+    """The settings the command line gave for a connection, and nothing for those it did not give.
 
-    Passing nothing is what lets each caller keep its own default: a pairing and a renewal
-    wait on a person and get `transport.PAIRING_CONNECTION_TIMEOUT`, and everything else gets
-    the ordinary one. Passing `None` through would flatten both into whatever this file decided,
-    and for the three retry budgets `None` is a decision in its own right: do not retry.
+    Passing nothing lets each caller keep its own default: a pairing and a renewal wait on a person
+    and get `transport.PAIRING_CONNECTION_TIMEOUT`, and everything else gets the ordinary one.
+    Passing `None` through would flatten both into whatever this file decided, and for the three
+    retry budgets `None` is a decision in its own right: do not retry.
 
     Only the commands that connect are asked, which is every command `_dialed` reaches.
     """
@@ -1584,9 +1586,9 @@ def _secret(prompt: str) -> str:
     the terminal itself, so the prompt reaches neither of the two streams a script reads.
 
     A `*` stands in for each character because a value is pasted as often as typed, and a prompt
-    that stays blank after a paste looks as if the paste did not land. That says how long the
-    value is, which is the price of it. The password a client's own key is kept under is the
-    exception, and is asked for through `_typed` with nothing shown.
+    that stays blank after a paste looks as if the paste did not land. The price is that the length
+    of the value shows. The password a client's own key is kept under is the exception, and is asked
+    for through `_typed` with nothing shown.
 
     **Input that ends before a line is no value**, and is refused rather than sent as an empty
     value: a producer that printed nothing, a closed standard input and `< /dev/null` end so, and
@@ -1689,12 +1691,12 @@ def _prompted(prompt: str, echo_char: str | None = None) -> str:
 def _console() -> bool:
     """Whether standard input is a terminal a person can type at, which `getpass` then asks on.
 
-    `isatty` alone says too much on Windows, where it is true for every character device, NUL
-    among them: a program that runs a command with its input from NUL, as automation does, would
-    get past every refusal for having no terminal into `getpass`, which reads the console rather
-    than standard input and so waits for good, or spins with no console at all. So there the
-    descriptor is asked whether it is a console. A stream with no descriptor of its own is taken
-    at its word, as every stream is elsewhere, and no standard input at all is no terminal.
+    `isatty` alone proves too little on Windows, where it is true for every character device, NUL
+    among them: a program that runs a command with its input from NUL, as automation does, would get
+    past every refusal for having no terminal into `getpass`, which reads the console rather than
+    standard input and so waits for good, or spins with no console at all. So there the descriptor
+    is asked whether it is a console. A stream with no descriptor of its own is taken at its word,
+    as every stream is elsewhere, and no standard input at all is no terminal.
     """
     if sys.stdin is None or not sys.stdin.isatty():
         return False
@@ -1714,10 +1716,10 @@ def _terminal() -> bool:
     """Whether `getpass` has a terminal a person can type at, whatever standard input is.
 
     `getpass` does not read standard input: on POSIX it opens `/dev/tty`, the terminal the process
-    belongs to, and on Windows it reads the console. So a value piped into a command can sit
-    beside a key password typed at the terminal, and asking standard input refused the key
-    password whenever the value was piped, though a person was there to type it. What is asked is
-    whether the terminal `getpass` uses is there.
+    belongs to, and on Windows it reads the console. So a value piped into a command can sit beside
+    a key password typed at the terminal, and asking standard input refused the key password
+    whenever the value was piped, though a person was there to type it. So this asks whether the
+    terminal `getpass` uses is there.
 
     **Input from the null device is no terminal**, whatever is there: automation points a
     command's input at it, and `getpass` would then wait for good on a console nobody is at. A
@@ -1827,7 +1829,7 @@ def _new_key_password() -> str | None:
 
 
 def _key_password(arguments: argparse.Namespace) -> Callable[[], str]:
-    """What opens a stored key that is encrypted: its password, asked for at a terminal.
+    """A callable that asks at a terminal for the password of a stored key that is encrypted.
 
     Handed to every command that loads the key, and called only when the key turns out to be
     encrypted, so an identity stored without a password is never asked about. There is no other
@@ -1861,10 +1863,10 @@ def _key_password(arguments: argparse.Namespace) -> Callable[[], str]:
 
 
 def _pair(arguments: argparse.Namespace) -> int:
-    # Before anything is read or sent: the password is asked for at a terminal and nowhere else,
-    # so without one this pairing could not be what it says, and it is refused as an argument
-    # that cannot be done as given, with nothing spent. The terminal, not standard input, which
-    # may be bringing the invitation.
+    # Before anything is read or sent: the password is asked for at a terminal and nowhere else, so
+    # without one this pairing could not store the key under a password, and it is refused as an
+    # argument that cannot be done as given, with nothing spent. The terminal, not standard input,
+    # which may be bringing the invitation.
     if arguments.key_password and not _terminal():
         _report(
             "--key-password asks for the password at a terminal, and there is none here: a "
@@ -1924,7 +1926,8 @@ def _pair(arguments: argparse.Namespace) -> int:
             # changes it. Together the two keys let both ends name the same client.
             f"admission key: {credentials.admission_key}",
             f"profiles approved: {', '.join(credentials.profiles) or 'none'}",
-            # What the operator picked, which is not always the lifetime that was asked for.
+            # The expiry of the lifetime the operator picked, which is not always the lifetime that
+            # was asked for.
             f"expires: {credentials.expires}",
             f"stored in {credentials.directory}",
             *(
@@ -1957,8 +1960,8 @@ def _status(arguments: argparse.Namespace) -> int:
     if status.ok:
         return 0
 
-    # What the gate answered is printed, since it is what was found, and the failure is the
-    # sentence and the exit code beside it, as with every other failure.
+    # The gate's answer is printed, since it is what was found, and the failure is the sentence and
+    # the exit code beside it, as with every other failure.
     _report("the gate answered that it is not serving this database: ok is false")
     return FAILED
 
@@ -1970,8 +1973,8 @@ def _renew(arguments: argparse.Namespace) -> int:
     )
 
     renewed = renewal.credentials
-    # Where the identity it renewed from is still kept, when it is: the sentence on standard
-    # error below says why, and a program reads where.
+    # The directory that still keeps the identity it renewed from, if any: the sentence on standard
+    # error below gives the reason, and a program reads the directory here.
     document = _stored(renewed) | {
         "retired": None if renewal.retired is None else str(renewal.retired)
     }
@@ -1992,10 +1995,10 @@ def _renew(arguments: argparse.Namespace) -> int:
     if renewal.retired is None:
         return 0
 
-    # The renewal itself worked, and this client is already the new identity, so this is said
-    # after what was stored rather than instead of it. The exit code is the failure's, because
-    # what is left behind wants doing something about: a later renewal starts only
-    # once it has given that certificate up, or somebody has.
+    # The renewal itself worked, and this client is already the new identity, so this is reported
+    # after what was stored rather than instead of it. The exit code is the failure's, because the
+    # certificate left behind still has to be dealt with: a later renewal starts only once it has
+    # given that certificate up, or somebody has.
     unrevoked = renewal.unrevoked
     giving_up = advised("revoke", renewal.retired)
     if isinstance(unrevoked, api.RouteRefused) and unrevoked.error == "not verified":
@@ -2037,13 +2040,13 @@ def _renew(arguments: argparse.Namespace) -> int:
 
 
 def _revoke(arguments: argparse.Namespace) -> int:
-    # Removed once the gate has said the revocation is saved and read back, or once it refuses the
-    # certificate already, which is what revoking it was for: revoked on the Clients page, left
-    # refused by an earlier `not verified`, or expired, and an expired one is not dialed at all.
-    # Nothing can use what is stored for a certificate the gate refuses, and the gate itself calls
-    # its `401 unpaired` here what was asked for having happened either way. Any other refusal
-    # leaves the files where they are: `not saved` leaves the client admitted, so they are still
-    # its identity.
+    # Removed once the gate has answered that the revocation is saved and read back, or once it
+    # refuses the certificate already, which is what revoking it was for: revoked on the Clients
+    # page, left refused by an earlier `not verified`, or expired, and an expired one is not dialed
+    # at all. Nothing can use what is stored for a certificate the gate refuses, and by the gate's
+    # own account its `401 unpaired` here means that what was asked for has happened either way. Any
+    # other refusal leaves the files where they are: `not saved` leaves the client admitted, so they
+    # are still its identity.
     where = _where(arguments)
     # A renewal keeps its two directories beside the directory a link leads to. Read while there is
     # something for the link to lead to.
@@ -2251,8 +2254,8 @@ def _group_read(arguments: argparse.Namespace) -> int:
     client = _open(arguments)
     found = client.group(arguments.uuid, if_match=arguments.if_match)
 
-    # The root has nothing above it, which is said rather than printed as a blank. The notes are
-    # escaped as an entry's are in `show`, so notes over several lines print on one.
+    # The root has nothing above it, which is printed as `none` rather than as a blank. The notes
+    # are escaped as an entry's are in `show`, so notes over several lines print on one.
     lines = [
         f"uuid:   {found.uuid}",
         f"name:   {found.name}",
@@ -2664,11 +2667,10 @@ def _fetch(arguments: argparse.Namespace) -> int:
     try:
         write_owner_only(arguments.to, content)
     except StorageError as error:
-        # The gate has answered by now. What failed is the place the file was to go: a
-        # directory, a file that may not be replaced, a folder that is not there, a link. That is
-        # an argument that cannot be done as given, which is what exit code 2 means, where the
-        # exception reaching `main` would read as a failure of the gate's. The sentence names the
-        # path.
+        # The gate has answered by now. The failure is in the place the file was to go: a directory,
+        # a file that may not be replaced, a folder that is not there, a link. That is an argument
+        # that cannot be done as given, which is what exit code 2 means, while the exception
+        # reaching `main` would read as a failure of the gate's. The sentence names the path.
         _report(error)
         return 2
 
@@ -2728,9 +2730,9 @@ def _attaching(
     write: Callable[[api.GateClient, bytes], str | None],
     done: str,
 ) -> int:
-    """Read the file an attachment comes from, and only then dial, write it and say so.
+    """Read the file an attachment comes from, and only then dial, write it and report the write.
 
-    `done` is what the plain line says was done, as the field commands say it.
+    `done` is the plain line's wording for what was done, as the field commands word it.
 
     Read first, so a file that is not there or will not read is an argument that cannot be done
     as given, exit 2 with nothing dialed, as a place `fetch` cannot write to is.

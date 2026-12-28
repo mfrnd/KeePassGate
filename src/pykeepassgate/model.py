@@ -1,14 +1,14 @@
-"""What the gate answers with, as objects rather than dictionaries.
+"""The gate's answers, as objects rather than dictionaries.
 
 **Duck-typed after `pykeepass`, and honest about not being it.** A `PyKeePass` cannot be
 synthesized from this side of an API: that class is a decrypted `.kdbx`, and this client has
 neither the file nor the master password on purpose. The `spikes/pykeepass-compatibility` branch
-measures what that costs, member by member. What is offered instead is the
-shape a reader expects, so code written against `pykeepass` mostly moves across, under two rules
-decided before any of it was built.
+measures what that costs, member by member. This module offers the shape a reader expects instead,
+so code written against `pykeepass` mostly moves across, under two rules decided before any of it
+was built.
 
 **No `save`.** A method that looks like `pykeepass`'s and does something else is worse than no
-method. Writes go through named calls on the client that say they are talking to a gate.
+method. Writes go through named calls on the client that make it plain they are talking to a gate.
 
 **Absent rather than empty.** Where the gate does not serve something, the attribute does not exist,
 so `hasattr` is the compatibility test and a missing feature is never an empty list. An `Entry` from
@@ -17,8 +17,8 @@ that treats absence as emptiness would report a database of blank passwords.
 
 **Withheld is not empty either.** A protected value the caller's rule does not open arrives as
 `null`, and every way of reading one raises `Withheld`, never `None`, an empty string or any other
-stand-in, because each of those reads as a value. Its name stays where the gate put it, so what an
-entry holds is still told truthfully, and `withheld` says which values are kept back.
+stand-in, because each of those reads as a value. Its name stays where the gate put it, so the names
+still tell the truth about what an entry holds, and `withheld` shows which values are kept back.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ EXPIRES = "expires"
 
 
 def made(body: dict[str, Any]) -> str:
-    """What a create answered with, which is what addresses the thing it made."""
+    """The identifier a create answered with, which addresses the group or entry it made."""
     return _text(body, "uuid")
 
 
@@ -124,7 +124,7 @@ def _size(body: dict[str, Any], key: str) -> int:
 
 
 def _objects(body: dict[str, Any], key: str) -> list[dict[str, Any]]:
-    """What a listing lists, each an object with members of its own."""
+    """The items of a listing, each an object with members of its own."""
     value = body.get(key)
     if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
         raise ProtocolError(f"the gate's answer has no list of {key} this client can read")
@@ -170,7 +170,7 @@ def _content(value: object) -> bytes:
 
 
 def _moment(value: object) -> datetime | None:
-    """RFC 3339 as the gate writes it, or None when it said nothing or said it wrongly."""
+    """A time in RFC 3339 as the gate writes it, or None when it is missing or malformed."""
     if not isinstance(value, str) or not value:
         return None
 
@@ -182,7 +182,7 @@ def _moment(value: object) -> datetime | None:
 
 @dataclass(frozen=True)
 class _Expiry:
-    """What a read said about when an entry expires: a moment, or `None` for never."""
+    """The expiry a read gave for an entry: a moment, or `None` for never."""
 
     when: datetime | None
 
@@ -265,7 +265,7 @@ class Fields(Mapping[str, str]):
         return iter(self._names)
 
     def __len__(self) -> int:
-        """How many strings the entry holds, withheld ones included."""
+        """The number of strings the entry holds, withheld ones included."""
         return len(self._names)
 
     def __contains__(self, name: object) -> bool:
@@ -286,7 +286,7 @@ class Fields(Mapping[str, str]):
         return NotImplemented
 
     def __hash__(self) -> int:
-        """What it holds, as equality compares it."""
+        """A hash over what equality compares."""
         return hash((frozenset(self._values.items()), frozenset(self._withheld)))
 
     def __repr__(self) -> str:
@@ -308,7 +308,7 @@ class Group:
     not for `list`, so a listed group raises `AttributeError` rather than answering `None`. The
     same goes for `etag`, which only a read carries.
 
-    **The tag takes no part in comparing two of these**, here or on any read model: it says which
+    **The tag takes no part in comparing two of these**, here or on any read model: it names the
     version of the node a write may be made against, and two reads of a node that has not changed
     describe the same group whether or not the gate tagged both.
     """
@@ -439,8 +439,8 @@ class Entry:
     `notes` and `protected` exist at all. Asking for one that was never read raises
     `AttributeError`, which is the point: absence is not emptiness, and a listed entry that
     answered `protected` with nothing would name nothing protected beside a `withheld` title.
-    `expires` and `expired` are the same: a listing does not say when an entry expires, so a
-    listed entry has neither, rather than an expiry that reads as never.
+    `expires` and `expired` are the same: a listing does not carry an entry's expiry, so a listed
+    entry has neither, rather than an expiry that reads as never.
 
     **A value the rule withholds raises `Withheld`** from every one of them, the title and the URL
     of a listed entry as much as the password of a read one, and `withheld` names which. That is
@@ -548,7 +548,7 @@ class Entry:
 
     @property
     def _strings(self) -> Fields:
-        """What the gate carried of the entry's strings: every one when read, two when listed."""
+        """The strings the gate sent for this entry: every one when read, two when listed."""
         return self.summary if self.fields is None else self.fields
 
     def _shown(self, name: str) -> str:
@@ -608,10 +608,10 @@ class Entry:
 class Field:
     """One of an entry's strings, named, with its value once it has been read on its own route.
 
-    A listing of an entry's fields names them and says which are protected, and nothing more, so a
-    listed field has no `value` at all: asking raises `AttributeError`, as asking a listed entry
-    for its password does. A field read on its own route has one, unless the rule withholds it,
-    and then `withheld` is true and `value` raises `Withheld`, never `None` or an empty string.
+    A listing of an entry's fields names them and shows which are protected, and nothing more, so a
+    listed field has no `value` at all: asking raises `AttributeError`, as asking a listed entry for
+    its password does. A field read on its own route has one, unless the rule withholds it, and then
+    `withheld` is true and `value` raises `Withheld`, never `None` or an empty string.
     """
 
     name: str
@@ -650,9 +650,9 @@ class Field:
     def is_read(self) -> bool:
         """Whether this came from reading the field on its own route rather than from a listing.
 
-        A withheld value was read and refused, so it counts as read, and `withheld` is what says
-        its value is not here. `protected` tells neither apart from the other: a protected value
-        this client may read and one it may not are both protected.
+        A withheld value was read and refused, so it counts as read, and `withheld` marks that its
+        value is not here. `protected` does not tell the two apart: a protected value this client
+        may read and one it may not are both protected.
         """
         return self.withheld or self._value is not None
 
@@ -715,7 +715,7 @@ class Attachment:
     def etag(self) -> str:
         """The tag of the entry holding this attachment, as its read or its listing carried it.
 
-        Either route is about one entry, as `Field.etag` says of a field's.
+        Either route is about one entry, as both routes of a field are, `Field.etag`.
         """
         return _tag_of(self.read_etag, "attachment", True, "GateClient.attachment()")
 
@@ -749,7 +749,7 @@ class Attachment:
 
 @dataclass(frozen=True)
 class Identity:
-    """Who this client is, as the database it reached admitted it.
+    """This client's identity, as the database it reached admitted it.
 
     Everything here was settled when the connection was admitted, out of this client's own
     admission record. `profiles` are the ones the rules are asked about for it now: the ones the
@@ -796,8 +796,8 @@ class Identity:
 #: order, and a dot for each one a rule does not hold.
 MASK = "CRUSDLAP"
 
-#: The six of them that are verbs, which come first. `A` and `P` are switches, which say how far
-#: the verbs of the same rule reach and grant nothing on their own.
+#: The six letters that are verbs, which come first. `A` and `P` are switches, which set how far the
+#: verbs of the same rule reach and grant nothing on their own.
 VERBS = MASK[:6]
 
 #: The two verbs that remove, which no switch qualifies: `strip` and `delete`.
@@ -816,7 +816,7 @@ def _mask(value: object) -> bool:
 @dataclass(frozen=True)
 # codeql[py/equals-hash-mismatch] `@dataclass` makes its `__eq__`, over what `__hash__` reads
 class Access:
-    """What the rules grant this client at one group or entry, one mask for each profile it holds.
+    """The rights the rules grant a client at a group or entry, one mask for each profile it holds.
 
     A mask is in the notation the KPG tab shows a rule in, `CRUSDLAP` with a dot for each verb or
     switch the profile is not granted there, and eight dots for a profile granted nothing there.
@@ -860,14 +860,14 @@ class Access:
         which a listing shows it as well, so for those `allows("RP") or allows("LP")` beside
         `allows("R")` is the question.
 
-        **A switch says nothing about a removal**, which shows nobody anything, and a rule that may
+        **A switch has no bearing on a removal**, which shows nobody anything, and a rule that may
         remove an entry already takes everything in it: the gate asks no switch of `S` or `D`, and
-        reports none beside them alone. So `"SA"`, may this client strip an attachment here, is
-        answered by `S`, and a switch named beside only `S` or `D` is not asked.
+        reports none beside them alone. So `"SA"`, which asks whether this client may strip an
+        attachment here, is answered by `S`, and a switch named beside only `S` or `D` is not asked.
 
-        **Removing the node itself is a question this cannot answer alone.** `D` here is the rule
-        at this node saying removals are allowed, and a removal is asked of the group the node
-        would leave as well, so it needs a `D` from the same profile in that group's answer too.
+        **Removing the node itself is a question this cannot answer alone.** `D` here means that the
+        rule at this node allows removals. A removal is asked of the group the node would leave as
+        well, so it needs a `D` from the same profile in that group's answer too.
 
         The letters are the mask's own, in any order, and at least one of them a verb: a switch on
         its own grants nothing, so asking about one alone would be answered by nothing the gate
@@ -906,7 +906,7 @@ class Access:
         return cls(grants=MappingProxyType(dict(grants)), sealed=_flag(body, "sealed"))
 
     def __hash__(self) -> int:
-        """What it holds, as equality compares it."""
+        """A hash over what equality compares."""
         return hash((frozenset(self.grants.items()), self.sealed))
 
     def __repr__(self) -> str:

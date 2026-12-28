@@ -1,14 +1,14 @@
 """The library, gathered into one name so that a program imports one thing.
 
 Everything a caller needs is re-exported here: pairing, the paired client, the credentials on disk,
-and the exceptions that say what to do next. The modules underneath stay importable, because the
-pieces of the protocol are worth reading on their own, but nothing outside this package has to know
-which module a name lives in.
+and the exceptions, which tell a caller what to do next. The modules underneath stay importable,
+because the pieces of the protocol are worth reading on their own, but nothing outside this package
+has to know which module a name lives in.
 
-What `api` adds rather than re-exports is `pair`, which is the whole exchange as one call, and
+Two names are added here rather than re-exported: `pair`, the whole exchange as one call, and
 `DEFAULT_PORT`, the port it dials unless told another. `pair` exists because the two-connection
-shape is the protocol's business rather than the caller's, and a reference implementation that
-made every caller drive both halves by hand would be teaching the wrong lesson.
+shape is the protocol's business rather than the caller's, and a reference implementation that made
+every caller drive both halves by hand would be teaching the wrong lesson.
 """
 
 from __future__ import annotations
@@ -226,13 +226,14 @@ def pair(
 ) -> Credentials:
     """Pair with a KeePass and keep what it hands over.
 
-    Blocks while the operator reads the dialog, which is the slow half and is meant to be. What
-    comes back says which profiles were actually approved, and that is not always what was asked
-    for: the dialog can take any of them away.
+    Blocks while the operator reads the dialog, which is the slow half and is meant to be. The
+    credentials returned name the profiles that were actually approved, which are not always those
+    asked for: the dialog can take any of them away.
 
     **`lifetime` is how long the certificate is asked to last**, a `timedelta` of whole days from
-    `SHORTEST_LIFETIME` to `LONGEST_LIFETIME`, and the operator picks the one it gets: `expires`
-    on what comes back says which. Leaving it out asks for nothing, and the dialog offers a year.
+    `SHORTEST_LIFETIME` to `LONGEST_LIFETIME`, and the operator picks the lifetime it gets:
+    `expires` on the credentials returned shows it. Leaving it out asks for nothing, and the dialog
+    offers a year.
 
     **An approval the gate holds is asked for again by itself.** When the operator approves and
     KeePass is too busy to write it, the gate keeps the approval and answers `GateBusy` with
@@ -262,20 +263,20 @@ def pair(
     this path means the invitation was not spent: `PAIRING.md` §303 refuses before the operator is
     disturbed, and `PairingHandler` answers `500` rather than `503` everywhere after the burn. So
     the whole thing can be started again, which is what "the invitee can simply ask again" in
-    §303 means, and what this loop does. What it does not do is send either message twice: a new
-    exchange is a new hello, a new nonce and a new challenge.
+    §303 means, and what this loop does. It does not send either message twice: a new exchange is a
+    new hello, a new nonce and a new challenge.
 
-    **Where it will be kept is settled before anything is asked.** The gate spends the invitation
-    and saves the admission record before it answers, so a directory that turns out to be a file
-    or to refuse writes, found only then, loses an identity that cannot be asked for again.
+    **The directory for the identity is settled before anything is asked.** The gate spends the
+    invitation and saves the admission record before it answers, so a directory that turns out to be
+    a file or to refuse writes, found only then, loses an identity that cannot be asked for again.
     `prepare` finds it out first, when a refusal has cost nothing, and holds the four files open
-    across every attempt, so the write goes through handles already granted; a pairing that does
-    not complete takes away again whatever files opening created. `allow_shared_directory` is
-    passed to it, and accepts a directory other accounts can reach; see `prepare`. The directory
-    is held for the whole pairing, so another operation on it raises `IdentityInUse`, `exclusive`.
-    A write that fails all the same is a `StorageError` naming the certificate the gate admits, and
-    an identity there before is written back, or named as well where that fails too. An interrupt
-    in the middle of the write is raised as it came, once the identity there before is written back.
+    across every attempt, so the write goes through handles already granted; a pairing that does not
+    complete takes away again whatever files opening created. `allow_shared_directory` is passed to
+    it, and accepts a directory other accounts can reach; see `prepare`. The directory is held for
+    the whole pairing, so another operation on it raises `IdentityInUse`, `exclusive`. A write that
+    fails all the same is a `StorageError` naming the certificate the gate admits, and an identity
+    there before is written back, or named as well where that fails too. An interrupt in the middle
+    of the write is raised as it came, once the identity there before is written back.
 
     **An identity already there is written over once the operator approves**, and with it the only
     key of its certificate, which the gate may still admit. `load` tells whether there is one, and
@@ -284,8 +285,8 @@ def pair(
     **`key_password` stores the client's key encrypted under it**: the password, as text or
     bytes, or a callable returning it, which is asked once and before the hello, since a password
     that cannot be had after the invitation is spent loses an identity nobody can ask for again.
-    What it protects is a copy of the directory taken elsewhere, a backup or a disk image, and
-    nothing against a process running as the same user.
+    It protects a copy of the directory taken elsewhere, a backup or a disk image, and does nothing
+    against a process running as the same user.
 
     `dial` makes each connection, as on `GateClient`, both halves of every exchange alike.
     """
@@ -300,7 +301,7 @@ def pair(
         lifetime_text(lifetime)
     where = directory or default_directory(profile)
     # An approval the gate holds is asked for again until it stops being held, whatever the busy
-    # budget says, within the six minutes the gate gave the request: not asking loses it.
+    # budget is, within the six minutes the gate gave the request: not asking loses it.
     retry = Retry(
         busy=retry_busy_timeout,
         locked=retry_locked_timeout,

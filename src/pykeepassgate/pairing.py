@@ -1,9 +1,9 @@
-"""How a stranger becomes a client: the two connections, and the order that makes it revocable.
+"""Pairing a stranger as a client: the two connections, and the order that makes it revocable.
 
-The exchange spans two connections because the gate serves one request per connection. What carries
-it across is the challenge: the server issues one against the binding and the nonce of the hello,
-holds it in memory, and spends it when the request takes it. So a request has to name a hello that
-really happened, on a connection served with the same certificate.
+The exchange spans two connections because the gate serves one request per connection. The challenge
+carries it across: the server issues one against the binding and the nonce of the hello, holds it in
+memory, and spends it when the request takes it. So a request has to name a hello that really
+happened, on a connection served with the same certificate.
 
 **The client speaks first, and checks second.** Its proof goes out before the server has done
 anything, so a captured name replayed at the gate gets no further than a refusal. Only then is the
@@ -41,12 +41,12 @@ from .errors import (
 HELLO_PATH = "/pair/hello"
 REQUEST_PATH = "/pair/request"
 
-#: What `AuthorityIssuer.IsUsableSubjectName` allows a client to be called, and
-#: `IsUsableProfileName` a profile: 1 to 64 characters out of these, and for a subject no
-#: leading or trailing space. Mirrored here rather than discovered by asking: the gate checks
-#: both before it takes the challenge, so a name it will not have costs only a round trip, and
-#: refusing here saves that and names the rule that was broken. It is also what makes
-#: `proofs.asked` unambiguous: neither of its separators can appear inside a part.
+#: The characters `AuthorityIssuer.IsUsableSubjectName` allows in the name of a client, and
+#: `IsUsableProfileName` in the name of a profile: 1 to 64 of them, and for a subject no leading or
+#: trailing space. Mirrored here rather than discovered by asking: the gate checks both names before
+#: it takes the challenge, so a name it refuses costs only a round trip, and refusing here saves
+#: that and names the broken rule. The rule also makes `proofs.asked` unambiguous: neither of its
+#: separators can appear inside a part.
 SUBJECT_CHARACTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._ -")
 PROFILE_CHARACTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
 NAME_LENGTH = 64
@@ -67,11 +67,11 @@ _DAY = timedelta(days=1)
 
 @dataclass(frozen=True)
 class Exchange:
-    """What a hello leaves behind for the request that follows it.
+    """The part of a hello that the request following it needs.
 
     The binding and the nonce are the hello's, not the request's: the challenge was issued against
-    those, and the gate compares them. Carrying the request's own would be the mistake that makes a
-    request fail to follow its own hello.
+    those, and the gate compares them. A request that carried a binding and a nonce of its own would
+    fail to follow its hello.
     """
 
     challenge: bytes
@@ -94,12 +94,12 @@ class Pairing:
     the challenge, and `_usable` refuses those here first. So recovery from a
     refusal that spares the invitation is a fresh `hello`, never a second `request`.
 
-    **Only `hello` waits out a `503`, and that asymmetry is the whole of what the
-    retry budgets mean here.** Phase 3 spends nothing and carries nothing forward,
-    so repeating it is starting it; phase 4 carries a challenge the gate spends when
-    it reads it, and is the message that puts a pairing in front of a person. What
-    is repeatable after a refused `request` is the exchange, not the request, and
-    `api.pair` is where that is done.
+    **Only `hello` waits out a `503`, and the retry budgets mean nothing more than
+    that here.** Phase 3 spends nothing and carries nothing forward, so repeating
+    it is the same as starting it; phase 4 carries a challenge the gate spends
+    when it reads it, and is the message that puts a pairing in front of a person.
+    After a refused `request`, the request cannot be repeated but the whole
+    exchange can, which is what `api.pair` does.
     """
 
     def __init__(
@@ -129,16 +129,16 @@ class Pairing:
         raises ends the hello in place of the wait.
 
         The port, the socket timeout, the three budgets and `on_wait` are refused as `GateClient`
-        refuses them, here and before any hello. How much of an answer is read is no setting
-        here: each answer has a bounded shape, a challenge and a proof and then the bundle, so
-        each is read under `transport.BOUNDED_RESPONSE_KILOBYTES`, and nothing a caller lowers for
-        its reads can lose a bundle the gate has already spent the invitation on.
+        refuses them, here and before any hello. The limit on the size of an answer is no setting
+        here: each answer has a bounded shape, a challenge and a proof and then the bundle, so each
+        is read under `transport.BOUNDED_RESPONSE_KILOBYTES`, and nothing a caller lowers for its
+        reads can lose a bundle the gate has already spent the invitation on.
         """
         self._port = transport.port_number(port)
-        # Stripped here rather than in `token.decode`, which refuses anything that is not
-        # exactly a token as the plugin's decoder does. What arrives here is pasted text, which
-        # brings a line break or a space with it as often as not, and a program handed the same
-        # paste as the command line is not refused what the command line accepts.
+        # Stripped here rather than in `token.decode`, which refuses anything that is not exactly a
+        # token as the plugin's decoder does. The invitation is pasted text, which brings a line
+        # break or a space with it as often as not, and a program handed the same paste as the
+        # command line is not refused what the command line accepts.
         self._token = token_text.decode(invitation.strip())
         self._connection_timeout = transport.connection_limit(connection_timeout)
         self._dial = transport.dial_limit(dial)
@@ -236,8 +236,8 @@ class Pairing:
         """Phases 4 and 5: ask, wait for the operator, and take the bundle if there is one.
 
         The profiles asked for are a ceiling rather than a grant. The operator can take any of them
-        away in the dialog, and what comes back says what was actually approved, which is not
-        always what was asked for.
+        away in the dialog, and the bundle names the profiles that were approved, which are not
+        always the profiles asked for.
 
         **The lifetime is a proposal.** The dialog offers it preselected among its presets, and a
         year when none is asked for, and the operator picks; the bundle's `expires` is what was
@@ -314,7 +314,7 @@ class Pairing:
 
 
 def lifetime_text(lifetime: timedelta) -> str:
-    """What the wire carries for a lifetime: an ISO 8601 duration in whole days, such as `P30D`.
+    """A lifetime as the wire carries it: an ISO 8601 duration in whole days, such as `P30D`.
 
     Refused with `ValueError` unless it is a `timedelta` of whole days from `SHORTEST_LIFETIME` to
     `LONGEST_LIFETIME`, which is what the document's pattern allows. A part of a day is refused
@@ -347,11 +347,11 @@ def refuse_unusable(invitation: str, name: str, profiles: Iterable[str]) -> None
 def _usable(name: str, profiles: Iterable[str]) -> None:
     """Refuse what the gate would refuse, without spending a connection to be told.
 
-    `PairingHandler.Request` checks the name and the profiles before it takes the challenge, and
-    the gate holds the body to the document's ceiling on how many profiles before that, so
-    `400 name` and `400 profile` cost nothing on the gate's side: the exchange survives, and the
-    same hello can be followed by a corrected request. What this saves is the round trip and a
-    message that names the rule that was broken rather than the field it was broken in.
+    `PairingHandler.Request` checks the name and the profiles before it takes the challenge, and the
+    gate holds the body to the document's ceiling on how many profiles before that, so `400 name`
+    and `400 profile` cost nothing on the gate's side: the exchange survives, and the same hello can
+    be followed by a corrected request. Checking here saves the round trip, and the message names
+    the rule that was broken rather than the field it was broken in.
     """
     if not 0 < len(name) <= NAME_LENGTH or not SUBJECT_CHARACTERS.issuperset(name):
         raise PairingError(f"that is not a name this database will issue to: {name!r}")
@@ -379,36 +379,49 @@ def _usable(name: str, profiles: Iterable[str]) -> None:
 
 
 def _refuse(reply: transport.Response) -> None:
-    """Turn what the gate said into what a caller can act on.
+    """Turn the gate's answer into an exception a caller can act on.
 
-    Each of these is a different thing to do next, which is why they are different exceptions: wait
-    and retry, ask the operator to look at the screen, or stop and get a new invitation.
+    Each answer asks for a different next step, which is why they are different exceptions: wait and
+    retry, ask the operator to look at the screen, or stop and get a new invitation.
     """
     if reply.status == 200:
         return
 
     if reply.status == 503:
         # The invitation survives, and that is a property of the gate rather than a hope.
-        # `PairingHandler` answers `503` only before the invitation is burned: the blocked check
-        # before the dialog and again after it, the reading the dialog is built from finding a
-        # store that no longer serves the authority, which is answered as the write would answer
-        # it, its word, `undecided` or `locked`, a dialog that could not be shown, a dialog that
-        # never reached the screen, and the write finding KeePass busy before it spent anything,
-        # which it does under the writer's lock. After the burn it answers `500` instead, in as
-        # many words, because a client told to come back would be turned away at the name. So a
-        # `503` from this route means no certificate was issued and no record was written, and
-        # every word but `frozen` can be answered before the request is read as well. A `busy`
-        # after the operator approved carries `heldUntil`: the approval is held until then for
-        # exactly this request, which `api.pair` asks for again by itself.
+        # `PairingHandler` answers `503` only before the invitation is burned:
         #
-        # What `busy` asks about is the writer's `Blocked`, which looks at no group dialog and
-        # not at Database Maintenance, the screen, and at the write the OTP Generator
-        # Settings dialog and an entry dialog holding an entry the write touches: so the message
-        # names those rather than guessing at a dialog the gate never asked about, and tells only of
-        # the causes that end by themselves that they do.
+        # - The blocked check, before the dialog or again after it, found KeePass busy.
+        # - The reading the dialog is built from found a store that no longer serves the authority.
+        #   That is answered as the write would answer it, with the store's word, `undecided` or
+        #   `locked`.
+        # - The dialog could not be shown, or it never reached the screen.
+        # - The write found KeePass busy before it spent anything, which it does under the writer's
+        #   lock.
         #
-        # The challenge does not survive, so retrying this half alone earns `409 no exchange`.
-        # What can be tried again is the whole pairing, which is what `api.pair` is.
+        # After the burn it answers `500` instead, in as many words, because a client told to come
+        # back would be turned away at the name. So a `503` from this route means no certificate was
+        # issued and no record was written, and every word but `frozen` can be answered before the
+        # request is read as well. A `busy` after the operator approved carries `heldUntil`: the
+        # approval is held until then for exactly this request, which `api.pair` asks for again by
+        # itself.
+        #
+        # The causes the message for `busy` names are the ones the gate asks about, in three places:
+        #
+        # - The writer's `Blocked` finds KeePass in an operation of its own, the TAN wizard or XML
+        #   Replace open on this database, or a save that would stop to ask the operator something.
+        #   It looks at no group dialog and not at Database Maintenance.
+        # - The screen cannot take the dialog, because another pairing or renewal is in front of the
+        #   operator or because there is no screen.
+        # - The write is refused for the same reasons as in `Blocked`, and also while the OTP
+        #   Generator Settings dialog is open on this database or an entry dialog holds an entry the
+        #   write touches.
+        #
+        # So the message does not guess at a dialog the gate never asked about, and it promises an
+        # end only for the causes that end by themselves.
+        #
+        # The challenge does not survive, so retrying this half alone earns `409 no exchange`. The
+        # whole pairing can be tried again, with `api.pair`.
         raise transport.unavailable(
             reply,
             locked="the database is locked, so pairing has nothing to issue from",

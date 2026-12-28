@@ -9,7 +9,7 @@ it usable here: the server knows the certificate it chose, and the client has ju
 ``SHA-256`` is not negotiated, because this authority signs with ``ecdsa-with-SHA256`` and nothing
 else. https://www.rfc-editor.org/rfc/rfc5929#section-4
 
-What each one is for:
+Each proof has a purpose of its own:
 
 - **The client speaks first.** An impostor learns nothing and does no work until the caller has
   shown it holds the token, so a captured name replayed at the gate dies at the first route rather
@@ -43,24 +43,24 @@ def binding(server_certificate_der: bytes) -> bytes:
 
 
 def client(token: bytes, bound: bytes, nonce: bytes) -> bytes:
-    """What the client sends first, over the certificate it was given and the name it chose."""
+    """The client's proof, sent first, over the certificate it was given and the name it chose."""
     return _compute(token, CLIENT_LABEL, [bound, nonce])
 
 
 def server(token: bytes, bound: bytes, nonce: bytes, challenge: bytes) -> bytes:
-    """What the server answers with, and what tells a client with no anchor who it reached."""
+    """The proof the server answers with, which tells a client with no anchor who it reached."""
     return _compute(token, SERVER_LABEL, [bound, nonce, challenge])
 
 
 def request(
     token: bytes, bound: bytes, nonce: bytes, challenge: bytes, asked_for: bytes
 ) -> bytes:
-    """What commits the request to the name, the profiles and the lifetime it asks for."""
+    """The proof that commits the request to the name, the profiles and the lifetime it asks for."""
     return _compute(token, REQUEST_LABEL, [bound, nonce, challenge, asked_for])
 
 
 def asked(name: str, profiles: Iterable[str], lifetime: str | None) -> bytes:
-    """What a pairing request commits to: the name, the profiles in order, and the lifetime.
+    """The bytes a pairing request commits to: the name, the profiles in order, and the lifetime.
 
     Both sides build this from the same values, so a request altered on the way no longer proves
     itself, and the operator is shown what was signed for rather than what arrived. The lifetime

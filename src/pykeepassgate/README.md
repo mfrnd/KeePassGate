@@ -93,8 +93,8 @@ does not name. A node where it may do nothing is refused as a node that is not t
 
 An entry KeePass shows as expired is listed and read like any other, because an expiry is advice
 rather than a control. `client.entries(include_expired=False)` leaves the expired ones out, a read
-entry's `expires` says when it expires, and `client.update_entry(uuid, expires=False)` takes the
-mark off a password that has just been rotated.
+entry's `expires` gives the time it expires, and `client.update_entry(uuid, expires=False)` takes
+the mark off a password that has just been rotated.
 
 KeePass does not auto-type an entry a program made, and stops where a program changes the title or
 the URL, until the operator switches auto-type on again for that entry. Rotating a password changes
@@ -177,9 +177,9 @@ they run, and a second one fails at once with `IdentityInUse`. From a program,
 
 ## Errors to catch
 
-Every exception says what to do next rather than what went wrong, because that is the part a caller
-has to decide. Everything this client raises of its own derives from `GateError`, which catches
-nothing the standard library raises.
+Every exception describes what to do next rather than what went wrong, because that is the part a
+caller has to decide. Everything this client raises of its own derives from `GateError`, which
+catches nothing the standard library raises.
 
 [`docs/pykeepassgate.md`](https://github.com/mfrnd/KeePassGate/blob/master/docs/pykeepassgate.md#errors-to-catch)
 lists every one with its remedy.
@@ -206,8 +206,8 @@ second authority arrived by then.
 Nothing was issued or written, an invitation is not spent, and asking again asks the operator
 again.
 
-**A failed handshake says why.** `certificate has expired` is a database that has stayed locked
-longer than ninety days, which unlocking it in KeePass mends.
+**A failed handshake names the reason.** `certificate has expired` is a database that has stayed
+locked longer than ninety days, which unlocking it in KeePass mends.
 [`docs/pykeepassgate.md`](https://github.com/mfrnd/KeePassGate/blob/master/docs/pykeepassgate.md)
 gives the other reasons.
 

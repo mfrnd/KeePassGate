@@ -1,4 +1,4 @@
-"""What a paired client keeps, and where it keeps it.
+"""The files a paired client keeps, and the directory it keeps them in.
 
 Pairing hands over two secrets, a trust anchor and some text about them, and a renewal hands over
 the same again for the certificate it renews into. The authority is a
@@ -9,28 +9,28 @@ the file a person is most likely to open, paste or attach.
 **The client's key is on the disk, and that is not the contradiction it looks like.** The plugin
 goes to some trouble to keep the *host* key out of the user's profile, because a password manager
 holding the database can hold its own key in memory for as long as it runs. A client is a program
-that has to still be the same client tomorrow, so its key has to survive it exiting. What the
-design concedes throughout, and concedes here as well, is local code execution as the user: nothing
-in this file defends against it, and nothing claims to.
+that has to still be the same client tomorrow, so its key has to survive it exiting. Local code
+execution as the user is conceded here, as it is throughout the design: nothing in this file defends
+against it, and nothing claims to.
 
-**The key can be stored under a password**, `key_password`, and what that protects is a copy of
-the directory taken somewhere else: a backup, a disk image, an image of a virtual machine. It
-protects nothing against a process running as the same user, which can read the password as the
-client is given it, or wait for the client to open the key. The gate key is stored as it was,
-because on its own it admits nobody. **How well it protects a copy is the password's to decide**:
-the key is PKCS#8 under PBES2, AES-256-CBC keyed by PBKDF2-HMAC-SHA256 at 2048 iterations,
-OpenSSL's default and the only work factor PEM PKCS#8 is written with here, which is little work
-per guess against a password a person types.
+**The key can be stored under a password**, `key_password`, which protects a copy of the directory
+taken somewhere else: a backup, a disk image, an image of a virtual machine. It protects nothing
+against a process running as the same user, which can read the password as the client is given it,
+or wait for the client to open the key. The gate key is stored as it was, because on its own it
+admits nobody. **The password decides how well a copy is protected**: the key is PKCS#8 under PBES2,
+AES-256-CBC keyed by PBKDF2-HMAC-SHA256 at 2048 iterations, OpenSSL's default and the only work
+factor PEM PKCS#8 is written with here, which is little work per guess against a password a person
+types.
 
-What it does do is refuse to be careless. The files are *created* with owner-only permissions
-where the platform has them, rather than created and then narrowed, a file already there is
-narrowed before anything is written into it, and a pairing writes the key once
-rather than through a temporary file that a crash could leave behind. A renewal writes the new
-identity whole into `<dir>.renewing` and a copy of the old identity into `<dir>.retired`, and then
-writes over the four files. A directory cannot be made that way, because `mkdir` gives its mode to
-the last directory alone, so each one this client makes is narrowed straight after it, and one that
-was already there keeps the mode it had. Nothing is written at all until the whole bundle has been
-read and found to be what it claims.
+This module does refuse to be careless. The files are *created* with owner-only permissions where
+the platform has them, rather than created and then narrowed, a file already there is narrowed
+before anything is written into it, and a pairing writes the key once rather than through a
+temporary file that a crash could leave behind. A renewal writes the new identity whole into
+`<dir>.renewing` and a copy of the old identity into `<dir>.retired`, and then writes over the four
+files. A directory cannot be made that way, because `mkdir` gives its mode to the last directory
+alone, so each one this client makes is narrowed straight after it, and one that was already there
+keeps the mode it had. Nothing is written at all until the whole bundle has been read and found to
+be what it claims.
 
 **The four files are opened before the exchange and written through those handles after it**, so
 nothing that could take away the right to write them, a permission or attribute changed or the
@@ -99,7 +99,7 @@ _LINK_TAGS = (0xA000000C, 0xA0000003)
 #: inherited ACL is what actually decides, so it is applied anyway and relied on nowhere.
 _OWNER_ONLY = stat.S_IRUSR | stat.S_IWUSR
 
-#: What a profile's name is made of, and nothing else: ASCII letters, digits, hyphens and
+#: The characters a profile's name is made of, and no others: ASCII letters, digits, hyphens and
 #: underscores, which every file system takes as they are and every shell passes without quoting.
 _PROFILE = re.compile(r"[A-Za-z0-9_-]+")
 
@@ -166,17 +166,17 @@ def default_directory(name: str = "default") -> Path:
     # `os.name` rather than `sys.platform`, which a type checker narrows to whichever platform it
     # happens to be running on and then calls the other branch unreachable.
     if os.name == "nt":
-        # Local rather than roaming. What goes in here is an unencrypted private key and
-        # a gate key, and `%APPDATA%` is copied to a domain file server at logoff on a
-        # machine with a roaming profile or folder redirection, which are the ordinary
+        # Local rather than roaming. The directory receives an unencrypted private key
+        # and a gate key, and `%APPDATA%` is copied to a domain file server at logoff on
+        # a machine with a roaming profile or folder redirection, which are the ordinary
         # enterprise settings. A credential that identifies this client should not
         # follow the person to every machine they sign into.
         local = os.environ.get("LOCALAPPDATA")
         base = Path(local) if local else _home() / "AppData" / "Local"
     else:
-        # A relative value is ignored, as the XDG Base Directory specification says it is to be:
-        # it would name another directory from every working directory, so a `pair` run in one
-        # would store what an `identity` run in another could not find.
+        # A relative value is ignored, as the XDG Base Directory specification requires: it would
+        # name another directory from every working directory, so a `pair` run in one would store
+        # what an `identity` run in another could not find.
         config = os.environ.get("XDG_CONFIG_HOME")
         base = Path(config) if config and Path(config).is_absolute() else _home() / ".config"
 
@@ -215,7 +215,7 @@ class Credentials:
     def identity(self) -> Path:
         """The client's own certificate and key, which `ssl` loads as one file.
 
-        The key is encrypted when it was stored under a `key_password`, and the file says so: its
+        The key is encrypted when it was stored under a `key_password`, and the file shows it: its
         key is then an `ENCRYPTED PRIVATE KEY`.
         """
         return self.directory / IDENTITY_FILE
@@ -289,10 +289,10 @@ class Credentials:
 def certificate_in(identity: Path) -> x509.Certificate:
     """The certificate the `identity.pem` at `identity` holds, read off the file.
 
-    What the admission key is taken over and what holds the moment the certificate expires, which
-    `client.json` stores beside it only as the gate wrote it. Nothing about the key is read, so an
-    encrypted key needs no password here. A `StorageError` naming the file where it holds no
-    certificate this client can read.
+    The admission key is taken over this certificate, and the certificate holds the moment of its
+    own expiry, which `client.json` stores beside it only as the gate wrote it. Nothing about the
+    key is read, so an encrypted key needs no password here. A `StorageError` naming the file where
+    it holds no certificate this client can read.
     """
     try:
         return x509.load_pem_x509_certificate(identity.read_bytes())
@@ -314,9 +314,9 @@ def admission_key_of(certificate: x509.Certificate) -> str:
 def anchors(authority: bytes) -> list[bytes]:
     """The certificates the bytes of an `authority.pem` hold, each as DER, in the order written.
 
-    What trusting that file means, compared as certificates rather than byte for byte, so that a
-    file missing only its last line break, which `ssl` reads as it reads the whole file, trusts
-    what the whole file trusts. Raises `ValueError` where the file holds no certificate that
+    Trusting that file means trusting these, compared as certificates rather than byte for byte, so
+    that a file missing only its last line break, which `ssl` reads as it reads the whole file,
+    trusts what the whole file trusts. Raises `ValueError` where the file holds no certificate that
     reads.
     """
     return [
@@ -350,11 +350,11 @@ def encrypts_key(identity: bytes) -> bool:
 def holds_key(identity: bytes) -> bool:
     """Whether the bytes of an `identity.pem` hold a certificate and the whole of the key after it.
 
-    What a renewal keeps beside an identity is worth keeping only for that key, and a file holding
+    A file a renewal keeps beside an identity is worth keeping only for that key, and a file holding
     less, cut short or edited by hand, leaves no key that anything could present. **The key is read
-    up to its end and not opened**, so an encrypted key needs no password here: `cryptography`
-    asks for the password only of a key block it has read whole, and refuses a block cut short as
-    it refuses no block at all.
+    up to its end and not opened**, so an encrypted key needs no password here: `cryptography` asks
+    for the password only of a key block it has read whole, and refuses a block cut short as it
+    refuses no block at all.
     """
     try:
         x509.load_pem_x509_certificate(identity)
@@ -625,9 +625,9 @@ def _forget(directory: Path) -> None:
                 "; ".join(f"{path} could not be removed: {error}" for path, error in unremoved)
             ) from unremoved[0][1]
     finally:
-        # What refused each removal carries a traceback holding this frame, so the list would keep
-        # it, this frame and every caller's frame alive until the cyclic collector ran, a
-        # renewal's among them with the keys it holds.
+        # The error that refused each removal carries a traceback holding this frame, so the list
+        # would keep the error, this frame and every caller's frame alive until the cyclic collector
+        # ran, a renewal's among them with the keys it holds.
         unremoved.clear()
 
     # Only an empty one, which `rmdir` refuses to be anything else about.
@@ -696,7 +696,7 @@ class Prepared:
         bundle: dict[str, Any],
         key_password: transport.KeyPassword | None = None,
     ) -> Credentials:
-        """What `save` does, through the handles this already holds."""
+        """Do what `save` does, through the handles this already holds."""
         self.write(contents(port, bundle, key_password))
         return load(self.directory)
 
@@ -785,7 +785,7 @@ def contents(
 ) -> dict[str, bytes]:
     """All four files' contents, read out of the bundle before any of them is touched.
 
-    What `save` writes, for a renewal, which writes it through handles of its own.
+    The contents `save` writes, for a renewal, which writes them through handles of its own.
     """
     # The port as well, which is not the bundle's: one TCP does not have would be written into
     # `client.json`, and `load` would then refuse the identity stored beside it. And the
@@ -914,8 +914,8 @@ def _identity(value: str, password: bytes | None = None) -> bytes:
 
     # PKCS#8 under PBES2, which is what `cryptography` writes for PEM and what `ssl` opens with the
     # same password, encoding a text one as UTF-8, as `key_secret` does. The work factor is
-    # OpenSSL's default of 2048 PBKDF2 iterations, which nothing on this path can raise, and which
-    # the module docstring says what it is worth.
+    # OpenSSL's default of 2048 PBKDF2 iterations, which nothing on this path can raise. The module
+    # docstring describes what it is worth.
     encryption: serialization.KeySerializationEncryption = (
         serialization.NoEncryption()
         if password is None
@@ -1008,24 +1008,24 @@ def prepare(
     asked for again. None of that needs the bundle to find out, so it is found out first, and a
     refusal here has cost nothing.
 
-    **What comes back holds the four files open**, and is a context manager around the exchange:
-    `Prepared.save` writes through it, and leaving it closes them. Opening is the only honest
-    answer to whether a file can be created or replaced, since `os.access` asks the mode bits,
-    and on Windows only the read-only attribute, so it says yes to a directory whose ACL refuses
-    the write that matters. Opening truncates nothing: an identity already there is left exactly
-    as it was until the write, and a file that opening created is taken away again if the write
-    never comes. `save` called on its own prepares for itself.
+    **The result holds the four files open**, and is a context manager around the exchange:
+    `Prepared.save` writes through it, and leaving it closes them. Opening is the only honest answer
+    to whether a file can be created or replaced, since `os.access` asks the mode bits, and on
+    Windows only the read-only attribute, so it answers yes for a directory whose ACL refuses the
+    write that matters. Opening truncates nothing: an identity already there is left exactly as it
+    was until the write, and a file that opening created is taken away again if the write never
+    comes. `save` called on its own prepares for itself.
 
     **And it holds the directory**, `exclusive`, from before the first look at what it holds until
     it is closed, the wait for the operator included, so no other pairing, renewal, revocation or
     removal runs there in between. `held` is for a renewal, which holds it already.
 
-    **`allow_shared_directory` waives one question and only one**: whether a directory that
-    already existed belongs to another account or may be written by one. It is for a caller who
-    keeps credentials somewhere shared on purpose and has said so. A directory that cannot be
-    made or written to, and a name taken by a link or by anything but a writable regular file,
-    are refused whatever it says, and opening still refuses to follow a link: the flag says
-    others can reach this directory, not that nothing should be checked.
+    **`allow_shared_directory` waives one question and only one**: whether a directory that already
+    existed belongs to another account or may be written by one. It is for a caller who keeps
+    credentials somewhere shared on purpose and has said so. A directory that cannot be made or
+    written to, and a name taken by a link or by anything but a writable regular file, are refused
+    even with it, and opening still refuses to follow a link: the flag means that others can reach
+    this directory, not that nothing should be checked.
 
     **`beside` is a directory a renewal keeps beside an identity's own**, `<dir>.renewing` or
     `<dir>.retired`, which is this client's alone and is never waived, so its refusal names what
@@ -1150,10 +1150,10 @@ def write_owner_only(path: Path, content: bytes) -> None:
         raise
 
 
-#: How a file this client writes a key into is opened: for writing, never through a symbolic link
-#: where the platform can refuse a link, and without waiting on a FIFO swapped in at the name,
-#: which an open for writing alone blocks on until something reads it. `O_NONBLOCK` is cleared
-#: again by `_held_to` once the file opened is known to be a regular file.
+#: The flags that open a file this client writes a key into: for writing, never through a symbolic
+#: link where the platform can refuse a link, and without waiting on a FIFO swapped in at the name,
+#: which an open for writing alone blocks on until something reads it. `O_NONBLOCK` is cleared again
+#: by `_held_to` once the file opened is known to be a regular file.
 #: cspell:ignore NONBLOCK
 _OPENING = (
     os.O_WRONLY
@@ -1166,14 +1166,14 @@ _OPENING = (
 def _held_to(path: Path, descriptor: int, existed: bool) -> None:
     """Refuse a file opened at a name unless it is a regular file this client alone writes there.
 
-    Held to the file at the name by device and inode, so a symbolic link or a junction swapped
-    in after the look is refused, and **to one name**: a hard link shares the device and the
-    inode, so another account's file linked in at the name passed that, and received the key.
-    **A regular file**, since a FIFO with a reader at the other end opens and then fails only at
-    the write, after the exchange spent what it spent. **And a file this account owns**, where
-    the platform has owners, for a file that was already there: a file another account owns and
-    lets this account write is read by that account whatever its mode, and narrowing it fails
-    only once the key is in it. Where none of that refuses, the descriptor is made blocking again.
+    Held to the file at the name by device and inode, so a symbolic link or a junction swapped in
+    after the look is refused, and **to one name**: a hard link shares the device and the inode, so
+    another account's file linked in at the name passed that, and received the key. **A regular
+    file**, since a FIFO with a reader at the other end opens and then fails only at the write,
+    after the exchange spent what it spent. **And a file this account owns**, where the platform has
+    owners, for a file that was already there: a file another account owns and lets this account
+    write is read by that account whatever its mode, and narrowing it fails only once the key is in
+    it. When none of that refuses, the descriptor is made blocking again.
     """
     # cspell:ignore fstat
     try:
@@ -1211,7 +1211,7 @@ def _held_to(path: Path, descriptor: int, existed: bool) -> None:
 def _linked(status: os.stat_result) -> bool:
     """Whether what `lstat` described is a link: a symbolic one, or a junction on Windows.
 
-    A junction is not a symbolic link to `stat`, and Windows says it is one only through the
+    A junction is not a symbolic link to `stat`, and Windows marks it as a link only through the
     reparse tag, which exists on no other platform. Other reparse points, a file a cloud service
     keeps as a placeholder among them, are no link and are left alone.
     """
@@ -1232,7 +1232,7 @@ def _replaceable(path: Path) -> None:
 
 
 def _shared(mode: int, owner: int, me: int) -> str:
-    """Why a directory that already existed is not this client's to write a key into, if it is not.
+    """The reason this client may not write a key into a directory that already existed, if any.
 
     A directory somebody else owns, or one another account may write to, lets that account put
     a file of its own choosing where the key is about to go, or swap `authority.pem` afterwards
@@ -1257,13 +1257,13 @@ def _make(directory: Path) -> None:
     `pykeepassgate` directory this call brings into existence would name which profiles exist
     to anybody while the files inside it are not readable at all.
 
-    **What was already there keeps the mode it had**, and that is the whole of what this
-    refuses to do. A directory the caller named is the caller's, and its parent is nobody's
-    business here: `--directory ~/agent` would otherwise change the mode of a home directory,
-    and a parent this process does not own, `/tmp` among them, would refuse the change and
-    raise. `prepare` is the only caller and runs this once, before the exchange, so a refusal
-    then costs nothing; what is written afterwards goes through the handles `prepare` opened, and
-    `save` on its own prepares for itself.
+    **A directory that was already there keeps the mode it had**, and changing that mode is all this
+    refuses to do. A directory the caller named is the caller's, and its parent is nobody's business
+    here: `--directory ~/agent` would otherwise change the mode of a home directory, and a parent
+    this process does not own, `/tmp` among them, would refuse the change and raise. `prepare` is
+    the only caller and runs this once, before the exchange, so a refusal then costs nothing; what
+    is written afterwards goes through the handles `prepare` opened, and `save` on its own prepares
+    for itself.
 
     **Each directory this made is flushed into the directory above it**, for the reason `_flush`
     gives.

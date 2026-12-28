@@ -1,15 +1,15 @@
 """A stand-in for the gate, for testing a program that uses this client without a KeePass.
 
-**A scripted TLS stand-in, and not a model of the rules.** What is here is a certificate
-authority, a host certificate under it, and a TLS 1.3 server that answers one request per
-connection and then closes, which is what the plugin's transport does. It answers whatever a test
-tells it to answer, nonsense included, because most of what a program has to get right is what it
-does with a refusal. It does not know what a grant means, which rule a request falls under, what
-a database holds or how a pairing is approved: a program tested against it has been tested
-against its own script, and the plugin's own tests are where the rules are held.
+**A scripted TLS stand-in, and not a model of the rules.** It is a certificate authority, a host
+certificate under it, and a TLS 1.3 server that answers one request per connection and then closes,
+which is what the plugin's transport does. It answers whatever a test tells it to answer, nonsense
+included, because most of what a program has to get right is what it does with a refusal. It does
+not know what a grant means, which rule a request falls under, what a database holds or how a
+pairing is approved: a program tested against it has been tested against its own script, and the
+plugin's own tests are where the rules are held.
 
-So the parts worth testing against it are the ones a script can say: that a program sends what it
-means to, and does what it should with each answer and each refusal this client raises for one.
+So the parts worth testing against it are the ones a script can express: that a program sends what
+it means to, and does what it should with each answer and each refusal this client raises for one.
 
 **The refusals it makes on its own, as the plugin makes them**: every request the plugin's reader
 refuses before any route sees it, answered with the plugin's status and reason before the handler
@@ -95,8 +95,9 @@ from cryptography.x509.oid import NameOID
 from .client import STATUS_PATH
 from .compatibility import CLIENT_VERSION
 
-#: What the plugin's authority uses, so that anything measured here is measured against the same
-#: shape: ECDSA on P-256, signed with SHA-256, which is also why the channel binding is SHA-256.
+#: The curve the plugin's authority uses, so that anything measured here is measured against the
+#: same shape: ECDSA on P-256, signed with SHA-256, which is also why the channel binding is
+#: SHA-256.
 CURVE = ec.SECP256R1()
 
 #: Answers a request: the path, the body, and the client certificate if one was offered, with the
@@ -115,11 +116,11 @@ _MAX_BODY = 1048576
 #: The longest target the plugin's reader takes, in characters.
 _MAX_TARGET = 2048
 
-#: What a method or a header name is made of, RFC 9110 section 5.6.2's `tchar`.
+#: The characters a method or a header name is made of, RFC 9110 section 5.6.2's `tchar`.
 _TOKEN = frozenset(string.ascii_letters + string.digits + "!#$%&'*+-.^_`|~")
 
-#: What stands for itself in a path segment, as the plugin's `PercentEncoding` takes it: RFC
-#: 3986's `pchar` less the escape, with `/` and `?` beside them in a query.
+#: The characters that stand for themselves in a path segment, as the plugin's `PercentEncoding`
+#: takes them: RFC 3986's `pchar` less the escape, with `/` and `?` beside them in a query.
 _SEGMENT = frozenset(string.ascii_letters + string.digits + "-._~!$&'()*+,;=:@")
 
 
@@ -218,7 +219,7 @@ class Authority:
 
 
 def held(until: dt.datetime) -> tuple[int, str]:
-    """What the plugin answers a pairing or a renewal whose approval it holds until `until`.
+    """The plugin's answer to a pairing or a renewal whose approval it holds until `until`.
 
     `503 busy` with `heldUntil`, in UTC to the second: the operator approved and KeePass was too
     busy to write it, and the same request asked again before then is written without the dialog.
@@ -232,7 +233,7 @@ def held(until: dt.datetime) -> tuple[int, str]:
 
 
 def written(etag: str | None = None, uuid: str | None = None) -> tuple[int, str]:
-    """What the plugin answers a write that landed, with the tag it left when it gave one.
+    """The plugin's answer to a write that landed, with the tag it left when it gave one.
 
     `200` and `{"ok":true}`, or `201` and the `uuid` that addresses what a create made, with
     `etag` beside either when there is one: the plugin puts a write's tag in the body, quoted as
@@ -249,7 +250,7 @@ def written(etag: str | None = None, uuid: str | None = None) -> tuple[int, str]
 
 
 def no_field() -> tuple[int, str]:
-    """What the plugin answers a route naming a field the entry it reached does not hold.
+    """The plugin's answer to a route naming a field the entry it reached does not hold.
 
     `404 no field`, which `field`, `update_field` and `strip_field` raise as `NoField`. An entry
     that is not there, or that the caller may not reach, is the `404 no such route` a gate nobody
@@ -267,7 +268,7 @@ def no_attachment() -> tuple[int, str]:
 
 
 def already_created() -> tuple[int, str]:
-    """What the plugin answers a create whose create key gives an identifier already taken.
+    """The plugin's answer to a create whose create key gives an identifier already taken.
 
     `409 already created`, and nothing made. Answered to a try after a try whose answer was lost,
     which `FakeGate.lose_answers` scripts, `create_entry` returns the identifier the key gives,
@@ -305,7 +306,7 @@ def identified(
     *,
     client_key: str,
 ) -> tuple[int, str]:
-    """What the plugin answers `GET /gate/whoami` for a client its record holds so.
+    """The plugin's answer to `GET /gate/whoami` for a client whose record holds these values.
 
     `profiles` are the record's profiles the database still names and `removed_profiles` the
     rest; `client_key` is the record's client key, which the gate assigns when the client pairs
@@ -324,7 +325,7 @@ def identified(
 
 
 def granted(grants: Mapping[str, str], *, sealed: bool = False) -> tuple[int, str]:
-    """What the plugin answers `GET` of a group's or an entry's `access` for a client so granted.
+    """The plugin's answer to `GET` of a group's or an entry's `access` for a client with `grants`.
 
     `grants` is a mask for each profile the client holds, in the notation the KPG tab shows a rule
     in, `CRUSDLAP` with a dot for each verb or switch not granted, and `sealed` whether the node's
@@ -339,7 +340,7 @@ def granted(grants: Mapping[str, str], *, sealed: bool = False) -> tuple[int, st
 
 
 def _no_route(_path: str, _body: str, _client: bytes | None) -> tuple[int, str]:
-    """What a gate nobody has scripted answers: a route it does not have."""
+    """The answer of a gate nobody has scripted: a route it does not have."""
     return 404, '{"error":"no such route"}'
 
 
@@ -357,26 +358,26 @@ class FakeGate:
         #: answer in chunks that stops before its last chunk is whole.
         self.truncate = 0
 
-        #: What to put in `Content-Length` instead of the real one. The empty string writes no
-        #: header at all, which is what an answer to a HEAD does: RFC 9110 section 9.3.2 permits
-        #: the missing length, and this gate has to be able to produce one. Set, it frames every
-        #: answer by that length, an answer the plugin writes in chunks among them.
+        #: The value to put in `Content-Length` instead of the real length. The empty string writes
+        #: no header at all, as in an answer to a HEAD: RFC 9110 section 9.3.2 permits the missing
+        #: length, and this gate has to be able to produce one. Set, it frames every answer by that
+        #: length, an answer the plugin writes in chunks among them.
         self.declare: str | None = None
 
-        #: What to put in `Retry-After` on a `503`, which is where the gate sends it and the only
-        #: place: `2` unless a test sets another, as the plugin writes it on every one, and `None`
-        #: for a `503` without it, which a proxy may send. Set as text rather than a number so that
-        #: a test can be a peer sending the date form, or something that is not a delay at all.
+        #: The value to put in `Retry-After` on a `503`, the only answer the gate sends it on: `2`
+        #: unless a test sets another, as the plugin writes it on every one, and `None` for a `503`
+        #: without it, which a proxy may send. Set as text rather than a number so that a test can
+        #: be a peer sending the date form, or something that is not a delay at all.
         self.retry_after: str | None = "2"
 
-        #: How many answers to lose, counted down by one for each: the handler is asked and its
-        #: answer thrown away, and the connection closed with nothing written, which a client
-        #: meets as a connection that broke once its request was sent. So the handler having been
-        #: asked is the write landing, as far as its script goes, and the answer to it lost, which
-        #: is what `create_entry` sends a create again for. `1` loses the first answer, and a
-        #: number larger than the tries a client makes loses all of them, which a test of
-        #: `CreateUncertain` wants. Answers this gate makes on its own are never lost: a refusal of
-        #: its reader's and the status route's.
+        #: The number of answers to lose, counted down by one for each: the handler is asked and its
+        #: answer thrown away, and the connection closed with nothing written, which a client meets
+        #: as a connection that broke once its request was sent. As far as the script goes, the
+        #: write has landed once the handler was asked, and its answer is lost, which is what
+        #: `create_entry` sends a create again for. `1` loses the first answer, and a number larger
+        #: than the tries a client makes loses all of them, which a test of `CreateUncertain` wants.
+        #: Answers this gate makes on its own are never lost: a refusal of its reader's and the
+        #: status route's.
         self.lose_answers = 0
         self._losing = threading.Lock()
 
@@ -385,23 +386,23 @@ class FakeGate:
         #: and then throws away an answer it already had.
         self.linger = 0.0
 
-        #: What answers each request, which is all this gate knows about any route.
+        #: The function that answers each request, which is all this gate knows about any route.
         self.handler: Handler = _no_route
 
-        #: What the handler raised, in order, each answered `500` as the plugin answers a defect of
-        #: its own: a test that scripted something impossible finds out here, rather than from a
-        #: connection that closed without a word.
+        #: The exceptions the handler raised, in order, each answered `500` as the plugin answers a
+        #: defect of its own: a test that scripted something impossible finds out here, rather than
+        #: from a connection that closed without a word.
         self.failures: list[BaseException] = []
 
-        #: How long a peer may stay quiet, in seconds, before the thread answering it gives up, so
-        #: a peer that goes quiet mid-request ends its thread rather than parking it. A minute, as
-        #: a peer that stalls with its process is not a peer that went quiet: the stand-in serves
+        #: The longest a peer may stay quiet, in seconds, before the thread answering it gives up,
+        #: so a peer that goes quiet mid-request ends its thread rather than parking it. A minute,
+        #: as a peer that stalls with its process is not a peer that went quiet: the stand-in serves
         #: from threads of the test's own process, beside the client it answers, and a loaded
         #: machine can keep that process off the processor for many seconds at a time, which a
         #: shorter wait would take for a peer gone, ending a handshake the client is still waiting
         #: on. And shorter than the client's own `DEFAULT_CONNECTION_TIMEOUT`, so a client left
-        #: waiting on a thread that gave up learns of it from the closed connection first. A test
-        #: of what a program does when the gate goes quiet sets a short wait of its own.
+        #: waiting on a thread that gave up learns of it from the closed connection first. A test of
+        #: what a program does when the gate goes quiet sets a short wait of its own.
         self.quiet = 60.0
 
         #: The version `GET /gate/status` is answered with, without asking the handler: this
@@ -459,9 +460,9 @@ class FakeGate:
     def serve_with(self, host_certificate: Issued) -> None:
         """Answer every connection from now on with a different certificate.
 
-        What a client meets when the KeePass it was pairing with exits between two connections
-        and something else takes the port, or when a database locks and answers with the
-        certificate a locked one has.
+        A client meets this when the KeePass it was pairing with exits between two connections and
+        something else takes the port, or when a database locks and answers with the certificate of
+        a locked database.
         """
         self.host_certificate = host_certificate
         self._context = self._serving(host_certificate)
@@ -469,9 +470,9 @@ class FakeGate:
     def named(self) -> str:
         """The name the connection being served arrived on.
 
-        Asked of the gate rather than read out of a list a handler holds its own alias of. The
-        two disagreed about whether an entry can be `None`, which is what the `type: ignore` on
-        each assignment was saying.
+        Asked of the gate rather than read out of a list a handler holds its own alias of. The two
+        disagreed about whether an entry can be `None`, which is what the `type: ignore` on each
+        assignment was for.
         """
         name = self.names[-1] if self.names else None
         if name is None:
@@ -506,10 +507,10 @@ class FakeGate:
     def tag(self, etag: str) -> None:
         """Answer the read being answered with this `ETag`, exactly as given.
 
-        What the plugin does for a read about one group or one entry, to a client holding `read`
-        on it, over what that client may read. A write's tag is not a header: the plugin puts it
-        in the body, as `etag`, which `written` makes. Called from inside the handler, before it
-        returns, and for that answer alone.
+        The plugin sends one with a read about one group or one entry, to a client holding `read` on
+        it, over what that client may read. A write's tag is not a header: the plugin puts it in the
+        body, as `etag`, which `written` makes. Called from inside the handler, before it returns,
+        and for that answer alone.
 
         Refused with `ValueError` unless it is an entity tag, visible ASCII between two quotes and
         no quote inside, RFC 9110 section 8.8.3: the plugin's own are 32 hex digits, and a test may
@@ -575,7 +576,7 @@ class FakeGate:
         self.names.append(name)
 
     def _status(self, version: str) -> str:
-        """What the plugin's status route answers, from a build with this version and no commit."""
+        """The answer of the plugin's status route, from a build with this version and no commit."""
         document = {"ok": True, "database": self._database, "version": version, "revision": ""}
         return json.dumps(document, separators=(",", ":"))
 
@@ -588,10 +589,10 @@ class FakeGate:
 
                 method, path, body, headers = read.method, read.path, read.body, read.headers
                 if read.refused is not None:
-                    # Refused as the plugin refuses it, before any route sees it, and a HEAD
-                    # without content, as everywhere else. What the request still has on its way
-                    # is taken after the answer, as the plugin takes it, since a socket closed over
-                    # unread bytes is reset and the reset can throw the refusal away unread.
+                    # Refused as the plugin refuses it, before any route sees it, and a HEAD without
+                    # content, as everywhere else. The part of the request still on its way is taken
+                    # after the answer, as the plugin takes it, since a socket closed over unread
+                    # bytes is reset and the reset can throw the refusal away unread.
                     status, reason = read.refused
                     refusal = "" if method == "HEAD" else _error(reason)
                     wrapped.sendall(_response(status, refusal, "" if method == "HEAD" else None))
@@ -630,10 +631,10 @@ class FakeGate:
                 if self._lost():
                     return
 
-                # What the gate does for a HEAD: no content, and no length rather than a wrong
-                # one. RFC 9112 section 6.3 and RFC 9110 section 8.6. Modeled here because a
-                # client that only ever met a gate which answered HEAD like GET would not be
-                # tested against the gate it has.
+                # A HEAD is answered as the gate answers it: no content, and no length rather than a
+                # wrong one. RFC 9112 section 6.3 and RFC 9110 section 8.6. Modeled here because a
+                # client that only ever met a gate which answered HEAD like GET would not be tested
+                # against the gate it has.
                 retry_after = self.retry_after if status == 503 else None
                 word = _unavailable_word(answer) if status == 503 else None
                 if method == "HEAD":
@@ -862,7 +863,7 @@ def _decoded(text: str, *, in_query: bool) -> str | None:
 
 
 def _announced(lines: list[str]) -> int:
-    """How much body a head announced, read as leniently as the plugin's `AnnouncedBy` reads it.
+    """The length of the body a head announced, read as leniently as the plugin's `AnnouncedBy`.
 
     The largest `Content-Length` that reads as a length, from every header line whether or not the
     line is refused.
