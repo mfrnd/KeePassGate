@@ -1,21 +1,21 @@
 # Anchored with a leading slash, so that a rule meant for one place cannot quietly match another
-# somewhere else. What a project writes is ignored beside that project rather than from here.
+# somewhere else. The files a project writes are ignored beside that project rather than from here.
 #
 # `__pycache__/` is the one exception and is deliberately recursive, because Python writes it
 # wherever a package happens to live.
 
 /.tmp/
 
-# What the gallery fixtures draw, for somebody to look at and nobody to keep. Rewritten on every
-# run and never published: `docs/images` is the set that is committed, because those are the ones a
-# reader of the documentation sees.
+# The pictures the gallery fixtures draw, for somebody to look at and nobody to keep. Rewritten on
+# every run and never published: `docs/images` holds the pictures that are committed, because a
+# reader of the documentation sees those.
 /.gallery/
 /.vs/
 
-# What the coverage collector writes, one report per test assembly per run.
+# The reports of the coverage collector, one for each test assembly and run.
 /.cov/
 
-# What `build.ps1 -Task Package` makes: a zip a release would publish and the sums beside it.
+# The output of `build.ps1 -Task Package`: a zip a release would publish and the sums beside it.
 # Published from here when there is a release, and never committed.
 /dist/
 

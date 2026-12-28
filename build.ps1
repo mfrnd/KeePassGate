@@ -24,7 +24,7 @@
       Clean    remove build output
 
 .PARAMETER Task
-    What to do. Defaults to Test.
+    The task to run. Defaults to Test.
 
 .PARAMETER Configuration
     Debug or Release. Defaults to Debug.
@@ -88,10 +88,9 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-# Which tasks are not checks: a prerequisite, the three that only compose others, the ones that
-# change something rather than judging it, and `Floor`. Everything else is a check, which is the way
-# round that fails closed, because a task added and forgotten about is then checked rather than
-# skipped.
+# The tasks that are not checks: a prerequisite, the three that only compose others, the ones that
+# change something rather than judging it, and `Floor`. Everything else is a check. This way round
+# fails closed, because a task added and forgotten about is then checked rather than skipped.
 #
 # `Floor` judges reports the unit and host tiers wrote, so it is a check that can only come after
 # them, and a line of `-ListGates` is a job that waits for no other. The workflow names it itself,
@@ -130,11 +129,11 @@ if ($strays.Count -gt 0) {
     throw "notGates names $($strays -join ', '), which no task declares."
 }
 
-# **Where CI runs each check**, which `-ListGates` says beside it so that the workflow reads that
-# from here too. This is a Windows repository and every check runs on Windows. The client is a
-# Python package that installs anywhere, so its check runs on Linux as well, which is also the only
-# place the tests of a credential file's mode can run at all: Windows answers those with an ACL.
-# A name here that is not a check is refused, as a stray in `notGates` is.
+# **The runners CI runs each check on**, which `-ListGates` prints beside the check so that the
+# workflow reads them from here too. This is a Windows repository and every check runs on Windows.
+# The client is a Python package that installs anywhere, so its check runs on Linux as well, which
+# is also the only place the tests of a credential file's mode can run at all: Windows answers those
+# with an ACL. A name here that is not a check is refused, as a stray in `notGates` is.
 $runners = @{ 'Client' = @('windows-latest', 'ubuntu-latest') }
 
 $gates = @($declaredTasks | Where-Object { $notGates -notcontains $_ })
@@ -143,10 +142,10 @@ if ($misplaced.Count -gt 0) {
     throw "runners names $($misplaced -join ', '), which is not a check."
 }
 
-# **How many batches CI runs a tier in**, each on a runner of its own, because a run takes as long
-# as its longest job. A tier that is not here runs whole, in a single job, as every tier does when
-# the script is run by hand. `Get-BatchFilter` tells the batches apart, and `TESTING.md` explains
-# which fixtures go where.
+# **The number of batches CI runs a tier in**, each on a runner of its own, because a run takes as
+# long as its longest job. A tier that is not here runs whole, in a single job, as every tier does
+# when the script is run by hand. `Get-BatchFilter` tells the batches apart, and `TESTING.md`
+# explains which fixtures go where.
 $batches = @{ 'Unit' = 2; 'Host' = 3; 'Live' = 3 }
 
 if ($ListGates) {
@@ -297,8 +296,8 @@ function Resolve-RunInKeePass {
 function Invoke-Build {
     # Per project, not once per run. Both tiers provide for themselves, so without a memo the
     # composition would compile and then compile again for nothing. A memo that remembers only
-    # *that* something was built answers yes to a different question than it was asked. The
-    # tests run `--no-build`, so a run that compiled the plugin alone and then said "already built"
+    # *that* something was built answers yes to a different question than it was asked. The tests
+    # run `--no-build`, so a run that compiled the plugin alone and then counted everything as built
     # would have them testing assemblies nobody made.
     param([string] $Project = $solution)
 
@@ -314,10 +313,10 @@ function Invoke-Build {
 }
 
 # **Both configurations, in the task that only compiles.** Every other task builds and runs the one
-# `-Configuration` names, Debug unless told otherwise, and Release is the build a plugin ships as,
-# a different program from a Debug one. Nothing in the source differs by configuration, no `#if`,
-# no `Debug.Assert` and no `[Conditional]`, so compiling the other one is all the checking it
-# needs, and this is what says it still compiles on the day something does.
+# `-Configuration` names, Debug unless told otherwise, and Release is the build a plugin ships as, a
+# different program from a Debug one. Nothing in the source differs by configuration, no `#if`, no
+# `Debug.Assert` and no `[Conditional]`, so compiling the other one is all the checking it needs.
+# On the day something does differ, this task shows whether it still compiles.
 function Invoke-Compile {
     Invoke-Build
 
@@ -346,16 +345,16 @@ function Invoke-Lint {
     $shims = Join-Path $root 'node_modules\.bin'
     $missing = @('markdownlint-cli2', 'cspell' | Where-Object { -not (Test-Path (Join-Path $shims $_)) })
 
-    # **And whether they are the ones the lockfile pins.** A shim says that a tool is there, not
-    # which version, so after a commit that moves a pin a machine that installed before it would go
-    # on checking by the old rules while CI, installing afresh, checked by the new ones. So the
+    # **And whether they are the ones the lockfile pins.** A shim shows that a tool is there, not
+    # which version it is. After a commit that moves a pin, a machine that installed before it would
+    # go on checking by the old rules while CI, installing afresh, checked by the new ones. So the
     # lockfile's hash is written down beside what `npm ci` installed, and a different one, or none,
     # installs again. It lives inside `node_modules`, which `npm ci` deletes before installing, so
     # it can never outlive the install it describes.
     #
-    # **Without the packages' own scripts.** An update to these tools merges itself, and a script
-    # a package runs as it installs is code that runs on this machine before any check calls it,
-    # which the tools need none of: no package the lockfile holds has an install script.
+    # **Without the packages' own scripts.** An update to these tools merges itself, and a script a
+    # package runs as it installs is code that runs on this machine before any check calls it. The
+    # tools need no such script: no package the lockfile holds has an install script.
     $lock = Join-Path $root 'package-lock.json'
     $record = Join-Path $root 'node_modules\.installed-from'
     $wanted = (Get-FileHash -LiteralPath $lock -Algorithm SHA256).Hash
@@ -388,10 +387,10 @@ function Invoke-Lint {
         & (Join-Path $root 'tools/Dashes.ps1') -Root $root
     }
 
-    # **A file the repository ignores has no business being tracked.** One gets there by adding
-    # with `-A` while the ignore rule was not there yet, or by forcing it, and from then on every
-    # clone carries it and every checkout of an early commit puts it back. Asked of git rather
-    # than of a list here, so the answer is whatever `.gitignore` currently says.
+    # **A file the repository ignores has no business being tracked.** Such a file gets there by
+    # adding with `-A` while the ignore rule was not there yet, or by forcing it, and from then on
+    # every clone carries it and every checkout of an early commit puts it back. Asked of git rather
+    # than of a list here, so the answer follows `.gitignore` as it stands.
     Invoke-Step 'tracked but ignored' {
         # An empty list is the answer of a repository with nothing to refuse, and of a git that
         # failed, so the exit code is asked first.
@@ -480,9 +479,10 @@ function Invoke-Lint {
         uv run --locked --quiet suppression-review lint
     }
 
-    # What markdownlint does not do: follow what a document points at. A broken image is invisible
-    # in the source and obvious on the page, and the screenshots in `docs/` are generated, so an
-    # image nobody refers to means a page forgot one or the fixture is still taking one.
+    # Follows what a document points at, which markdownlint does not do. A broken image is invisible
+    # in the source and obvious on the page. The screenshots in `docs/` are generated, so an image
+    # nobody refers to means that a page forgot it or that the fixture still takes a picture nobody
+    # uses.
     Invoke-Step 'documentation links' {
         & (Join-Path $root 'tools\Links.ps1') -Root $root
     }
@@ -518,10 +518,10 @@ function Invoke-Client {
         uv run --frozen pytest --cov --cov-report=term-missing -q -rs
     }
 
-    # What PyPI is handed, not what the working tree holds. `uv build` builds the sdist and
-    # then builds the wheel *from that sdist*, which is the step that catches a source
-    # distribution nobody can install: a packaging table that reads the working tree's layout
-    # and ships a different one passes every other check here. Into .tmp, which is ignored,
+    # Checks the package PyPI is handed, not the files of the working tree. `uv build` builds the
+    # sdist and then builds the wheel *from that sdist*. That step catches a source distribution
+    # nobody can install: a packaging table that reads the working tree's layout and ships a
+    # different one passes every other check here. The package goes into .tmp, which is ignored,
     # because the artifacts are the gate's business and not the repository's.
     #
     # Built as the release builds it, with the hatchling `uv.lock` holds in `pyproject.toml`'s
@@ -593,10 +593,10 @@ function Invoke-Host {
 # there for an empty task list and not for this. So every tier writes a result file and is judged
 # on the count in it, which is read from the file because the console text is localized.
 #
-# **What did not run is counted from the total, and named.** This file, the trx, counts a test NUnit
-# ignored, held explicit or left inconclusive as neither not executed nor inconclusive, and the
-# console's summary leaves it out of its skipped count too, so a test that stopped measuring would
-# have nothing but a line among thousands to show for it. Each is listed here with its reason
+# **Tests that did not run are counted from the total, and named.** This file, the trx, counts a
+# test NUnit ignored, held explicit or left inconclusive as neither not executed nor inconclusive,
+# and the console's summary leaves it out of its skipped count too, so a test that stopped measuring
+# would have nothing but a line among thousands to show for it. Each is listed here with its reason
 # instead, the cases of one test on one line. Listed rather than refused, since some are meant: a
 # measurement held explicit, and a test that asks the machine for what it may not have, which
 # `Assert.Ignore` answers. A test left inconclusive is refused, by `Assert-Outcomes`.
@@ -736,8 +736,8 @@ function Get-OutcomeSettings {
     @('--', "NUnit.TestOutputXml=$Directory", 'NUnit.OutputXmlFolderMode=AsSpecified')
 }
 
-# Where a tier's NUnit result file goes, emptied first, since a run that wrote no file of its own
-# would otherwise be judged by the file an earlier run left there.
+# Returns the directory for a tier's NUnit result file, emptied first, since a run that wrote no
+# file of its own would otherwise be judged by the file an earlier run left there.
 function Reset-Outcomes {
     param([string] $Tier)
 
@@ -750,9 +750,9 @@ function Reset-Outcomes {
     $directory
 }
 
-# **Both tiers, because neither answers on its own.** A line the host tests reach and the unit
-# tests do not is covered, and read apart the two say far less than they do together. This runs
-# them rather than reading whatever is lying in `.cov`, so the number is about this working tree.
+# **Both tiers, because neither answers on its own.** A line the host tests reach and the unit tests
+# do not is covered, and read apart the two show far less than they do together. This runs them
+# rather than reading whatever is lying in `.cov`, so the number is about this working tree.
 #
 # **Emptied first, because nothing else ever empties it.** `dotnet test` adds a directory of
 # reports beside whatever the results directory already holds, and `tools/Coverage.ps1` combines
@@ -860,7 +860,7 @@ function Invoke-Test {
 # showing. Bounded, so a cascade reads as its first few failures and a count rather than a flood.
 #
 # **It only reports.** The run has failed already and the caller passes that failure on, so nothing
-# here may end the script: whatever this cannot read is said and passed over.
+# here may end the script: whatever this cannot read is reported and passed over.
 function Write-LiveEvidence {
     param([string] $Trx, [datetime] $Since)
 
@@ -908,7 +908,7 @@ function Write-LiveEvidence {
                     }
                 }
 
-                # Where the fixtures print the plugin's log, when the adapter attaches it to a test.
+                # The plugin's log as the fixtures print it, when the adapter attaches it to a test.
                 $out = $output.SelectSingleNode("*[local-name()='StdOut']")
                 if ($null -ne $out -and $out.InnerText) {
                     Write-Host '  Output, the end of it:'
@@ -958,9 +958,9 @@ function Write-LiveEvidence {
             Write-Host (Tail $text $shownLines)
         }
 
-        # And what a KeePass that had to be ended rather than closing was showing, written beside
-        # the log as it was ended: the kill takes the windows with it, and a close that ran out of
-        # time says nothing else about why.
+        # Then what a KeePass was showing when it had to be ended because it did not close. That was
+        # written beside the log as the KeePass was ended: the kill takes the windows with it, and a
+        # close that ran out of time leaves no other sign of why.
         foreach ($ended in @(Get-ChildItem -Path (Join-Path $sessions '*\keepass\ended.txt') -File -ErrorAction SilentlyContinue)) {
             if ($ended.LastWriteTime -lt $Since) { continue }
             Write-Host ''
@@ -1095,8 +1095,8 @@ function Invoke-Screenshots {
     Write-Host "Images are in $images" -ForegroundColor Green
 }
 
-# **What goes beside the plugin wherever it is put**, one list for the two tasks that put it
-# somewhere, so that what `Invoke-Package` zips is what `Invoke-Deploy` copies by construction
+# **The files that go beside the plugin wherever it is put**, in one list for the two tasks that put
+# it somewhere, so that what `Invoke-Package` zips is what `Invoke-Deploy` copies by construction
 # rather than by two lists kept alike by eye.
 #
 # Everything the plugin needs, not only the plugin. KeePass loads a plugin with
@@ -1156,14 +1156,15 @@ function Invoke-Deploy {
     if (Test-Path $output) {
         Remove-Item $output -Recurse -Force
 
-        # The memo goes with it. `Invoke-Build` answers once per project, and a deletion it does not
-        # know about would have it say "already built" about a directory this line just removed.
-        # The product check below then fails naming the assembly rather than the deletion. The two
-        # mechanisms sit a hundred lines apart and neither comment would mention the other.
+        # The memo goes with it. `Invoke-Build` answers once per project, and without this it would
+        # still count the project as built, although the line above just removed its output
+        # directory. The product check below would then fail naming the assembly rather than the
+        # deletion. The two mechanisms sit a hundred lines apart and neither comment would mention
+        # the other.
         $script:compiled.Remove($pluginProject)
     }
 
-    # The plugin's own project rather than the solution. What is copied below comes out of one
+    # The plugin's own project rather than the solution. The files copied below come out of one
     # output directory, and building the solution here compiles both test assemblies that no deploy
     # ever reads.
     Invoke-Build -Project $pluginProject
@@ -1188,10 +1189,10 @@ function Invoke-Deploy {
         New-Item -ItemType Directory -Path $target -Force | Out-Null
     }
 
-    # What the last deploy wrote, taken away before this one writes. The copy below is a directory
-    # rather than a list, so a dependency that stops being referenced would otherwise sit here for
-    # ever. `Assembly.LoadFrom` probes exactly this directory, so the developer would be debugging
-    # against an assembly no build produces. `Invoke-Clean` never reaches here either.
+    # Takes away what the last deploy wrote, before this one writes. The copy below is a
+    # directory rather than a list, so a dependency that stops being referenced would otherwise sit
+    # here forever. `Assembly.LoadFrom` probes exactly this directory, so the developer would be
+    # debugging against an assembly no build produces. `Invoke-Clean` never reaches here either.
     #
     # **Only what this script recorded writing**, never the directory's contents, although the
     # directory is named after this plugin. `-KeePassDir` can name a real installation, and deleting
@@ -1227,8 +1228,8 @@ function Invoke-Deploy {
 # them, which Windows PowerShell does not have: ECMA-335's metadata root and stream headers, then
 # the `Document` table, which is the first table a portable PDB holds since the type system tables
 # live in the assembly. Each name is a blob holding a separator and a list of blob indices, one per
-# segment, which is why no byte search finds a whole path in one. What this cannot read it refuses,
-# because a file of symbols nobody could look inside is not one to publish.
+# segment, which is why no byte search finds a whole path in one. A file this cannot read is
+# refused, because a file of symbols nobody could look inside is not one to publish.
 function Get-PdbDocuments {
     param([string] $Path)
 
@@ -1309,7 +1310,7 @@ function Get-PdbDocuments {
     }
 
     # A row is the name and the hash, both blob indices, and the hash algorithm and the language,
-    # both GUID indices, each two bytes wide or four as the heap sizes say.
+    # both GUID indices, each two bytes wide or four depending on the heap sizes.
     $rowStart = $reader.BaseStream.Position
     $rowSize = 2 * $(if ($wideBlob) { 4 } else { 2 }) + 2 * $(if ($wideGuid) { 4 } else { 2 })
     $documents = @()
@@ -1447,13 +1448,13 @@ function Assert-Package {
     $sha.Dispose()
 }
 
-# **What a release would publish, with nothing published.** The plugin built as Release and what
-# `Get-ShippedFiles` puts beside it, which is the set `Invoke-Deploy` copies: every assembly it
-# loads, its symbols and the notices those assemblies' licenses ask to travel with every copy. And
-# this project's own license, which only a package carries. Zipped under the version into `dist\`,
-# which is ignored, beside a `SHA256SUMS` covering every file in the zip and the zip itself, written
-# the way `sha256sum -c` reads it so that the zip extracted where it lies can be checked file by
-# file.
+# **Builds what a release would publish, and publishes nothing.** The package holds the plugin built
+# as Release and what `Get-ShippedFiles` puts beside it, which is the set `Invoke-Deploy` copies:
+# every assembly it loads, its symbols and the notices those assemblies' licenses ask to travel with
+# every copy. It also holds this project's own license, which only a package carries. It is zipped
+# under the version into `dist\`, which is ignored, beside a `SHA256SUMS` covering every file in the
+# zip and the zip itself. The sums are written the way `sha256sum -c` reads them, so that the zip
+# extracted where it lies can be checked file by file.
 #
 # **Not a gate, and what it judges is judged nowhere else**: every assembly beside the plugin named
 # in the notices, no file naming the directory it was built in, every document the symbols name
@@ -1468,13 +1469,12 @@ function Invoke-Package {
     $dist = Join-Path $root 'dist'
     $staging = Join-Path $root '.tmp\package'
 
-    # **Built the way a build machine builds**, which is what `ContinuousIntegrationBuild` says.
-    # Without it the compiler writes the full path of the symbols into the plugin, which is wherever
-    # the checkout is and on most machines begins with the account that built it; with it every
-    # path is `/_/` and what follows inside the repository. Release whatever `-Configuration` says,
-    # because a package is the build that ships, and a rebuild rather than an incremental one,
-    # because the switch changes what is compiled without touching anything an incremental build
-    # compares.
+    # **Built the way a build machine builds**, by setting `ContinuousIntegrationBuild`. Without it
+    # the compiler writes the full path of the symbols into the plugin, which is wherever the
+    # checkout is and on most machines begins with the account that built it; with it every path is
+    # `/_/` and what follows inside the repository. Release whatever `-Configuration` names, because
+    # a package is the build that ships, and a rebuild rather than an incremental one, because the
+    # switch changes what is compiled without touching anything an incremental build compares.
     #
     # **The switch alone maps nothing.** The SDK builds the mapping from the source roots its git
     # support reads out of the repository, so a tree with no `.git`, a source download or a
@@ -1505,9 +1505,9 @@ function Invoke-Package {
     # **And a commit with nothing changed since.** The SDK writes HEAD's commit into the plugin's
     # informational version, and the plugin reports it on its status route and in its log as the
     # commit it was built from. A change nobody committed, or a file nobody added, which the SDK
-    # compiles if it is a source file, builds a plugin that commit does not reproduce. What
-    # `.gitignore` excludes is left out of the question, being what the tasks write and the KeePass
-    # this repository pins and verifies.
+    # compiles if it is a source file, builds a plugin that commit does not reproduce. Files
+    # `.gitignore` excludes do not count, because they are what the tasks write and the KeePass this
+    # repository pins and verifies.
     $ErrorActionPreference = 'Continue'
     try {
         $changes = @(& git -C $root status --porcelain 2>$null)
@@ -1642,7 +1642,7 @@ function Invoke-Package {
 
         # **Checked rather than trusted to the switch above**, because a package is published and
         # the switch is one property a later change could drop. A path to this checkout names the
-        # machine and usually the account; finding one refuses the package and says which file.
+        # machine and usually the account, so finding one refuses the package and names the file.
         #
         # Looked for as a binary keeps it: as UTF-8, and as UTF-16 starting at either an even or an
         # odd byte, since a string in an assembly's heap is a length and its characters with no
@@ -1761,9 +1761,8 @@ function Invoke-Run {
     # **An enforced configuration outranks every other**, the per-user one included, and this is the
     # first task that executes out of that directory rather than only compiling against it. The
     # pinned archive ships none, so one being there means somebody put it there, and KeePass would
-    # honor whatever it declares. What it can declare includes triggers that run programs.
-    # Refused rather than removed: deleting a file this script did not write is the worse of the
-    # two answers.
+    # honor whatever it declares, triggers that run programs included. Refused rather than removed:
+    # deleting a file this script did not write is the worse of the two answers.
     $enforced = Join-Path $keePass 'KeePass.config.enforced.xml'
     if (Test-Path $enforced) {
         throw "$enforced is not part of the pinned KeePass, and an enforced configuration outranks every other. Remove it, or name a different KeePass with -KeePassDir."

@@ -3,16 +3,16 @@
     Checks that no dash is being used as punctuation.
 
 .DESCRIPTION
-    `CONVENTIONS.md` forbids a dash as punctuation anywhere: not an em-dash, not an en-dash, and
-    not the ASCII `--` standing in for either. The rule covers prose, code comments, documents and
-    anything a user reads, and it says what to do instead, which is to rewrite the sentence.
+    `CONVENTIONS.md` forbids a dash as punctuation anywhere: not an em-dash, not an en-dash, and not
+    the ASCII `--` standing in for either. The rule covers prose, code comments, documents and
+    anything a user reads, and it names the alternative, which is to rewrite the sentence.
 
     A rule nobody checks is obeyed for as long as somebody remembers it, and the first person who
     does not know it is the one who writes the file everybody copies from. That is why this runs
     from the first commit that can run anything, rather than after a count shows what the rule
     has already cost.
 
-    **What is checked is the shape a dash takes when it is punctuation**, which is a `--` standing
+    **The check looks for the shape a dash takes when it is punctuation**, which is a `--` standing
     on its own with space on both sides of it. A `--` with a word against it is something else and
     is left alone: `--exclude-standard` is a flag and `at--` is a decrement. The Unicode dashes are
     refused wherever they appear, because none of them has another job in a file here.
@@ -40,7 +40,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# Every text file the repository has, as git answers it, which is what `RepositoryFiles.ps1` says.
+# All text files the repository has, as `RepositoryFiles.ps1` gets them from git.
 $files = @(& (Join-Path $PSScriptRoot 'RepositoryFiles.ps1') -Root $Root)
 
 # Hyphen, non-breaking hyphen, figure dash, en, em, horizontal bar, and the minus sign. Named

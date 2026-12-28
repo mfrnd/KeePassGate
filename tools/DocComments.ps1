@@ -5,8 +5,8 @@
 .DESCRIPTION
     Two `<summary>` elements in one block is what happens when a member moves and its documentation
     does not: the block ends up on whatever is next, that member now has two summaries, and the one
-    the text was written for has none. The compiler says nothing, because it simply takes the last
-    one it sees, so the wrong description sits on the wrong member until somebody reads both.
+    the text was written for has none. The compiler reports nothing, because it simply takes the
+    last one it sees, so the wrong description sits on the wrong member until somebody reads both.
 
     That is not hypothetical here. Nine of them accumulated before anybody noticed, and one had been
     corrected in one copy and left stale in the other, so the tree carried a sentence and its own
@@ -78,11 +78,11 @@ foreach ($where in $Path) {
             # inside a block somebody spaced out. Neither ends it.
             if ($line.StartsWith('[') -or $line -eq '') { continue }
 
-            # Whatever comes next is taken for the member, a closing brace included: a block with
-            # no member after it is CS1587, which the compiler refuses wherever the block sits.
-            # What is asked here is what the compiler does not ask. A block with no summary
-            # documents nothing where it is read, since the summary is what a reader of the
-            # member's tooltip gets.
+            # Anything that comes next is taken for the member, a closing brace included: a block
+            # with no member after it is CS1587, which the compiler refuses wherever the block sits.
+            # This check covers what the compiler does not ask. A block with no summary documents
+            # nothing where it is read, since the summary is what a reader of the member's tooltip
+            # gets.
             if ($summaries -eq 0) {
                 $problems += "$relative`:$blockStart is a doc comment with no <summary>, so it documents nothing where it is read."
             }

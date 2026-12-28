@@ -1,5 +1,4 @@
-# Runs the gate. Whatever `build.ps1` says its checks are, this runs each of them as a job, on the
-# runner the script names for it.
+# Runs the gate: every check `build.ps1` lists runs as a job, on the runner the script names for it.
 #
 # **The job list is not written here, and nor is where a job runs.** Both are `build.ps1
 # -ListGates`, read at run time, one line per check and runner, and per batch of a tier the script
@@ -154,11 +153,11 @@ jobs:
       - name: ${{ matrix.task }}
         run: ./build.ps1 -Task ${{ matrix.task }}${{ matrix.batch && format(' -Batch {0}', matrix.batch) }}
 
-      # Where the check wrote a coverage report, which not every check does. The path is the
-      # collector's own copy, a directory down; the test logger keeps another further in. `.cov` is
-      # hidden by its name, and hidden files are left out unless asked for. Kept for as long as
-      # somebody might run the failed jobs of a run again, since the floor then reads the reports
-      # of the jobs that passed the first time.
+      # Keeps the coverage report of a check that wrote one, which not every check does. The path is
+      # the collector's own copy, a directory down; the test logger keeps another further in. `.cov`
+      # is hidden by its name, and hidden files are left out unless asked for. Kept for as long as
+      # somebody might run the failed jobs of a run again, since the floor then reads the reports of
+      # the jobs that passed the first time.
       - name: the coverage report, for the floor
         if: hashFiles('.cov/*/*.cobertura.xml') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -169,9 +168,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # What each test took and how it ended, kept a while so that the batches can be balanced by
-      # the times of the machines they run on, which `TESTING.md` explains. Nothing is judged by
-      # it, so a failure to keep it fails nothing.
+      # Keeps each test's time and outcome for a while, so that the batches can be balanced by the
+      # times of the machines they run on, as `TESTING.md` explains. Nothing is judged by them, so a
+      # failure to keep them fails nothing.
       - name: the tests' results, for the batches
         if: always() && hashFiles('.tmp/*.outcomes/*.xml') != ''
         continue-on-error: true
@@ -183,8 +182,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # The end to end tier starts a real KeePass. One left running holds the job open until the
-      # timeout, which costs minutes and says nothing. There is none to leave anywhere else.
+      # The end to end tier starts a real KeePass. A KeePass left running holds the job open until
+      # the timeout, which costs minutes and explains nothing. There is none to leave anywhere else.
       - name: leave nothing running
         if: always() && runner.os == 'Windows'
         run: Get-Process KeePass -ErrorAction SilentlyContinue | Stop-Process -Force

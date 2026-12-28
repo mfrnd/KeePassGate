@@ -3,8 +3,8 @@
     Checks that every relative link and image in the repository's markdown points at something.
 
 .DESCRIPTION
-    markdownlint checks how a document is written and says nothing about whether what it points at
-    is there. That is the failure worth catching here, because it is invisible in the source and
+    markdownlint checks how a document is written, not whether the things it points at exist. A
+    missing target is the failure worth catching here, because it is invisible in the source and
     obvious to a reader: a broken image on a published page, or a link into a file somebody renamed.
 
     **The images are checked in both directions.** A picture nothing refers to is as much a defect
@@ -26,11 +26,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# **The documents this repository has, which is what git tracks.** A list of directories to skip
-# is a list that has to be added to, and the thing it forgets is always something a tool created:
+# **The documents of this repository are the ones git tracks.** A list of directories to skip is a
+# list that has to be added to, and the thing it forgets is always something a tool created:
 # `node_modules` was named, `.venv` was not, and a checker walking somebody's vendored dependencies
 # reports on files nobody here wrote and fails on a `[LICENSE](LICENSE)` inside one of them.
-# `.gitignore` already says what is not ours, and it is maintained for its own reasons.
+# `.gitignore` already names what is not ours, and it is maintained for its own reasons.
 #
 # Asked under `Continue` and judged by the exit code alone, as `Anchors.ps1` asks git everything.
 # Under `Stop` a line git writes to stderr ends this script the moment anything upstream merges
@@ -50,9 +50,9 @@ finally {
 
 if (-not $listed) { throw 'git could not list the files of this repository.' }
 
-# **What a link may point at is what git tracks, spelled exactly as git spells it**, a file or a
-# directory holding a file. The documents are read on GitHub, where `docs/Getting-Started.md` is not
-# `docs/getting-started.md`, and this runs on Windows, whose file system takes either for the
+# **The valid targets of a link are the files git tracks, spelled exactly as git spells them**, and
+# the directories holding one. The documents are read on GitHub, where `docs/Getting-Started.md` is
+# not `docs/getting-started.md`, and this runs on Windows, whose file system takes either for the
 # other, so asking the file system would pass a link that is broken where it is read. And a file
 # nobody added is not on GitHub at all. A tracked file deleted in the working tree is gone, as the
 # rest of a change not yet committed is checked as it stands.
@@ -83,13 +83,13 @@ $referenced = New-Object System.Collections.Hashtable ([StringComparer]::Ordinal
 
 # `[text](target)` and `![text](target)`, which is every link this repository writes. Reference
 # style definitions are not used anywhere here, and a checker that pretended to understand them
-# without being tested against one would be worse than one that says it does not.
+# without being tested against one would be worse than one that admits it does not.
 $pattern = '!?\[[^\]]*\]\(([^)]+)\)'
 
 foreach ($document in $documents) {
     # **The whole document, not a line at a time.** This repository wraps its prose near a hundred
-    # characters, so a link may be wrapped, and a checker reading one line never sees one that
-    # broke across two. It found nothing and said so, which is the worst of the three answers.
+    # characters, so a link may be wrapped, and a checker reading one line never sees one that broke
+    # across two. It found nothing and reported that, which is the worst of the three answers.
     $text = Get-Content -LiteralPath $document.FullName -Raw
 
     # **With LF endings.** A Windows checkout is CRLF, and in a multiline pattern `$` matches only
@@ -97,12 +97,12 @@ foreach ($document in $documents) {
     # would be taken out.
     $text = $text -replace "`r`n", "`n"
 
-    # **And not what it is showing rather than saying.** A page explaining how to add a picture
-    # writes the markdown for one in a fenced block, and a checker that cannot tell the two apart
-    # fails the gate over an example. The block goes first, because an odd number of backticks
-    # inside one would otherwise pair with the next in the prose after it and hide what lies
-    # between. Each is replaced by the line breaks it held, so a link after it is still reported
-    # at its own line.
+    # **Without the markdown a page only shows as an example.** A page explaining how to add a
+    # picture writes the markdown for one in a fenced block, and a checker that cannot tell such an
+    # example from a link fails the gate over it. The block goes first, because an odd number of
+    # backticks inside one would otherwise pair with the next in the prose after it and hide what
+    # lies between. Each is replaced by the line breaks it held, so a link after it is still
+    # reported at its own line.
     $blank = { param($found) "`n" * [regex]::Matches($found.Value, "`n").Count }
     $text = [regex]::Replace($text, '(?ms)^(```|~~~).*?^\1[^\r\n]*$', $blank)
     $text = [regex]::Replace($text, '`[^`]*`', $blank)
@@ -115,8 +115,8 @@ foreach ($document in $documents) {
             continue
         }
 
-        # What CommonMark allows around a destination and is not part of it: angle brackets, and a
-        # title after it in quotes or parentheses.
+        # Leaves out what CommonMark allows around a destination and is not part of it: angle
+        # brackets, and a title after it in quotes or parentheses.
         if ($target -match '^<(.*?)>\s*(.*)$') {
             $target = $Matches[1]
         }

@@ -23,10 +23,10 @@
     reference is wrong only when somebody deletes what it points at, which is the case worth
     hearing about.
 
-    Each document owns a hundred, so a number says which document it is in before anything is
+    Each document owns a hundred, so a number shows which document it is in before anything is
     looked up.
 
-    What is checked here:
+    This script checks that:
 
       - every section of an anchored Markdown document carries an anchor;
       - every anchor is inside its own document's hundred;
@@ -34,16 +34,16 @@
       - every reference resolves to an anchor that exists;
       - no new anchor takes a number at or below the highest the document has ever used.
 
-    The last of those is what the working tree cannot see on its own, so it is asked of the history.
-    A gap is not evidence of anything: a number is never reused after the section holding it is
-    deleted, so gaps accumulate and are supposed to. What makes a low number wrong is that it is
-    new, and the ceiling it has to clear is the highest number the document has **ever** carried,
-    not the highest it carries now. New means absent from the copy of the document in the commit
-    it is compared with, below, so a deleted section's number put on another section is refused
-    like any other, and a section restored under a heading it once had keeps its number. Where
-    there is no repository, no earlier commit, or no earlier copy of the document, nothing is
-    reported, because those are states where nothing can be known rather than states where
-    something is wrong. A shallow clone is named, and a git that fails is refused.
+    The working tree cannot show the last of those on its own, so it is asked of the history. A gap
+    is not evidence of anything: a number is never reused after the section holding it is deleted,
+    so gaps accumulate and are supposed to. A low number is wrong when it is new, and the ceiling
+    it has to clear is the highest number the document has **ever** carried, not the highest it
+    carries now. New means absent from the copy of the document in the commit it is compared with,
+    below, so a deleted section's number put on another section is refused like any other, and a
+    section restored under a heading it once had keeps its number. If there is no repository, no
+    earlier commit, or no earlier copy of the document, nothing is reported, because those are
+    states where nothing can be known rather than states where something is wrong. A shallow clone
+    is named, and a git that fails is refused.
 
     The section sign is built from its code point rather than written down, because this file is
     UTF-8 without a mark and Windows PowerShell reads such a file as the system code page. A
@@ -77,12 +77,12 @@ $blocks = [ordered] @{
     'STORE.md'   = 600
 }
 
-# Where a definition may sit. A Markdown document defines one at the end of a heading below the
-# title, and every such heading has to carry one. The routing document defines one at the end of a
-# comment line, and a comment without one is only a comment. A `#` inside a block scalar is text a
-# client reads rather than a comment, and the pattern cannot tell the two apart by itself: an
-# indented line opening with `#` inside a description would be read as a site, which is one more
-# reason a description holds no section sign at all.
+# Returns the pattern of the lines a definition may sit on. A Markdown document defines an anchor at
+# the end of a heading below the title, and every such heading has to carry one. The routing
+# document defines an anchor at the end of a comment line, and a comment without one is only a
+# comment. A `#` inside a block scalar is text a client reads rather than a comment, and the pattern
+# cannot tell the two apart by itself: an indented line opening with `#` inside a description would
+# be read as a site, which is one more reason a description holds no section sign at all.
 function Get-Site([string] $document) {
     if ($document -eq $routing) {
         return '^\s*#'
@@ -91,7 +91,7 @@ function Get-Site([string] $document) {
     return '^#{2,3} '
 }
 
-# Every text file the repository has, as git answers it, which is what `RepositoryFiles.ps1` says.
+# All text files the repository has, as `RepositoryFiles.ps1` gets them from git.
 $files = @(& (Join-Path $PSScriptRoot 'RepositoryFiles.ps1') -Root $Root)
 
 $definition = " $sign(\d{3})`$"
@@ -167,8 +167,8 @@ foreach ($document in $missing.Keys) {
 
 # Pass one and a half: a number that fills a gap.
 #
-# Asked of the history rather than of the tree. A gap is legitimate and says nothing on its own, and
-# the ceiling a new number has to clear is the highest the document has ever carried, including
+# Asked of the history rather than of the tree. A gap is legitimate and proves nothing on its own,
+# and the ceiling a new number has to clear is the highest the document has ever carried, including
 # numbers whose sections have since gone. `git log -p` over the one file collects every anchor ever
 # added to it, which is one call per document.
 #

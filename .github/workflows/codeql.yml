@@ -8,8 +8,8 @@
 # is one the analysis would lose at the first call. The Python and the workflows are read as they
 # are, since there is nothing to build.
 #
-# **What runs is in `.github/codeql/codeql-config.yml`**: the `security-and-quality` queries and the
-# alert-suppression query of each language that has one, with no rule left out.
+# **The queries are chosen in `.github/codeql/codeql-config.yml`**: the `security-and-quality`
+# queries and the alert-suppression query of each language that has one, with no rule left out.
 # **The CodeQL is the one the pinned action ships**, `tools: linked`. Left to itself the action asks
 # GitHub on every run which version to use, so a new one could arrive with no commit here and fail a
 # pull request over code it never touched; pinned, it moves when Dependabot moves the action, in a

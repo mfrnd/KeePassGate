@@ -35,9 +35,9 @@
        The level is a number rather than `latest`, which means whichever SDK is newest on the
        machine running the build. With warnings as errors, a rule a newer SDK adds or turns on would
        then fail a commit nobody changed, and on one machine but not the next. Moving the number is
-       a commit that says why. The analyzers and the compiler still come from the SDK, so a newer
-       one can still find more with a rule that is on; what the number holds still is which rules
-       are on. -->
+       a commit that gives the reason. The analyzers and the compiler still come from the SDK, so a
+       newer SDK can still find more with a rule that is on; the number fixes which rules are
+       on. -->
   <PropertyGroup>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
@@ -47,7 +47,7 @@
 
   <PropertyGroup>
     <!-- The one place the version is written, for the plugin, PyKeePassGate and the routing
-         document alike, which move together: `CONVENTIONS.md` says how the number moves. The
+         document alike, which move together: `CONVENTIONS.md` describes how the number moves. The
          build stamps it on the plugin and writes it into the document's `info.version` as it
          embeds that, since a YAML file cannot take it from anywhere, and hatchling reads it from
          here for the client's package. -->
