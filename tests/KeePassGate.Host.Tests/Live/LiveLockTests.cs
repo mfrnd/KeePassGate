@@ -77,7 +77,7 @@ namespace KeePassGate.Host.Tests.Live
                                  Environment.NewLine + driver.Diagnostics;
                 }
 
-                _whileLocked = LiveGateClient.Get(keePass.Port, keePass.NewGateName(), admitted, StatusPath);
+                _whileLocked = LiveGateClient.GetOnceLocked(keePass, keePass.NewGateName(), admitted, StatusPath);
 
                 _exited = driver.ShutDown();
                 TestContext.Out.WriteLine(driver.Diagnostics);
