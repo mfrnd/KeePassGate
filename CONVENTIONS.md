@@ -216,5 +216,8 @@ button, a third-party option.
 - **The text starts with the problem and its effect**, for a reader who has to decide on the merge
   and has not read the design documents. A term of the project is explained at its first use, and
   section numbers and class names wait for the parts written for reviewers.
+- **The text has no wrapped lines.** GitHub shows every line break in the text of a pull request, an
+  issue or a comment, so each paragraph and each bullet is a single line. The files of the repository
+  and commit messages stay wrapped.
 - **Title and text match the content at the merge.** A pull request that gained a commit or changed
   its scope has both corrected before it is merged.

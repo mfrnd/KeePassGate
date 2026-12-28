@@ -1,5 +1,5 @@
 <!-- GitHub puts the pull request's title above this, so its sections start at the second level. -->
-<!-- markdownlint-disable-file MD041 -->
+<!-- markdownlint-disable-file MD013 MD041 -->
 ## Summary
 
 <!-- Two or three sentences: what this pull request makes true that was not true before. Somebody
@@ -42,8 +42,6 @@ separate measurements from assumptions. Every commit should pass the gate on its
 <!-- Optional, and welcome. If an AI assistant wrote any of this, name the assistant, the
 parts it wrote and the checks a person made. This project's own changes carry a note such as:
 
-> **AI disclosure.** This change was written by Claude (Claude Code, model Claude Opus 5.5) at the
-> maintainer's direction. The maintainer sets the design, rules on every decision, and reviews and
-> merges. Every commit passes the repository's full gate on its own.
+> **AI disclosure.** This change was written by Claude (Claude Code, model Claude Opus 5.6) at the maintainer's direction. The maintainer sets the design, rules on every decision, and reviews and merges. Every commit passes the repository's full gate on its own.
 
 Delete this section if no assistant was involved. -->

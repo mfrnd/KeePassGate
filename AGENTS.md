@@ -157,6 +157,7 @@ under the heading given here.
   commit passes the gate on its own.
 - **Commit messages** are in the imperative and give the reason. No link to a session and no footer
   of a tool, in a commit or in a pull request; the lint refuses both in a commit.
+- **The text of a pull request has no wrapped lines**, since GitHub shows every line break there.
 - **American English, plain sentences.** No second person, no dash as punctuation, and no statement
   that opens with `what`, `which`, `where`, `who`, `why` or `how`.
 - **Titles, headings and commit subjects name the actual change.** No `Make`, `Tell`, `Say` or `Ask`,
