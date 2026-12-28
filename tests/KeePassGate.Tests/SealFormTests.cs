@@ -51,7 +51,7 @@ namespace KeePassGate.Tests
             using (var reading = store.Read())
             {
                 var losses = StoreLosses.Of(reading);
-                Assert.That(Shown(Rows(losses)), Is.EqualTo(new[] { "2 summary entries | The store | Replaced by a new one" }), "no row for a ledger nothing tells of");
+                Assert.That(Shown(Rows(losses)), Is.EqualTo(new[] { "2 summary entries | The store | Replaced by a new one" }), "no row for a ledger without a deletion record");
                 Assert.That(SealSummary.ReasonOf(losses), Is.EqualTo("The store is stopped: 2 summary entries were deleted."));
             }
 
@@ -262,7 +262,7 @@ namespace KeePassGate.Tests
             store.Delete(StoreComposer.IdentifierOf(One, "version", "rule:" + Node, StoreComposer.ProfileTag(One, "ops"), new string('8', 64)));
             var losses = StoreLosses.Of(store.Read());
             var lost = losses.Lost.Single(loss => loss.Object == StoreComposer.RowObject(Node, "ops")).Lost;
-            Assume.That(lost, Has.Count.EqualTo(2), "two deletion records tell of the row");
+            Assume.That(lost, Has.Count.EqualTo(2), "two deletion records for the row");
 
             var row = SealSummary.RowsOf(losses, node => "Banking", client => null).Single(listed => listed.Entry == "Rule for \"ops\"");
 

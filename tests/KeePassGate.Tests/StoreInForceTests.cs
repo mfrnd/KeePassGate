@@ -64,7 +64,7 @@ namespace KeePassGate.Tests
             Assert.That(
                 refusals,
                 Is.EqualTo(((JArray)store["refusals"]).Select(refusal => (string)refusal[0] + " " + (string)refusal[1])),
-                "what the retirements and the revocations take away");
+                "the subjects of the retirements and the revocations");
         }
 
         private static IEnumerable<TestCaseData> Compacted()
@@ -496,7 +496,8 @@ namespace KeePassGate.Tests
             var reading = store.Read();
 
             Assert.That(reading.InForce.RemovalsOf("ops"), Is.Empty, "a name the file does not know");
-            Assert.That(reading.InForce.RemovalsOnceKnown("ops"), Is.EqualTo(new[] { removal }), "told once it is known");
+            Assert.That(reading.InForce.RemovalsOnceKnown("ops"), Is.EqualTo(new[] { removal }),
+                "the removal is listed once the name is known");
             Assert.That(reading.InForce.RemovalsOnceKnown("reader"), Is.Empty);
         }
 
@@ -598,7 +599,8 @@ namespace KeePassGate.Tests
             Assert.That(reading.InForce.RemovalsOnceKnown("reader"), Is.EquivalentTo(both), "each once, however it is known");
             Assert.That(reading.InForce.RemovalsOnceKnown("auditor"), Is.EqualTo(new[] { itemOnly }), "an item alone");
             Assert.That(reading.InForce.RemovalsOf("ops"), Is.Empty, "a name the file does not know");
-            Assert.That(reading.InForce.RemovalsOnceKnown("ops"), Is.EqualTo(new[] { KeePassGate.Hex.Of(unknown) }), "told once it is known");
+            Assert.That(reading.InForce.RemovalsOnceKnown("ops"), Is.EqualTo(new[] { KeePassGate.Hex.Of(unknown) }),
+                "the removal is listed once the name is known");
             Assert.That(reading.InForce.RemovalsOnceKnown("nobody"), Is.Empty);
             Assert.That(reading.InForce.RemovalsOnceKnown("Ops"), Is.Empty, "a name is compared exactly");
 
@@ -1256,7 +1258,7 @@ namespace KeePassGate.Tests
                 Assert.That(carried.Members["doc"], Is.EqualTo("sw:deny"));
                 Assert.That(carried.After, Is.Empty);
                 Assert.That(
-                    found.VersionsOf(RowAt(Node, "pg")).Single().Members["after"], Is.EqualTo(replaced.Hex), "what it names, as its record holds it");
+                    found.VersionsOf(RowAt(Node, "pg")).Single().Members["after"], Is.EqualTo(replaced.Hex), "the version it names, as its record holds it");
                 Assert.That(found.VersionsOf(RowAt(Other, "pf")), Is.Empty, "by an item of a summary entry out of force alone");
                 Assert.That(
                     found.Objects,
@@ -1310,7 +1312,7 @@ namespace KeePassGate.Tests
                     found.LostOf(RowAt(Other, "pg")), Is.EqualTo(new[] { outOfForce.Hex }), "carried by an item of a summary entry out of force alone");
                 Assert.That(found.Objects, Does.Contain(SwitchAt(Node)).And.Contain(RowAt(Other, "pg")));
                 Assert.That(RuleHashes(reading), Is.Empty, "nothing hashed");
-                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not asked for");
+                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not walked");
             }
         }
 
@@ -1338,7 +1340,8 @@ namespace KeePassGate.Tests
                 Assert.That(found.LostOf(SwitchAt(Node)), Is.EqualTo(new[] { KeePassGate.Hex.Of(switchTold) }), "a lost switch");
                 Assert.That(Ids(found.VersionsOf(SwitchAt(Node))), Is.EqualTo(new[] { turned.Hex }));
                 Assert.That(found.LostOf(RowAt(Node, "pg")), Is.Empty, "a name the file does not know");
-                Assert.That(store.Walks, Is.EqualTo(0), "each told at the node an object names");
+                Assert.That(store.Walks, Is.EqualTo(0),
+                    "each placed at the node an object names, with no walk of the tree");
             }
         }
 
@@ -1369,7 +1372,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     RuleHashes(reading), Is.EquivalentTo(new[] { "pg", "ph" }),
                     "no subject, and the tag of each name the file knows that no row record shows");
-                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not asked for");
+                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not walked");
             }
         }
 
@@ -1501,7 +1504,7 @@ namespace KeePassGate.Tests
                         reading.InForce.LostOf(RowAt(Node, MeetingFirst)),
                         Is.EqualTo(way.Value.Lost ? new[] { beside.Hex } : System.Array.Empty<string>()),
                         way.Key);
-                    Assert.That(reading.InForce.LostOf(RowAt(Node, MeetingSecond)), Is.Empty, way.Key + ": the other row is not told of");
+                    Assert.That(reading.InForce.LostOf(RowAt(Node, MeetingSecond)), Is.Empty, way.Key + ": the other row is not lost");
                 }
             }
         }
@@ -1576,7 +1579,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     reading.InForce.Restated().Where(item => item.Kind == "version").Select(item => item.Member("lost")),
                     Is.EqualTo(new[] { told }),
-                    "what a write restates holds the version's lost");
+                    "the restated item keeps the version's `lost`");
             }
 
             var otherwise = new ComposedStore(One);
@@ -1598,7 +1601,7 @@ namespace KeePassGate.Tests
             var differing = new Dictionary<string, (string Object, string Doc, string After)>
             {
                 { "its text", (RowAt(Node, "pf"), "row:RU", string.Empty) },
-                { "what it names", (RowAt(Node, "pf"), "row:R", new string('7', 32)) },
+                { "the version it names", (RowAt(Node, "pf"), "row:R", new string('7', 32)) },
                 { "its object", (RowAt(Node, "pg"), "row:R", string.Empty) },
             };
 
@@ -1837,7 +1840,7 @@ namespace KeePassGate.Tests
             // and the tree is walked for its nodes' subjects only where a deletion record is still
             // not told of. A name's tag is read off a row record where one shows it and hashed
             // otherwise; each hash is kept with the key.
-            Assert.That(StoreComposer.ProfileTag(One, "pf"), Is.Not.EqualTo(0), "a name whose tag is not 0, so that no switch is asked about");
+            Assert.That(StoreComposer.ProfileTag(One, "pf"), Is.Not.EqualTo(0), "a name whose tag is not 0, so that no switch is tried");
             Assert.That(StoreComposer.ProfileTag(One, "pg"), Is.Not.EqualTo(StoreComposer.ProfileTag(One, "pf")));
 
             var none = Ruled(out _);
@@ -1864,7 +1867,8 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.InForce.LostOf(RowAt(Node, "pg")), Has.Count.EqualTo(1), "a row at a node an object names");
                 Assert.That(reading.InForce.LostOf(SwitchAt(Node)), Has.Count.EqualTo(1), "a switch at a node an object names");
-                Assert.That(named.Walks, Is.EqualTo(0), "told at the node an object names");
+                Assert.That(named.Walks, Is.EqualTo(0),
+                    "both placed at the node an object names, with no walk of the tree");
                 Assert.That(
                     RuleHashes(reading), Is.EquivalentTo(new[] { "rule:" + Node, "switch:" + Node, "pg" }),
                     "the subjects of each node the objects name, and the tag of the name no row record shows");
@@ -1961,7 +1965,7 @@ namespace KeePassGate.Tests
                     Assert.That(later.State, Is.EqualTo(StoreState.Whole), later.Reason);
                     Assert.That(Ids(later.InForce.VersionsOf(RowAt(Node, "pg"))), Is.EqualTo(new[] { replacing.Hex }));
                     Assert.That(Lost(later.InForce), Is.Empty);
-                    Assert.That(walks, Is.EqualTo(0), "the tree is not asked for");
+                    Assert.That(walks, Is.EqualTo(0), "the tree is not walked");
                     Assert.That(RuleHashes(later), Is.Empty, "nothing hashed");
                 }
             }
@@ -1990,7 +1994,7 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
                 Assert.That(store.Deleted.Count(identifier => identifier.SequenceEqual(first.Identifier)), Is.EqualTo(2), "the summary entry deleted twice");
-                Assert.That(reading.InForce.Told, Is.EqualTo(new[] { first.Hex }), "the summary entry told of once");
+                Assert.That(reading.InForce.Told, Is.EqualTo(new[] { first.Hex }), "the deleted summary entry listed once");
                 Assert.That(reading.InForce.LostOf(RowAt(Node, "pf")), Is.EqualTo(new[] { KeePassGate.Hex.Of(rowTold) }), "the row lost once");
                 Assert.That(reading.InForce.RemovalsOnceKnown("ops"), Is.EqualTo(new[] { removal.Hex }), "the removal known once");
             }
@@ -2059,7 +2063,7 @@ namespace KeePassGate.Tests
                     Assert.That(RenewHashes(reading), Is.EqualTo(known ? new[] { AnswerOf(Hex('e')) } : System.Array.Empty<string>()), way.Key + ": each key known, once");
                     Assert.That(
                         store.Walks, Is.EqualTo(known ? 0 : 1),
-                        way.Key + (known ? ": the tree is not asked for" : ": the tree is asked for, as for a deletion record nothing explains"));
+                        way.Key + (known ? ": the tree is not walked" : ": the tree is walked, as for a deletion record nothing explains"));
                 }
             }
         }
@@ -2082,7 +2086,7 @@ namespace KeePassGate.Tests
                 Assert.That(reading.InForce.LostOf(AnswerOf(Hex('e'))), Is.EqualTo(new[] { KeePassGate.Hex.Of(told) }));
                 Assert.That(Ids(reading.InForce.VersionsOf(AnswerOf(Hex('e')))), Is.EqualTo(new[] { standing.Hex }), "the version beside it still stands");
                 Assert.That(RenewHashes(reading), Is.Empty, "nothing hashed");
-                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not asked for");
+                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not walked");
             }
         }
 
@@ -2106,7 +2110,7 @@ namespace KeePassGate.Tests
                 Assert.That(Lost(reading.InForce), Is.Empty);
                 Assert.That(Ids(reading.InForce.VersionsOf(AnswerOf(Hex('e')))), Is.EqualTo(new[] { lift.Hex }));
                 Assert.That(RenewHashes(reading), Is.Empty, "nothing hashed");
-                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not asked for");
+                Assert.That(store.Walks, Is.EqualTo(0), "the tree is not walked");
             }
         }
 
@@ -2122,7 +2126,8 @@ namespace KeePassGate.Tests
             using (var reading = answer.Read())
             {
                 Assert.That(reading.InForce.LostOf(AnswerOf(Hex('e'))), Is.EqualTo(new[] { KeePassGate.Hex.Of(told) }));
-                Assert.That(answer.Walks, Is.EqualTo(0), "told by a client key the file knows");
+                Assert.That(answer.Walks, Is.EqualTo(0),
+                    "identified by a client key the file knows, with no walk of the tree");
                 Assert.That(RenewHashes(reading), Is.EqualTo(new[] { AnswerOf(Hex('e')) }));
             }
 

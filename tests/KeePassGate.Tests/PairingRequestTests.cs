@@ -133,7 +133,7 @@ namespace KeePassGate.Tests
 
             Assert.That(shown.Differs, Is.False);
             Assert.That(answer.Decision, Is.EqualTo(PairingDecision.Approved));
-            Assert.That(answer.Shown, Is.False, "asked of nobody");
+            Assert.That(answer.Shown, Is.False, "no dialog was shown to the operator");
             Assert.That(answer.Profiles, Is.EqualTo(new[] { "ops" }));
             Assert.That(answer.Lifetime, Is.EqualTo(TimeSpan.FromDays(7)));
             Assert.That(answer.Against, Is.SameAs(reading));

@@ -195,7 +195,7 @@ namespace KeePassGate.Tests
                 var measured = ((JObject)store["bins"]).Properties().ToDictionary(bin => bin.Name, bin => (string)bin.Value);
                 var recorded = StoreBins.Recorded(reading.InForce)
                     .ToDictionary(bin => bin.Group, bin => bin.Lost.Count > 0 ? "lost" : bin.OutOfReach ? "hidden" : "released");
-                Assert.That(recorded, Is.EquivalentTo(measured), "what the store holds of each bin");
+                Assert.That(recorded, Is.EquivalentTo(measured), "the state the store records for each bin");
                 Assert.That(
                     reading.InForce.BinsOutOfReach,
                     Is.EquivalentTo(measured.Where(bin => bin.Value != "released").Select(bin => bin.Key)),

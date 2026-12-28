@@ -110,7 +110,8 @@ namespace KeePassGate.Tests
             }
 
             accepted.Apply();
-            Assert.That(accepted.Kept, Is.Not.Null, "what the audit's line at OK is written from");
+            Assert.That(accepted.Kept, Is.Not.Null,
+                "the store kept, which the audit's line at OK is written from");
             Assert.That(accepted.Kept.Key, Is.EqualTo(_foreign));
             using (var live = _database.Store.Read())
             {
@@ -146,7 +147,7 @@ namespace KeePassGate.Tests
                 StoreSeeds.Name(pending.Store, "early");
                 panel.AskToKeepStore = (choice, name) =>
                 {
-                    Assert.Fail("the store was asked about");
+                    Assert.Fail("the operator was asked for the store to keep");
                     return null;
                 };
                 panel.ChooseStore();
@@ -173,7 +174,7 @@ namespace KeePassGate.Tests
                 panel.ChooseStore();
                 panel.AskToKeepStore = (choice, name) =>
                 {
-                    Assert.Fail("the store was asked about again");
+                    Assert.Fail("the operator was asked again for the store to keep");
                     return null;
                 };
                 panel.ChooseStore();
@@ -221,7 +222,7 @@ namespace KeePassGate.Tests
                     return _foreign;
                 };
                 panel.ChooseStore();
-                Assert.That(asked, Is.Zero, "no store is asked about");
+                Assert.That(asked, Is.Zero, "the operator is not asked for a store to keep");
                 Assert.That(((IPendingChanges)started).KeepWaiting, Is.False, "no keep beside the start");
                 Assert.That(
                     Result(panel),
@@ -294,7 +295,7 @@ namespace KeePassGate.Tests
 
                 panel.AskToSeal = summary =>
                 {
-                    Assert.Fail("the seal was asked about");
+                    Assert.Fail("the operator was asked about the seal");
                     return false;
                 };
                 panel.SealAgain();

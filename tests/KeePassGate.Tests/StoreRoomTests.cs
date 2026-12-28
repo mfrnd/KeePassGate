@@ -379,7 +379,7 @@ namespace KeePassGate.Tests
 
             Assert.That(room.Height, Is.EqualTo(8));
             Assert.That(store.Read().InForce.After, Does.Contain(KeePassGate.Hex.Of(told)));
-            Assert.That(room.Named, Is.EqualTo(2), "the summary entry present and the summary entry told of");
+            Assert.That(room.Named, Is.EqualTo(2), "the summary entry present and the deleted summary entry");
         }
 
         [Test]

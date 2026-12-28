@@ -56,7 +56,8 @@ namespace KeePassGate.Tests
             var row = Sheets.Single(sheet, "reader");
             Assert.That(row.Kind, Is.EqualTo(GrantRowKind.Own));
             Assert.That(row.Mask, Is.EqualTo("........"));
-            Assert.That(row.InheritedMask, Is.EqualTo(".R...L.."), "what the rule here replaces");
+            Assert.That(row.InheritedMask, Is.EqualTo(".R...L.."),
+                "the inherited mask that the rule here replaces");
         }
 
         [Test]
@@ -101,7 +102,8 @@ namespace KeePassGate.Tests
             Assert.That(rows[1].TakesRule, Is.False, "a limit offers its X and no list");
             Assert.That(rows[1].Removable, Is.True);
             Assert.That(rows[0].TakesRule, Is.True, "a rule can be chosen on the inherited row");
-            Assert.That(rows[1].Granted, Is.EqualTo(".R......"), "what both rows share");
+            Assert.That(rows[1].Granted, Is.EqualTo(".R......"),
+                "the verbs that both rows allow");
         }
 
         [Test]
@@ -209,7 +211,8 @@ namespace KeePassGate.Tests
                 "reader .R...... Version:Unmerged",
                 "reader .R...L.. Version:Removed changed",
             }), "OK writes nothing for the version that grants");
-            Assert.That(sheet.Rows.All(row => row.Granted == ".R......"), Is.True, "what the gate grants once OK is written");
+            Assert.That(sheet.Rows.All(row => row.Granted == ".R......"), Is.True,
+                "the mask the gate grants once OK is written");
         }
 
         [Test]
@@ -303,7 +306,7 @@ namespace KeePassGate.Tests
             Assert.That(sheet.CanEdit, Is.False);
             Assert.That(sheet.Warning, Is.EqualTo(GrantTab.StoreUnusable));
             Assert.That(sheet.Changes.IsEmpty, Is.True, "nothing is handed to OK");
-            Assert.That(sheet.Pending, Is.True, "and the press is still pending, which OK tells");
+            Assert.That(sheet.Pending, Is.True, "and the press is still pending, which OK reports");
             Assert.That(Sheets.Lines(sheet), Is.EqualTo(new[] { "reader CR...... Own changed" }));
             Assert.That(GrantTab.MaskTip(sheet.Rows.Single(), sheet.CanEdit), Does.EndWith(GrantTab.ChangedNotWritten));
 
@@ -444,7 +447,8 @@ namespace KeePassGate.Tests
             var rows = sheet.Rows;
             Assert.That(rows.Select(row => row.Version).Distinct().Count(), Is.EqualTo(2), "each row a version of its own");
             Assert.That(rows.All(row => row.Bound && !row.TakesRule && row.Removable), Is.True, "an X and no list");
-            Assert.That(rows.All(row => row.Granted == ".R......"), Is.True, "what all versions hold");
+            Assert.That(rows.All(row => row.Granted == ".R......"), Is.True,
+                "the verbs that all versions grant");
         }
 
         [Test]

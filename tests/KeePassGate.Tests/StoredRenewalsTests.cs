@@ -60,7 +60,7 @@ namespace KeePassGate.Tests
                     Assert.That(
                         standing.Answer == null || !standing.Answer.NotBefore.HasValue ? null : Moments.Wire(standing.Answer.NotBefore.Value),
                         Is.EqualTo((string)expected["notBefore"]),
-                        where + ", from when renewals are asked about again");
+                        where + ", the moment the refusal ends");
                     Assert.That(standing.Lost, Is.EqualTo(((JArray)expected["lost"]).Select(id => (string)id)), where + ", the lost versions");
                     Assert.That(
                         inForce.VersionsOf(RenewalText.ObjectOf(client.Name)).Select(version => version.Members[StoreKinds.Doc]).OrderBy(doc => doc, StringComparer.Ordinal),

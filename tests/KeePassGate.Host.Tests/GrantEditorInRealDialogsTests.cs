@@ -659,7 +659,7 @@ namespace KeePassGate.Host.Tests
                 Closed(tab, prompt, DialogResult.OK, panel => panel.SetGrant("reader", ".RU....."));
             }
 
-            Assert.That(prompt.Told, Is.Zero, "a renewal left is told in no message");
+            Assert.That(prompt.Told, Is.Zero, "a version left as it was raises no message");
             Assert.That(VerbMask.Of(Read().At(NodeOf(group)).Row("reader").Grants), Is.EqualTo(".RU....."), "the rest of the OK is written");
             Assert.That(VerbMask.Of(Read().At(NodeOf(entry)).Row("reader").Versions.Single().Letters), Is.EqualTo(".R......"), "left as it was");
             Assert.That(

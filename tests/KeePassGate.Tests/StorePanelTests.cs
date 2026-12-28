@@ -839,7 +839,7 @@ namespace KeePassGate.Tests
 
                 panel.CompactStore();
 
-                Assert.That(asked, Is.Not.Null, "the dialog was asked");
+                Assert.That(asked, Is.Not.Null, "the question was put to the operator");
                 Assert.That(asked[0], Is.EqualTo(before));
                 Assert.That(asked[1], Is.GreaterThan(before), "a compacted store has more room");
                 Assert.That(asked[2], Is.EqualTo(moved));

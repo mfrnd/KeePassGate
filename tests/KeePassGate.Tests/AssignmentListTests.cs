@@ -147,7 +147,8 @@ namespace KeePassGate.Tests
 
             using (var list = Filled(null, record))
             {
-                Assert.That(list.Rows.Any(row => row.Removed), Is.False, "a list nobody was asked about marks nothing");
+                Assert.That(list.Rows.Any(row => row.Removed), Is.False,
+                    "without the database's list, no profile is marked as removed");
             }
         }
 

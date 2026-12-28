@@ -151,7 +151,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(StoreLedgers.InForce(reading.InForce), Has.Count.EqualTo(1), "the seal's ledger");
                 Assert.That(reading.InForce.Ledger.Replaced(Hex.Of(ledger.Uuid.UuidBytes)), Is.True, "naming the ledger lost, so its deletion record is answered");
                 Assert.That(reading.InForce.LostLedgers, Is.Empty);
-                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(Client(1)), "what the summary entries restated stands");
+                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(Client(1)), "the revocation the summary entries restated still stands");
                 Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Does.Contain("ops"));
             }
         }

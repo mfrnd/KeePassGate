@@ -537,7 +537,8 @@ namespace KeePassGate.Tests
 
             Assert.That(admitted.Status, Is.EqualTo(404));
             Assert.That(admitted.Headers, Is.Null, "an Allow field is a list of what the path serves");
-            Assert.That(stranger.Status, Is.EqualTo(401), "on a public path, what every caller with no certificate is told");
+            Assert.That(stranger.Status, Is.EqualTo(401),
+                "on a public path, the answer every caller with no certificate gets");
         }
 
         [Test]
@@ -679,7 +680,8 @@ namespace KeePassGate.Tests
             // does serve has to find out by asking, one method at a time. Both halves of the
             // pair, in the order the document declares them: a `head` is a method this path
             // serves, so a client told what it may ask for is told about it.
-            Assert.That(context.Headers, Is.Not.Null, "a 405 has to say what is allowed");
+            Assert.That(context.Headers, Is.Not.Null,
+                "a 405 has to name the allowed methods in a header");
             Assert.That(context.Headers["Allow"], Is.EqualTo("GET, HEAD"));
         }
 

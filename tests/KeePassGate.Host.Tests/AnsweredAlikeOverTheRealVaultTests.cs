@@ -128,7 +128,7 @@ namespace KeePassGate.Host.Tests
             {
                 _entry.Strings.Set(PwDefs.PasswordField, new ProtectedString(true, "not-a-real-password"));
                 Assume.That(_entry.Strings.Exists("Pass\u00ADword"), Is.True,
-                    "the database itself cannot tell the two spellings apart, which is what this is about");
+                    "the database itself does not distinguish the two spellings, which this case depends on");
             }
 
             DatabaseRules.Rule(_database.Database, _group, ("agent", mask));

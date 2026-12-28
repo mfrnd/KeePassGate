@@ -393,7 +393,7 @@ namespace KeePassGate.Tests
             Assert.That(_listener.Lines.Count(l => l.EndsWith(last, StringComparison.Ordinal)), Is.EqualTo(1),
                 "a line dropped still reaches the trace");
             Assert.That(_listener.Lines.Count(l => l.Contains(DropReport)), Is.EqualTo(1),
-                "and the trace is told once as the drops begin");
+                "and the trace reports the drops once, as they begin");
         }
 
         [Test]
@@ -655,7 +655,7 @@ namespace KeePassGate.Tests
             Assert.That(lines[1], Does.Contain("KPG WARN the log file is being written again, and lacks 2 lines"));
             Assert.That(lines[2], Does.Contain("KPG INFO after"));
             Assert.That(_listener.Lines.Count(l => l.Contains("log file not written")), Is.EqualTo(1),
-                "the trace is told once as the failure begins");
+                "the trace reports the failure once, as it begins");
 
             using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
@@ -695,7 +695,7 @@ namespace KeePassGate.Tests
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(3), string.Join(Environment.NewLine, lines));
             Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')),
-                "what the failed write left");
+                "the text the failed write left");
             Assert.That(
                 lines[1], Does.Contain("KPG WARN the log file is being written again, and lacks 1 line"),
                 "and the pass after it, on a line of its own");
@@ -718,7 +718,8 @@ namespace KeePassGate.Tests
 
             var lines = File.ReadAllLines(path);
             Assert.That(lines.Length, Is.EqualTo(2), string.Join(Environment.NewLine, lines));
-            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')), "what the last session left");
+            Assert.That(lines[0], Is.EqualTo(left.TrimEnd('\r', '\n')),
+                "the text the last session left");
             Assert.That(lines[1], Does.EndWith("KPG INFO first"),
                 "and the first pass of this one, on a line of its own");
         }
@@ -867,7 +868,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(File.ReadAllText(path), Does.Contain("KPG INFO one").And.Contain("KPG INFO two"));
                 Assert.That(_listener.Lines.Count(l => l.Contains("not set aside")), Is.EqualTo(1),
-                    "said once rather than at every line");
+                    "reported once rather than at every line");
                 Assert.That(_listener.Lines.Any(l => l.Contains("log file not written")), Is.False);
             }
 
@@ -938,7 +939,7 @@ namespace KeePassGate.Tests
 
             Assert.That(File.ReadAllText(path), Does.Contain("KPG INFO one").And.Contain("KPG INFO two"));
             Assert.That(_listener.Lines.Count(l => l.Contains("not set aside")), Is.EqualTo(1),
-                "the trace is told once that the log grows past its bound");
+                "the trace reports once that the log was not set aside");
             Assert.That(_listener.Lines.Any(l => l.Contains("log file not written")), Is.False);
             Assert.That(File.ReadAllText(path + ".1"), Is.EqualTo("older\n"), "and the previous file is as it was");
         }

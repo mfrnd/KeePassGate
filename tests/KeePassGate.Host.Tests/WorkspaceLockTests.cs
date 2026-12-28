@@ -142,7 +142,7 @@ namespace KeePassGate.Host.Tests
             _lock.Try();
 
             Assert.That(_workspace.Locks, Is.Zero);
-            Assert.That(_lock.Owed, Is.False, "so an unlock later is not followed by a lock nobody asked for then");
+            Assert.That(_lock.Owed, Is.False, "so a later unlock is not followed by a lock nobody requested");
         }
 
         [Test]

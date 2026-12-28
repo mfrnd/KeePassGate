@@ -119,7 +119,7 @@ namespace KeePassGate.Host.Tests
                 var read = ReadInsideAMerge(loop, ui.Value);
 
                 Assert.That(read.ServedInside, Is.False, "the read started while the merge was still pumping");
-                Assert.That(read.Seen, Is.EqualTo(Entries), "what was read is every entry the merge brought");
+                Assert.That(read.Seen, Is.EqualTo(Entries), "the read returns every entry the merge brought");
             }
         }
 

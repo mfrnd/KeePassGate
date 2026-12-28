@@ -28,7 +28,7 @@ namespace KeePassGate.Tests
 
             var during = false;
             new Database().MergeIn(() => during = inside());
-            Assert.That(during, Is.True, "asked from underneath it");
+            Assert.That(during, Is.True, "called from inside the method");
 
             Assert.That(inside(), Is.False, "and after");
         }

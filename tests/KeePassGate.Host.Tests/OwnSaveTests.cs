@@ -332,7 +332,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(outcome.Ok, Is.True, outcome.Reason);
             Assert.That(undone, Is.Zero, "the file holds the change");
             Assert.That(_database.Database.Modified, Is.True, "and may not hold the other");
-            Assert.That(drawn, Is.True, "which the window shows");
+            Assert.That(drawn, Is.True, "and the window is redrawn with the unsaved mark");
         }
 
         [Test]

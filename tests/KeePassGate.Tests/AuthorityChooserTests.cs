@@ -51,7 +51,7 @@ namespace KeePassGate.Tests
             Assert.That(first.CanKeep, Is.True);
             Assert.That(first.Created, Is.Not.Null);
             Assert.That(first.Created.Value.ToUniversalTime(), Is.EqualTo(DateTime.UtcNow).Within(TimeSpan.FromMinutes(1)),
-                "when it was made, not the notBefore the issuer backdates");
+                "the moment it was made, not the notBefore the issuer backdates");
             Assert.That(first.Clients.Single().Name, Is.EqualTo("agent-fictitious"), "without the CN= every row would carry");
             Assert.That(first.Clients.Single().Profiles, Is.EqualTo(new[] { "ops", "reader" }));
             Assert.That(first.Clients.Single().Admitted, Is.EqualTo(Admitted));
@@ -162,7 +162,7 @@ namespace KeePassGate.Tests
             var nothing = Choice(keys => new Dictionary<string, DateTimeOffset>());
             var unseen = nothing.Options.Single(o => o.Fingerprint == _candidates[0]).Clients.Single();
             Assert.That(AuthorityChooserForm.LastRequest(unseen, nothing.LastSeenKnown), Is.EqualTo(AuthorityChooserForm.NeverSeen),
-                "absent from the audit is not the same as never having connected, and the words say which");
+                "a client absent from the audit may have connected, so the text names the audit");
         }
 
         [Test]
@@ -257,7 +257,7 @@ namespace KeePassGate.Tests
 
                 Assert.That(Box(dialog, GateTab.ChooserFingerprintBoxName).Text, Is.EqualTo(_candidates[0]));
                 Assert.That(Label(dialog, GateTab.ChooserDetailLabelName).Text, Is.Empty,
-                    "a readable authority has nothing wrong to say, and no date worth one: CA.md §219");
+                    "a readable authority has no problem to report and no date worth a line: CA.md §219");
 
                 var clients = List(dialog, GateTab.ChooserClientListName);
                 Assert.That(clients.Items.Count, Is.EqualTo(1));

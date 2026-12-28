@@ -388,7 +388,7 @@ namespace KeePassGate.Host.Tests
                     Refused(_vault.CreateEntry(elsewhere, Named("Another")), "CreateEntry");
                     Assert.That(_saves, Is.Zero, "a refused write saves nothing");
                     Assert.That(_writer.Blocked(_database.Database), Does.Contain("TAN wizard"),
-                        "and the question a pairing asks before it spends its invitation gives the same answer");
+                        "and the check a pairing makes before it spends its invitation gives the same answer");
 
                     using (var other = TemporaryDatabase.New())
                     {
@@ -477,7 +477,7 @@ namespace KeePassGate.Host.Tests
                 "the root group's children moved under ApplyDeletions");
             Assert.That(_saves, Is.EqualTo(1), "after the write was saved half way through the merge");
             Assert.That(_database.Database.Modified, Is.False,
-                "and the database says nothing is unsaved, though it no longer holds what the file does");
+                "and the database reports nothing unsaved, though it no longer holds what the file does");
         }
 
         /// <summary>

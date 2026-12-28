@@ -159,7 +159,7 @@ namespace KeePassGate.Host.Tests
                     }
                 });
 
-                Assert.That(hold.Asked, Is.GreaterThanOrEqualTo(2), "the target and the admission each asked the store");
+                Assert.That(hold.Asked, Is.GreaterThanOrEqualTo(2), "the target and the admission each requested a hold");
                 Assert.That(paired, Is.True, "the admission walked nothing the target had not");
                 Assert.That(hold.Hold(() => targets.Current()), Is.Empty, "and the next hold walked the store again");
             }

@@ -119,7 +119,8 @@ namespace KeePassGate.Tests
                 Write(chunks, "a");
                 chunks.Flush();
                 chunks.Flush();
-                Assert.That(Text(under), Is.EqualTo("1\r\na\r\n"), "what was held went out, and once");
+                Assert.That(Text(under), Is.EqualTo("1\r\na\r\n"),
+                    "the held bytes went out, and once");
             }
 
             Assert.That(under.Flushes, Is.GreaterThan(0), "a flush is handed on to the stream underneath");

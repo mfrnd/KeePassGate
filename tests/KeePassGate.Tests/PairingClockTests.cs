@@ -96,7 +96,7 @@ namespace KeePassGate.Tests
             }
 
             var held = book.Hold("key", "db", new[] { "ops" }, TimeSpan.FromDays(30), shown, until, book.Mark());
-            Assert.That(held.Until, Is.EqualTo(_wall.AddMinutes(6)), "told to the client as the clock read it");
+            Assert.That(held.Until, Is.EqualTo(_wall.AddMinutes(6)), "the end of the hold, as the wall clock shows it");
 
             _wall += Hour;
             _elapsed += TimeSpan.FromMinutes(1);

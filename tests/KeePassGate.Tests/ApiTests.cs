@@ -467,7 +467,8 @@ namespace KeePassGate.Tests
             Assert.That(Send("PUT", entry, "{\"Title\":\"a renamed service\"}").Status, Is.EqualTo(200));
             var changed = Get(entry).Tag;
             Assert.That(changed, Is.Not.EqualTo(before), "a changed field is a changed entry");
-            Assert.That(Get(group).Tag, Is.EqualTo(groupBefore), "and says nothing new about its group");
+            Assert.That(Get(group).Tag, Is.EqualTo(groupBefore),
+                "and the tag of its group stays the same");
 
             // Not whether the tag that was there comes back with what was there: that is the real
             // vault's to answer, whose tag carries the time every change touches, so it does only
@@ -610,7 +611,7 @@ namespace KeePassGate.Tests
             Assert.That(written.Written, Is.Not.Null.And.Not.EqualTo(tag));
             Assert.That(written.Written, Is.EqualTo(Get(entry).Tag), "the tag of exactly what was written");
             Assert.That(written.Tag, Is.Null,
-                "in the body and not as `ETag`, which on a `PUT` says the body sent was stored as sent");
+                "in the body, since an `ETag` on a `PUT` means that the body was stored as sent");
 
             // So a second write can name it without reading in between.
             Assert.That(Conditioned("PUT", entry, "{\"Title\":\"renamed again\"}", written.Written).Status,
@@ -903,7 +904,7 @@ namespace KeePassGate.Tests
                 "and the tag of a view that leaves the value out is not its tag");
 
             _vault.Plant(_entry, "Password", "not-a-real-password");
-            Assert.That(Get(entry).Tag, Is.Not.EqualTo(tag), "which moves with the value");
+            Assert.That(Get(entry).Tag, Is.Not.EqualTo(tag), "the tag changes with the value");
             tag = Get(entry).Tag;
 
             var written = Conditioned("PUT", entry, "{\"UserName\":\"x\"}", tag);
@@ -1495,7 +1496,8 @@ namespace KeePassGate.Tests
             var asked = Get("/entries/" + _entry + "/fields/Caf%C3%A9");
 
             Assert.That(asked.Status, Is.EqualTo(404));
-            Assert.That(asked.Json, Does.Not.Contain("protected"), "and says nothing untrue about protection");
+            Assert.That(asked.Json, Does.Not.Contain("protected"),
+                "and the answer makes no false claim of protection");
 
             var stored = Get("/entries/" + _entry + "/fields/Cafe%CC%81");
 
@@ -1860,9 +1862,9 @@ namespace KeePassGate.Tests
 
             Assert.That(answer.Status, Is.EqualTo(200));
             Assert.That(answer.Json, Does.Contain("\"UserName\":\"agent-fictitious\""),
-                "what nobody protected is what the rule was for");
+                "a value that is not protected is served under the rule");
             Assert.That(answer.Json, Does.Contain("\"Password\":null"),
-                "withheld rather than absent, so the client can tell the two apart");
+                "withheld rather than absent, so the client can distinguish the two");
             Assert.That(answer.Json, Does.Not.Contain("not-a-real-password"));
         }
 
@@ -2090,7 +2092,7 @@ namespace KeePassGate.Tests
 
             Assert.That(answer.Json, Does.Contain("\"name\":\"Title\""));
             Assert.That(answer.Json, Does.Not.Contain("an invented service"),
-                "a listing says which fields exist and never what is in them");
+                "a listing names the fields and never shows their values");
         }
 
         [Test]
@@ -2250,7 +2252,7 @@ namespace KeePassGate.Tests
             Assert.That(changed.Status, Is.EqualTo(400));
             Assert.That(changed.Json, Is.EqualTo(HttpResponse.ErrorBody("malformed")));
             Assert.That(_vault.Attachment(_entry, "small.bin"), Is.EqualTo(new byte[] { 1 }),
-                "what was there is left alone");
+                "the stored attachment is unchanged");
         }
 
         [Test]
@@ -2275,7 +2277,8 @@ namespace KeePassGate.Tests
                 Bodies.Of(("content", Convert.ToBase64String(bytes.Reverse().ToArray()))));
             Assert.That(changed.Status, Is.EqualTo(400));
             Assert.That(changed.Json, Is.EqualTo(HttpResponse.ErrorBody("malformed")));
-            Assert.That(_vault.Attachment(_entry, "big.bin"), Is.EqualTo(bytes), "what was there is left alone");
+            Assert.That(_vault.Attachment(_entry, "big.bin"), Is.EqualTo(bytes),
+                "the stored attachment is unchanged");
 
             var read = Get("/entries/" + _entry + "/attachments/big.bin");
             Assert.That(read.Status, Is.EqualTo(200));
@@ -3290,7 +3293,7 @@ namespace KeePassGate.Tests
                 Is.EqualTo(201));
 
             Assert.That(Get("/entries/" + _entry).Json, Does.Contain("\"protected\":[\"Password\"]"),
-                "the database says this name is protected, whatever the request said");
+                "the database protects this name, whatever the request contained");
             Assert.That(_vault.Flagged(_entry, "Password"), Is.True, "and it is stored with the flag set");
 
             // And an explicit `false` is the same request: it cannot take away a protection the
@@ -3367,7 +3370,8 @@ namespace KeePassGate.Tests
 
             Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
             Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(SpecRouter.UnreachableError)));
-            Assert.That(Written(), Is.EqualTo(before), "nothing is written that the rules were not asked about");
+            Assert.That(Written(), Is.EqualTo(before),
+                "nothing is written without a decision by the rules");
         }
 
         [TestCase("PUT", "{\"value\":\"not-a-real-password\"}",
@@ -3392,7 +3396,8 @@ namespace KeePassGate.Tests
 
             Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
             Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(VaultHandlers.NoFieldError)));
-            Assert.That(Written(), Is.EqualTo(before), "nothing is written that the rules were not asked about");
+            Assert.That(Written(), Is.EqualTo(before),
+                "nothing is written without a decision by the rules");
         }
 
         [TestCase("PUT", "/entries/{0}", "{\"UserName\":\"not-a-real-name\"}", "UserName", SpecRouter.UnreachableError,
@@ -3421,7 +3426,8 @@ namespace KeePassGate.Tests
             // the entry's own route names no string, so its refusal is the entry's.
             Assert.That(answer.Status, Is.EqualTo(404), answer.Json);
             Assert.That(answer.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
-            Assert.That(Written(), Does.Contain(marked), "nothing is written that the rules were not asked about");
+            Assert.That(Written(), Does.Contain(marked),
+                "the stored value is not overwritten without a decision by the rules");
         }
 
         [Test]
@@ -4171,7 +4177,7 @@ namespace KeePassGate.Tests
 
         [TestCase("Title", TestName = "A custom field named as one of the five is a conflict and makes nothing")]
         [TestCase("Password", TestName = "A custom field named as the password is a conflict and makes nothing")]
-        [TestCase("Pa\u00DFword", TestName = "A custom field the database cannot tell from the password is a conflict and makes nothing")]
+        [TestCase("Pa\u00DFword", TestName = "A custom field the database cannot distinguish from the password is a conflict and makes nothing")]
         public void A_custom_field_named_as_a_field_every_entry_has_is_a_conflict(string name)
         {
             // The entry has the five from the start, so a name the database finds among them is
@@ -4750,7 +4756,7 @@ namespace KeePassGate.Tests
                                   "{\"Title\":\"x\",\"expires\":\"2031-02-03T04:05:06Z\"}"));
 
             Assert.That(_vault.Entry(silent).Expires, Is.Null,
-                "the options give new entries an expiry, and a create that asked for none gets none");
+                "the options give new entries an expiry, and a create that names none gets none");
             Assert.That(_vault.Entry(empty).Expires, Is.Null);
             Assert.That(_vault.Entry(given).Expires, Is.EqualTo(Moment));
         }

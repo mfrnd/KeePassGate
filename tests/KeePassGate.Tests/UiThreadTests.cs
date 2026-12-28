@@ -73,7 +73,7 @@ namespace KeePassGate.Tests
                 Drain(form);
 
                 Assert.That(Volatile.Read(ref ran), Is.Zero,
-                    "work the caller was told did not happen must not happen afterwards");
+                    "work reported to the caller as not done must not run afterwards");
             }
         }
 
@@ -178,7 +178,8 @@ namespace KeePassGate.Tests
                 ui.Dispose();
 
                 Assert.That(caller.Join(Patience), Is.True, "the caller never came back");
-                Assert.That(clock.Elapsed, Is.LessThan(Patience), "told at once rather than at the end of its clock");
+                Assert.That(clock.Elapsed, Is.LessThan(Patience),
+                    "the caller waited out its clock instead of returning at once");
                 Assert.That(caught, Is.InstanceOf<ObjectDisposedException>(), "answered as a timeout rather than named");
                 Assert.That(Expected.OfUserInterface(caught), Is.True, "every caller already catches it by name");
 

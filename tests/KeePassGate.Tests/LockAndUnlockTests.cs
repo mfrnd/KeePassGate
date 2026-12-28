@@ -57,7 +57,8 @@ namespace KeePassGate.Tests
         public void It_has_something_to_complete_a_handshake_with()
         {
             Assert.That(_locked.Host, Is.Not.Null,
-                "without this a client gets a bare connection failure and cannot tell it from an attack");
+                "without a host certificate, a client gets a bare connection failure that it cannot " +
+                "distinguish from an attack");
         }
 
         [Test]
@@ -244,7 +245,7 @@ namespace KeePassGate.Tests
                         screens.Closed(new[] { "an authority" });
                     }
                 },
-                "what was thrown reaches the lock watch, which counts it");
+                "the exception reaches the lock watch, which counts it");
 
             foreach (var other in others)
             {

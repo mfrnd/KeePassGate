@@ -395,7 +395,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(adding.ParentGroup, Is.Null, "the entry is added to its group only at OK");
             Assert.That(AclResolver.Arrives(KdbxNodes.Of(child, rules), "reader").SameAs(Rules.Letters("R")), Is.True,
-                "what an entry added to the group receives, walked from the group");
+                "the grants an entry added to the group receives, walked from the group");
         }
 
         [Test]

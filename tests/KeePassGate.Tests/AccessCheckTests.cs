@@ -73,11 +73,11 @@ namespace KeePassGate.Tests
 
             Assert.That(
                 _check.Decide(Client("reader"), "deleteEntry", AclVerb.Delete, AclReach.Fields, entry).Permitted,
-                Is.True, "what is inside the group may go");
+                Is.True, "an entry inside the group may be removed");
 
             Assert.That(
                 _check.Decide(Client("reader"), "deleteGroup", AclVerb.Delete, AclReach.Fields, group).Permitted,
-                Is.False, "and the group itself may not, because nothing above it says so");
+                Is.False, "and the group itself may not, because no rule above it allows removals");
         }
 
         [Test]
@@ -312,11 +312,13 @@ namespace KeePassGate.Tests
             Assert.That(recorded.Reason, Is.EqualTo(AccessCheck.ProfileRemoved));
             Assert.That(recorded.RemovedProfiles, Is.EqualTo(new[] { "ops", "audit" }),
                 "the removed names that would each have permitted it, and not `legacy`, which would not");
-            Assert.That(recorded.DecidedAt, Is.EqualTo("root"), "where the rule that would have is");
+            Assert.That(recorded.DecidedAt, Is.EqualTo("root"),
+                "the node with the rule that would have permitted it");
 
             var line = recorded.Line();
             Assert.That(line, Does.Contain("\"removedProfiles\":[\"ops\",\"audit\"]"));
-            Assert.That(line, Does.Not.Contain("reader"), "what the client still holds is never written");
+            Assert.That(line, Does.Not.Contain("reader"),
+                "a profile the client still holds is never written");
         }
 
         [Test]
@@ -372,7 +374,8 @@ namespace KeePassGate.Tests
 
             _check.Write(lines);
 
-            Assert.That(_audit.Entries.Count, Is.EqualTo(1), "and written once, however often it is asked for");
+            Assert.That(_audit.Entries.Count, Is.EqualTo(1),
+                "and it is written once, however often the lines are handed over");
         }
 
         [Test]
@@ -521,8 +524,8 @@ namespace KeePassGate.Tests
 
             var recorded = _audit.Entries.Single();
 
-            Assert.That(recorded.Node, Is.EqualTo("an entry"), "which node was asked about");
-            Assert.That(recorded.DecidedAt, Is.EqualTo("root"), "and which node's rule answered");
+            Assert.That(recorded.Node, Is.EqualTo("an entry"), "the node the request named");
+            Assert.That(recorded.DecidedAt, Is.EqualTo("root"), "and the node whose rule decided");
         }
 
         [Test]
@@ -550,7 +553,7 @@ namespace KeePassGate.Tests
             Assert.That(
                 recorded.Reason,
                 Is.EqualTo(Refused("readEntry", AclVerb.Read)),
-                "and it says what every other verb says about a node that is not there");
+                "and the reason is the same as for every other verb on a node that is not there");
         }
 
         /// <summary>The reason the resolver writes down for a node that is not there.</summary>

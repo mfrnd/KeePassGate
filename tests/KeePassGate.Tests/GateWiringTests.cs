@@ -592,7 +592,7 @@ namespace KeePassGate.Tests
                 Assert.That(line.ClientKey, Is.EqualTo(pairedWith.ClientKey));
                 Assert.That(audit.Entries.Select(entry => entry.ClientKey), Has.No.Member(pairedWith.AdmissionKey));
                 Assert.That(Admitted(key), Is.Null, "and the client is revoked all the same");
-                Assert.That(line.OperationId, Is.Null, "no route asked for it");
+                Assert.That(line.OperationId, Is.Null, "it came through no route");
                 Assert.That(line.Decision, Is.EqualTo(AuditEntry.Revoked));
                 Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.RevokedByOperatorReason));
                 Assert.That(line.DatabaseId, Is.EqualTo(databaseId), "named as the gate names the database");
@@ -769,7 +769,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     _log.Entries.Where(entry => entry.Level == GateLogFormat.InfoLevel).Select(entry => entry.Message),
                     Has.Some.Contains("the plugin's store holds what the " + GateName.Product + " tab held").And.Contains(CertificateDigest.Shorten(admission.ClientKey)),
-                    "and a line telling what landed is written before the lines that threw");
+                    "and the log still names the changes that were written");
             }
         }
 
@@ -1204,7 +1204,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     _log.Entries.Where(entry => entry.Level == GateLogFormat.InfoLevel).Select(entry => entry.Message),
                     Has.Some.StartsWith("renewals of the client " + CertificateDigest.Shorten(key) + " are asked about again"),
-                    "and the log tells the lift at OK");
+                    "and the log records the lift at OK");
             }
         }
 

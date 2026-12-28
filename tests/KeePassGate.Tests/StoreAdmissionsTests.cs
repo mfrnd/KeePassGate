@@ -62,7 +62,7 @@ namespace KeePassGate.Tests
             Assert.That(admitted.ClientKey, Is.Not.EqualTo(Key(_first)), "and is never the certificate's own key");
             Assert.That(admitted.Issuer, Is.EqualTo(Hex('a')));
             Assert.That(admitted.Admitted, Is.EqualTo(Then));
-            Assert.That(admitted.Entry, Is.EqualTo(entry.Hex), "what an approval held for a renewal is compared with");
+            Assert.That(admitted.Entry, Is.EqualTo(entry.Hex), "the entry an approval held for a renewal is compared with");
             Assert.That(StoreAdmissions.Admitted(store.Read(), Key(_second)), Is.Null, "a certificate with no admission");
         }
 

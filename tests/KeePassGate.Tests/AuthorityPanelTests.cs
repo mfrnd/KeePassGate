@@ -230,7 +230,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     shown.Kept,
                     Is.EqualTo("Kept: 1 authority."),
-                    "what the seal keeps, counted over the store as its write leaves it");
+                    "the authorities the seal keeps, counted over the store its write leaves");
                 Assert.That(pending.Waiting, Is.False, "Cancel on the dialog holds nothing");
 
                 panel.AskToSeal = summary => true;
@@ -686,7 +686,8 @@ namespace KeePassGate.Tests
                 var notice = Label(panel, GateTab.NoticeLabelName).Text;
 
                 Assert.That(notice, Is.EqualTo(AuthorityPanel.ImmediateNotice));
-                Assert.That(notice, Does.Contain("OK"), "the operator is told what commits it");
+                Assert.That(notice, Does.Contain("OK"),
+                    "the notice states that OK commits the changes");
                 Assert.That(notice, Does.Contain("save the database"),
                     "and that the file is not written until the database is saved");
 
@@ -1102,7 +1103,7 @@ namespace KeePassGate.Tests
                 panel.Describe();
 
                 Assert.That(pending.Store, Is.Not.Null,
-                    "the store never goes, which is why the question cannot be asked of it");
+                    "the store is still present, so it does not show that the database is closed");
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text,
                     Is.EqualTo(AuthorityDescription.NoDatabaseHeadline));
                 Assert.That(Button(panel, GateTab.CreateButtonName).Enabled, Is.False,
@@ -1150,7 +1151,7 @@ namespace KeePassGate.Tests
                 Admit("agent-fictitious", DateTimeOffset.UtcNow);
 
                 Assert.That(list.Clients.Count, Is.EqualTo(0),
-                    "a record in the database is not on the page until the page is told");
+                    "a record in the database is not on the page until the notice is raised");
 
                 notice.Raise();
 
@@ -1190,7 +1191,8 @@ namespace KeePassGate.Tests
             Assert.Throws<InvalidOperationException>(
                 () => new AuthorityPanel(new UnreadableDatabase(), new FakePrompt(true), _log, null, null, notice));
 
-            Assert.DoesNotThrow(() => notice.Raise(), "a tab that was never built was told about a pairing");
+            Assert.DoesNotThrow(() => notice.Raise(),
+                "a tab that was never built received the notice of a pairing");
         }
 
         [Test]
@@ -1473,7 +1475,7 @@ namespace KeePassGate.Tests
                 Assert.That(refused, Is.Null);
                 Assert.That(panel.AdmittedClients().Records, Is.Empty);
                 Assert.That(_database.MarkedModifiedCount, Is.GreaterThan(before),
-                    "a revocation KeePass was not told about is one the operator cannot save");
+                    "the revocation marks the database as modified, so the operator can save it");
             }
         }
 
@@ -2335,7 +2337,8 @@ namespace KeePassGate.Tests
 
                 Assert.That(Button(panel, GateTab.CreateButtonName).Enabled, Is.False, "the page shows what Create did");
                 Assert.That(Button(panel, GateTab.RecreateButtonName).Enabled, Is.True);
-                Assert.That(() => panel.Describe(), Throws.Nothing, "which every page switch runs");
+                Assert.That(() => panel.Describe(), Throws.Nothing,
+                    "describing the page, which every page switch does");
                 Assert.That(panel.Reaches(panel.AdmittedClients())[crafted.AdmissionKey], Is.EqualTo(ClientReach.Stranger));
             }
         }
@@ -2434,10 +2437,10 @@ namespace KeePassGate.Tests
                 var said = Label(panel, GateTab.ResultLabelName).Text;
 
                 Assert.That(said, Does.StartWith("The authority could not be created:"),
-                    "the refusal is still reported, and still says which action failed");
+                    "the refusal is still reported, and still names the action that failed");
                 Assert.That(said, Does.EndWith("..."), "and reads as cut rather than as unfinished");
                 Assert.That(said.Length, Is.LessThanOrEqualTo(Clipped.Limit + 3),
-                    "which is the bound `GateTabFitsTests` measures the band against");
+                    "the bound `GateTabFitsTests` measures the band against");
             }
         }
 
@@ -2838,7 +2841,7 @@ namespace KeePassGate.Tests
                 Assert.That(panel.ProfilesAreWaiting, Is.False, "once it is in the database");
                 Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.True);
                 Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.Empty,
-                    "the band costs a line of the page, so it goes when it has nothing to say");
+                    "the band takes up a line, so it is empty when there is nothing to report");
             }
         }
 
@@ -2929,9 +2932,9 @@ namespace KeePassGate.Tests
                 Assert.That(profiles.AccessibleName, Is.EqualTo(ProfileList.ListLabel));
 
                 Assert.That(clients.AccessibleName, Is.Not.EqualTo(clients.Name),
-                    "a table announcing its own lookup name tells a listener nothing");
+                    "a table announced by its lookup name gives a listener no information");
                 Assert.That(profiles.AccessibleName, Is.Not.EqualTo(profiles.Name),
-                    "a table announcing its own lookup name tells a listener nothing");
+                    "a table announced by its lookup name gives a listener no information");
             }
         }
 

@@ -215,7 +215,7 @@ namespace KeePassGate.Tests
                 Assert.That(Parsed(walked, "_lost"), Is.Null);
 
                 Assert.That(walked.After, Is.EqualTo(new[] { named }));
-                Assert.That(Parsed(walked, "_after"), Is.Not.Null, "kept once asked for");
+                Assert.That(Parsed(walked, "_after"), Is.Not.Null, "kept once it was read");
             }
         }
 

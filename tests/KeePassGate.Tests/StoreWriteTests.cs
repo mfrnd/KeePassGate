@@ -142,7 +142,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     StoreWrite.Plan(reading, new[] { Retire(key, 'y') }, Plugin).Deletions,
                     Does.Contain(KeePassGate.Hex.Of(first)),
-                    "an entry the tree does not hold is told of");
+                    "an entry the tree does not hold gets a deletion record");
             }
 
             var name = StoreRecord.Compose(key, "profile", new Dictionary<string, string> { { "after", string.Empty }, { "name", "reader" } });
@@ -899,7 +899,8 @@ namespace KeePassGate.Tests
 
             var both = StoreWrite.Plan(store.Read(), new[] { Act(key, first), Act(key, beside), Act(key, other) }, Plugin);
             Assert.That(both.Refused, Is.Null);
-            Assert.That(both.Deletions.Count(identifier => identifier == elsewhere), Is.EqualTo(1), "named twice, told of once");
+            Assert.That(both.Deletions.Count(identifier => identifier == elsewhere), Is.EqualTo(1),
+                "named twice, with a single deletion record");
             Assert.That(store.Write(new[] { Act(key, first), Act(key, beside), Act(key, other) }).Taken, Is.True);
             Assert.That(store.Read().State, Is.EqualTo(StoreState.Whole), store.Read().Reason);
 

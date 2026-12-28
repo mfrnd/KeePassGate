@@ -184,8 +184,10 @@ namespace KeePassGate.Host.Tests.Live
         public void The_X_on_a_version_and_OK_write_each_version_left_again_and_the_client_is_granted_what_they_share()
         {
             Assert.That(_written[Bound], Is.True, "the plugin never logged the rules as written");
-            Assert.That(_before[Bound], Is.EqualTo(".R......"), "what all three versions allow");
-            Assert.That(_after[Bound], Is.EqualTo(".R...L.."), "what the two versions left allow");
+            Assert.That(_before[Bound], Is.EqualTo(".R......"),
+                "the verbs all three versions allow");
+            Assert.That(_after[Bound], Is.EqualTo(".R...L.."),
+                "the verbs the two versions left allow");
             Assert.That(LiveRules.Versions(_stored, LiveRules.Node(BoundUuid), Profile), Is.EqualTo("Grants .R...L.., Grants CR...L.."));
             var left = _stored.At(LiveRules.Node(BoundUuid)).Row(Profile).Versions;
             Assert.That(left.Select(version => version.After.Count), Is.All.GreaterThan(0), "a version left is no new version naming the versions it replaces");

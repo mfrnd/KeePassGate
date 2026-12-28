@@ -88,7 +88,7 @@ namespace KeePassGate.Tests
             {
                 Assert.That(read.NotAfter, Is.EqualTo(DateTime.MaxValue));
                 Assert.That(Utc(read.NotAfter), Is.LessThan(NoWellDefinedExpiration),
-                    "converted back, it is an earlier moment than the certificate says");
+                    "converted back, it is an earlier moment than the certificate states");
             }
 
             foreach (var hours in new[] { 0, -12 })
@@ -177,7 +177,8 @@ namespace KeePassGate.Tests
             });
 
             Assert.That(served, Is.EqualTo("ok"));
-            Assert.That(accepted, Is.True, "what was sent chains, is current, and ends when it was issued to");
+            Assert.That(accepted, Is.True,
+                "the served certificate chains, is current, and has the end it was issued with");
         }
 
         /// <summary>The name of a zone in a failure message.</summary>

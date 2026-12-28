@@ -1356,8 +1356,8 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   be confirmed: " and the reason. The client is answered `403 refused` whatever came of the write,
   and nothing waits for a later save: no listener on KeePass's saves writes an answer, and nothing
   is told at exit. Held by `RenewalHandlerTests`,
-  `RenewalInRealDatabaseTests.A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_told`,
-  `RenewalInRealDatabaseTests.A_refusal_whose_database_closed_under_the_dialog_holds_for_this_session_and_is_told`
+  `RenewalInRealDatabaseTests.A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_reported`,
+  `RenewalInRealDatabaseTests.A_refusal_whose_database_closed_under_the_dialog_holds_for_this_session_and_is_reported`
   and, for a store out of room,
   `DatabaseWriterTests.A_standing_answer_a_frozen_store_has_no_room_for_is_refused_naming_the_store_full_and_what_makes_room`.
   **This reverses holding an answer the database could not take in the plugin's memory for the next

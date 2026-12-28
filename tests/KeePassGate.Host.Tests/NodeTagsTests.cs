@@ -219,7 +219,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(tag, Does.Match("^[0-9a-f]{32}$"));
             Assert.That(EntryTag(), Is.EqualTo(tag), "asked again");
             Assert.That(Vault(CurrentThread.Instance).EntryTag(Uuid(_entry)), Is.EqualTo(tag),
-                "and asked of another vault keyed the same, which is what KeePass started again builds");
+                "and read from another vault with the same key, as a restarted KeePass builds");
         }
 
         [Test]
@@ -290,7 +290,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(password.IsWithheld, Is.True);
             Assert.That(password.Read(), Is.Null);
             Assert.That(view.Field(PwDefs.TitleField).Read(), Is.EqualTo("an invented service"));
-            Assert.That(view.Protected, Does.Contain(PwDefs.PasswordField), "that it is protected is still told");
+            Assert.That(view.Protected, Does.Contain(PwDefs.PasswordField), "the view still names it as protected");
 
             var tag = view.Tag;
             var whole = EntryTag();
@@ -363,7 +363,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(view.Field(PwDefs.UserNameField).IsWithheld, Is.True);
                 Assert.That(view.Field(PwDefs.UserNameField).Read(), Is.Null,
                     "the least does not read, so a string nothing protects is out of its sight too");
-                Assert.That(view.Protected, Does.Contain(PwDefs.PasswordField), "names and flags are still told");
+                Assert.That(view.Protected, Does.Contain(PwDefs.PasswordField), "the view still names it as protected");
                 Assert.That(view.Sight.Reads, Is.False);
                 Assert.That(view.Tag, Is.Null, "and the least is handed no tag");
             }
@@ -507,7 +507,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(asked, Has.Count.EqualTo(1));
             Assert.That(asked[0].Entry.Uuid, Is.EqualTo(Uuid(_entry)));
             Assert.That(asked[0].Guarded, Is.False,
-                "a view names no string, so how far its caller reads is asked whatever the entry holds");
+                "a view names no string, so the entry's protected strings do not mark it as guarded");
 
             _entry.Strings.Set(PwDefs.PasswordField, new ProtectedString(false, string.Empty));
             _database.Database.MemoryProtection.ProtectPassword = false;
@@ -516,7 +516,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(asked[1].Guarded, Is.False);
             Assert.That(asked[1].Entry.Uuid, Is.EqualTo(Uuid(_entry)));
             Assert.That(_vault.View(new PwUuid(true).ToHexString(), sight), Is.Null);
-            Assert.That(asked, Has.Count.EqualTo(2), "an entry that is not there is asked nothing about");
+            Assert.That(asked, Has.Count.EqualTo(2), "no sight is requested for an entry that does not exist");
         }
 
         [Test]
@@ -545,8 +545,8 @@ namespace KeePassGate.Host.Tests
                 Viewed("the first", "A1", "B1", created, created, null, false, "a value", "notes.txt", bytes),
                 Viewed("the identifier", "A2", "B1", created, created, null, false, "a value", "notes.txt", bytes),
                 Viewed("the group", "A1", "B2", created, created, null, false, "a value", "notes.txt", bytes),
-                Viewed("when it was created", "A1", "B1", created.AddSeconds(1), created, null, false, "a value", "notes.txt", bytes),
-                Viewed("when it was changed", "A1", "B1", created, created.AddSeconds(1), null, false, "a value", "notes.txt", bytes),
+                Viewed("the creation time", "A1", "B1", created.AddSeconds(1), created, null, false, "a value", "notes.txt", bytes),
+                Viewed("the modification time", "A1", "B1", created, created.AddSeconds(1), null, false, "a value", "notes.txt", bytes),
                 Viewed("an expiry", "A1", "B1", created, created, created.AddDays(1), false, "a value", "notes.txt", bytes),
                 Viewed("another expiry", "A1", "B1", created, created, created.AddDays(2), false, "a value", "notes.txt", bytes),
                 Viewed("a string's protection", "A1", "B1", created, created, null, true, "a value", "notes.txt", bytes),
@@ -635,7 +635,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(tag, Does.Match("^[0-9a-f]{32}$"));
             Assert.That(reads, Is.Zero, "the tag read a value it was handed the digest of");
-            Assert.That(handed, Is.Not.Empty, "the tag never asked for the digest");
+            Assert.That(handed, Is.Not.Empty, "the tag never requested the digest");
             Assert.That(handed.SelectMany(bytes => bytes), Has.All.EqualTo(0), "a digest the tag was handed was left as it was");
 
             // A string in sight that carries no digest is refused, and its value is not read in
@@ -998,7 +998,8 @@ namespace KeePassGate.Host.Tests
             var seen = new HashSet<string> { tag };
 
             _group.AddEntry(new PwEntry(true, true), true);
-            Assert.That(GroupTag(), Is.EqualTo(tag), "what is inside a group is not the group's");
+            Assert.That(GroupTag(), Is.EqualTo(tag),
+                "the contents of a group do not change its tag");
 
             var changes = new List<KeyValuePair<string, Action>>
             {
@@ -1129,7 +1130,7 @@ namespace KeePassGate.Host.Tests
                 // keeps nothing it read.
                 var asked = whole.Attachment("notes.txt");
                 Assert.That(asked.Bytes(), Is.EqualTo(Encoding.UTF8.GetBytes("invented")));
-                Assert.That(Volatile.Read(ref decrypted), Is.EqualTo(1), "the attachment was read when asked for");
+                Assert.That(Volatile.Read(ref decrypted), Is.EqualTo(1), "the attachment is read when its bytes are requested");
                 Assert.That(asked.Bytes(), Is.EqualTo(Encoding.UTF8.GetBytes("invented")));
                 Assert.That(Volatile.Read(ref decrypted), Is.EqualTo(2), "a view kept what it read");
 
@@ -1343,7 +1344,7 @@ namespace KeePassGate.Host.Tests
 
             var unasked = _vault.UpdateField(Uuid(_entry), PwDefs.TitleField, "renamed again", VaultAskings.Free);
             Assert.That(unasked.Ok, Is.True, unasked.Reason);
-            Assert.That(unasked.Tag, Is.Null, "and a write not asked for one hands back none");
+            Assert.That(unasked.Tag, Is.Null, "and a write that requested no tag hands back none");
         }
 
         [Test]

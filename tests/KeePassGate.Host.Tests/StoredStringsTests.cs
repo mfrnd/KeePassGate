@@ -279,7 +279,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(string.Concat(pieces) == text, Is.True);
                 Assert.That(pieces, Has.All.Length.LessThanOrEqualTo(Step + 1));
                 Assert.That(Volatile.Read(ref decrypted), Is.EqualTo(1), "KeePass read the bytes other than a single time");
-                Assert.That(KeePassMemory.KeepsText(value), Is.False, "KeePass was asked for the value as a string");
+                Assert.That(KeePassMemory.KeepsText(value), Is.False, "the value was read from KeePass as a string");
             }
             finally
             {
@@ -438,10 +438,10 @@ namespace KeePassGate.Host.Tests
 
                 Assert.That(string.Concat(pieces) == expected, Is.True, "read through KeePass, the value is other text");
                 Assert.That(pieces, Has.Count.EqualTo(expected.Length == 0 ? 0 : 1), "KeePass's own read hands the value out whole");
-                Assert.That(KeePassMemory.KeepsText(value), Is.False, "KeePass was asked for a protected value as a string");
+                Assert.That(KeePassMemory.KeepsText(value), Is.False, "a protected value was read from KeePass as a string");
                 Assert.That(KeePassMemory.Bytes(value), Is.Not.Null);
                 Assert.That(NodeTags.Digested(value, false), Is.EqualTo(NodeTags.Digested(value, true)));
-                Assert.That(KeePassMemory.KeepsText(value), Is.False, "a digest asked KeePass for a protected value as a string");
+                Assert.That(KeePassMemory.KeepsText(value), Is.False, "a digest read a protected value from KeePass as a string");
             }
 
             var open = new ProtectedString(false, text);

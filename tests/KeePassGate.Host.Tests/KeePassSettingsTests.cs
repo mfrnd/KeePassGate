@@ -72,7 +72,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(refused, Does.Contain("could not write"));
             Assert.That(new KeePassSettings(NullGateLog.Instance).Port, Is.EqualTo(45678),
-                "a port the operator was told was not kept would reach the file at the next exit");
+                "a port reported as not kept would reach the file at the next exit");
         }
 
         [Test]

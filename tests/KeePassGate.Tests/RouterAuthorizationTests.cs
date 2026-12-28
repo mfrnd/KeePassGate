@@ -116,7 +116,7 @@ namespace KeePassGate.Tests
             Assert.That(_audit.Entries[0].Node, Is.EqualTo("an entry"));
             Assert.That(_audit.Entries[0].Reason, Does.Contain("no rule anywhere grants it"));
             Assert.That(_audit.Entries[0].RemovedProfiles, Is.Null,
-                "a client holding no removed profile is refused by the rules and says nothing of profiles");
+                "a client holding no removed profile is refused by the rules, and the line names no profile");
             Assert.That(_audit.Entries[1].Node, Is.Null);
             Assert.That(_audit.Entries[1].Reason, Does.Contain("nothing to decide"));
         }
@@ -224,7 +224,7 @@ namespace KeePassGate.Tests
                 Assert.That(_reached, Is.EqualTo(new[] { "readEntry" }), "the handler ran the first time only");
                 Assert.That(_audit.Entries[_audit.Entries.Count - 1].Permitted, Is.False);
                 Assert.That(_audit.Entries[_audit.Entries.Count - 1].Reason, Is.EqualTo(AccessCheck.ProfileRemoved),
-                    "the line says why, which a rule refusing would not");
+                    "the line gives the removed profile as the reason, not the rules");
                 Assert.That(_audit.Entries[_audit.Entries.Count - 1].RemovedProfiles, Is.EqualTo(new[] { "reader" }));
                 Assert.That(_audit.Entries[0].RemovedProfiles, Is.Null, "and a permitted line names no profile");
 
@@ -760,7 +760,7 @@ namespace KeePassGate.Tests
 
             Assert.That(_reached, Is.Empty, "neither reached the handler");
             Assert.That(refused.Status, Is.EqualTo(404));
-            Assert.That(refused.Json, Is.EqualTo(absent.Json), "and the two are told the same thing");
+            Assert.That(refused.Json, Is.EqualTo(absent.Json), "and the two get the same answer");
         }
 
         [Test]

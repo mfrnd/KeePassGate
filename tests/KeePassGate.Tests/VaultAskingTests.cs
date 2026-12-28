@@ -56,7 +56,7 @@ namespace KeePassGate.Tests
             }
 
             var unconditional = new VaultAsking(found => true, null, null, true).Tagging(Open());
-            Assert.That(unconditional.Precondition, Is.Null, "a caller that asked no condition is asked none");
+            Assert.That(unconditional.Precondition, Is.Null, "a caller that sent no condition has none to meet");
             Assert.That(unconditional.Sight, Is.SameAs(VaultSight.Least));
         }
 
@@ -105,7 +105,8 @@ namespace KeePassGate.Tests
             Assert.That(asking.AllowsField(open), Is.True);
             Assert.That(asking.AllowsField(guarded), Is.False);
             Assert.That(asking.AllowsField(null), Is.False);
-            Assert.That(asked, Is.EqualTo(new[] { open, guarded }), "and nothing found is not asked about");
+            Assert.That(asked, Is.EqualTo(new[] { open, guarded }),
+                "and the question is not put where nothing was found");
         }
 
         [Test]

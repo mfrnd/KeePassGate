@@ -566,7 +566,7 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(counts, Is.EqualTo(new[] { Piece, Piece, Piece, 5 }), "the pieces are other pieces than a read in place hands out");
-            Assert.That(handed.SequenceEqual(content), Is.True, "what was handed out is other bytes than the attachment");
+            Assert.That(handed.SequenceEqual(content), Is.True, "the bytes handed out differ from the attachment");
             Assert.That(arrays[0], Has.Length.LessThanOrEqualTo(Piece + Block), "the first piece was read in place");
             Assert.That(
                 arrays.Skip(1).Distinct().Count(),

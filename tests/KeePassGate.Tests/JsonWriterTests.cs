@@ -157,7 +157,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     () => JObject.Parse(text.ToString()),
                     Throws.InstanceOf<Newtonsoft.Json.JsonException>(),
-                    "what is left reads as no document at all");
+                    "the text left does not parse as a document");
             }
         }
 
@@ -529,7 +529,7 @@ namespace KeePassGate.Tests
                 Assert.That(
                     () => JObject.Parse(text.ToString()),
                     Throws.InstanceOf<Newtonsoft.Json.JsonException>(),
-                    "what is left reads as no document at all");
+                    "the text left does not parse as a document");
             }
 
             Assert.Throws<InvalidOperationException>(() => new JsonWriter().Base64("content", piece =>

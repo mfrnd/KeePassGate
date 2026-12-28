@@ -124,7 +124,8 @@ namespace KeePassGate.Host.Tests
             Assert.That(groups, Has.Count.EqualTo(2), "a group of the plugin's own made outside the bin");
             var made = groups.Single(found => found != group);
             Assert.That(made.ParentGroup, Is.SameAs(database.RootGroup));
-            Assert.That(made.Entries.UCount, Is.GreaterThan(0u), "what the write added went there");
+            Assert.That(made.Entries.UCount, Is.GreaterThan(0u),
+                "the entries the write added went into the new group");
             var reading = Store(database).Read();
             Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
             Assert.That(reading.InForce.Taken("retired"), Is.EquivalentTo(new[] { first }), "the retirement written beside the records in the bin");

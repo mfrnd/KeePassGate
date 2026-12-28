@@ -448,7 +448,8 @@ namespace KeePassGate.Tests
 
                 var reading = store.Read();
 
-                Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(0)), "the renewal's `from` tells which certificate");
+                Assume.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Member(Key(0)),
+                    "the renewal's `from` identifies the withdrawn certificate");
                 Assert.That(StoreAdmissions.Admitted(reading, Key(1)), Is.Null, "a statement whose content is nowhere names no renewal");
             }
 

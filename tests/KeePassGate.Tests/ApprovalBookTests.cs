@@ -70,7 +70,8 @@ namespace KeePassGate.Tests
             Assert.That(_book.Take(held), Is.True);
             Assert.That(_book.Take(held), Is.False);
             Assert.That(_book.Holds(held), Is.False);
-            Assert.That(held.Taken, Is.True, "so a request that finds it gone can tell why");
+            Assert.That(held.Taken, Is.True,
+                "the approval records its use, so a later request can name the reason");
             Assert.That(held.Cleared, Is.False);
         }
 
@@ -115,7 +116,8 @@ namespace KeePassGate.Tests
             _book.SetAside(new[] { "db" });
 
             Assert.That(_book.Holds(pairing) || _book.Holds(renewal), Is.False);
-            Assert.That(pairing.SetAside && renewal.SetAside, Is.True, "so a request that finds it gone can tell why");
+            Assert.That(pairing.SetAside && renewal.SetAside, Is.True,
+                "both are marked as set aside, so a later request can name the reason");
             Assert.That(pairing.Cleared || pairing.Taken, Is.False, "neither a lock nor a write");
             Assert.That(_book.Find("two", "another db"), Is.SameAs(open));
             Assert.That(open.SetAside, Is.False);

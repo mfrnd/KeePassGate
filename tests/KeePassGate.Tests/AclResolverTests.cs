@@ -387,7 +387,7 @@ namespace KeePassGate.Tests
             Assert.That(AclResolver.Decide(made, Reader, AclVerb.Create).Reason, Does.Contain("deeper"));
             Assert.That(
                 AclResolver.DecideAny(made, Reader).Grants.Single().Value, Is.EqualTo(new[] { AclVerb.List }),
-                "and a client asking what it may do there is told the same");
+                "and the verbs reported to a client leave out `create` as well");
         }
 
         [Test]
@@ -420,7 +420,8 @@ namespace KeePassGate.Tests
 
             Assert.That(decision.Permitted, Is.False);
             Assert.That(decision.DecidedAt, Is.EqualTo("root"));
-            Assert.That(decision.Reason, Does.Contain("does not name"), "which is what reader was refused for");
+            Assert.That(decision.Reason, Does.Contain("does not name"),
+                "the reason `reader` was refused");
         }
 
         [Test]

@@ -104,11 +104,11 @@ namespace KeePassGate.Host.Tests
             Assert.That(
                 Names(calls.Where(call => call.DeclaringType == typeof(PwEntry) && putting.Contains(call.Name))),
                 Is.EqualTo(Words(puts)),
-                "what it puts back into an entry");
+                "the calls that put content back into an entry");
             Assert.That(
                 Names(calls.Where(call => IsList(call.DeclaringType) && removing.Contains(call.Name))),
                 Is.EqualTo(Words(removes)),
-                "what it removes from KeePass's lists");
+                "the calls that remove from KeePass's lists");
         }
 
         [Test]

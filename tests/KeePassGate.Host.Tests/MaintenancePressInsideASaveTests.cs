@@ -177,7 +177,7 @@ namespace KeePassGate.Host.Tests
             var derive = typeof(CompositeKey).GetMethod("GenerateKey32Ex", Every);
             Assert.That(derive, Is.Not.Null, "the key is not derived with a logger");
             Assert.That(KeePassContractTests.Calls(derive, typeof(IStatusLogger).GetMethod(nameof(IStatusLogger.ContinueWork))), Is.True,
-                "the key is derived on a thread of its own while the logger is asked to go on");
+                "deriving the key calls ContinueWork on its logger");
         }
 
         [Test]
@@ -281,7 +281,7 @@ namespace KeePassGate.Host.Tests
                     "marked once it closed " + closed,
                     "after the next save " + saved));
 
-                Assert.That(result, Is.EqualTo("landed"), "the client is told what landed");
+                Assert.That(result, Is.EqualTo("landed"), "the write is answered as landed");
                 Assert.That(memory.Effect && file.Effect && saved.Effect, Is.True,
                     "the write in memory, in the file its save left and after the next save");
                 Assert.That(new[] { memory.State, file.State, saved.State }, Has.All.EqualTo(StoreState.Whole),

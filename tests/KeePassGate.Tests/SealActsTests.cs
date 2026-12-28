@@ -562,7 +562,7 @@ namespace KeePassGate.Tests
                 var lift = reading.InForce.VersionsOf(RenewalText.ObjectOf(client)).Single();
                 Assert.That(Listed(lift.After), Does.Contain(sealedAnswer), "the lift names the seal's version");
                 Assert.That(lift.Lost, Is.EqualTo(settled), "and carries what the seal settled on");
-                Assert.That(StoredRenewals.Of(reading.InForce, client).Answer, Is.Null, "the client's renewals are asked again");
+                Assert.That(StoredRenewals.Of(reading.InForce, client).Answer, Is.Null, "the operator is asked about the client's renewals again");
             }
         }
 

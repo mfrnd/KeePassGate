@@ -204,7 +204,7 @@ namespace KeePassGate.Host.Tests
 
                     if (cell.Into == original && cell.Method != PwMergeMethod.Synchronize && (read.State != StoreState.Whole || refused))
                     {
-                        wrong.Add(cell.Name + ": the compacted copy reads otherwise than it did with nothing carried that tells of the loss");
+                        wrong.Add(cell.Name + ": the compacted copy reads differently, although the merge carried no trace of the loss");
                     }
                 }
             }
@@ -247,7 +247,7 @@ namespace KeePassGate.Host.Tests
                     var expected = cell.Method == PwMergeMethod.CreateNewUuids ? new[] { own } : new[] { ClientX, ClientY };
                     if (!read.Revoked.SetEquals(expected))
                     {
-                        wrong.Add(cell.Name + ": revoked " + string.Join(" ", read.Revoked) + " where both copies gave " + string.Join(" ", expected));
+                        wrong.Add(cell.Name + ": revoked " + string.Join(" ", read.Revoked) + " instead of " + string.Join(" ", expected));
                     }
 
                     if (cell.Method == PwMergeMethod.CreateNewUuids)
@@ -344,7 +344,7 @@ namespace KeePassGate.Host.Tests
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
                 var losses = StoreLosses.Of(reading);
-                Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }), "the summary entries it answered, and no row for a ledger nothing tells of");
+                Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }), "the summary entries it answered, and no stop for a ledger no record names");
                 Assert.That(losses.LedgerLost, Is.False);
             }
 

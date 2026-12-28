@@ -177,7 +177,8 @@ namespace KeePassGate.Tests
             {
                 var page = AuthorityDescription.Of(authority, null, null, Now).Under(reading, null, null, null);
                 Assert.That(page.CanStartAgain, Is.True, "an authority stands");
-                Assert.That(page.DetailText, Does.Not.Contain("Start store again"), "no line: the button's tooltip tells what it does");
+                Assert.That(page.DetailText, Does.Not.Contain("Start store again"),
+                    "no line: the button's tooltip describes the action");
             }
 
             var empty = new MemoryStore();
@@ -734,7 +735,7 @@ namespace KeePassGate.Tests
                 Assert.That(text, Does.Not.Contain("cannot be read"),
                     "a listing that was never made is not a count of damaged records");
                 Assert.That(text, Does.Contain("could not be read"),
-                    "and it says which it was");
+                    "and the text reports a listing that failed");
             }
         }
 

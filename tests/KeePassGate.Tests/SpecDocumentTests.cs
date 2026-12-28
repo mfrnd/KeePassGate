@@ -253,11 +253,11 @@ namespace KeePassGate.Tests
             var declared = SpecDocument.Embedded().Operations;
 
             Assert.That(declared.Count, Is.EqualTo(44),
-                "§128 says forty-four operations");
+                "§128 counts forty-four operations");
             Assert.That(declared.Select(o => o.Path.Text).Distinct().Count(), Is.EqualTo(18),
-                "§128 says eighteen paths");
+                "§128 counts eighteen paths");
             Assert.That(declared.Count(o => o.Method == "HEAD"), Is.EqualTo(14),
-                "§128 says fourteen of them are the HEAD that answers for a GET");
+                "§128 counts fourteen of them as the HEAD that answers for a GET");
         }
 
         [Test]
@@ -489,7 +489,7 @@ namespace KeePassGate.Tests
 
             Assert.That(fields.Operations.Single(o => o.Method == "GET").Reach,
                 Is.EqualTo(AclReach.Fields),
-                "saying nothing reaches no further than the fields");
+                "an operation that declares no attachments reaches no further than the fields");
             Assert.That(inside.Operations.Single(o => o.Method == "GET").Reach,
                 Is.EqualTo(AclReach.Attachments));
         }

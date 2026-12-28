@@ -44,7 +44,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(read.MainWindow.EscAction, Is.EqualTo(AceEscAction.None),
                 "an Escape reaching the main window would lock the workspace");
             Assert.That(read.Security.WorkspaceLocking.LockAfterTime, Is.Zero,
-                "no session locks by itself unless it asks to");
+                "KeePass would lock the workspace by itself");
         }
 
         [Test]

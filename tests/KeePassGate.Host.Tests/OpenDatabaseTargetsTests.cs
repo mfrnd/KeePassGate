@@ -328,13 +328,13 @@ namespace KeePassGate.Host.Tests
                 Assert.That(hold.Taken - before, Is.EqualTo(1), "a single hold");
                 Assert.That(asked.Served, Is.True);
                 Assert.That(asked.Listed, Is.EqualTo(new[] { "ops" }));
-                Assert.That(asked.Removed, Is.EqualTo(new[] { "gone", "unknown" }), "a name only a deletion record tells of among them");
+                Assert.That(asked.Removed, Is.EqualTo(new[] { "gone", "unknown" }), "including a name known only from a deletion record");
                 Assert.That(asked.Returning.Keys, Is.EqualTo(new[] { "gone" }));
                 Assert.That(asked.Returning["gone"].Single().AdmissionKey, Is.EqualTo(CertificateDigest.Of(client)));
                 Assert.That(asked.Held("gone", gone), Is.True, "a removal by its record");
-                Assert.That(asked.Held("unknown", unknown), Is.True, "a removal only a deletion record tells of");
+                Assert.That(asked.Held("unknown", unknown), Is.True, "a removal known only from a deletion record");
                 Assert.That(asked.Held("fresh", unknown), Is.False, "a deletion record of another name's removal");
-                Assert.That(asked.Held("ops", gone), Is.False, "a name on the list was not asked about");
+                Assert.That(asked.Held("ops", gone), Is.False, "no removal is held for a name on the list");
             }
         }
 

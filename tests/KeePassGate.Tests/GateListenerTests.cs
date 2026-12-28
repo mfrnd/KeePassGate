@@ -98,7 +98,7 @@ namespace KeePassGate.Tests
                 Assert.That(second.Start(), Is.False, "the port is already this fixture's");
 
                 Assert.That(second.Refusal, Is.Not.Null,
-                    "a refusal nobody kept is a refusal the operator is told to go and look for");
+                    "the refusal is kept, so the operator does not have to search for it");
                 Assert.That(second.Refusal, Does.Contain(taken.ToString(CultureInfo.InvariantCulture)),
                     "and it names the port, because the operator chose one");
             }
@@ -337,7 +337,7 @@ namespace KeePassGate.Tests
                     entry.Message.StartsWith("a handshake failed", StringComparison.Ordinal)
                     && entry.Message.Contains("decrypt_error"))),
                 Is.True,
-                "refused in the handshake for its signature, which ends before the anchor or the record is asked");
+                "refused for its signature, before the anchor or the record is checked");
         }
 
         [Test]
@@ -611,9 +611,10 @@ namespace KeePassGate.Tests
                     var accepted = listener.AcceptTcpClient();
                     accepted.Close();
 
-                    Assert.That(accepted.Client, Is.Null, "what a client closed that early answers");
+                    Assert.That(accepted.Client, Is.Null,
+                        "a client closed that early has no socket");
                     Assert.Throws<NullReferenceException>(() => accepted.ReceiveTimeout = 1000,
-                        "and so what reaching through it did");
+                        "and so reaching through it throws");
                     Assert.That(GateListener.Opened(accepted, 1000, out socket), Is.Null,
                         "a connection that ended before it began");
                 }
@@ -938,7 +939,7 @@ namespace KeePassGate.Tests
             FailUnderneath(_listener);
 
             Assert.That(Waited(delegate { return !_listener.IsListening; }), Is.True,
-                "the loop ended and the listener still says it is listening");
+                "the loop ended and the listener still reports that it is listening");
 
             // And the reason is written down. Stopping and failing arrive here as the same
             // exceptions, and only the running flag tells them apart: `Stop` clears it first, so a
@@ -948,7 +949,7 @@ namespace KeePassGate.Tests
             // below decide rather than leave to the scheduler.
             Assert.That(
                 Waited(delegate { return _log.Errors.Any(e => e.Message.Contains("the accept loop failed")); }),
-                Is.True, "an accept that ended for a reason nobody chose said nothing about it");
+                Is.True, "an accept loop that ended for a reason nobody chose logged no error");
 
             Assert.That(_listener.Start(), Is.True, "it has to be able to take a port again");
             Assert.That(_listener.IsListening, Is.True);
@@ -1669,7 +1670,8 @@ namespace KeePassGate.Tests
             var made = CultureInfo.GetCultureInfo("da-DK");
             if (CultureInfo.CurrentCulture.Name == made.Name)
             {
-                Assert.Ignore("a machine whose own format is Danish cannot tell the two apart");
+                Assert.Ignore(
+                    "a machine whose own format is Danish cannot distinguish the two cultures");
             }
 
             var handler = new ThreadHandler();
@@ -1751,7 +1753,8 @@ namespace KeePassGate.Tests
 
                     var reply = System.Threading.Tasks.Task.Run(
                         () => GateClient.Get(listener.Port, _first.NewName(), null, GateOperations.StatusPath));
-                    Assert.That(resolving.Wait(TimeSpan.FromSeconds(10)), Is.True, "the name was never asked about");
+                    Assert.That(resolving.Wait(TimeSpan.FromSeconds(10)), Is.True,
+                        "the name was never looked up");
 
                     Assert.That(listener.Close(new[] { _first.DatabaseId }, "a database was closed"), Is.Zero,
                         "nothing had resolved to it yet");

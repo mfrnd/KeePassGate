@@ -295,7 +295,8 @@ namespace KeePassGate.Tests
 
             Assert.That(handler.Seen, Is.Null);
             Assert.That(stream.Status, Is.EqualTo(501));
-            Assert.That(stream.Body, Does.Contain("error"), "and it still says why");
+            Assert.That(stream.Body, Does.Contain("error"),
+                "and the answer still carries an error");
             Assert.That(_log.Warnings, Is.Not.Empty);
         }
 
@@ -424,7 +425,7 @@ namespace KeePassGate.Tests
             Assert.That(
                 stream.Body,
                 Is.EqualTo(method == "HEAD" ? string.Empty : HttpResponse.ErrorBody("internal error")),
-                "a client is told nothing about our internals");
+                "a client gets no detail of the plugin's internals");
 
             // A handler is this plugin's own code, so anything it throws is a defect rather than a
             // refusal, and it is counted where the operator will see it rather than logged as one
@@ -499,7 +500,8 @@ namespace KeePassGate.Tests
             GateConversation.Serve(stream, Paired(), new SpyHandler(c => c.Respond(200, "{}")), _options, _log);
 
             Assert.That(stream.Status, Is.EqualTo(413));
-            Assert.That(stream.Unread, Is.Zero, "what is left unread is what the answer is lost to");
+            Assert.That(stream.Unread, Is.Zero,
+                "an unread body would cause a reset that discards the answer");
         }
 
         [Test]

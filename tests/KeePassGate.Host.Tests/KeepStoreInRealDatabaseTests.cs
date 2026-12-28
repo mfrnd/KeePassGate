@@ -591,7 +591,8 @@ namespace KeePassGate.Host.Tests
                 };
 
                 chooser.AskAll();
-                Assert.That(_prompt.Told, Is.Null, "the database is as the operator asked for it");
+                Assert.That(_prompt.Told, Is.Null,
+                    "the database already holds the operator's answer, so nothing is reported");
                 using (var reading = Store(ours).Read())
                 {
                     Assert.That(reading.Standing, Is.EqualTo(new[] { ourKey }));
@@ -856,7 +857,7 @@ namespace KeePassGate.Host.Tests
             using (var targets = Targets(ours))
             using (var chooser = Chooser(targets, out _))
             {
-                chooser.AskToKeepStore = (choice, name) => throw new AssertionException("nothing is to be asked");
+                chooser.AskToKeepStore = (choice, name) => throw new AssertionException("no question is expected");
                 Untouched(ours, targets, chooser, false);
 
                 Merge(ours, theirs, PwMergeMethod.Synchronize);

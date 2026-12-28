@@ -35,7 +35,8 @@ namespace KeePassGate.Tests
             {
                 named = reading.InForce.After.ToList();
                 Assume.That(named, Has.Count.GreaterThan(1));
-                Assert.That(CompactActs.Names(reading.InForce), Is.EquivalentTo(named), "every summary entry present and told of");
+                Assert.That(CompactActs.Names(reading.InForce), Is.EquivalentTo(named),
+                    "every summary entry present and every deleted summary entry");
             }
 
             var deletionsBefore = store.Deletions.Count;

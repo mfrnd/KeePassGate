@@ -64,7 +64,7 @@ namespace KeePassGate.Tests
                 record.Strings,
                 Is.EquivalentTo(((JObject)vector["strings"]).Properties().ToDictionary(member => member.Name, member => (string)member.Value)),
                 "every string of the entry");
-            Assert.That(record.Carried, Is.EquivalentTo(statements), "what it carries");
+            Assert.That(record.Carried, Is.EquivalentTo(statements), "the statements it carries");
 
             // Read back as the ledger it is: the names and every statement, text for text.
             var form = StoreVersions.Checked(record.Strings);

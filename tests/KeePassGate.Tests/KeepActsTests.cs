@@ -249,7 +249,8 @@ namespace KeePassGate.Tests
                 Assert.That(shared.Refused, Is.Null, shared.Refused);
                 Assert.That(shared.Add.Select(record => record.Kind), Is.EqualTo(own.Add.Select(record => record.Kind)), "the same records");
                 Assert.That(shared.Delete, Is.EqualTo(own.Delete), "the same entries deleted");
-                Assert.That(shared.Left.Standing, Is.EqualTo(new[] { StoreComposer.KeyName(One) }), "what the write leaves, read once");
+                Assert.That(shared.Left.Standing, Is.EqualTo(new[] { StoreComposer.KeyName(One) }),
+                    "the authority left standing by the write");
                 Assert.That(() => StoreWrite.Plan(reading, new[] { act }, Plugin, two), Throws.ArgumentException);
                 act.Forget();
             }

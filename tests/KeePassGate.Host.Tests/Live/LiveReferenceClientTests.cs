@@ -234,7 +234,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_client_pairs_through_an_invitation_from_the_tab()
         {
-            Assert.That(_approvalText, Does.Contain(Name), "the approval dialog does not say who is asking");
+            Assert.That(_approvalText, Does.Contain(Name), "the approval dialog does not name the client");
             Assert.That(_paired.ExitCode, Is.Zero, _paired.ToString());
             Assert.That(_paired.Output, Does.Contain("paired as CN=" + Name));
             Assert.That(_paired.Output, Does.Contain("profiles approved: " + Profile));
@@ -252,7 +252,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_status_route_answers_the_paired_client()
         {
-            Assert.That(_status, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_status, Is.Not.Null,
+                "the client never paired, so the command did not run");
             Assert.That(_status.ExitCode, Is.Zero, _status.ToString());
             Assert.That(_status.Output, Does.Contain("serving database"));
         }
@@ -263,7 +264,8 @@ namespace KeePassGate.Host.Tests.Live
             // The client takes SHA-256 over the certificate it stored, and the gate over the one
             // the record is keyed by. Three printings of one key, or the operator's audit names a
             // client the person running it cannot find.
-            Assert.That(_gateWhoami, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_gateWhoami, Is.Not.Null,
+                "the client never paired, so the command did not run");
             Assert.That(_storedIdentity.ExitCode, Is.Zero, _storedIdentity.ToString());
             Assert.That(_gateWhoami.ExitCode, Is.Zero, _gateWhoami.ToString());
 
@@ -329,7 +331,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_gate_names_the_profiles_that_count_for_the_client()
         {
-            Assert.That(_gateWhoami, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_gateWhoami, Is.Not.Null,
+                "the client never paired, so the command did not run");
             Assert.That(_gateWhoami.Output, Does.Contain("subject:          CN=" + Name));
             Assert.That(_gateWhoami.Output, Does.Contain("profiles:         " + Profile));
             Assert.That(_gateWhoami.Output, Does.Contain("removed profiles: none"));
@@ -338,7 +341,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void An_entry_the_client_creates_is_listed()
         {
-            Assert.That(_added, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_added, Is.Not.Null, "the client never paired, so the command did not run");
             Assert.That(_added.ExitCode, Is.Zero, _added.ToString());
             Assert.That(Created(), Does.Match("^[0-9A-F]{32}$"), _added.ToString());
 
@@ -349,7 +352,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_entry_reads_back_through_the_gate()
         {
-            Assert.That(_shown, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_shown, Is.Not.Null, "the client never paired, so the command did not run");
             Assert.That(_shown.ExitCode, Is.Zero, _shown.ToString());
             Assert.That(_shown.Output, Does.Contain("uuid:  " + Created()));
             Assert.That(_shown.Output, Does.Contain("Title: " + Title));
@@ -361,7 +364,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void A_protected_value_reads_through_the_field_route()
         {
-            Assert.That(_readProtected, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_readProtected, Is.Not.Null, "the client never paired, so the command did not run");
             Assert.That(_readProtected.ExitCode, Is.Zero, _readProtected.ToString());
             Assert.That(_readProtected.Output.Trim(), Is.EqualTo(Stored));
         }
@@ -369,7 +372,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void A_password_the_client_changes_reads_back_as_the_new_one()
         {
-            Assert.That(_rotated, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_rotated, Is.Not.Null,
+                "the client never paired, so the command did not run");
             Assert.That(_rotated.ExitCode, Is.Zero, _rotated.ToString());
             Assert.That(_readRotated.ExitCode, Is.Zero, _readRotated.ToString());
             Assert.That(_readRotated.Output.Trim(), Is.EqualTo(Rotated));
@@ -381,7 +385,8 @@ namespace KeePassGate.Host.Tests.Live
             // The rule is on the root and nothing below it overrides it, so the entry inherits it
             // whole: one line for the one profile the client holds, and the line after it for the
             // node's own box, which neither node ticks.
-            Assert.That(_entryAccess, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_entryAccess, Is.Not.Null,
+                "the client never paired, so the command did not run");
             Assert.That(_entryAccess.ExitCode, Is.Zero, _entryAccess.ToString());
             Assert.That(Lines(_entryAccess), Is.EqualTo(new[] { Mask + "  " + Profile, "not sealed" }));
 
@@ -400,7 +405,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void A_write_under_the_tag_it_read_goes_ahead_and_one_under_a_stale_tag_changes_nothing()
         {
-            Assert.That(_tagRead, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_tagRead, Is.Not.Null,
+                "the client never paired, so the command did not run");
             Assert.That(_tagRead.ExitCode, Is.Zero, _tagRead.ToString());
             Assert.That(TagIn(_tagRead), Does.Match("^\"[0-9a-f]{32}\"$"), "the tag, quotes and all");
 
@@ -418,7 +424,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void A_write_under_an_open_entry_dialog_is_refused_as_busy_and_changes_nothing()
         {
-            Assert.That(_busy, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_busy, Is.Not.Null, "the client never paired, so the command did not run");
             Assert.That(_busy.ExitCode, Is.EqualTo(1), _busy.ToString());
             Assert.That(_busy.Errors, Does.Contain("GateBusy: "), _busy.ToString());
 
@@ -429,7 +435,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void A_locked_KeePass_is_met_as_a_locked_database()
         {
-            Assert.That(_locked, Is.Not.Null, "the client never paired, so nothing was asked");
+            Assert.That(_locked, Is.Not.Null,
+                "the client never paired, so the command did not run");
             Assert.That(_notLocked, Is.Null, "The plugin never reported the lock. " + _notLocked);
             Assert.That(_locked.ExitCode, Is.EqualTo(1), _locked.ToString());
             Assert.That(_locked.Errors, Does.Contain("DatabaseLocked: "), _locked.ToString());
@@ -555,7 +562,7 @@ namespace KeePassGate.Host.Tests.Live
                     if (approval == null)
                     {
                         var gone = ReferenceClient.Finish(pairing, output, errors, TimeSpan.FromSeconds(5));
-                        Assert.Fail("The approval dialog never appeared. The client said: " + gone + " " +
+                        Assert.Fail("The approval dialog never appeared. The client reported: " + gone + " " +
                                     driver.Diagnostics);
                     }
 
@@ -589,7 +596,7 @@ namespace KeePassGate.Host.Tests.Live
                     if (approval == null)
                     {
                         var gone = ReferenceClient.Finish(renewing, output, errors, TimeSpan.FromSeconds(5));
-                        Assert.Fail("The renewal dialog never appeared. The client said: " + gone + " " +
+                        Assert.Fail("The renewal dialog never appeared. The client reported: " + gone + " " +
                                     driver.Diagnostics);
                     }
 

@@ -322,13 +322,14 @@ namespace KeePassGate.Tests
 
             if (keyword == "MinLength" || keyword == "MaxLength" || keyword == "Pattern")
             {
-                Assert.That(onText, Is.Null, "a string says how long it is and what shape it has");
+                Assert.That(onText, Is.Null, "a string takes bounds on its length and a pattern");
                 Assert.That(onList, Is.Not.Null, "an array does not");
             }
             else if (keyword == "Items" || keyword == "MaxItems")
             {
                 Assert.That(onText, Is.Not.Null, "a string holds no items");
-                Assert.That(onList, Is.Null, "an array says what it holds and how many");
+                Assert.That(onList, Is.Null,
+                    "an array takes the schema of its items and a bound on their number");
             }
             else
             {
@@ -348,7 +349,7 @@ namespace KeePassGate.Tests
             var onItems = BodyCheck.Supports(Body(new OpenApiSchema { Type = "array", Items = item, MaxItems = 1 }));
             if (keyword == "MinLength" || keyword == "MaxLength" || keyword == "Items")
             {
-                Assert.That(onItems, Is.Null, "an item says how long it is");
+                Assert.That(onItems, Is.Null, "an item takes bounds on its length");
             }
             else
             {
@@ -552,7 +553,8 @@ namespace KeePassGate.Tests
             Assert.That(BodyCheck.Supports(Body(Map(JsonBody.MaxMapMembers, Member()))), Is.Null);
             Assert.That(BodyCheck.Supports(Body(Map(JsonBody.MaxMapMembers + 1, Member()))), Does.Contain("maxProperties"), "no more than the reader takes");
             Assert.That(BodyCheck.Supports(Body(Map(null, Member()))), Does.Contain("maxProperties"), "a bound of its own");
-            Assert.That(BodyCheck.Supports(Body(Map(2, null))), Does.Contain("additionalProperties"), "what each member is");
+            Assert.That(BodyCheck.Supports(Body(Map(2, null))),
+                Does.Contain("additionalProperties"), "the schema of its members");
 
             var closed = Map(2, Member());
             closed.AdditionalPropertiesAllowed = false;
@@ -660,8 +662,10 @@ namespace KeePassGate.Tests
             }
 
             Assert.That(BodyCheck.Agree(Map(2, 8), Map(2, 8)), Is.True);
-            Assert.That(BodyCheck.Agree(Map(2, 8), Map(3, 8)), Is.False, "how many members a map holds");
-            Assert.That(BodyCheck.Agree(Map(2, 8), Map(2, 9)), Is.False, "what each member holds");
+            Assert.That(BodyCheck.Agree(Map(2, 8), Map(3, 8)), Is.False,
+                "maps with different bounds on the number of members");
+            Assert.That(BodyCheck.Agree(Map(2, 8), Map(2, 9)), Is.False,
+                "maps whose members have different bounds on the length of a value");
         }
 
         [TestCase("type")]

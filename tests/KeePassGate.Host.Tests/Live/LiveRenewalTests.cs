@@ -217,7 +217,7 @@ namespace KeePassGate.Host.Tests.Live
 
             // As the give-up's own save wrote the file, read before any later save.
             Assert.That(_oldTakenAwayInTheFile, Is.True, "the old certificate is taken away by a record of its own");
-            Assert.That(_renewalNamedInTheFile, Is.True, "which names the renewal the client had read");
+            Assert.That(_renewalNamedInTheFile, Is.True, "and that record names the renewal the client had read");
             Assert.That(_oldAdmissionInTheFile, Is.False, "and the write deleted the old certificate's admission");
         }
 
@@ -246,7 +246,7 @@ namespace KeePassGate.Host.Tests.Live
             var versions = keePass.ReadAnswerVersions(_allowedToRenewClient);
             Assert.That(versions, Has.Count.EqualTo(1), "a single version of the client's answer stands");
             Assert.That(versions[0].Item2, Is.EqualTo(RenewalText.Ask), "the lift");
-            Assert.That(versions[0].Item3.Split(' '), Has.Member(_seededRefusal), "which names the refusal it lifts");
+            Assert.That(versions[0].Item3.Split(' '), Has.Member(_seededRefusal), "and it names the refusal it lifts");
             Assert.That(keePass.ReadPluginKeysInCustomData(), Is.Empty, "and nothing of the plugin's is in the custom data");
 
             var lines = File.ReadAllLines(keePass.AuditPath);
@@ -340,7 +340,7 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(
                 _pluginLog,
                 Does.Contain("renewals of the client " + CertificateDigest.Shorten(_oldClient) + " are asked about again"),
-                "the settings dialog's OK lifted the answer and said so");
+                "the settings dialog's OK lifted the answer and logged it");
             Assert.That(unexpected, Is.Empty, string.Join(Environment.NewLine, unexpected));
         }
 
@@ -370,7 +370,7 @@ namespace KeePassGate.Host.Tests.Live
                 (failed == null ? string.Empty : "The request failed first: " + failed + " ") +
                 driver.Diagnostics);
             Assert.That(Uia.Describe(dialog, ControlType.Text), Does.Contain("agent-fictitious"),
-                "the dialog does not say who is asking");
+                "the dialog does not name the client");
 
             Assert.That(driver.PressButton(dialog, GateTab.ApproveButtonName), Is.True, driver.Diagnostics);
             Assert.That(asking.Join(TimeSpan.FromSeconds(60)), Is.True,
