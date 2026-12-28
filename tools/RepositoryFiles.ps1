@@ -3,10 +3,10 @@
     The files this repository has, which is what git tracks, text rather than binary.
 
 .DESCRIPTION
-    What `Dashes.ps1` and `Anchors.ps1` read, answered once for the two of them, because two
-    copies of how a question is asked are two answers to it.
+    The files `Dashes.ps1` and `Anchors.ps1` read, asked for in one place for the two of them,
+    because two copies of how a question is asked are two answers to it.
 
-    **Git says which files are ours**, as it does for `Links.ps1`. A list of extensions is a list
+    **Git decides which files are ours**, as it does for `Links.ps1`. A list of extensions is a list
     that has to be added to, and the file it forgets is always one with prose in it:
     `.editorconfig`, `.gitignore` and `.gitattributes` carry comments like any other file here.
 
@@ -52,8 +52,8 @@ if (-not $listed) {
 }
 
 foreach ($name in $names) {
-    # Tracked and deleted in the working tree, which leaves nothing to read. What is read is the
-    # working tree's copy, so a change not yet committed is checked as it stands.
+    # A file tracked but deleted in the working tree leaves nothing to read. The working tree's copy
+    # is the one read, so a change not yet committed is checked as it stands.
     $path = Join-Path $Root $name
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         continue

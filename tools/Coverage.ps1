@@ -10,18 +10,18 @@
 
     **The two tiers are combined rather than compared.** A line the host tests reach and the unit
     tests do not is covered, so the reports are combined line by line. Read on its own each tier
-    says far less than the two say together, and only the combined number is about the plugin
+    shows far less than the two show together, and only the combined number is about the plugin
     rather than about one tier's share of it.
 
     **The test assemblies are not counted.** Including them would mostly measure the unit tests
     covering themselves. Only the `KeePassGate` package is measured, which is the code that ships.
 
     **The number reads the same wherever it ran.** A percentage rendered in the machine's own
-    culture says 84,8 on one and 84.8 on the next, and a gate whose output depends on where it was
+    culture reads 84,8 on one and 84.8 on the next, and a gate whose output depends on where it was
     run is a gate two people cannot compare notes about.
 
 .PARAMETER Reports
-    Where the collector wrote its cobertura files.
+    The directory the collector wrote its cobertura files under.
 
 .PARAMETER Floor
     The percentage the plugin may not fall below.

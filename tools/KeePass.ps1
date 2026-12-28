@@ -5,18 +5,18 @@
 
 .DESCRIPTION
     Everything here builds and tests against one KeePass, and which one is a fact about the
-    repository rather than about somebody's machine. `keepass.version` at the root says which, and
+    repository rather than about somebody's machine. `keepass.version` at the root names it, and
     this fetches it into `.keepass\<version>\`, gitignored and named after the version so that
     changing the pin provides the new one rather than silently reusing the old.
 
-    **What it verifies is the archive, against the SHA-256 pinned in `keepass.sha256`, and that is
-    the whole of it.** Nothing is extracted from an archive whose hash is not the pin. The archive
-    is kept beside the directory, as `.keepass\KeePass-<version>.zip`, so the directory can be made
-    again from it without the network, and it is hashed again every time it is used. That is what
-    CI caches, rather than the directory: a cache restores the archive, and the directory is
-    extracted from it afresh once its hash has matched, so nothing a cache brings back is believed
-    until it has. A directory already in place is taken as it is, which on somebody's own machine
-    is code running as them, conceded throughout.
+    **It verifies the archive, against the SHA-256 pinned in `keepass.sha256`, and nothing else.**
+    Nothing is extracted from an archive whose hash is not the pin. The archive is kept beside the
+    directory, as `.keepass\KeePass-<version>.zip`, so the directory can be made again from it
+    without the network, and it is hashed again every time it is used. CI caches that archive rather
+    than the directory: a cache restores the archive, and the directory is extracted from it afresh
+    once its hash has matched, so nothing a cache brings back is believed until it has. A directory
+    already in place is taken as it is, which on somebody's own machine is code running as them,
+    conceded throughout.
 
     **Whether an archive is KeePass at all is asked once, by a person**, when a version is pinned:
     whoever moves `keepass.version` checks that the new archive's `KeePass.exe` carries a valid
@@ -24,15 +24,15 @@
     answers for the bytes, and checking the signature again on every build checked nothing the
     hash had not already settled.
 
-    **Where it fetches from, and why not a package manager.** The portable archive from
-    SourceForge, which is KeePass's own distribution channel, at a URL built from the pinned
-    version. Scoop and Chocolatey both fetch from the same place; what they add is a dependency, a
-    manifest carrying a SHA-1, and an installer to unpack rather than a portable build, and neither
-    solves pinning an exact version, because their manifests only ever carry the current one.
-    Pinning the hash here is the stronger half of what they offer, and it costs nothing to keep.
+    **It fetches the portable archive from SourceForge, not from a package manager.** SourceForge is
+    KeePass's own distribution channel, and the URL is built from the pinned version. Scoop and
+    Chocolatey both fetch from the same place; what they add is a dependency, a manifest carrying a
+    SHA-1, and an installer to unpack rather than a portable build, and neither solves pinning an
+    exact version, because their manifests only ever carry the current one. Pinning the hash here is
+    the stronger half of what they offer, and it costs nothing to keep.
 
-    **What it never does is decide.** `Test-KeePassLatest` asks KeePass's own version feed what the
-    newest release is and says so, and that is all: taking a new version is an edit to
+    **It never decides on a version.** `Test-KeePassLatest` asks KeePass's own version feed for the
+    newest release and reports it, and that is all: taking a new version is an edit to
     `keepass.version` and a new hash, deliberately, by a person.
 #>
 
@@ -80,7 +80,8 @@ function Get-KeePassPin {
 function Get-KeePassDirectory {
     <#
     .SYNOPSIS
-        Where a given version lives. Named after the version, so two of them cannot be confused.
+        The directory a given version lives in. Named after the version, so two of them cannot be
+        confused.
     #>
     [CmdletBinding()]
     param([string] $Version)
@@ -105,9 +106,10 @@ function Test-KeePassProvided {
         return $false
     }
 
-    # A directory named after a version whose executable says something else is worse than an empty
-    # directory, because everything downstream would believe the name. Compared as four numbers,
-    # those the pin leaves out being zero, so that 2.61.1 is 2.61.1.0 and neither 2.61.10 nor 2.61.
+    # A directory named after one version and holding the executable of another is worse than an
+    # empty directory, because everything downstream would believe the name. Compared as four
+    # numbers, those the pin leaves out being zero, so that 2.61.1 is 2.61.1.0 and neither 2.61.10
+    # nor 2.61.
     $info = (Get-Item -LiteralPath $exe).VersionInfo
     $onDisk = New-Object System.Version $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart
     $parts = @($Version.Split('.') | ForEach-Object { [int] $_ }) + @(0, 0, 0)
@@ -228,7 +230,7 @@ a download happened to give.
 function Test-KeePassLatest {
     <#
     .SYNOPSIS
-        Says whether a newer KeePass exists. Advisory, and never acts on the answer.
+        Reports whether a newer KeePass exists. Advisory, and never acts on the answer.
 
     .DESCRIPTION
         Reads KeePass's own version feed, which is on KeePass's own domain rather than on whatever

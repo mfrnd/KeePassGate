@@ -8,7 +8,7 @@
 
     Nothing here is a shortcut around `build.ps1`. It is that script's `Run` task with the
     configuration filled in. **It runs no tests**: it compiles, checks the plugin's product name
-    before copying anything because KeePass silently ignores an assembly that does not say
+    before copying anything because KeePass silently ignores an assembly whose product name is not
     `KeePass Plugin`, puts every dependency beside it rather than beside `KeePass.exe`, and starts
     KeePass. Whether the thing works is what `build.ps1 -Task All` answers.
 
