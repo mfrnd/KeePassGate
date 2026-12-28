@@ -5,7 +5,7 @@ using KeePassGate.Authority;
 namespace KeePassGate.Pairing
 {
     /// <summary>
-    /// What the operator is asked when an admitted client asks for a new certificate.
+    /// The question the operator is asked when an admitted client asks for a new certificate.
     /// </summary>
     /// <remarks>
     /// Everything here was read from the database or from the connection rather than from what the
@@ -18,7 +18,7 @@ namespace KeePassGate.Pairing
     {
         private static readonly string[] Nothing = Array.Empty<string>();
 
-        /// <summary>What the operator is asked, and who asked it.</summary>
+        /// <summary>The question the operator is asked, and who asked it.</summary>
         /// <param name="client">
         /// The certificate that asked, by admission key, which the audit names a line about this
         /// request by, or null where nothing writes a line down.
@@ -58,10 +58,12 @@ namespace KeePassGate.Pairing
             ClientKey = clientKey;
         }
 
-        /// <summary>Which database, by its authority's digest.</summary>
+        /// <summary>The database, by its authority's digest.</summary>
         public string DatabaseId { get; private set; }
 
-        /// <summary>What KeePass calls it, or empty when it has nothing to be called.</summary>
+        /// <summary>
+        /// The name KeePass calls the database by, or empty when it has nothing to be called.
+        /// </summary>
         public string DatabaseName { get; private set; }
 
         /// <summary>The name the client was issued under when it paired.</summary>
@@ -87,7 +89,9 @@ namespace KeePassGate.Pairing
         /// <summary>The address the request came from.</summary>
         public string Peer { get; private set; }
 
-        /// <summary>How long the client asked the new certificate to last, or null for nothing.</summary>
+        /// <summary>
+        /// The lifetime the client requested for the new certificate, or null for nothing.
+        /// </summary>
         public TimeSpan? Lifetime { get; private set; }
 
         /// <summary>The certificate that asked, by admission key, or null.</summary>
@@ -103,7 +107,7 @@ namespace KeePassGate.Pairing
         public Func<bool> Stands { get; private set; }
     }
 
-    /// <summary>What the operator decided about a renewal.</summary>
+    /// <summary>The operator's decision about a renewal.</summary>
     public sealed class RenewalApproval
     {
         private static readonly string[] Nothing = Array.Empty<string>();
@@ -126,10 +130,10 @@ namespace KeePassGate.Pairing
 
         public PairingDecision Decision { get; private set; }
 
-        /// <summary>What the new certificate carries, when it was approved.</summary>
+        /// <summary>The profiles the new certificate carries, when it was approved.</summary>
         public IReadOnlyList<string> Profiles { get; private set; }
 
-        /// <summary>How long the new certificate lasts, when it was approved.</summary>
+        /// <summary>The lifetime of the new certificate, when it was approved.</summary>
         public TimeSpan Lifetime { get; private set; }
 
         /// <summary>
@@ -146,7 +150,7 @@ namespace KeePassGate.Pairing
         public bool Shown { get; private set; }
 
         /// <summary>The operator's yes, and the profiles the new certificate is to carry.</summary>
-        /// <param name="lifetime">How long the new certificate lasts, or null for a year.</param>
+        /// <param name="lifetime">The lifetime of the new certificate, or null for a year.</param>
         public static RenewalApproval Approved(IReadOnlyList<string> profiles, TimeSpan? lifetime = null)
         {
             return new RenewalApproval(PairingDecision.Approved, profiles, lifetime, null, "approved");
@@ -154,14 +158,14 @@ namespace KeePassGate.Pairing
 
         /// <summary>The operator's no to this renewal.</summary>
         /// <param name="standing">
-        /// What every later renewal by this client is answered with, or null for once only.
+        /// The answer to every later renewal by this client, or null for once only.
         /// </param>
         public static RenewalApproval Refused(RenewalRefusal standing = null)
         {
             return new RenewalApproval(PairingDecision.Refused, null, null, standing, RefusedReason(standing));
         }
 
-        /// <summary>What the log says a refusal was, in the words of the menu it was chosen from.</summary>
+        /// <summary>The log's text for a refusal, in the words of the menu it was chosen from.</summary>
         private static string RefusedReason(RenewalRefusal standing)
         {
             if (standing == null)
@@ -206,23 +210,23 @@ namespace KeePassGate.Pairing
         }
     }
 
-    /// <summary>Asks the operator about a renewal and waits for the answer.</summary>
+    /// <summary>Puts a renewal to the operator and waits for the answer.</summary>
     public interface IRenewalApproval
     {
         /// <summary>Puts the renewal to the operator and answers with what they decided.</summary>
-        /// <param name="request">What the operator is asked about.</param>
+        /// <param name="request">The renewal the operator is asked about.</param>
         /// <param name="timeout">
-        /// How long the operator is given to answer a dialog shown at once.
+        /// The time the operator is given to answer a dialog shown at once.
         /// </param>
         /// <param name="left">
-        /// How long from now a dialog may stand at most, as for a pairing:
+        /// The longest time from now a dialog may stand, as for a pairing:
         /// <see cref="PairingOptions.DialogLeft"/>.
         /// </param>
         RenewalApproval Ask(RenewalRequest request, TimeSpan timeout, TimeSpan left);
 
         /// <summary>
-        /// Tells the operator that a standing answer given on the dialog was not kept as given,
-        /// once the dialog has closed, without waiting for the operator to read it.
+        /// Reports to the operator that a standing answer given on the dialog was not kept as
+        /// given, once the dialog has closed, without waiting for the operator to read it.
         /// </summary>
         /// <remarks>
         /// Asked from a connection thread, after the answer's write, and shown when KeePass is
@@ -231,7 +235,9 @@ namespace KeePassGate.Pairing
         void Tell(string news);
     }
 
-    /// <summary>What a plugin with no screen answers: nothing is renewed and nothing is stored.</summary>
+    /// <summary>
+    /// The answer of a plugin with no screen: nothing is renewed and nothing is stored.
+    /// </summary>
     public sealed class NoRenewalApproval : IRenewalApproval
     {
         public static readonly NoRenewalApproval Instance = new NoRenewalApproval();

@@ -7,7 +7,7 @@ using KeePassGate.Gate;
 
 namespace KeePassGate.Pairing
 {
-    /// <summary>What the operator was asked.</summary>
+    /// <summary>The question the operator was asked.</summary>
     public sealed class PairingRequest
     {
         private static readonly string[] Nothing = Array.Empty<string>();
@@ -41,33 +41,33 @@ namespace KeePassGate.Pairing
         private readonly HashSet<string> _widened = new HashSet<string>(StringComparer.Ordinal);
 
         /// <summary>
-        /// What the handler puts to the screen: everything the dialog shows beside what was asked
-        /// is read by <paramref name="read"/>, `PairingApprovalPrompt`, and none of it is given
-        /// here.
+        /// The request the handler puts to the screen: everything the dialog shows beside what was
+        /// asked is read by <paramref name="read"/>, `PairingApprovalPrompt`, and none of it is
+        /// given here.
         /// </summary>
         /// <param name="databaseName">
-        /// What KeePass calls this database. A dialog naming it only by its fingerprint asks the
-        /// operator to recognize sixteen hexadecimal characters.
+        /// The name KeePass calls this database by. A dialog naming it only by its fingerprint asks
+        /// the operator to recognize sixteen hexadecimal characters.
         /// </param>
         /// <param name="lifetime">
-        /// How long the client asked its certificate to last, already read off the wire and known
-        /// to be a lifetime `Lifetime` allows, or null when it asked for nothing.
+        /// The lifetime the client requested for its certificate, already read off the wire and
+        /// known to be a lifetime `Lifetime` allows, or null when it asked for nothing.
         /// </param>
         /// <param name="earlier">
-        /// What the operator approved on the dialog before, for the dialog the request puts to the
-        /// operator again once a write found that approval stale, which opens with it; null for a
-        /// first dialog. An approval, and never from anything the client sent.
+        /// The approval the operator gave on the dialog before, for the dialog the request puts to
+        /// the operator again once a write found that approval stale, which opens with it; null for
+        /// a first dialog. An approval, and never from anything the client sent.
         /// </param>
         /// <param name="before">
-        /// What the dialog before was built from, which gives how it showed each row; null for a
-        /// first dialog.
+        /// The reading the dialog before was built from, which gives how that dialog showed each
+        /// row; null for a first dialog.
         /// </param>
         /// <param name="place">
         /// The place on the screen the request keeps between its dialogs.
         /// </param>
         /// <param name="read">
-        /// What the dialog is built from, read afresh on KeePass's thread whenever it is called:
-        /// as the dialog comes up, <see cref="Showing"/>, and while it stands,
+        /// The reading the dialog is built from, taken afresh on KeePass's thread whenever it is
+        /// called: as the dialog comes up, <see cref="Showing"/>, and while it stands,
         /// <see cref="Refreshed"/>.
         /// </param>
         /// <exception cref="ArgumentNullException">No reading was given.</exception>
@@ -120,13 +120,17 @@ namespace KeePassGate.Pairing
             _lifetime = lifetime;
         }
 
-        /// <summary>Which database is about to admit somebody, by its authority's digest.</summary>
+        /// <summary>
+        /// The database that is about to admit somebody, by its authority's digest.
+        /// </summary>
         public string DatabaseId
         {
             get { return _databaseId; }
         }
 
-        /// <summary>What KeePass calls it, or empty when it has nothing to be called.</summary>
+        /// <summary>
+        /// The name KeePass calls the database by, or empty when it has nothing to be called.
+        /// </summary>
         public string DatabaseName
         {
             get { return _databaseName; }
@@ -137,13 +141,18 @@ namespace KeePassGate.Pairing
             get { return _invitationId; }
         }
 
-        /// <summary>What the caller wants to be called. Already checked to be a usable name.</summary>
+        /// <summary>
+        /// The name the caller wants to be called by. Already checked to be a usable name.
+        /// </summary>
         public string Name
         {
             get { return _name; }
         }
 
-        /// <summary>What it is asking for. The operator confirms this rather than accepting it.</summary>
+        /// <summary>
+        /// The list of profiles it is asking for. The operator confirms this rather than accepting
+        /// it.
+        /// </summary>
         public IReadOnlyList<string> Profiles
         {
             get { return _profiles; }
@@ -155,8 +164,8 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// How long the client asked its certificate to last, or null when it asked for nothing.
-        /// The operator picks the lifetime, and this is what a first dialog offers first.
+        /// The lifetime the client requested for its certificate, or null when it asked for
+        /// nothing. The operator picks the lifetime, and this is what a first dialog offers first.
         /// </summary>
         public TimeSpan? Lifetime
         {
@@ -164,7 +173,8 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What the dialog is built from, read afresh on KeePass's thread with the store key.
+        /// The reading the dialog is built from, taken afresh on KeePass's thread with the store
+        /// key.
         /// </summary>
         /// <remarks>
         /// **Called on KeePass's thread alone**, in the turn that puts the dialog up and in the
@@ -179,7 +189,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What the request's content was read from, <see cref="Showing"/> or
+        /// The reading the request's content came from, <see cref="Showing"/> or
         /// <see cref="Refreshed"/>, or null for a request not yet shown: what an approval of the
         /// dialog showing it holds, `ApprovalBook.Hold`.
         /// </summary>
@@ -190,8 +200,8 @@ namespace KeePassGate.Pairing
 
         /// <summary>
         /// The same request with its content read from this reading: the names on the list, the
-        /// clients regaining a name off it and the names shown as removed. What the dialog shows as
-        /// it comes up.
+        /// clients regaining a name off it and the names shown as removed. The dialog shows this
+        /// request as it comes up.
         /// </summary>
         /// <param name="content">A reading that serves, `AskedProfiles.Served`.</param>
         public PairingRequest Showing(AskedProfiles content)
@@ -357,11 +367,11 @@ namespace KeePassGate.Pairing
         /// <remarks>
         /// **A row whose mark changed opens unchecked**, whatever the operator had there: on the
         /// list before and removed now, new before and removed now, and so on. **So does a row
-        /// that a client regains which the dialog before did not show regaining it.** What the
-        /// operator approved was the name as it was shown, so a single Approve on the dialog shown
-        /// again grants no name in a state the operator did not approve it in, as putting a name
-        /// back for every rule and client still holding it where the operator approved a name on
-        /// the list, or for a client the operator was not shown. Unchecked as well where nothing
+        /// that a client regains which the dialog before did not show regaining it.** The
+        /// operator's approval was of the name as it was shown, so a single Approve on the dialog
+        /// shown again grants no name in a state the operator did not approve it in, as putting a
+        /// name back for every rule and client still holding it where the operator approved a name
+        /// on the list, or for a client the operator was not shown. Unchecked as well where nothing
         /// tells how the dialog before showed it. **A row with a client fewer keeps its check**,
         /// since Approve does less for it, and is highlighted all the same.
         /// </remarks>
@@ -393,7 +403,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What changed in a profile's row since the dialog was shown before, on a dialog shown
+        /// The change in a profile's row since the dialog was shown before, on a dialog shown
         /// again, and by every Refresh, <see cref="Changed"/>: none for a row that did not change.
         /// </summary>
         public RowChange ChangeOf(string profile)
@@ -404,7 +414,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// What differs in a profile's row from the row a dialog built from this reading showed:
+        /// The difference in a profile's row from the row a dialog built from this reading showed:
         /// its state, or else the clients regaining the profile, added or removed; a state where
         /// nothing tells how that dialog showed the row.
         /// </summary>
@@ -465,7 +475,7 @@ namespace KeePassGate.Pairing
             return shown.Any(record => !now.Contains(record.ClientKey));
         }
 
-        /// <summary>How the dialog marks a profile being asked for.</summary>
+        /// <summary>The mark the dialog gives a profile being asked for.</summary>
         public ProfileMark MarkOf(string profile)
         {
             return IsRemoved(profile) ? ProfileMark.Removed : IsNew(profile) ? ProfileMark.New : ProfileMark.Listed;
@@ -578,7 +588,7 @@ namespace KeePassGate.Pairing
     }
 
     /// <summary>
-    /// What changed in a row of the pairing dialog after the profile was first shown,
+    /// The changes in a row of the pairing dialog after the profile was first shown,
     /// `PairingRequest.ChangeOf`.
     /// </summary>
     [Flags]
@@ -628,7 +638,7 @@ namespace KeePassGate.Pairing
         Unserved
     }
 
-    /// <summary>What came back from the screen.</summary>
+    /// <summary>The answer that came back from the screen.</summary>
     public sealed class PairingApproval
     {
         private static readonly string[] Nothing = Array.Empty<string>();
@@ -684,8 +694,8 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// How long the operator gave the certificate, which is what it is issued for: what the
-        /// client asked for if they left it, and a year when nobody chose.
+        /// The lifetime the operator gave the certificate, which is the lifetime it is issued with:
+        /// what the client asked for if they left it, and a year when nobody chose.
         /// </summary>
         public TimeSpan Lifetime
         {
@@ -708,10 +718,10 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>The operator's yes, and the profiles the record is to carry.</summary>
-        /// <param name="lifetime">How long the certificate lasts, or null for a year.</param>
+        /// <param name="lifetime">The lifetime of the certificate, or null for a year.</param>
         /// <param name="against">
-        /// What the dialog showed when Approve was pressed, <see cref="Against"/>, or null for an
-        /// answer only its profiles and lifetime are read from, as the dialog before's is.
+        /// The reading the dialog showed when Approve was pressed, <see cref="Against"/>, or null
+        /// for an answer only its profiles and lifetime are read from, as the dialog before's is.
         /// </param>
         public static PairingApproval Approved(IReadOnlyList<string> profiles, TimeSpan? lifetime = null, AskedProfiles against = null)
         {
@@ -761,7 +771,9 @@ namespace KeePassGate.Pairing
             return new PairingApproval(PairingDecision.Approved, profiles, lifetime, RestatedReason, false) { Against = against };
         }
 
-        /// <summary>What the log reads of a dialog a reading of a store no longer served closed.</summary>
+        /// <summary>
+        /// The log's text for a dialog that a reading of a store no longer served closed.
+        /// </summary>
         /// <remarks>
         /// **Never "unanswered"**, which is the word of the audit line a timeout or a lock writes:
         /// the store's word ended this dialog, and the audit records nothing of it.
@@ -769,7 +781,7 @@ namespace KeePassGate.Pairing
         internal const string NoLongerServedReason =
             "taken off the screen when its database no longer served the authority it was made under";
 
-        /// <summary>What the log reads of an approval given again with no dialog.</summary>
+        /// <summary>The log's text for an approval given again with no dialog.</summary>
         internal const string RestatedReason =
             "approved on the dialog before, and every row reads again as that dialog showed it";
 
@@ -803,10 +815,10 @@ namespace KeePassGate.Pairing
             return new PairingApproval(PairingDecision.Locked, null, null, ClosedReason);
         }
 
-        /// <summary>What the log reads of a question a lock took away.</summary>
+        /// <summary>The log's text for a question a lock took away.</summary>
         internal const string LockedReason = "closed unanswered when KeePass locked";
 
-        /// <summary>What the log reads of a question its database's close took away.</summary>
+        /// <summary>The log's text for a question its database's close took away.</summary>
         internal const string ClosedReason = "closed unanswered when its database closed";
     }
 
@@ -816,9 +828,9 @@ namespace KeePassGate.Pairing
     /// <remarks>
     /// One of the two places in this plugin where a request reaches a screen, `IRenewalApproval`
     /// being the other, and both are answered by one prompt so that only one dialog is up at a
-    /// time. `DESIGN.md` §119 says why the exception is confined to these: an unattended agent must
-    /// not be able to raise a dialog, so every other route refuses rather than asks. These exist to
-    /// be asked.
+    /// time. `DESIGN.md` §119 gives the reason the exception is confined to these: an unattended
+    /// agent must not be able to raise a dialog, so every other route refuses rather than asks.
+    /// These exist to be asked.
     ///
     /// An implementation must answer within the timeout even when nobody is there, because the
     /// connection thread is waiting on it and the invitation is not spent until it does.
@@ -826,18 +838,20 @@ namespace KeePassGate.Pairing
     public interface IPairingApproval
     {
         /// <summary>Puts the request to the operator and answers with what they decided.</summary>
-        /// <param name="request">What the operator is asked about.</param>
+        /// <param name="request">The pairing the operator is asked about.</param>
         /// <param name="timeout">
-        /// How long the operator is given to answer a dialog shown at once.
+        /// The time the operator is given to answer a dialog shown at once.
         /// </param>
         /// <param name="left">
-        /// How long from now a dialog may stand at most, so that what follows it still ends inside
+        /// The longest time from now a dialog may stand, so that what follows it still ends inside
         /// the pairing budget the request arrived in: <see cref="PairingOptions.DialogLeft"/>.
         /// </param>
         PairingApproval Ask(PairingRequest request, TimeSpan timeout, TimeSpan left);
     }
 
-    /// <summary>What a plugin with no screen answers: nothing is approved and nothing is spent.</summary>
+    /// <summary>
+    /// The answer of a plugin with no screen: nothing is approved and nothing is spent.
+    /// </summary>
     public sealed class NoPairingApproval : IPairingApproval
     {
         public static readonly NoPairingApproval Instance = new NoPairingApproval();

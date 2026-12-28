@@ -14,13 +14,13 @@ namespace KeePassGate.Pairing
     /// </summary>
     /// <remarks>
     /// Built by <see cref="ApprovalBook.Hold"/> and <see cref="ApprovalBook.HoldRenewal"/> and
-    /// nowhere else. What the operator decided, the profiles and the lifetime, and the state they
-    /// decided it against: the authority being served, which the write's plan holds the admission
-    /// to, which of the names the decision rested on the database's list held as the dialog showed
-    /// it, the removals of each approved name off the list that the dialog's reading held and the
-    /// clients it showed regaining that name, and for a renewal the record being renewed.
-    /// <see cref="Stale(IWriteGround, string, out string)"/> compares the last three with the
-    /// database's own under the writer's lock, at the moment of writing.
+    /// nowhere else. It holds the operator's decision, the profiles and the lifetime, and the state
+    /// they decided it against: the authority being served, which the write's plan holds the
+    /// admission to, which of the names the decision rested on the database's list held as the
+    /// dialog showed it, the removals of each approved name off the list that the dialog's reading
+    /// held and the clients it showed regaining that name, and for a renewal the record being
+    /// renewed. <see cref="Stale(IWriteGround, string, out string)"/> compares the last three with
+    /// the database's own under the writer's lock, at the moment of writing.
     /// </remarks>
     public sealed class HeldApproval
     {
@@ -66,8 +66,8 @@ namespace KeePassGate.Pairing
         public TimeSpan Lifetime { get; private set; }
 
         /// <summary>
-        /// What the dialog of a pairing's approval was built from: the names on the list, how
-        /// each name asked for was marked, the removals it held and the clients it showed
+        /// The reading the dialog of a pairing's approval was built from: the names on the list,
+        /// how each name asked for was marked, the removals it held and the clients it showed
         /// regaining each name. Null for a renewal's.
         /// </summary>
         internal AskedProfiles Shown
@@ -124,12 +124,12 @@ namespace KeePassGate.Pairing
         /// part of the write.
         /// </summary>
         /// <param name="reason">
-        /// Where it no longer holds what this was approved against, every kind of cause once, for
-        /// the log: the record a renewal renews, a profile that moved on the list, a removal of an
-        /// approved profile that the dialog did not show, or a client regaining an approved profile
-        /// that the dialog did not show regaining it. Null where it still does. **No profile is
-        /// named**: the log keeps who and where, and a profile named there is a second copy of
-        /// what an admission holds, in a file nothing encrypts.
+        /// Every kind of cause once, for the log, where the database no longer holds what this was
+        /// approved against: the record a renewal renews, a profile that moved on the list, a
+        /// removal of an approved profile that the dialog did not show, or a client regaining an
+        /// approved profile that the dialog did not show regaining it. Null where it still does.
+        /// **No profile is named**: the log keeps who and where, and a profile named there is a
+        /// second copy of what an admission holds, in a file nothing encrypts.
         /// </param>
         /// <remarks>
         /// **The authority is not asked here**: the write's plan holds the admission to the
@@ -249,7 +249,7 @@ namespace KeePassGate.Pairing
             "a client regains an approved profile, and the dialog did not show that client regaining that profile";
     }
 
-    /// <summary>What has changed under a held approval since the operator gave it.</summary>
+    /// <summary>The change under a held approval since the operator gave it.</summary>
     public enum HeldStaleness
     {
         /// <summary>Nothing: it can be written.</summary>
@@ -329,7 +329,7 @@ namespace KeePassGate.Pairing
         /// </summary>
         private readonly Dictionary<string, long> _closed = new Dictionary<string, long>(StringComparer.Ordinal);
 
-        /// <summary>How many clears there have been, which is what a mark counts.</summary>
+        /// <summary>The number of clears there have been, which is what a mark counts.</summary>
         private long _clears;
 
         /// <summary>The last clear that let go of every database's approvals.</summary>
@@ -354,7 +354,7 @@ namespace KeePassGate.Pairing
             _clock = clock ?? PairingClock.Default;
         }
 
-        /// <summary>How many approvals are held now.</summary>
+        /// <summary>The number of approvals held now.</summary>
         public int Count
         {
             get
@@ -410,8 +410,8 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Where the book stands, taken before the operator is asked and handed back to
-        /// <see cref="Hold"/> with their answer.
+        /// The point at which the book stands, taken before the operator is asked and handed back
+        /// to <see cref="Hold"/> with their answer.
         /// </summary>
         public long Mark()
         {
@@ -422,18 +422,18 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Holds what the operator approved for a pairing, until <paramref name="until"/>,
+        /// Holds the operator's approval for a pairing, until <paramref name="until"/>,
         /// replacing anything held under the same key, unless its database was locked or closed
         /// since <paramref name="mark"/>.
         /// </summary>
         /// <param name="shown">
-        /// What the dialog was built from: which of the approved names the list held, and the
-        /// removals of each approved name off it that the reading held and the clients it showed
-        /// regaining that name. Required: an approval held without it would be compared with
+        /// The reading the dialog was built from: which of the approved names the list held, and
+        /// the removals of each approved name off it that the reading held and the clients it
+        /// showed regaining that name. Required: an approval held without it would be compared with
         /// nothing, `PairingApproval.Against`.
         /// </param>
         /// <param name="mark">
-        /// What <see cref="Mark"/> answered before the operator was asked. An approval whose
+        /// The value <see cref="Mark"/> answered before the operator was asked. An approval whose
         /// database a lock or a close let go of since then is answered as an approval that clear
         /// took away: <see cref="HeldApproval.Cleared"/>, and not held.
         /// </param>
@@ -457,7 +457,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Holds what the operator approved for a renewal, as <see cref="Hold"/> holds a pairing's,
+        /// Holds the operator's approval for a renewal, as <see cref="Hold"/> holds a pairing's,
         /// with the entry of the admission it renews, which the write compares.
         /// </summary>
         /// <param name="record">
@@ -608,7 +608,7 @@ namespace KeePassGate.Pairing
         }
 
         /// <summary>
-        /// Takes this approval out to be written, and says whether it was still there to take. A
+        /// Takes this approval out to be written, and returns whether it was still there to take. A
         /// write that takes it uses it up, whatever comes of the write.
         /// </summary>
         public bool Take(HeldApproval held)
@@ -638,7 +638,7 @@ namespace KeePassGate.Pairing
         /// answer given after the OK is held under the authority it was asked under, and the
         /// write's plan, or for a renewal the reading after the dialog, refuses it.
         /// </remarks>
-        /// <returns>How many approvals it let go.</returns>
+        /// <returns>The number of approvals it let go.</returns>
         public int SetAside(IReadOnlyCollection<string> databaseIds)
         {
             if (databaseIds == null || databaseIds.Count == 0)
