@@ -16,10 +16,10 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What the question of which store to keep holds KeePass's thread for, `STORE.md` §649: the
-    /// reading of a split store and `StoreChoice.From` over it, which reads each store as if its
-    /// key were kept and plans the keep's write for each, and the keep written after it, recorded
-    /// in `FINDINGS.md`.
+    /// Measures how long the question of which store to keep holds KeePass's thread, `STORE.md`
+    /// §649: the reading of a split store and `StoreChoice.From` over it, which reads each store as
+    /// if its key were kept and plans the keep's write for each, and the keep written after it,
+    /// recorded in `FINDINGS.md`.
     /// </summary>
     public sealed partial class StoreReadingCostTests
     {
@@ -303,7 +303,7 @@ namespace KeePassGate.Host.Tests
             }
 
             /// <summary>
-            /// What the work answers, its time added to the part's sum in this run.
+            /// The answer of the work, its time added to the part's sum in this run.
             /// </summary>
             public T Time<T>(string part, Func<T> work)
             {

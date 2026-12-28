@@ -17,16 +17,16 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What KeePass's own right-to-left translation does to the pages this plugin adds: nothing.
+    /// KeePass's own right-to-left translation does nothing to the pages this plugin adds.
     /// </summary>
     /// <remarks>
     /// **KeePass mirrors a dialog whose language reads right to left**, and does it in the dialog's
     /// constructor, before this plugin's page exists. The page is built left to right whatever the
     /// dialog is, because what it draws is this plugin's own untranslated English and the names it
-    /// keeps, and `TabPageInjector.BuildPage` says what inheriting the mirror did to those. So each
-    /// dialog is built twice, under a right-to-left translation and without one, and every control
-    /// on the page has to lay out the same in both: the flow and table panels are where mirroring
-    /// would show, since they place their contents from the side the text starts on.
+    /// keeps, and `TabPageInjector.BuildPage` documents what inheriting the mirror did to those. So
+    /// each dialog is built twice, under a right-to-left translation and without one, and every
+    /// control on the page has to lay out the same in both: the flow and table panels are where
+    /// mirroring would show, since they place their contents from the side the text starts on.
     ///
     /// **The translation is applied by hand**, because `GlobalWindowManager.InitializeForm`, which
     /// is what applies it inside KeePass, returns early while `Program.DesignMode` is true, and it is
@@ -143,7 +143,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// Where every named control on the plugin's page sits, on a dialog built with or without
+        /// The place of every named control on the plugin's page, on a dialog built with or without
         /// a right-to-left translation.
         /// </summary>
         private static IDictionary<string, Rectangle> LaidOut(

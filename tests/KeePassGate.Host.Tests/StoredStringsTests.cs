@@ -414,13 +414,13 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_value_read_through_KeePass_alone_is_the_value_and_is_left_protected()
         {
-            // What a read is on a KeePass that keeps a value otherwise than the reader looks,
-            // asked for here since the KeePass the tests run on is no such KeePass: a value
-            // that is not protected is the string KeePass hands out, and a protected value is
-            // a copy of its bytes, decoded whole. `ReadString` is never asked of a protected
-            // value, which would have KeePass keep it as a string from then on: with the two
-            // ways swapped, every protected value served on such a KeePass would be left in
-            // the open in KeePass's memory. The digest is the digest a read in place takes.
+            // This is a read on a KeePass that keeps a value otherwise than the reader expects,
+            // asked for here since the KeePass the tests run on is no such KeePass: a value that is
+            // not protected is the string KeePass hands out, and a protected value is a copy of its
+            // bytes, decoded whole. `ReadString` is never asked of a protected value, which would
+            // have KeePass keep it as a string from then on: with the two ways swapped, every
+            // protected value served on such a KeePass would be left in the open in KeePass's
+            // memory. The digest is the digest a read in place takes.
             var text = new string('\u20AC', Step + 5) + " \U0001F511";
             var values = new List<ProtectedString>
             {

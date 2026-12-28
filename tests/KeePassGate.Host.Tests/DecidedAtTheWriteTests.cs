@@ -546,7 +546,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What a change to a part sends: a value or a content to write, and nothing to strip.
+        /// The body a change to a part sends: a value or a content to write, and nothing to strip.
         /// </summary>
         private static string PartBody(string method, string part)
         {
@@ -650,7 +650,7 @@ namespace KeePassGate.Host.Tests
             public bool Turned { get; private set; }
 
             /// <summary>
-            /// How many holds were taken before the first turn, or in all where no turn ran.
+            /// The number of holds taken before the first turn, or in all where no turn ran.
             /// </summary>
             public int BeforeTheTurn { get; private set; }
 

@@ -21,8 +21,8 @@ namespace KeePassGate.Host.Tests
     /// </summary>
     /// <remarks>
     /// **Over a plain modal form carrying the tab of KeePass's own group dialog**, which cannot be
-    /// shown in this process, `KeePassDialogs.Close`. What decides where the close is raised is the
-    /// form's own modal loop, which a plain form has as KeePass's dialog has, and
+    /// shown in this process, `KeePassDialogs.Close`. The form's own modal loop decides where the
+    /// close is raised. A plain form has that loop as KeePass's dialog has, and
     /// `ModalDialogCloseTests` holds that fact alone. A write made at the press would be made
     /// inside the save, refused by the writer's guard, and the save would clear the mark the write
     /// set; made at the close, the write comes once the save has returned.

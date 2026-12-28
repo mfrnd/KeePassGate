@@ -17,12 +17,12 @@ namespace KeePassGate.Host.Tests.Live
     /// own entry dialog, at the next OK on the KPG tab, `STORE.md` §628.
     /// </summary>
     /// <remarks>
-    /// **What no other tier shows**: the edit made the way a person makes it, in the entry
-    /// dialog's string list, and the set back made by the plugin's own write at a real settings
-    /// dialog's OK, through the writer's guard on KeePass's real thread, saved by KeePass's own
-    /// save and read back out of the file after KeePass has exited. The record edited is the
-    /// retirement Delete wrote, which after a Delete is the only entry holding the store key, so
-    /// the key is found by the entry's history alone until the write sets the entry back.
+    /// **Shown by no other tier**: the edit made the way a person makes it, in the entry dialog's
+    /// string list, and the set back made by the plugin's own write at a real settings dialog's OK,
+    /// through the writer's guard on KeePass's real thread, saved by KeePass's own save and read
+    /// back out of the file after KeePass has exited. The record edited is the retirement Delete
+    /// wrote, which after a Delete is the only entry holding the store key, so the key is found by
+    /// the entry's history alone until the write sets the entry back.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]

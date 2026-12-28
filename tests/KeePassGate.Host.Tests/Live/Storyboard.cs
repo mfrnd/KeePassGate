@@ -13,16 +13,17 @@ namespace KeePassGate.Host.Tests.Live
 {
     /// <summary>
     /// The moving picture, as a timeline: a terminal on the left, KeePass on the right and a line
-    /// under both saying what is happening, put together from what really ran and really showed.
+    /// under both that names what is happening, put together from what really ran and really
+    /// showed.
     /// </summary>
     /// <remarks>
     /// **Timed by the story, never by the clock.** Every frame is worked out from the pictures the
     /// fixture took, the rectangles UI automation reported for the controls the operator used, and
-    /// the text the client typed and printed, at a pace written down here. How long the real
+    /// the text the client typed and printed, at a pace written down here. The time the real
     /// session took to get anywhere is not in the picture, so two runs that took different times
     /// make the same file.
     ///
-    /// **The terminal is drawn rather than photographed.** What is in it is real: the command line
+    /// **The terminal is drawn rather than photographed.** Its content is real: the command line
     /// that was run, typed out a character at a time, and what the program wrote to its two
     /// streams, a line at a time. A console window would have added nothing to that but a title
     /// bar, a font chosen by whoever configured it and the account's own prompt, and the last of
@@ -49,12 +50,12 @@ namespace KeePassGate.Host.Tests.Live
     /// **Whichever side is not acting is dimmed**, and keeps showing what it showed last, which is
     /// what it would be showing on a real desk at that moment.
     ///
-    /// **What cannot be settled at its source is replaced in the text**, by a value written down
-    /// and patterned so that nobody takes it for a real one. See <see cref="Invent"/>.
+    /// **A value that cannot be settled at its source is replaced in the text**, by a value written
+    /// down and patterned so that nobody takes it for a real one. See <see cref="Invent"/>.
     /// </remarks>
     internal sealed class Storyboard : IDisposable
     {
-        /// <summary>Which side of the picture a step happens on.</summary>
+        /// <summary>The side of the picture a step happens on.</summary>
         public enum Side
         {
             Operator,
@@ -86,10 +87,12 @@ namespace KeePassGate.Host.Tests.Live
         private const int KeyFades = 50;
         private const int FadeStep = 10;
 
-        /// <summary>How far apart the terminal's lines are, in pixels.</summary>
+        /// <summary>The distance between the terminal's lines, in pixels.</summary>
         private const int LineHeight = 17;
 
-        /// <summary>How much of the canvas color is laid over the side that is not acting, out of 255.</summary>
+        /// <summary>
+        /// The opacity of the canvas color laid over the side that is not acting, out of 255.
+        /// </summary>
         private const int Dimming = 150;
 
         private static readonly Color Canvas = Color.FromArgb(0xE9, 0xEC, 0xEF);
@@ -221,8 +224,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What the command wrote, a line at a time, standard output first and then standard error,
-        /// and the prompt back.
+        /// Prints what the command wrote, a line at a time, standard output first and then standard
+        /// error, and brings the prompt back.
         /// </summary>
         /// <remarks>
         /// One stream after the other rather than interleaved, which is exact for every command in
@@ -265,7 +268,7 @@ namespace KeePassGate.Host.Tests.Live
             Emit(Printing);
         }
 
-        /// <summary>What the prompt shows of the answer so far, such as a star per character.</summary>
+        /// <summary>Shows the answer so far at the prompt, such as a star per character.</summary>
         public void Echo(string shown)
         {
             _question = _question + shown;
@@ -305,7 +308,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// How long until a cap starts fading or takes its next step down, so that a long hold is
+        /// The time until a cap starts fading or takes its next step down, so that a long hold is
         /// cut into frames short enough for the fade to be seen.
         /// </summary>
         private int UntilTheCapsChange()
@@ -396,8 +399,9 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         /// <remarks>
         /// A ring that arrived with the change was seen after the fact, if at all: the screen
-        /// changed and the eye went to the change. Shown first, it says where the click is about
-        /// to land, and kept a little after, it ties what changed to the place that changed it.
+        /// changed and the eye went to the change. Shown first, it marks the place the click is
+        /// about to land on, and kept a little after, it ties what changed to the place that
+        /// changed it.
         /// </remarks>
         private void Clicked(Color color, Shot[] after)
         {
@@ -491,7 +495,7 @@ namespace KeePassGate.Host.Tests.Live
                 var after = (int)Math.Ceiling(Measure(graphics, counted + " ", fonts.Number));
                 Text(graphics, frame.Caption, fonts.Caption, Ink, caption.X + after, caption.Y);
 
-                // How far through the story this step is, along the foot of the picture.
+                // The story's progress at this step, along the foot of the picture.
                 using (var track = new SolidBrush(Rail))
                 using (var done = new SolidBrush(Accent))
                 {
@@ -798,7 +802,7 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>Everything one frame shows, recorded as the timeline reached it.</summary>
         private sealed class Frame
         {
-            /// <summary>How many of the terminal's lines had been written by then.</summary>
+            /// <summary>The number of the terminal's lines that had been written by then.</summary>
             public int Lines { get; set; }
 
             /// <summary>The command being typed, as far as it has got, or null.</summary>
@@ -826,7 +830,7 @@ namespace KeePassGate.Host.Tests.Live
 
             public Shot[] Windows { get; set; }
 
-            /// <summary>Where the pointer is, on the screen, or nowhere yet.</summary>
+            /// <summary>The pointer's place on the screen, or null while it has none yet.</summary>
             public Point? Pointer { get; set; }
 
             public Ring Ring { get; set; }
@@ -873,7 +877,8 @@ namespace KeePassGate.Host.Tests.Live
             /// <summary>A font by name, or the family given in its place where this machine lacks it.</summary>
             /// <remarks>
             /// Checked by name afterwards, because GDI+ answers a family it does not have with
-            /// Microsoft Sans Serif and says nothing, the fact `AuthorityPanel.CodeFont` rests on.
+            /// Microsoft Sans Serif and reports nothing, the fact `AuthorityPanel.CodeFont` rests
+            /// on.
             /// </remarks>
             private static Font Named(string name, float pixels, FontStyle style, FontFamily otherwise)
             {

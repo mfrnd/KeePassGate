@@ -88,10 +88,9 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         /// <remarks>
         /// Any release is taken, the release the tests were built against among them, since which
-        /// release to run in is the operator's choice here. What is not taken is a directory with
-        /// no KeePass in it, which a session fails over, not ignores itself over: a tier asked to
-        /// run in a KeePass that is not there has measured nothing, and green would read as an
-        /// answer.
+        /// release to run in is the operator's choice here. A directory with no KeePass in it is
+        /// not taken, and a session fails over it rather than ignoring itself: a tier asked to run
+        /// in a KeePass that is not there has measured nothing, and green would read as an answer.
         /// </remarks>
         public static bool NamedToRunInIsThere(out string report)
         {

@@ -18,9 +18,9 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What the versions' lists trimmed by a ledger of replaced entries would save a hold and an
-    /// OK above many versions, against the same store with the lists whole, `STORE.md` §643 and
-    /// §644 item 33: the shapes of §643, 2,000 and 9,000 versions below the root naming 400,000
+    /// Measures what the versions' lists trimmed by a ledger of replaced entries would save a hold
+    /// and an OK above many versions, against the same store with the lists whole, `STORE.md` §643
+    /// and §644 item 33: the shapes of §643, 2,000 and 9,000 versions below the root naming 400,000
     /// and 360,000 renewals, composed both ways, `RenewedShapes`.
     /// </summary>
     /// <remarks>

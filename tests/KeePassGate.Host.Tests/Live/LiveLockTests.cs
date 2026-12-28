@@ -31,7 +31,9 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The status route, which reads nothing and is asked of the same client throughout.</summary>
         private const string StatusPath = "/gate/status";
 
-        /// <summary>What the plugin logs once a lock has left it answering with the responder.</summary>
+        /// <summary>
+        /// The line the plugin logs once a lock has left it answering with the responder.
+        /// </summary>
         private const string LockedLine = "locked, answering with the responder";
 
         private LiveSession _session;
@@ -67,8 +69,8 @@ namespace KeePassGate.Host.Tests.Live
                 driver.LockWorkspace();
 
                 // Told apart from a lock that never happened, because what the client is answered
-                // afterwards means nothing without it. What KeePass shows is the likeliest reason
-                // it did not lock: a question in front of the main window.
+                // afterwards means nothing without it. KeePass's windows are noted, since they show
+                // the likeliest reason it did not lock: a question in front of the main window.
                 if (!Logged(keePass, LockedLine, LockTimeout))
                 {
                     _notLocked = "KeePass was showing " + NativeWindows.Titles(keePass.Process) +

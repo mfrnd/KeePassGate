@@ -11,11 +11,11 @@ namespace KeePassGate.Host.Tests.Live
     /// and §656: no press, no dialog.
     /// </summary>
     /// <remarks>
-    /// **What no other tier shows**: a client's write on KeePass's real thread, through the real
+    /// **Shown by no other tier**: a client's write on KeePass's real thread, through the real
     /// writer and KeePass's own save, compacting a store seeded past its line before the file was
     /// opened, the log naming the compaction as made first by a write of the plugin's own, and the
-    /// audit holding its `compacted` line with `automatic` `true` after the line of the
-    /// certificate given up. Another client is served after it.
+    /// audit holding its `compacted` line with `automatic` `true` after the line of the certificate
+    /// given up. Another client is served after it.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]

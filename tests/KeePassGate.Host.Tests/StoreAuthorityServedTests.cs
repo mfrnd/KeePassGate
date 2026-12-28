@@ -62,7 +62,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_database_whose_authority_will_not_read_leaves_every_other_database_served()
         {
-            // What one database holds is that database's business, `CA.md` §204.
+            // Whatever one database holds is that database's business, `CA.md` §204.
             var served = StoreSeeds.Authority(
                 new KdbxStore(_database.Database, GateVersion.Current, NullGateLog.Instance));
 
@@ -187,7 +187,7 @@ namespace KeePassGate.Host.Tests
             private long _given;
             private long _stamp;
 
-            /// <summary>How often a reading asked which hold it is in.</summary>
+            /// <summary>The number of times a reading asked which hold it is in.</summary>
             public int Asked { get; private set; }
 
             public long Stamp

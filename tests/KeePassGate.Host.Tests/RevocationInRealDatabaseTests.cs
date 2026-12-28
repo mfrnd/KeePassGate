@@ -20,9 +20,9 @@ namespace KeePassGate.Host.Tests
     /// who is told at approval time that a client can be revoked later and then walks away.
     ///
     /// **The dangerous case is a revocation that only happened in memory**, because the client is
-    /// back the next time KeePass opens that file and nothing said so. That is what this asks: the
-    /// panel revokes, KeePass saves, the file is closed and opened again, and the client has to
-    /// still be refused. It is the same question the pairing side already asks of a write.
+    /// back the next time KeePass opens that file and nothing shows it. This fixture tests that
+    /// case: the panel revokes, KeePass saves, the file is closed and opened again, and the client
+    /// has to still be refused. It is the same question the pairing side already asks of a write.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
@@ -56,8 +56,8 @@ namespace KeePassGate.Host.Tests
                 Assert.That(panel.Revoke(record.ClientKey), Is.Null);
             }
 
-            // What the tab does is change the database and say there is something to save. This is
-            // the operator doing the saving, which is the half the tab deliberately leaves to them.
+            // The tab changes the database and marks it as having something to save. Here the
+            // operator does the saving, which is the half the tab deliberately leaves to them.
             _database.SaveCloseAndReopen();
 
             var found = new StoredAdmissions(_database.Database)

@@ -28,7 +28,7 @@ namespace KeePassGate.Host.Tests
     /// </summary>
     /// <remarks>
     /// The renewed record itself is written exactly as pairing writes one, which
-    /// `PairingInRealDatabaseTests` follows to the file. What is new here is the version of the
+    /// `PairingInRealDatabaseTests` follows to the file. The new part here is the version of the
     /// plugin's store a refusal leaves when the operator means more than this once, `STORE.md`
     /// §618, about the client.
     /// </remarks>
@@ -1050,10 +1050,12 @@ namespace KeePassGate.Host.Tests
                 get { return _session; }
             }
 
-            /// <summary>What the operator was last shown.</summary>
+            /// <summary>The request the operator was last shown.</summary>
             public RenewalRequest LastRequest { get; private set; }
 
-            /// <summary>What the operator was told of answers not kept as given, in order.</summary>
+            /// <summary>
+            /// The messages the operator was shown about answers not kept as given, in order.
+            /// </summary>
             public List<string> Told { get; } = new List<string>();
 
             /// <summary>Run once, on the next write's turn, before the write itself.</summary>

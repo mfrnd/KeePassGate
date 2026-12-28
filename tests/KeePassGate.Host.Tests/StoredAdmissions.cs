@@ -67,7 +67,10 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>What a reading holds of a client's answer, as the gate and the clients page read it.</summary>
+        /// <summary>
+        /// The standing of a client's answer in a reading, as the gate and the clients page read
+        /// it.
+        /// </summary>
         internal RenewalStanding Standing(string clientKey)
         {
             using (var reading = Store.Read())
@@ -284,7 +287,7 @@ namespace KeePassGate.Host.Tests
                     ("client", at.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "revoked"))));
         }
 
-        /// <summary>How many items the summary entry holds.</summary>
+        /// <summary>The number of items the summary entry holds.</summary>
         private int Held()
         {
             return Entries(StoreKinds.Head).Single().Strings.Count(pair => pair.Key.StartsWith("KPG.S.", StringComparison.Ordinal));

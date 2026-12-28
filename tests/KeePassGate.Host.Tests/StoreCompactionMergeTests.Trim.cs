@@ -36,7 +36,10 @@ namespace KeePassGate.Host.Tests
     {
         private const int Rounds = 8;
 
-        /// <summary>What the cell merging the copy into the copy from before is called after its method.</summary>
+        /// <summary>
+        /// Follows the method in the name of the cell that merges the copy into the copy from
+        /// before.
+        /// </summary>
         private const string IntoBefore = ", the copy into the copy from before";
 
         private static readonly byte[] TrimNode = { 0x6b, 0x70, 0x67, 0x6e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01 };
@@ -315,7 +318,10 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>What the root and N give each name, the letters each, or nothing where the store is not whole.</summary>
+        /// <summary>
+        /// The verbs the root and N give each name, as letters, or nothing where the store is not
+        /// whole.
+        /// </summary>
         private static Gives GivesOf(TemporaryDatabase database, (string First, string Second) names)
         {
             var gives = new Gives();
@@ -353,7 +359,7 @@ namespace KeePassGate.Host.Tests
             Assert.That(gives.Values, Is.All.Empty, "the rules the lost ledger answered for grant nothing after the seal: " + gives);
         }
 
-        /// <summary>What a copy gives, by node and name.</summary>
+        /// <summary>The verbs a copy gives, by node and name.</summary>
         private sealed class Gives : Dictionary<string, string>
         {
             public Gives()

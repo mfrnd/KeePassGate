@@ -14,9 +14,9 @@ namespace KeePassGate.Host.Tests.Live
     /// A client acting on its own admission against a real KeePass: giving its own certificate up.
     /// </summary>
     /// <remarks>
-    /// What the loopback tests cannot settle: that the record goes through KeePass's own save on
-    /// KeePass's own thread, that the very next connection is refused by a KeePass that has
-    /// reloaded nothing, and that the file holds the record once KeePass has gone.
+    /// This fixture settles what the loopback tests cannot: that the record goes through KeePass's
+    /// own save on KeePass's own thread, that the very next connection is refused by a KeePass that
+    /// has reloaded nothing, and that the file holds the record once KeePass has gone.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]

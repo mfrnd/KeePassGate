@@ -30,10 +30,9 @@ namespace KeePassGate.Host.Tests.Live
     /// admits nobody tomorrow: as the pairing's own save left it, before this saves the database
     /// itself, and again after KeePass has exited.
     ///
-    /// What that chain establishes, and nothing smaller does: that pairing writes through the
-    /// plugin into the database KeePass is holding, that KeePass's own save is what makes it
-    /// durable, and that the certificate handed over at the end opens a route on the very next
-    /// connection.
+    /// That chain establishes what nothing smaller does: that pairing writes through the plugin
+    /// into the database KeePass is holding, that KeePass's own save is what makes it durable, and
+    /// that the certificate handed over at the end opens a route on the very next connection.
     ///
     /// The settings dialog is accepted with OK, because an invitation made on it is withdrawn by
     /// any other way of closing it, and the client needs the invitation.
@@ -48,8 +47,8 @@ namespace KeePassGate.Host.Tests.Live
         private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(60);
 
         /// <summary>
-        /// What the refused request asks for, which the database does not list, so a refusal that
-        /// named it there would show in the file.
+        /// The profile the refused request asks for, which the database does not list, so a refusal
+        /// that named it there would show in the file.
         /// </summary>
         private const string UnlistedProfile = "unlisted";
 
@@ -357,7 +356,10 @@ namespace KeePassGate.Host.Tests.Live
             Thread.Sleep(200);
         }
 
-        /// <summary>What an attempt answers within the time a tooltip takes to come up or go, or null.</summary>
+        /// <summary>
+        /// The first answer of an attempt within the time a tooltip takes to come up or go, or
+        /// null.
+        /// </summary>
         private static string WaitFor(Func<string> attempt)
         {
             var until = DateTime.UtcNow + TimeSpan.FromSeconds(5);
@@ -472,8 +474,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What a paired client does next, using only what pairing gave it: a gate key to build a
-        /// name from and a certificate to present.
+        /// Does what a paired client does next, using only what pairing gave it: a gate key to
+        /// build a name from and a certificate to present.
         /// </summary>
         private void UseWhatItWasGiven(ThrowawayKeePass keePass, PairingClient client)
         {

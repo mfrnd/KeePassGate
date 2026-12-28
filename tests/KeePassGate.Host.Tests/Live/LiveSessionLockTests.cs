@@ -52,25 +52,25 @@ namespace KeePassGate.Host.Tests.Live
         private const int SessionLocked = 7;
 
         /// <summary>
-        /// How long deriving the key takes, which is most of what the write's save spends, and
-        /// what KeePass's own open of the file spends as well.
+        /// The time deriving the key takes, which is most of the write's save, and which KeePass's
+        /// own open of the file spends as well.
         /// </summary>
         private static readonly TimeSpan KeyDerivation = TimeSpan.FromSeconds(2);
 
-        /// <summary>How long the write's save is given to begin, and then to end.</summary>
+        /// <summary>The time the write's save is given to begin, and then to end.</summary>
         private static readonly TimeSpan SaveTimeout = TimeSpan.FromSeconds(30);
 
-        /// <summary>How often the file a save writes is looked for.</summary>
+        /// <summary>The milliseconds between two looks for the file a save writes.</summary>
         private const int PollMilliseconds = 10;
 
         /// <summary>
-        /// What KeePass 2.61.1's `FileTransactionEx` calls the file it writes in its temporary
-        /// directory under Transactional NTFS, before an identifier of its own.
+        /// The start of the name KeePass 2.61.1's `FileTransactionEx` gives the file it writes in
+        /// its temporary directory under Transactional NTFS, before an identifier of its own.
         /// </summary>
         private const string TransactionPrefix = "KeePass_TxF_";
 
         /// <summary>
-        /// What it adds to that file's name, and to the database's own for the file it writes
+        /// The suffix it adds to that file's name, and to the database's own for the file it writes
         /// beside the database where Transactional NTFS is not available.
         /// </summary>
         private const string TransactionSuffix = ".tmp";
@@ -254,7 +254,7 @@ namespace KeePassGate.Host.Tests.Live
             return Written(keePass) != null;
         }
 
-        /// <summary>How many bytes that file holds, or null while no save writes it.</summary>
+        /// <summary>The number of bytes that file holds, or null while no save writes it.</summary>
         internal static long? Written(ThrowawayKeePass keePass)
         {
             try

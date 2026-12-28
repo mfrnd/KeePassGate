@@ -36,8 +36,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_queue_asked_for_after_the_end_is_a_new_one_and_ends_as_well()
         {
-            // What the cleared field is for: anything that still uses automation afterwards gets a
-            // queue of its own rather than one whose thread has gone.
+            // The field is cleared so that anything that still uses automation afterwards gets a
+            // queue of its own rather than a queue whose thread has gone.
             Unloaded(inside =>
             {
                 inside.Start();
@@ -90,10 +90,13 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>What runs inside the domain a test unloads.</summary>
+        /// <summary>The code that runs inside the domain a test unloads.</summary>
         public sealed class Inside : MarshalByRefObject
         {
-            /// <summary>Asks the tracker for its queue, which starts its thread, and says whether one came back.</summary>
+            /// <summary>
+            /// Asks the tracker for its queue, which starts its thread, and returns whether a queue
+            /// came back.
+            /// </summary>
             public bool Start()
             {
                 var tracker = Assembly.Load(ClientSideProviderQueue.AssemblyFullName)

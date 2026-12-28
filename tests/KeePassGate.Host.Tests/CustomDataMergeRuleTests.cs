@@ -14,16 +14,16 @@ namespace KeePassGate.Host.Tests
     /// </summary>
     /// <remarks>
     /// `PwDatabase.MergeInDbProperties` visits the source's keys and no others, so a key only the
-    /// target holds is never looked at, whatever the method. What decides a key both sides hold is
-    /// its modification time, the method and `SettingsChanged`, and never the value. A key that is
-    /// only ever added, and never changed, therefore survives every merge that copies custom data,
-    /// whatever the clocks say and whether or not the times were dropped by a program that saved
-    /// the file without them.
+    /// target holds is never looked at, whatever the method. A key both sides hold is decided by
+    /// its modification time, the method and `SettingsChanged`, and never by the value. A key that
+    /// is only ever added, and never changed, therefore survives every merge that copies custom
+    /// data, whatever the clocks show and whether or not the times were dropped by a program that
+    /// saved the file without them.
     ///
-    /// Nothing of the plugin's is in custom data, and `CA.md` §204 rests on this rule for why.
-    /// These measure it on the dictionary directly and cell by cell, which side each method takes
-    /// for each arrangement of times. The full matrix, and the program that produced it, are on
-    /// `spikes/revocation-merge`.
+    /// Nothing of the plugin's is in custom data, and the reason in `CA.md` §204 rests on this
+    /// rule. These tests measure it on the dictionary directly and cell by cell: the side each
+    /// method takes for each arrangement of times. The full matrix, and the program that produced
+    /// it, are on `spikes/revocation-merge`.
     /// </remarks>
     [TestFixture]
     public sealed class CustomDataMergeRuleTests
@@ -132,8 +132,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_key_overwritten_from_the_source_comes_with_the_source_s_time_or_none()
         {
-            // What lets `OverwriteExisting` undo an answer the target already holds: the older
-            // copy's key arrives with its own time, so nothing after it can tell that it is older.
+            // `OverwriteExisting` can undo an answer the target already holds, because the older
+            // copy's key arrives with its own time and nothing after it can tell that it is older.
             foreach (var arrangement in Arrangements)
             {
                 var target = Copy();

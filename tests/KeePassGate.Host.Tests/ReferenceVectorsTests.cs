@@ -20,8 +20,8 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What KeePass's own placeholder engine makes of field references and placeholders, held to
-    /// the vectors `pykeepassgate.refs` is held to.
+    /// KeePass's own placeholder engine, run over field references and placeholders and held to the
+    /// vectors `pykeepassgate.refs` is held to.
     /// </summary>
     /// <remarks>
     /// **The client's resolver is a second copy of KeePass's grammar**, and a copy nothing checks

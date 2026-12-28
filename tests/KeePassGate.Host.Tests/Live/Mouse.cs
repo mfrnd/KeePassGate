@@ -52,7 +52,7 @@ namespace KeePassGate.Host.Tests.Live
             Thread.Sleep(300);
         }
 
-        /// <summary>Clicks the middle of whatever the tree says this element occupies.</summary>
+        /// <summary>Clicks the middle of the rectangle the tree reports for this element.</summary>
         public static void Click(AutomationElement element)
         {
             if (element == null)

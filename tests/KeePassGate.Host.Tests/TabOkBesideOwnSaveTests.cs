@@ -23,10 +23,10 @@ namespace KeePassGate.Host.Tests
     /// <remarks>
     /// **Over a plain modal form, and not KeePass's own settings dialog**, which cannot be shown in
     /// this process: shown outside a running KeePass it throws inside the message pump, and
-    /// WinForms answers with a dialog of its own, `KeePassDialogs.Close`. What decides where the
-    /// close is raised is the form's own modal loop, which a plain form has as KeePass's dialog
-    /// has, and `ModalDialogCloseTests` holds that fact alone. The tab is attached to the form by
-    /// the factory as it is to KeePass's dialog, over a source that answers the database.
+    /// WinForms answers with a dialog of its own, `KeePassDialogs.Close`. The form's own modal loop
+    /// decides where the close is raised. A plain form has that loop as KeePass's dialog has, and
+    /// `ModalDialogCloseTests` holds that fact alone. The tab is attached to the form by the
+    /// factory as it is to KeePass's dialog, over a source that answers the database.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]

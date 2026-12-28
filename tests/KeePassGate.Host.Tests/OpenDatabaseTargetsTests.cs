@@ -41,7 +41,7 @@ namespace KeePassGate.Host.Tests
         private RecordingLog _log;
         private OpenDatabaseTargets _targets;
 
-        /// <summary>How many authority documents <see cref="_targets"/> has read.</summary>
+        /// <summary>The number of authority documents <see cref="_targets"/> has read.</summary>
         private int _reads;
 
         [SetUp]
@@ -150,8 +150,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_database_whose_store_will_not_read_leaves_every_other_database_served()
         {
-            // What reading a database's store raises is named, and that database is left unserved:
-            // a throw out of one database left `Current` for every open database at once.
+            // An error raised while a database's store is read is named, and that database is left
+            // unserved: a throw out of one database left `Current` for every open database at once.
             CreateAuthorityIn(_first);
             CreateAuthorityIn(_second);
 
@@ -503,7 +503,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_damaged_authority_put_right_is_served_at_the_next_reading()
         {
-            // What was found of the damaged authority answers for its version alone, so Recreate,
+            // The finding about the damaged authority holds for its version alone, so Recreate,
             // which is how an operator puts it right, is served at once.
             StoreSeeds.Damaged(new KdbxStore(_first.Database, GateVersion.Current, null));
             Assert.That(_targets.Current(), Is.Empty, "a damaged authority is not served");
@@ -791,10 +791,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_database_being_served_that_loses_its_authority_is_said_to_be_dropped()
         {
-            // Every other refusal on this path says something, and this one was silent: the
-            // database left the answer set, and each of its clients got a dropped connection with
-            // nothing in the log to say why. Said once, when it stops being served, and not again
-            // on every connection that finds it has nothing to serve.
+            // Every other refusal on this path is logged, and this one was silent: the database
+            // left the answer set, and each of its clients got a dropped connection with nothing in
+            // the log to give the reason. It is logged once, when the database stops being served,
+            // and not again on every connection that finds it has nothing to serve.
             CreateAuthorityIn(_first);
             CreateAuthorityIn(_second);
             var first = CertificateDigest.Shorten(DigestOf(_first));
@@ -887,7 +887,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Locking_a_database_nobody_served_names_its_file_and_not_where_it_is()
         {
-            // The log is a file an operator may send with a support request, and a full path says
+            // The log is a file an operator may send with a support request, and a full path shows
             // where somebody keeps their passwords.
             Assert.That(_targets.Lock(_first.Path), Is.False);
 
@@ -918,12 +918,12 @@ namespace KeePassGate.Host.Tests
             // appear on it however anything is loaded. Handing Windows a key without
             // `EphemeralKeySet` on the way to the stored form, which writes it to the profile,
             // fails `CertificateBlobTests` in the unit tier and leaves this one green, because that
-            // is a path this one does not use. What this catches is a return to `SslStream` and
+            // is a path this one does not use. This test catches a return to `SslStream` and
             // SChannel for the server, which would put the host key in the user profile for as long
             // as a database was open, and which `DESIGN.md` §133 records as measured and rejected.
-            // So each handshake is the gate's own, through `GateListener` over these targets,
-            // which is where such a return would land: one made beside it, with a TLS server built
-            // for the test, would stay green over a listener that wrote a key on every connection.
+            // So each handshake is the gate's own, through `GateListener` over these targets, which
+            // is where such a return would land: one made beside it, with a TLS server built for
+            // the test, would stay green over a listener that wrote a key on every connection.
             //
             // **Only the target's keys count**, because the directories are not ours. Both belong
             // to the whole account, and a run in another logon session writes beside this one with

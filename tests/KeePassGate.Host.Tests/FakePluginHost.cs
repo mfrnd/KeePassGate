@@ -23,8 +23,8 @@ namespace KeePassGate.Host.Tests
     /// writer, no database watch, no listener. So the tests on this host cover what a start does
     /// before and around the gate, the tabs and the window events it subscribes to and lets go,
     /// with the gate switched off, and a dependency on the main window that is guarded does not
-    /// fail them. What serving needs is covered against the real types by the fixtures that build
-    /// those pieces themselves, and by the end to end tier.
+    /// fail them. The pieces that serving needs are covered against the real types by the fixtures
+    /// that build those pieces themselves, and by the end to end tier.
     ///
     /// The constructor that counts reads of the main window, and `RefuseFromNowOn`, make a read of
     /// it throw, which is how a test makes a start, or something after it, fail part way.

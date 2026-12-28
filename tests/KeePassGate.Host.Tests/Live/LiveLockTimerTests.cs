@@ -14,8 +14,8 @@ namespace KeePassGate.Host.Tests.Live
     /// The one fixture that runs KeePass's lock timer: every other session runs with none, and
     /// `LiveLockTests` locks with Ctrl and L, which reaches the same closing of the database and
     /// not the tick. The approval dialogs hold no lock off, so the timer falls due under one, and
-    /// `PAIRING.md` §308 says what then happens: the dialog closes as unanswered and the client is
-    /// told the database is locked.
+    /// `PAIRING.md` §308 settles what then happens: the dialog closes as unanswered and the client
+    /// is told the database is locked.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -23,7 +23,7 @@ namespace KeePassGate.Host.Tests.Live
     [NonParallelizable]
     public sealed class LiveLockTimerTests
     {
-        /// <summary>How long KeePass waits with nobody using it before it locks.</summary>
+        /// <summary>The seconds KeePass waits with nobody using it before it locks.</summary>
         private const int LockAfterSeconds = 10;
 
         private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(60);

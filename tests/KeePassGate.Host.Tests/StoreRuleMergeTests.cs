@@ -589,7 +589,9 @@ namespace KeePassGate.Host.Tests
             Assert.That(wrong, Is.Empty, string.Join(Environment.NewLine, wrong));
         }
 
-        /// <summary>What a version that lets through undergoes by hand in a copy.</summary>
+        /// <summary>
+        /// The change made by hand, in a copy, to a version that lets through.
+        /// </summary>
         public enum Hand
         {
             /// <summary>Its entry deleted for good, with no deletion record, its summary entry kept.</summary>
@@ -715,7 +717,10 @@ namespace KeePassGate.Host.Tests
             return ((JObject)sequence["nodes"]).Properties().Single(property => (string)property.Value == hex).Name;
         }
 
-        /// <summary>What a copy of the model gives in this answer, keyed as <see cref="World.Gives"/> keys it.</summary>
+        /// <summary>
+        /// The verbs a copy of the model gives in this answer, keyed as <see cref="World.Gives"/>
+        /// keys it.
+        /// </summary>
         private static Dictionary<string, AclGrant> ModelGives(JObject sequence, JToken answer)
         {
             var gives = new Dictionary<string, AclGrant>(StringComparer.Ordinal);
@@ -981,7 +986,10 @@ namespace KeePassGate.Host.Tests
 
             public IReadOnlyList<Step> Steps { get; private set; }
 
-            /// <summary>What the merged copy gives once the copies met, for a sequence ending in a single merge; null otherwise.</summary>
+            /// <summary>
+            /// The verbs the merged copy gives once the copies met, for a sequence ending in a
+            /// single merge; null otherwise.
+            /// </summary>
             public IReadOnlyDictionary<string, AclGrant> Ends { get; private set; }
 
             /// <summary>Whether its last merge is played the other way as well.</summary>
@@ -1077,7 +1085,10 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>What a merge left: the answers of the copy merged into, and where it gave beyond both copies.</summary>
+        /// <summary>
+        /// The result of a merge: the answers of the copy merged into, and where it gave beyond
+        /// both copies.
+        /// </summary>
         private sealed class Met
         {
             public Met(Dictionary<string, AclGrant> gives, List<string> beyond)
@@ -1348,8 +1359,8 @@ namespace KeePassGate.Host.Tests
             }
 
             /// <summary>
-            /// What a copy gives at every node of the tree for every profile, by the product's own
-            /// walk over a single reading, keyed by the node's name and the profile; nothing
+            /// The verbs a copy gives at every node of the tree for every profile, by the product's
+            /// own walk over a single reading, keyed by the node's name and the profile; nothing
             /// anywhere where the store is not whole, since the gate then serves nothing; and where
             /// the world counts the list of names, nothing for a profile off it.
             /// </summary>

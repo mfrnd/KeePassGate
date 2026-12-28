@@ -56,7 +56,9 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The first dialog of the session, the entry dialog closed with Cancel over a rule made on its tab.</summary>
         private const string EntryCanceled = "the entry dialog, Cancel";
 
-        /// <summary>What the client is answered with at each node, before any dialog is opened.</summary>
+        /// <summary>
+        /// The gate's answer to the client at each node, before any dialog is opened.
+        /// </summary>
         private readonly Dictionary<string, string> _before = new Dictionary<string, string>(StringComparer.Ordinal);
 
         /// <summary>Each dialog closed without OK, in the order closed.</summary>
@@ -93,7 +95,8 @@ namespace KeePassGate.Host.Tests.Live
             // Profiles page does, done to a file rather than through a window.
             keePass.NameProfiles(Profile);
 
-            // What the Add Entry dialog's tab shows arriving from the group the entry is added to.
+            // The rule the Add Entry dialog's tab shows arriving from the group the entry is added
+            // to.
             keePass.ChangeTheStore(database => StoreSeeds.Rule(
                 DatabaseAuthority.Store(database), LiveRules.Node(ThrowawayKeePass.ServicesUuid), (Profile, "L")));
 
@@ -416,7 +419,7 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
-        /// <summary>What a dialog closed without OK left.</summary>
+        /// <summary>The state left by a dialog closed without OK.</summary>
         private sealed class Discarded
         {
             public string Case { get; set; }
@@ -432,7 +435,9 @@ namespace KeePassGate.Host.Tests.Live
             public string Answer { get; set; }
         }
 
-        /// <summary>What a dialog accepted with a rule left, from the OK to the operator's save.</summary>
+        /// <summary>
+        /// The state left by a dialog accepted with a rule, from the OK to the operator's save.
+        /// </summary>
         private sealed class Accepted
         {
             public bool Closed { get; set; }
@@ -441,7 +446,10 @@ namespace KeePassGate.Host.Tests.Live
 
             public string Title { get; set; }
 
-            /// <summary>What the client is answered at each node named, after the OK and before any save.</summary>
+            /// <summary>
+            /// The gate's answer to the client at each node named, after the OK and before any
+            /// save.
+            /// </summary>
             public Dictionary<string, string> Answers { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
             /// <summary>The node's rule in the file after the OK and before any save.</summary>

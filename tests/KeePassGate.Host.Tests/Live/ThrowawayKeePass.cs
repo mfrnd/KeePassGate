@@ -110,12 +110,12 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// Where the plugin under test writes its audit, which is inside the installation that
+        /// The file the plugin under test writes its audit to, inside the installation that
         /// `Dispose` deletes.
         /// </summary>
         /// <remarks>
         /// Named, rather than left to `JsonLinesAudit.DefaultPath`. That default is this user's own
-        /// application data, so a fixture that says nothing has every end to end run appending its
+        /// application data, so a fixture that names no file has every end to end run appending its
         /// invented databases to the audit of whoever ran the tests, accumulating across runs with
         /// nothing to clean it up. `KEEPASSGATE_AUDIT_FILE` exists for exactly this and was read by
         /// nothing.
@@ -131,8 +131,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What KeePass is started with to name its local configuration, the file it writes when
-        /// it cannot write the one beside the program.
+        /// The option KeePass is started with to name its local configuration, the file it writes
+        /// when it cannot write the configuration beside the program.
         /// </summary>
         /// <remarks>
         /// `AppDefs.CommandLineOptions.ConfigPathLocal`, which `ThrowawayConfigurationTests` holds
@@ -150,8 +150,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// Where each KeePass of this installation that had to be ended rather than closing is
-        /// written down, with what it was showing then.
+        /// The file that records each KeePass of this installation that had to be ended rather than
+        /// closing, with what it was showing then.
         /// </summary>
         public string EndedPath
         {
@@ -187,8 +187,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What the program that starts KeePass in the formats of another culture is called, and
-        /// so the name of its process.
+        /// The name of the program that starts KeePass in the formats of another culture, and so
+        /// the name of its process.
         /// </summary>
         internal const string LauncherName = "KeePass.Formats";
 
@@ -255,7 +255,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// The manifest KeePass's program carries, which says how Windows is to treat its windows:
+        /// The manifest KeePass's program carries, which tells Windows how to treat its windows:
         /// aware of the display's scaling, and drawn with the common controls of version 6.
         /// </summary>
         /// <remarks>
@@ -509,7 +509,7 @@ namespace KeePassGate.Host.Tests.Live
         /// **The last moment any of it can be seen.** A KeePass that did not exit when it was asked
         /// to was showing something, a question, a message box or a locked workspace, and the kill
         /// takes all of that with it. A run once saw three fixtures in a row time out that way and
-        /// nothing it kept said why. A fixture that failed keeps this file with its log, and
+        /// nothing it kept showed why. A fixture that failed keeps this file with its log, and
         /// `build.ps1` prints both; a KeePass a fixture ends on purpose between two sessions is
         /// written down too, which costs nothing when nothing failed.
         /// </remarks>
@@ -647,11 +647,10 @@ namespace KeePassGate.Host.Tests.Live
         /// would with one it had minted, and answers with its digest.
         /// </summary>
         /// <remarks>
-        /// Written rather than minted, for the reason <see cref="SeedAuthority"/> gives. What is
-        /// written is what Recreate writes: every authority that stood retired, the new authority
-        /// beside them under the same store key in a single write, whose plan deletes every
-        /// admission of an authority it retires, so that the copy holds exactly what the plugin
-        /// would have left.
+        /// Written rather than minted, for the reason <see cref="SeedAuthority"/> gives. It writes
+        /// what Recreate writes: every authority that stood retired, the new authority beside them
+        /// under the same store key in a single write, whose plan deletes every admission of an
+        /// authority it retires, so that the copy holds exactly what the plugin would have left.
         ///
         /// **Only before KeePass starts.**
         /// </remarks>
@@ -904,7 +903,7 @@ namespace KeePassGate.Host.Tests.Live
         /// Ends this KeePass and gives the port back, and leaves every file where it is.
         /// </summary>
         /// <remarks>
-        /// What a session whose fixture failed ends with instead of <see cref="Dispose"/>: the
+        /// A session whose fixture failed ends with this instead of <see cref="Dispose"/>: the
         /// plugin's log, the database and the audit stay in the session directory for `build.ps1`
         /// to report.
         /// </remarks>
@@ -944,8 +943,8 @@ namespace KeePassGate.Host.Tests.Live
         /// that is already running takes over the command line and this process exits at once, so
         /// the test would drive somebody else's KeePass or nothing at all. The sections follow the
         /// order KeePass declares them in, which its own serializer does not require: measured on
-        /// 2.61.1, a section and a setting out of that order are read alike. What it does not do
-        /// is say anything about a setting it did not take, which is what
+        /// 2.61.1, a section and a setting out of that order are read alike. But the serializer
+        /// reports nothing about a setting it did not take, which is what
         /// `ThrowawayConfigurationTests` is for.
         ///
         /// **And Escape does nothing to the main window.** KeePass 2.61.1 locks the whole
@@ -1166,8 +1165,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What <see cref="WriteConfiguration"/> writes, where a test can read it the way KeePass
-        /// does.
+        /// The configuration <see cref="WriteConfiguration"/> writes, where a test can read it the
+        /// way KeePass does.
         /// </summary>
         internal const string Configuration =
                 "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" +
@@ -1200,12 +1199,12 @@ namespace KeePassGate.Host.Tests.Live
             Directory.CreateDirectory(plugins);
             File.Copy(pluginPath, Paths.Join(plugins, Path.GetFileName(pluginPath)));
 
-            // And what it needs, which is how the live test proves that a plugin with dependencies
-            // actually loads: KeePass uses Assembly.LoadFrom, which probes the plugin's own
-            // directory.
+            // The assemblies it needs go in as well, which is how the live test proves that a
+            // plugin with dependencies actually loads: KeePass uses Assembly.LoadFrom, which probes
+            // the plugin's own directory.
             //
-            // **What it needs, followed through, rather than everything beside it.** The directory
-            // this runs from is a test host's: it also holds NUnit, the test adapter and
+            // **The assemblies it needs, followed through, rather than everything beside it.** The
+            // directory this runs from is a test host's: it also holds NUnit, the test adapter and
             // `System.Runtime.CompilerServices.Unsafe`, which is the one assembly the plugin may
             // never ship because it wants a binding redirect only KeePass's own configuration could
             // give it. Copying the directory put all of that beside the plugin, so the live tier
@@ -1214,7 +1213,7 @@ namespace KeePassGate.Host.Tests.Live
             // **Followed through, and not one level deep.** A dependency that brings one of its own
             // is not named by the plugin at all: `Microsoft.OpenApi.Readers` brings `SharpYaml`, and
             // the plugin names neither. A plugin missing a transitive dependency fails to load with
-            // nothing in the log to say why.
+            // nothing in the log to show why.
             var beside = Path.GetDirectoryName(pluginPath);
             foreach (var dependency in NeededBy(pluginAssembly, beside))
             {
@@ -1239,9 +1238,9 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         /// <remarks>
         /// Followed transitively rather than taken one level deep, because a dependency that brings
-        /// one of its own is not named by the plugin at all and a plugin missing one fails to load
-        /// with nothing in the log to say why. Anything not found beside the plugin is the
-        /// framework or KeePass, both of which the host already has.
+        /// one of its own is not named by the plugin at all and a plugin missing such a dependency
+        /// fails to load with nothing in the log to show why. Anything not found beside the plugin
+        /// is the framework or KeePass, both of which the host already has.
         /// </remarks>
         private static IEnumerable<string> NeededBy(Assembly plugin, string beside)
         {
@@ -1418,8 +1417,8 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
-        /// What the plugin's store in one copy of the database reads as, opened the way anybody
-        /// holding the file could, and closed again.
+        /// Reads the plugin's store in one copy of the database, opened the way anybody holding the
+        /// file could, and closed again.
         /// </summary>
         public T ReadStore<T>(string path, Func<StoreReading, T> read)
         {

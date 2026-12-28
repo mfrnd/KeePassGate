@@ -78,7 +78,7 @@ namespace KeePassGate.Host.Tests
             Invoke(dialog, RecycleBinPageLoaderName, Array.Empty<object>());
         }
 
-        /// <summary>What the dialog's load fills the recycle bin page in.</summary>
+        /// <summary>The method the dialog's load fills the recycle bin page in.</summary>
         private const string RecycleBinPageLoaderName = "InitRecycleBinTab";
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace KeePassGate.Host.Tests
             Invoke(dialog, AdvancedPageLoaderName, Array.Empty<object>());
         }
 
-        /// <summary>What the dialog's load fills the Advanced page in.</summary>
+        /// <summary>The method the dialog's load fills the Advanced page in.</summary>
         private const string AdvancedPageLoaderName = "InitAdvancedTab";
 
         /// <summary>A control of the dialog's, by the name of the field KeePass holds it in.</summary>

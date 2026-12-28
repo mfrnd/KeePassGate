@@ -22,7 +22,7 @@ namespace KeePassGate.Host.Tests
     // cspell:ignore NEWPASS
 
     /// <summary>
-    /// What a client may have the database keep as text, sent through the real router to the real
+    /// The text a client may have the database keep, sent through the real router to the real
     /// vault: KeePass leaves alone what is stored.
     /// </summary>
     /// <remarks>

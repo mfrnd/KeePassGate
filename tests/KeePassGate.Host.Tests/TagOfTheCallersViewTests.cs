@@ -719,7 +719,9 @@ namespace KeePassGate.Host.Tests
             return Listed(path, profiles, "title");
         }
 
-        /// <summary>What this listing shows this caller under this member of the entry, or null.</summary>
+        /// <summary>
+        /// The value this listing shows this caller under this member of the entry, or null.
+        /// </summary>
         private string Listed(string path, string[] profiles, string member)
         {
             var listing = Send("GET", path, null, null, profiles);

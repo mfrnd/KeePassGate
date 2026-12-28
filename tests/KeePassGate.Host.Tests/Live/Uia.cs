@@ -71,8 +71,8 @@ namespace KeePassGate.Host.Tests.Live
 
         /// <summary>
         /// A descendant by the name the plugin gave the control, which reaches UI automation as its
-        /// identifier rather than as its name. What a control is called is ours; what it reports as
-        /// a name is WinForms's business and differs by control type.
+        /// identifier rather than as its name. The name given in the code is ours; the name a
+        /// control reports is WinForms's business and differs by control type.
         /// </summary>
         public static AutomationElement ById(AutomationElement root, ControlType type, string id)
         {
@@ -196,8 +196,9 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         /// <remarks>
         /// All three, because a lookup can miss on any of them, and a description of one type only
-        /// cannot say so: the chooser's list was looked for as a `List`, and the lists on the
-        /// dialog were described as nothing, while a `DataGrid` with the right identifier sat there.
+        /// cannot show that: the chooser's list was looked for as a `List`, and the lists on the
+        /// dialog were described as nothing, while a `DataGrid` with the right identifier sat
+        /// there.
         /// </remarks>
         public static string Inventory(AutomationElement root)
         {

@@ -20,12 +20,12 @@ namespace KeePassGate.Host.Tests
     /// under, and every place KeePass can hold that identifier afterwards, `API.md` §413.
     /// </summary>
     /// <remarks>
-    /// The unit tier holds the handler and the order of the answers against the fake. What only
-    /// KeePass can answer is asked here: that a `PwEntry` takes the identifier and keeps it in the
+    /// The unit tier holds the handler and the order of the answers against the fake. These tests
+    /// ask what only KeePass can answer: that a `PwEntry` takes the identifier and keeps it in the
     /// file, that the recycle bin, another group, a group of the same identifier and the deleted
     /// objects are all found, an entry of the plugin's store among them, that the identifier is
-    /// answered after the body and before an Add Group dialog that may take the group back out,
-    /// and that two tries at once meet in the writer's lock. Everything here is invented.
+    /// answered after the body and before an Add Group dialog that may take the group back out, and
+    /// that two tries at once meet in the writer's lock. Everything here is invented.
     /// </remarks>
     [TestFixture]
     public sealed class CreateKeyInRealDatabaseTests

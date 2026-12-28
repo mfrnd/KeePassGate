@@ -314,17 +314,17 @@ namespace KeePassGate.Host.Tests
         /// A sequence over two copies, merged each into the other under every method and asked
         /// which names are on the list.
         /// </summary>
-        /// <param name="inFirst">What is done in the first copy, through the product's acts.</param>
-        /// <param name="inSecond">What is done in the second copy.</param>
+        /// <param name="inFirst">Run in the first copy, through the product's acts.</param>
+        /// <param name="inSecond">Run in the second copy.</param>
         /// <param name="expected">
         /// Each name asked about and whether it is on the list of the copy merged into, whichever
         /// method and direction; not asked for Create new IDs, under which the copy merged into
         /// names what it named before.
         /// </param>
-        /// <param name="before">What is done before the database is copied.</param>
+        /// <param name="before">Run before the database is copied.</param>
         /// <param name="afterTheMerge">
-        /// What is done in the copy merged into once the copies met, before it is asked; not done
-        /// after Create new IDs.
+        /// Run in the copy merged into once the copies met, before it is asked; not run after
+        /// Create new IDs.
         /// </param>
         private static void Run(
             Action<TemporaryDatabase> inFirst,
@@ -343,7 +343,7 @@ namespace KeePassGate.Host.Tests
         /// <param name="names">The names asked about.</param>
         /// <param name="expected">Whether each is on the list, by method and copy merged into.</param>
         /// <param name="stops">
-        /// Where the copy merged into is left stopped, by method and copy; null for nowhere.
+        /// Whether the copy merged into is left stopped, by method and copy; null when it never is.
         /// </param>
         private static void Run(
             Action<TemporaryDatabase> inFirst,

@@ -386,7 +386,7 @@ namespace KeePassGate.Host.Tests
             private long _given;
             private long _stamp;
 
-            /// <summary>What is told each time the stamp is asked for, or null.</summary>
+            /// <summary>Run each time the stamp is asked for, or null.</summary>
             public Action Asked { get; set; }
 
             public long Stamp
@@ -501,7 +501,7 @@ namespace KeePassGate.Host.Tests
                 _last = Kept.GetValue(readings);
             }
 
-            /// <summary>How many readings were made between the first look and the last.</summary>
+            /// <summary>The number of readings made between the first look and the last.</summary>
             public int Readings { get; private set; }
 
             /// <summary>Notes a reading made since the look before.</summary>

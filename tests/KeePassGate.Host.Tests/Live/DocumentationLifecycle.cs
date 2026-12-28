@@ -28,7 +28,7 @@ namespace KeePassGate.Host.Tests.Live
     /// other closed, and the client reads one and is refused the other. Then it is revoked, and
     /// refused everything.
     ///
-    /// **What it shows is real, and not every press it draws was made.** The client is
+    /// **The picture shows real content, but not every press it draws was made.** The client is
     /// PyKeePassGate's own command line, run through `uv` as the reference client tests run it,
     /// typing the commands the documentation gives; the dialogs are KeePass's, and a press inside
     /// one is made with the pointer where the picture draws it; and every answer in the terminal is
@@ -36,9 +36,9 @@ namespace KeePassGate.Host.Tests.Live
     /// photographed open through UI automation and then chosen by its keys, so the two clicks drawn
     /// on it pressed nothing. The paste at the client's prompt is drawn, while the code reaches the
     /// client on its standard input. And Create authority is drawn and not made: the pictures after
-    /// it are of the written down authority, put into the file between two sessions, for the
-    /// reason `Capture` gives, since a minted one shows a fingerprint that is new on every run,
-    /// here and in the client's answer.
+    /// it are of the written down authority, put into the file between two sessions, for the reason
+    /// `Capture` gives, since a minted one shows a fingerprint that is new on every run, here and
+    /// in the client's answer.
     ///
     /// **Its own database, the one the fixture started from.** A copy is taken before anything
     /// else is written into the file and put back here, last, since a client paired and revoked
@@ -46,27 +46,27 @@ namespace KeePassGate.Host.Tests.Live
     /// Automation first, see <see cref="ThrowawayKeePass.MoveRootEntryToAutomation"/>.
     ///
     /// **The invitation is pasted, as a person pastes it.** The code is copied with the tab's Copy
-    /// button, and the client asks for it at a prompt that does not echo it, which is what keeps
-    /// it out of a shell's history. What really reaches the client is the same code, written to its
-    /// standard input; at a terminal it would have read the paste.
+    /// button, and the client asks for it at a prompt that does not echo it, which is what keeps it
+    /// out of a shell's history. The client really receives the same code, on its standard input;
+    /// at a terminal it would have read the paste.
     ///
     /// **Steadied as the stills are, and where that cannot reach, replaced.** The port is the
-    /// documented one; the entries and groups carry written down identifiers; the authority, and
-    /// so the database the client is told it paired with, is the seeded authority. What is left is
-    /// new every run, since the client makes a private key of its own each time: the client key
-    /// and the admission key the gate names the client by, which follow from the certificate it
-    /// is issued for that private key, and the moment that certificate expires, which the terminal
-    /// shows as invented values, and the directory it stored them in, a `LOCALAPPDATA` this
-    /// session made, which the terminal shows by the variable's name. On the KeePass side the
-    /// moments on the client's row are covered, see `Redacted.Moments`, and so is the main
-    /// window's entry view, whose times are written in the account's own zone and format.
+    /// documented one; the entries and groups carry written down identifiers; the authority, and so
+    /// the database the client is told it paired with, is the seeded authority. The rest is new
+    /// every run, since the client makes a private key of its own each time. The client key and the
+    /// admission key the gate names the client by follow from the certificate it is issued for that
+    /// private key, and the terminal shows both, and the moment that certificate expires, as
+    /// invented values. The directory the client stored them in, a `LOCALAPPDATA` this session
+    /// made, is shown by the variable's name. On the KeePass side the moments on the client's row
+    /// are covered, see `Redacted.Moments`, and so is the main window's entry view, whose times are
+    /// written in the account's own zone and format.
     /// </remarks>
     public sealed partial class DocumentationScreenshots
     {
         /// <summary>The copy of the database as the fixture filled it, before any authority or rule.</summary>
         private const string PristineCopy = "before-the-authority.kdbx";
 
-        /// <summary>What KeePass's tree calls the root group of the invented database.</summary>
+        /// <summary>The name of the invented database's root group in KeePass's tree.</summary>
         private const string VaultGroup = "Invented Vault";
 
         /// <summary>The folder the client may read, and the entry in it whose password it changes.</summary>
@@ -93,25 +93,25 @@ namespace KeePassGate.Host.Tests.Live
         };
 
         /// <summary>
-        /// What the terminal shows for the client's admission key, which is new every run because
-        /// every pairing is issued a certificate of its own.
+        /// The value the terminal shows for the client's admission key, which is new every run
+        /// because every pairing is issued a certificate of its own.
         /// </summary>
         private const string InventedKey = "5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed";
 
         /// <summary>
-        /// What it shows for the client key, which the gate makes from that certificate and so is
-        /// new every run as well, patterned as the admission key is and apart from it.
+        /// The value it shows for the client key, which the gate makes from that certificate and so
+        /// is new every run as well. Patterned as the admission key is, and distinct from it.
         /// </summary>
         private const string InventedClientKey = "c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7c1e7";
 
         /// <summary>
-        /// What it shows for when the certificate expires, patterned as the key is, so that nobody
+        /// The date it shows for the certificate's expiry, patterned as the key is, so that nobody
         /// takes it for the client's own answer: that is a year after the moment the film is made,
         /// the lifetime the dialog offers a client that asks for none.
         /// </summary>
         private const string InventedExpiry = "2027-07-07T07:07:07Z";
 
-        /// <summary>What it shows for the `LOCALAPPDATA` the client was given.</summary>
+        /// <summary>The text it shows for the `LOCALAPPDATA` the client was given.</summary>
         private const string InventedHome = "%LOCALAPPDATA%";
 
         private static readonly TimeSpan SettleTimeout = TimeSpan.FromMinutes(5);
@@ -506,7 +506,7 @@ namespace KeePassGate.Host.Tests.Live
             story.Click(entryChosen);
             story.Hold(80);
 
-            // What the main window shows from here on, under the dialogs that follow.
+            // The main window shows this from here on, under the dialogs that follow.
             searched = entryChosen;
 
             // The revocation, from the row's menu, landing on OK.
@@ -945,7 +945,9 @@ namespace KeePassGate.Host.Tests.Live
             return new Point(area.X + (area.Width / 2), area.Y + (area.Height / 2));
         }
 
-        /// <summary>What a command printed after a label at the start of a line, or null.</summary>
+        /// <summary>
+        /// The text a command printed after a label at the start of a line, or null.
+        /// </summary>
         private static string Printed(Run run, string label)
         {
             var line = run.Output
@@ -997,7 +999,9 @@ namespace KeePassGate.Host.Tests.Live
                 _path = path;
             }
 
-            /// <summary>Where the menu's name on the bar and each item on the way were.</summary>
+            /// <summary>
+            /// The places of the menu's name on the bar and of each item on the way.
+            /// </summary>
             public Rectangle[] Places { get; private set; }
 
             public void WaitForIt()

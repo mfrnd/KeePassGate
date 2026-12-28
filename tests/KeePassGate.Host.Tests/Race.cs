@@ -5,8 +5,9 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// How long a test reads KeePass's tree while KeePass's thread changes it: two seconds, and
-    /// past them for as long as either side has run too seldom to prove anything, up to a minute.
+    /// Decides how long a test reads KeePass's tree while KeePass's thread changes it: two seconds,
+    /// and past them for as long as either side has run too seldom to prove anything, up to a
+    /// minute.
     /// </summary>
     /// <remarks>
     /// Two seconds alone would make a slow machine a failure, since how often each side runs in

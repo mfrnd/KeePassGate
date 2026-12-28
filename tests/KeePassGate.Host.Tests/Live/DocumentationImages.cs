@@ -6,8 +6,8 @@ namespace KeePassGate.Host.Tests.Live
     /// <remarks>
     /// One place rather than two, because a name that drifts between the fixture that writes a file
     /// and the page that shows it produces a broken image on a published page and nothing anywhere
-    /// that says so. `build.ps1 -Task Lint` closes the other half of that loop: it refuses an image
-    /// no page refers to and a reference to an image that is not there.
+    /// that reports it. `build.ps1 -Task Lint` closes the other half of that loop: it refuses an
+    /// image no page refers to and a reference to an image that is not there.
     ///
     /// They are declared in the order the fixture takes them in, which is the order of
     /// <see cref="Expected"/>; the pages that show them put them in an order of their own.
@@ -117,13 +117,12 @@ namespace KeePassGate.Host.Tests.Live
             return name + (System.Array.IndexOf(Moving, name) >= 0 ? ".gif" : ".png");
         }
 
-        /// <summary>Every one of them, in the order one session takes them.</summary>
+        /// <summary>Every picture, in the order one session takes them.</summary>
         /// <remarks>
         /// The fixture's order rather than any reading order, because that is the one this file
         /// can be checked against: the pages that show these arrive later and put them in an order
-        /// of their own. What the list is actually for is the count, and the test compares it
-        /// without regard to order, so a sequence written here that matched nothing would be a
-        /// sentence nothing could contradict.
+        /// of their own. The list is actually there for the count, and the test compares it without
+        /// regard to order, so nothing would contradict an order here that matched nothing.
         /// </remarks>
         public static readonly string[] Expected =
         {

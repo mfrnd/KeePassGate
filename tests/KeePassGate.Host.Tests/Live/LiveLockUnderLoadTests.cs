@@ -30,7 +30,7 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The flag of a mouse that moved.</summary>
         private const int Moved = 0x0001;
 
-        /// <summary>How long deriving the key takes, which is most of each save.</summary>
+        /// <summary>The time deriving the key takes, which is most of each save.</summary>
         private static readonly TimeSpan KeyDerivation = TimeSpan.FromSeconds(1);
 
         /// <summary>The deadline, a save under way as it passes, KeePass's next check, and room for a slow runner.</summary>

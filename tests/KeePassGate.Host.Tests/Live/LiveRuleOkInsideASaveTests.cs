@@ -29,8 +29,8 @@ namespace KeePassGate.Host.Tests.Live
     /// the save, and the dialog's close, where the plugin writes, comes once the save has returned,
     /// `STORE.md` §629.
     ///
-    /// **What the save left is read from the file before anything else saves it**, from a copy,
-    /// so that KeePass's own file is never held.
+    /// **The save's result is read from the file before anything else saves it**, from a copy, so
+    /// that KeePass's own file is never held.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -44,30 +44,32 @@ namespace KeePassGate.Host.Tests.Live
         private const string Root = "Invented Vault";
 
         /// <summary>
-        /// How long deriving the database's key takes, which is most of what every save spends, the
-        /// give-up's among them, and what every open of the file spends as well.
+        /// The time deriving the database's key takes, which is most of every save, the give-up's
+        /// among them, and which every open of the file spends as well.
         /// </summary>
         private static readonly TimeSpan KeyDerivation = TimeSpan.FromSeconds(4);
 
         /// <summary>
-        /// How far into the save the OK is pressed: inside the key derivation, which takes seconds,
-        /// and clear of the moment the save opens its file.
+        /// The time from the save's start to the press of the OK: inside the key derivation, which
+        /// takes seconds, and clear of the moment the save opens its file.
         /// </summary>
         private static readonly TimeSpan IntoTheSave = TimeSpan.FromMilliseconds(300);
 
-        /// <summary>How long the give-up's save is given to begin, and then to end.</summary>
+        /// <summary>The time the give-up's save is given to begin, and then to end.</summary>
         private static readonly TimeSpan SaveTimeout = TimeSpan.FromSeconds(60);
 
-        /// <summary>How often the file a save writes is looked for.</summary>
+        /// <summary>The milliseconds between two looks for the file a save writes.</summary>
         private const int PollMilliseconds = 5;
 
         /// <summary>
-        /// What KeePass's `FileTransactionEx` calls the file it writes in its temporary directory
-        /// under Transactional NTFS, before an identifier of its own.
+        /// The start of the name KeePass's `FileTransactionEx` gives the file it writes in its
+        /// temporary directory under Transactional NTFS, before an identifier of its own.
         /// </summary>
         private const string TransactionPrefix = "KeePass_TxF_";
 
-        /// <summary>What it adds to that file's name, and to the database's own beside the database.</summary>
+        /// <summary>
+        /// The suffix it adds to that file's name, and to the database's own beside the database.
+        /// </summary>
         private const string TransactionSuffix = ".tmp";
 
         private LiveSession _session;
@@ -313,7 +315,9 @@ namespace KeePassGate.Host.Tests.Live
                    Directory.EnumerateFiles(keePass.TemporaryDirectory, TransactionPrefix + "*" + TransactionSuffix).Any();
         }
 
-        /// <summary>What a dialog's OK pressed inside a save of the plugin's own left.</summary>
+        /// <summary>
+        /// The state left by a dialog's OK pressed inside a save of the plugin's own.
+        /// </summary>
         private sealed class Inside
         {
             public string Name { get; set; }

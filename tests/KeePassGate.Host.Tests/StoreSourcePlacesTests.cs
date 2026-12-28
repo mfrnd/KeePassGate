@@ -7,9 +7,9 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What a store's reading is handed of where each entry sits, `STORE.md` §636: the entries
-    /// that carry a string of the store in the order of KeePass's tree, each with its title and
-    /// the path of its group, which the Store page names an entry passed over by.
+    /// The place of each entry, as a store's reading is handed it, `STORE.md` §636: the entries
+    /// that carry a string of the store in the order of KeePass's tree, each with its title and the
+    /// path of its group, by which the Store page names an entry passed over.
     /// </summary>
     [TestFixture]
     public sealed class StoreSourcePlacesTests

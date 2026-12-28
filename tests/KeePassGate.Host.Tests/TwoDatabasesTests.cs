@@ -198,7 +198,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What KeePass does closing or locking a database, then what it announces.
+        /// Closes or locks a database as KeePass does, then announces it as KeePass does.
         /// </summary>
         private void Close(TemporaryDatabase database, bool locking)
         {
@@ -209,7 +209,9 @@ namespace KeePassGate.Host.Tests
             _events.RaiseClosed(path, locking);
         }
 
-        /// <summary>What KeePass does unlocking a database, then what it announces.</summary>
+        /// <summary>
+        /// Unlocks a database as KeePass does, then announces it as KeePass does.
+        /// </summary>
         private void Reopen(TemporaryDatabase database)
         {
             database.Reopen();

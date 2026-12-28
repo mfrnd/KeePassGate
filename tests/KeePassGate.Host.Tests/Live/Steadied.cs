@@ -10,7 +10,7 @@ namespace KeePassGate.Host.Tests.Live
     /// to from outside, so a regenerated screenshot differs only where the screen did.
     /// </summary>
     /// <remarks>
-    /// **What varies is not the plugin's doing.** An invitation code is thirty-two random bytes.
+    /// **The variation is not the plugin's doing.** An invitation code is thirty-two random bytes.
     /// Nothing chose it, and a picture carrying it changes on every regeneration whether or not
     /// anything on screen did, which makes its own diff useless for seeing what changed.
     ///
@@ -25,8 +25,8 @@ namespace KeePassGate.Host.Tests.Live
     /// having a handle. A `TextBox` reads it, so the invitation can be replaced. A `Label` paints
     /// from its managed text and never looks, which is the same fact `Redacted` rests on, so the
     /// fingerprint cannot be written from here and is not attempted. It needs nothing: the
-    /// authority behind it is a written-down blob in `SeededAuthority`, so what that row says is
-    /// the same in every run already.
+    /// authority behind it is a written-down blob in `SeededAuthority`, so that row shows the same
+    /// text in every run already.
     ///
     /// The clients table is a `DataGridView`, whose cells are drawn rather than windowed, so its
     /// two timestamps have no handle at all. Fixing those means seeding the database instead, which
@@ -40,12 +40,12 @@ namespace KeePassGate.Host.Tests.Live
     internal static class Steadied
     {
         /// <summary>
-        /// What to put where, by the identifier the control carries.
+        /// The text to put into each control, by the identifier the control carries.
         /// </summary>
         /// <remarks>
         /// One entry, because one control on all the pictures both moves between runs and can be
         /// written to from outside. The invitation is forty-three characters because a token is
-        /// thirty-two bytes in base64url, and one of a different length would be a picture of a
+        /// thirty-two bytes in base64url, and a text of a different length would be a picture of a
         /// code that could not exist.
         /// </remarks>
         private static readonly Dictionary<string, string> Fixed = new Dictionary<string, string>
@@ -57,7 +57,7 @@ namespace KeePassGate.Host.Tests.Live
         private const int GetText = 0x000D;
         private const int GetTextLength = 0x000E;
 
-        /// <summary>One control, and what it said before this touched it.</summary>
+        /// <summary>One control, and the text it held before this touched it.</summary>
         internal sealed class Replaced
         {
             public Replaced(IntPtr handle, string was)
@@ -92,10 +92,10 @@ namespace KeePassGate.Host.Tests.Live
                 }
 
                 // **Only where there is something to settle.** This exists to hold a value still,
-                // not to supply one: a box the plugin has emptied is saying that there is no
-                // invitation outstanding, and writing a code into it publishes a picture of a
-                // state the program cannot be in. `Redacted` says the same thing about painting a
-                // number in, and it is the case this one nearly became.
+                // not to supply one: a box the plugin has emptied shows that there is no invitation
+                // outstanding, and writing a code into it publishes a picture of a state the
+                // program cannot be in. `Redacted` holds to the same rule about painting a number
+                // in, and that is the case this one nearly became.
                 var was = TextOf(handle);
                 if (string.IsNullOrEmpty(was))
                 {
@@ -109,7 +109,7 @@ namespace KeePassGate.Host.Tests.Live
             return replaced;
         }
 
-        /// <summary>Gives every control back what it said.</summary>
+        /// <summary>Gives every control back the text it held.</summary>
         public static void Restore(IEnumerable<Replaced> replaced)
         {
             if (replaced == null)
@@ -123,7 +123,7 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
-        /// <summary>What a control says now.</summary>
+        /// <summary>Reads the text a control holds now.</summary>
         private static string TextOf(IntPtr handle)
         {
             var length = TestNativeMethods.SendMessage(handle, GetTextLength, IntPtr.Zero, IntPtr.Zero).ToInt32();

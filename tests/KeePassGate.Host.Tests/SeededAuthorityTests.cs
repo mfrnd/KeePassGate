@@ -18,12 +18,12 @@ namespace KeePassGate.Host.Tests
     /// <remarks>
     /// `SeededAuthority` is written down rather than minted, because ECDSA picks a random k and a
     /// certificate made twice has a different fingerprint, which would change the pictures on every
-    /// regeneration. What that buys in stability it pays for in dates: the certificates it carries
-    /// expire, the client's, the host's and the authority's, and the first sign would otherwise be a
-    /// published screenshot of a database whose one admitted client had expired, or a retake whose
-    /// pairing failed at the handshake, taken by a fixture nobody was watching. `SeededCopies`,
-    /// written down for the picture of the authority chooser, carries two more authorities, their
-    /// hosts and three more clients.
+    /// regeneration. The price of that stability is dates: the certificates it carries expire, the
+    /// client's, the host's and the authority's, and the first sign would otherwise be a published
+    /// screenshot of a database whose one admitted client had expired, or a retake whose pairing
+    /// failed at the handshake, taken by a fixture nobody was watching. `SeededCopies`, written
+    /// down for the picture of the authority chooser, carries two more authorities, their hosts and
+    /// three more clients.
     ///
     /// So the dates are asserted here, with enough warning to act on. This test failing is not a
     /// bug: it is the fixture asking to be regenerated, along with the pictures that show its
@@ -148,7 +148,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What the picture of the authority chooser has to show, read the way the dialog reads it.
+        /// Holds the two written down copies to what the picture of the authority chooser has to
+        /// show, read the way the dialog reads it.
         /// </summary>
         /// <remarks>
         /// Asked here rather than found out from a screenshot run, because an authority whose

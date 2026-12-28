@@ -59,7 +59,7 @@ namespace KeePassGate.Host.Tests.Live
 
         /// <summary>
         /// Turns what the accessibility tree reports, such as "Alt+f" or "d", into a keystroke.
-        /// Returns null when there is nothing usable, so the caller can say so plainly.
+        /// Returns null when there is nothing usable, so the caller can report that plainly.
         /// </summary>
         public static Stroke? ParseAccessKey(string accessKey)
         {
@@ -125,9 +125,9 @@ namespace KeePassGate.Host.Tests.Live
         /// **For whatever types next.** A synthesized keystroke goes to whichever window holds the
         /// foreground, so one sent after <see cref="BringToFront"/> came back false lands in
         /// whatever took it: Ctrl+S saves somebody else's document and Enter answers somebody
-        /// else's question, and the test then fails far from the cause, on a symptom that points
-        /// at the plugin. The tier asks for a desktop left alone, and this is where one that was
-        /// not is said rather than typed into.
+        /// else's question, and the test then fails far from the cause, on a symptom that points at
+        /// the plugin. The tier asks for a desktop left alone, and this reports a desktop that was
+        /// not, rather than typing into it.
         ///
         /// Asked three times before failing, because a window that has only just opened is
         /// sometimes refused the foreground once. That narrows the race and does not close it:

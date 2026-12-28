@@ -146,7 +146,7 @@ namespace KeePassGate.Host.Tests
         {
             // `STORE.md` §624, a summary entry deleted that nothing in force replaces: two copies
             // write apart, a synchronize leaves both summary entries in force, and one of them is
-            // deleted for good. What each restated stands after the seal.
+            // deleted for good. Everything either of them restated stands after the seal.
             _database.Save();
             var apart = Opened(_database);
             StoreSeeds.Revoke(Seeds(), Client);

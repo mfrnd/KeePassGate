@@ -138,7 +138,7 @@ namespace KeePassGate.Host.Tests
             // font height 13 to 599 by 410 at 16 and 674 by 482 at 19. The room grows faster than
             // the text does, which is why a page that fits at one scaling fits at all of them.
             //
-            // What this test is for is the case where that stops being true: a control of ours
+            // This test guards against the case where that stops being true: a control of ours
             // sized in pixels rather than in text, which then stays the same while everything
             // around it grows. `PairingApprovalForm` was exactly that.
             //
@@ -158,9 +158,9 @@ namespace KeePassGate.Host.Tests
                         "KeePass stopped scaling its dialog, so nothing below is measuring what it claims");
                 }
 
-                // What `TabPageInjector` scales a page by as it attaches it: as much as KeePass
-                // scaled the dialog. Measured with it, because a tab measured without it is a tab no
-                // scaled display shows.
+                // The scale `TabPageInjector` applies to a page as it attaches it: as much as
+                // KeePass scaled the dialog. The tab is measured with it, because no scaled display
+                // shows a tab without it.
                 var scale = scaled == null ? new SizeF(1F, 1F) : Spacing.ScaleOf(scaled.Dialog);
 
                 foreach (var state in States())
@@ -258,8 +258,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What every page needs against what it is given, at four text sizes, with the room held
-        /// at what one scaling gives it.
+        /// Prints the room every page needs beside the room it is given, at four text sizes, with
+        /// the room held at the size one scaling gives it.
         /// </summary>
         /// <remarks>
         /// **An instrument rather than a gate**, and the difference from the test above is the
@@ -393,7 +393,7 @@ namespace KeePassGate.Host.Tests
         public void The_line_counting_revoked_clients_a_merge_brought_back_fits_under_the_list(float scaling)
         {
             // A band this page has only after a merge, under the list and above the line a gesture
-            // answers on. Both are shown at once with the longest thing each can say, a count four
+            // answers on. Both are shown at once with the longest text each can hold, a count four
             // digits wide and the longest answer to a gesture, see `LongestGesture`, and the list
             // still has to be a list. At every scaling, because the room grows with the display and
             // a band of ours that did not would be the one thing measured against the wrong room.
@@ -455,7 +455,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(2.00f)]
         public void The_notice_over_the_invite_button_leaves_the_list_its_room(float scaling)
         {
-            // The band over the invite button says why a code handed out now could not be
+            // The band over the invite button gives the reason a code handed out now could not be
             // redeemed, and the client list under it takes whatever the band leaves. Bringing the
             // page forward reads the database again and hides a notice this database has no reason
             // for, and every measurement of the page brings it forward first, so no fit test had a
@@ -636,9 +636,9 @@ namespace KeePassGate.Host.Tests
                         columns += column.Width;
                     }
 
-                    // The grid's own width, because the grid is what the columns are shared out
-                    // across and it reserves what a scroll bar needs itself once there are rows to
-                    // scroll. What this catches is a column going back to a written down width.
+                    // The grid's own width, because the columns are shared out across the grid, and
+                    // the grid itself reserves the width a scroll bar needs once there are rows to
+                    // scroll. This catches a column going back to a hard-coded width.
                     var room = list.ClientSize.Width;
                     TestContext.Out.WriteLine(state.Description + ": columns " + columns + " of " + room);
 
@@ -657,16 +657,16 @@ namespace KeePassGate.Host.Tests
         public void Clients_with_standing_answers_fit_the_page_as_every_other_client_does(float scaling)
         {
             // M001: the operator chose a red name, a tooltip and the row's menu over a column and a
-            // button, because neither fitted. What has to stay true is that four clients, each
-            // with one of the answers, the longest texts of an answer lost and one that does not
-            // read among them, leave every column whole and the list a list, in every state of the
-            // tab and at every scaling, with the two lines a merge adds under the list and without
-            // them.
+            // button, because neither fitted. So four clients, each with one of the answers, have
+            // to leave every column whole and the list a list. Among the answers are the longest
+            // texts of an answer lost and of an answer that does not read. This has to stay true in
+            // every state of the tab and at every scaling, with the two lines a merge adds under
+            // the list and without them.
             //
             // **And a fifth whose name and first profile are as long as a name may be**, which no
-            // column on the page holds. What has to stay true of its row is that its count is
-            // whole, and that its tooltip holds whole whatever the columns cut, every profile
-            // included: the tooltip once named neither the profiles nor the client.
+            // column on the page holds. In its row, the count has to stay whole, and the tooltip
+            // has to hold in full whatever the columns cut, every profile included: the tooltip
+            // once named neither the profiles nor the client.
             var longestClient = "a-client-named-at-the-greatest-length-" + new string('x', 26);
             var longestProfile = "a-profile-named-at-the-greatest-length-" + new string('x', 25);
             Assert.That(AuthorityIssuer.IsUsableSubjectName(longestClient), Is.True);
@@ -1026,7 +1026,7 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>How wide the invitation box is on the panel laid out in this area.</summary>
+        /// <summary>The width of the invitation box on the panel laid out in this area.</summary>
         private static int BoxWidthAt(Control panel, TextBox box, Size area)
         {
             LayOut(panel, area);
@@ -1135,7 +1135,9 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>Where an edit control draws one of its characters, from its left edge.</summary>
+        /// <summary>
+        /// The position at which an edit control draws one of its characters, from its left edge.
+        /// </summary>
         private static int PositionOf(TextBox box, int index)
         {
             return (short)(TestNativeMethods.SendMessage(box.Handle, PositionFromCharacter, new IntPtr(index), IntPtr.Zero).ToInt64() & 0xFFFF);
@@ -1181,9 +1183,9 @@ namespace KeePassGate.Host.Tests
         /// <see cref="Undecided"/> gives.
         /// </summary>
         /// <remarks>
-        /// Drawn by the panel rather than told what to say. The states above set their longest
-        /// text by hand, which measures words; this is the page a damaged reading really draws,
-        /// with the buttons it really offers, which no state measured before.
+        /// The panel draws this page itself rather than being given its text. The states above set
+        /// their longest text by hand, which measures words; this is the page a damaged reading
+        /// really draws, with the buttons it really offers, which no state measured before.
         /// </remarks>
         private AuthorityPanel Damaged()
         {
@@ -1257,9 +1259,9 @@ namespace KeePassGate.Host.Tests
 
         /// <summary>
         /// The tab with the longest text every one of its labels can ever hold, all at once, under
-        /// one headline and the longest detail it comes with. What fits today is not the question:
-        /// an authority about to expire, a fleet of expired clients and a long answer from the last
-        /// button press can all be on screen together, and that is the state that has to fit.
+        /// one headline and the longest detail it comes with. Fitting today is not enough: an
+        /// authority about to expire, a fleet of expired clients and a long answer from the last
+        /// button press can all be on screen together, and that state has to fit.
         /// </summary>
         /// <remarks>
         /// The facts are drawn whatever the headline, which is more than a damaged page ever
@@ -1398,7 +1400,9 @@ namespace KeePassGate.Host.Tests
             return said;
         }
 
-        /// <summary>A label that hides itself when it has nothing to say, made to say it.</summary>
+        /// <summary>
+        /// Gives this text to a label that hides itself when it has none, and shows the label.
+        /// </summary>
         private static void Show(Control panel, string name, string text)
         {
             Set(panel, name, text);
@@ -1478,9 +1482,9 @@ namespace KeePassGate.Host.Tests
         /// client list, and the notice below the pages.
         /// </summary>
         /// <remarks>
-        /// Measured one stack at a time rather than as a whole, because the pages take turns. What
-        /// has to fit is each page in the room that page is given, not the sum of both, which is
-        /// the whole reason there are several.
+        /// Measured one stack at a time rather than as a whole, because the pages take turns. Each
+        /// page has to fit in the room it is given, and the sum of the pages does not have to fit,
+        /// which is the whole reason there are several.
         /// </remarks>
         private static FlowLayoutPanel[] Columns(Control panel)
         {
@@ -1533,7 +1537,7 @@ namespace KeePassGate.Host.Tests
             return null;
         }
 
-        /// <summary>How much room whatever holds this stack is giving it.</summary>
+        /// <summary>The room this stack is given by whatever holds it.</summary>
         private static Size Room(Control column)
         {
             var parent = column.Parent;
@@ -1545,9 +1549,9 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// How much room the contents actually want. Measured from the laid out controls rather
-        /// than from a preferred size, because a stack that fills its page would report back
-        /// whatever it was given.
+        /// The room the contents actually want. Measured from the laid out controls rather than
+        /// from a preferred size, because a stack that fills its page would report back whatever it
+        /// was given.
         /// </summary>
         private static Size Needed(FlowLayoutPanel column)
         {
@@ -1576,12 +1580,12 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What a docked band has to leave for whatever fills the rest of the room it is in.
+        /// The room a docked band has to leave for whatever fills the rest of the space it is in.
         /// </summary>
         /// <remarks>
         /// Two bands and two answers. The notice is docked to the bottom of the tab and shares it
-        /// with the pages, so what has to be left is a page. The invitation band is docked to the
-        /// top of the clients page and shares it with the list, so what has to be left is a list.
+        /// with the pages, so it has to leave room for a page. The invitation band is docked to the
+        /// top of the clients page and shares it with the list, so it has to leave room for a list.
         ///
         /// **Told apart by the edge rather than by looking for the list**, because looking found it
         /// either way: `FindByName` walks everything under what it is given, and the notice's

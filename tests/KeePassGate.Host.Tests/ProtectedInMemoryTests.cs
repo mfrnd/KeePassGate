@@ -595,14 +595,13 @@ namespace KeePassGate.Host.Tests
         /// how often KeePass hands it the buffer it watches.
         /// </summary>
         /// <remarks>
-        /// **What tells a reader that has KeePass read an attachment from a reader that does
+        /// **It distinguishes a reader that has KeePass read an attachment from a reader that does
         /// not.** `ProtectedBinary.ExtCrypt` is KeePass's own hook, and KeePass's read of a
-        /// protected attachment ends by encrypting its buffer again through whatever cipher
-        /// stands. So while this stands, an attachment KeePass itself reads is handed to it and
-        /// is kept through it from then on, in other bytes than it held, and an attachment read
-        /// a piece at a time out of the buffer is never handed to it. Without it both readers
-        /// leave the same buffer behind, since Windows encrypts the same bytes to the same
-        /// bytes.
+        /// protected attachment ends by encrypting its buffer again through whatever cipher stands.
+        /// So while this stands, an attachment KeePass itself reads is handed to it and is kept
+        /// through it from then on, in other bytes than it held, and an attachment read a piece at
+        /// a time out of the buffer is never handed to it. Without it both readers leave the same
+        /// buffer behind, since Windows encrypts the same bytes to the same bytes.
         ///
         /// A static of KeePass's, so the cases that set it run beside no other case, and it is
         /// put back whatever happens.
@@ -630,7 +629,9 @@ namespace KeePassGate.Host.Tests
                 };
             }
 
-            /// <summary>How often KeePass handed this cipher the watched buffer.</summary>
+            /// <summary>
+            /// The number of times KeePass handed this cipher the watched buffer.
+            /// </summary>
             public int Handed { get; private set; }
 
             public void Dispose()
@@ -641,7 +642,7 @@ namespace KeePassGate.Host.Tests
     }
 
     /// <summary>
-    /// What KeePass keeps of a protected string in memory, read off the object itself.
+    /// Reads how KeePass keeps a protected string in memory, off the object itself.
     /// </summary>
     /// <remarks>
     /// Through private fields of KeePass's: `m_strPlainText`, which is where
@@ -671,7 +672,7 @@ namespace KeePassGate.Host.Tests
         public const string BytesField = "m_pbUtf8";
 
         /// <summary>
-        /// What KeePass keeps this string's value in as bytes, itself and no copy of it, or
+        /// The object KeePass keeps this string's value in as bytes, itself and no copy of it, or
         /// null for a value it keeps as text.
         /// </summary>
         public static ProtectedBinary Bytes(ProtectedString value)
@@ -704,7 +705,7 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// How KeePass keeps an attachment's buffer at this moment, by the name KeePass gives
+        /// The way KeePass keeps an attachment's buffer at this moment, by the name KeePass gives
         /// it: `None`, `ProtectedMemory`, `ChaCha20` or `ExtCrypt`.
         /// </summary>
         public static string KeptAs(ProtectedBinary binary)

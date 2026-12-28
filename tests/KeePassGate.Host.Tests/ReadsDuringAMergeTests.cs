@@ -19,13 +19,13 @@ namespace KeePassGate.Host.Tests
     /// A read asked for while KeePass merges, against KeePass's own merge of two real databases.
     /// </summary>
     /// <remarks>
-    /// A merge pumps messages through its status logger between one entry and the next, and a
-    /// timer ticks inside that pump, which is where a read used to start: on a tree holding part
-    /// of one database and part of another. These drive the real `PwDatabase.MergeIn` with a
-    /// logger that pumps as KeePass's own do, and hold two things: that the plugin's question is
-    /// answered yes from inside every kind of merge and no on either side of it, and that a read
-    /// asked for inside a merge is handed the tree the merge leaves. What the queue does with the
-    /// answer, over a stand-in for the question, is the unit tier's, `ReadHoldTests`.
+    /// A merge pumps messages through its status logger between one entry and the next, and a timer
+    /// ticks inside that pump, which is where a read used to start: on a tree holding part of one
+    /// database and part of another. These drive the real `PwDatabase.MergeIn` with a logger that
+    /// pumps as KeePass's own do, and hold two things: that the plugin's question is answered yes
+    /// from inside every kind of merge and no on either side of it, and that a read asked for
+    /// inside a merge is handed the tree the merge leaves. The unit tier covers what the queue does
+    /// with the answer, over a stand-in for the question, `ReadHoldTests`.
     /// </remarks>
     [TestFixture]
     [NonParallelizable]
@@ -35,7 +35,7 @@ namespace KeePassGate.Host.Tests
 
         private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
-        /// <summary>How long the merge stands still at its first entry, pumping.</summary>
+        /// <summary>The time the merge stands still at its first entry, pumping.</summary>
         private static readonly TimeSpan Pumped = TimeSpan.FromMilliseconds(300);
 
         private TemporaryDatabase _here;
@@ -126,9 +126,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void With_nothing_looking_for_the_merge_the_same_read_is_handed_a_tree_half_merged()
         {
-            // What the fixture above would let through if the question stopped being asked, shown
-            // rather than argued: the timer ticks inside the logger's pump and the read is served
-            // there, with the merge barely begun.
+            // The case the fixture above would let through if the question stopped being asked,
+            // shown rather than argued: the timer ticks inside the logger's pump and the read is
+            // served there, with the merge barely begun.
             using (var loop = new UiLoop())
             using (var ui = loop.Own(() => new ControlUiThread(loop.Control, () => false)))
             {
@@ -228,7 +228,7 @@ namespace KeePassGate.Host.Tests
             return (int)group.GetEntriesCount(true);
         }
 
-        /// <summary>What a read asked for inside a merge came back with.</summary>
+        /// <summary>The result of a read asked for inside a merge.</summary>
         private sealed class Read
         {
             public int Seen;

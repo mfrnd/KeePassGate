@@ -22,9 +22,9 @@ namespace KeePassGate.Host.Tests.Live
     /// the compaction's own dialog, `STORE.md` §636 and §643.
     /// </summary>
     /// <remarks>
-    /// **What no other tier shows**: the half line on the Certificate Authority page, the Store
-    /// page on the real settings dialog, the press of Compact store and its dialog raised over it
-    /// and answered through its own button, the compaction held until the settings dialog's OK and
+    /// **Shown by no other tier**: the half line on the Certificate Authority page, the Store page
+    /// on the real settings dialog, the press of Compact store and its dialog raised over it and
+    /// answered through its own button, the compaction held until the settings dialog's OK and
     /// written there on KeePass's thread, the operator's save keeping it, and a client served
     /// throughout. The store is seeded past half its room before KeePass opens the file, its
     /// summary entry naming thousands of summary entries replaced, each with a deletion record,
@@ -42,8 +42,8 @@ namespace KeePassGate.Host.Tests.Live
         internal const int Seeded = 4000;
 
         /// <summary>
-        /// What KeePass puts between the file's name and its own in the main window's title while
-        /// the database holds changes nobody has saved.
+        /// The text KeePass puts between the file's name and its own in the main window's title
+        /// while the database holds changes nobody has saved.
         /// </summary>
         private const string UnsavedMark = "* - ";
 
@@ -365,7 +365,7 @@ namespace KeePassGate.Host.Tests.Live
             return int.Parse(digits, CultureInfo.InvariantCulture);
         }
 
-        /// <summary>What the log calls the act, `CompactActs.Name`.</summary>
+        /// <summary>The name the log gives the act, `CompactActs.Name`.</summary>
         private const string CompactActsName = "Compact store";
 
         private static LiveReply Ask(ThrowawayKeePass keePass, X509Certificate2 certificate)

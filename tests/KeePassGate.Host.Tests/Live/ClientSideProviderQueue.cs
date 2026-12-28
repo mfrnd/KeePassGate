@@ -9,32 +9,32 @@ namespace KeePassGate.Host.Tests.Live
     // cspell:ignore Clientside
 
     /// <summary>
-    /// The thread UI automation's managed client-side providers leave in the domain that used them,
-    /// and its end.
+    /// Ends the thread that UI automation's managed client-side providers leave in the domain that
+    /// used them.
     /// </summary>
     /// <remarks>
-    /// **What it is.** `System.Windows.Automation` answers for a window's Win32 and WinForms controls
-    /// through the providers in `UIAutomationClientsideProviders`, loaded into the domain that asks.
-    /// The first walk into a window's controls has their `WinEventTracker` start a queue of its own,
-    /// a `QueueProcessor` on a background thread, which waits in `MsgWaitForMultipleObjects` with no
-    /// timeout and has no way to be told to stop: it leaves its loop only when that wait fails.
-    /// Finding a window by its handle and reading its name starts nothing; one `FindAll` over its
-    /// descendants starts it every time.
+    /// **The thread.** `System.Windows.Automation` answers for a window's Win32 and WinForms
+    /// controls through the providers in `UIAutomationClientsideProviders`, loaded into the domain
+    /// that asks. The first walk into a window's controls has their `WinEventTracker` start a queue
+    /// of its own, a `QueueProcessor` on a background thread, which waits in
+    /// `MsgWaitForMultipleObjects` with no timeout and has no way to be told to stop: it leaves its
+    /// loop only when that wait fails. Finding a window by its handle and reading its name starts
+    /// nothing; one `FindAll` over its descendants starts it every time.
     ///
-    /// **Why it matters.** A thread waiting in native code takes no abort until it returns, so
-    /// `AppDomain.Unload` gives up on this one after fifteen seconds with
+    /// **It blocks the unload.** A thread waiting in native code takes no abort until it returns,
+    /// so `AppDomain.Unload` gives up on this one after fifteen seconds with
     /// `CannotUnloadAppDomainException`. NUnit runs the test assembly in a domain of its own and
     /// unloads it at the end, so every end to end run that read a dialog ended with "Exception
-    /// encountered unloading application domain", fifteen seconds after its last test. `FINDINGS.md`
-    /// has it under "Driving KeePass through the desktop".
+    /// encountered unloading application domain", fifteen seconds after its last test.
+    /// `FINDINGS.md` has it under "Driving KeePass through the desktop".
     ///
-    /// **How it ends.** The queue is handed one work item the way the framework hands it one, and
+    /// **Ending it.** The queue is handed one work item the way the framework hands it work, and
     /// that item ends the thread it runs on. The field holding the queue is cleared under the lock
-    /// the framework guards it with, so anything asking for the queue afterwards starts a new one the
-    /// way the first was started. The WinEvent hooks the queue installed belong to that thread's
-    /// message queue, so nothing can call into the domain through them once the thread has gone.
-    /// What the tracker remembers about those hooks is left as it is, which is why this is for the
-    /// end of a run rather than the middle of one.
+    /// the framework guards it with, so anything asking for the queue afterwards starts a new one
+    /// the way the first was started. The WinEvent hooks the queue installed belong to that
+    /// thread's message queue, so nothing can call into the domain through them once the thread has
+    /// gone. The tracker's own record of those hooks is left as it is, so this is for the end of a
+    /// run rather than the middle of one.
     ///
     /// **Every name here is private to .NET Framework 4.8.x**, which is serviced rather than
     /// developed, and they were read off 4.8.1, file version 4.8.10008.0 of the providers. Nothing
@@ -68,7 +68,8 @@ namespace KeePassGate.Host.Tests.Live
         private const BindingFlags Own = BindingFlags.Instance | BindingFlags.NonPublic;
 
         /// <summary>
-        /// Ends the queue's thread, when one was started in this domain, and says whether it did.
+        /// Ends the queue's thread, when one was started in this domain, and returns whether it
+        /// did.
         /// </summary>
         /// <remarks>
         /// Nothing is loaded to find out: a domain that never walked into a window has not loaded the

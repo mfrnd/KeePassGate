@@ -172,13 +172,14 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_settings_dialog_still_holds_its_own_copy_of_the_recycle_bin_choice()
         {
-            // Why a removal that would make the first recycle bin is refused while this dialog is
-            // open. The combo is filled from `RecycleBinUuid` when the dialog loads and the
-            // dictionary holds which group each of its items means; the first item names no group
-            // and the dictionary holds it as zero, which is what OK sets `RecycleBinUuid` back to
-            // on a database that had no bin when the dialog opened. `RecycleBinDialogTests` drives
-            // that OK. A KeePass that drops either of these is one where the refusal is guarding
-            // nothing, which is worth being told about rather than carrying.
+            // These two fields are the reason a removal that would make the first recycle bin is
+            // refused while this dialog is open. The combo is filled from `RecycleBinUuid` when the
+            // dialog loads and the dictionary holds which group each of its items means; the first
+            // item names no group and the dictionary holds it as zero, which is what OK sets
+            // `RecycleBinUuid` back to on a database that had no bin when the dialog opened.
+            // `RecycleBinDialogTests` drives that OK. If KeePass drops either of them, the refusal
+            // guards nothing, and it is better to learn that from this test than to carry the
+            // refusal along.
             var type = KeePassAssembly.GetType(KeePassContract.DatabaseSettingsFormTypeName, false);
 
             var combo = type.GetField("m_cmbRecycleBin", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -377,8 +378,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Four_fields_of_an_entry_and_the_name_of_a_group_are_still_typed_in_boxes_of_one_line()
         {
-            // Which texts `WrittenText` holds to one line, and which it lets run over several. A
-            // KeePass whose password box took a line break would have an honest value refused.
+            // `WrittenText` holds the texts of these boxes to one line and lets the notes run over
+            // several. With a KeePass whose password box took a line break, it would refuse an
+            // honest value.
             using (var entry = new PwEntryForm())
             using (var group = new GroupForm())
             {
@@ -423,7 +425,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void KeePass_still_takes_no_brace_in_the_name_of_a_field()
         {
-            // Why the gate takes none either: a field is reached by its name between two braces.
+            // The gate takes no brace either, because a field is reached by its name between two
+            // braces.
             using (var form = new EditStringForm())
             {
                 form.InitEx(new ProtectedStringDictionary(), null, ProtectedString.EmptyEx, null);
@@ -443,10 +446,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_expiry_KeePass_gives_new_entries_is_still_a_number_of_days_and_off_until_switched_on()
         {
-            // What a create asking for `auto` applies, read off the options where KeePass's own
-            // Add Entry reads it. A number of days is what the create hands `AddDays`, and a
-            // negative one is the option switched off, which is how KeePass ships: one that
-            // shipped with it on would give every entry `auto` makes an expiry nobody chose.
+            // A create asking for `auto` applies this option, read where KeePass's own Add Entry
+            // reads it. The create hands the number of days to `AddDays`. A negative number is the
+            // option switched off, which is how KeePass ships: a KeePass that shipped with it on
+            // would give every entry `auto` makes an expiry nobody chose.
             var property = typeof(KeePass.App.Configuration.AceDefaults).GetProperty(
                 KeePassContract.NewEntryExpiresInDaysProperty, BindingFlags.Public | BindingFlags.Instance);
 
@@ -464,12 +467,12 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_attachment_still_cannot_be_changed_once_it_is_made()
         {
-            // What `NodeTags` keeps a digest against: an attachment's bytes, hashed once per object,
-            // on the strength of the object never changing. What this pins is the public surface:
-            // every public instance member reads and no public property can be set, so nothing
-            // outside KeePassLib, this plugin or another, can change one in place. KeePassLib's own
-            // code is not pinned, and what stands for it is that KeePass keeps the object's hash
-            // code inside it once asked, which it could not do of an object whose bytes moved; a
+            // `NodeTags` keeps a digest of an attachment's bytes, hashed once per object, on the
+            // strength of the object never changing. This test pins the public surface: every
+            // public instance member reads and no public property can be set, so nothing outside
+            // KeePassLib, this plugin or another, can change one in place. KeePassLib's own code is
+            // not pinned. In its place, the test relies on KeePass keeping the object's hash code
+            // inside it once asked, which it could not do for an object whose bytes moved; a
             // KeePass that stopped keeping it is told apart below. A KeePass that added a way to
             // change one in place would leave a tag standing over bytes it no longer describes.
             var type = typeof(KeePassLib.Security.ProtectedBinary);
@@ -499,13 +502,13 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_string_still_cannot_be_changed_once_it_is_made()
         {
-            // What a read's view rests on: it keeps the objects an entry's strings were held in
+            // A read's view rests on this: it keeps the objects an entry's strings were held in
             // when it was taken and reads them once the hold of KeePass's thread has ended, so a
             // value read then is the value the entry held inside the hold only while nothing
-            // changes such an object in place. What this pins is the public surface: every
-            // public instance member reads or hands back another string, and no public
-            // property can be set. A KeePass that added a way to change a string in place would
-            // let an operator's edit into an answer the rules were asked about before it.
+            // changes such an object in place. This test pins the public surface: every public
+            // instance member reads or hands back another string, and no public property can be
+            // set. A KeePass that added a way to change a string in place would let an operator's
+            // edit into an answer the rules were asked about before it.
             var type = typeof(ProtectedString);
 
             // cspell:ignore Xorred
@@ -555,9 +558,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_entry_s_history_still_takes_the_version_before_an_edit_at_its_end()
         {
-            // What the store's reading takes a history in, from its last item to its first as
-            // newest first, `StoreSource`: KeePass's entry dialog and its quick edits back an
-            // entry up with `CreateBackup` before they change it, and the backup is appended.
+            // The store's reading takes a history from its last item to its first as newest first,
+            // `StoreSource`: KeePass's entry dialog and its quick edits back an entry up with
+            // `CreateBackup` before they change it, and the backup is appended.
             var entry = new KeePassLib.PwEntry(true, true);
             entry.Strings.Set("KPG.Data", new ProtectedString(false, "first"));
             entry.CreateBackup(null);
@@ -586,13 +589,14 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Reading_a_protected_string_as_text_still_ends_its_protection_and_copying_its_bytes_does_not()
         {
-            // Why the gate reads a protected value from the bytes KeePass keeps for it, and
-            // with `ReadUtf8` where it cannot, never with `ReadString`, and hands KeePass a
-            // value to store as bytes, `StoredStrings`. A protected string made from bytes is held
-            // encrypted; asking its length or copying its bytes out leaves it so; `ReadString`
-            // keeps the decoded text inside the object, where it stays; and a string made from
-            // text keeps that text whatever its flag. `ProtectedInMemoryTests` asks the same
-            // field what the gate left behind, so the field has to be there and mean this.
+            // These properties are the reason the gate reads a protected value from the bytes
+            // KeePass keeps for it, and with `ReadUtf8` where it cannot, never with `ReadString`,
+            // and hands KeePass a value to store as bytes, `StoredStrings`. A protected string made
+            // from bytes is held encrypted; asking its length or copying its bytes out leaves it
+            // so; `ReadString` keeps the decoded text inside the object, where it stays; and a
+            // string made from text keeps that text whatever its flag. `ProtectedInMemoryTests`
+            // asks the same field what the gate left behind, so the field has to be there and mean
+            // this.
             var loaded = new ProtectedString(true, System.Text.Encoding.UTF8.GetBytes("not-a-real-password"));
             Assert.That(KeePassMemory.KeepsText(loaded), Is.False, "made from bytes");
 
@@ -708,12 +712,12 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_attachment_can_still_be_read_only_whole()
         {
-            // Why `StoredBinaries` reads an attachment out of KeePass's own buffer. The class
-            // is sealed and hands its bytes out two ways, each a copy of everything, so an
-            // answer made through either holds the whole attachment for as long as its peer
-            // takes to read it. A KeePass that offered a part of an attachment, by an offset
-            // or as a stream, would be a KeePass to read through, and the reader's reach into
-            // private fields would have no reason left.
+            // This is the reason `StoredBinaries` reads an attachment out of KeePass's own buffer.
+            // The class is sealed and hands its bytes out two ways, each a copy of everything, so
+            // an answer made through either holds the whole attachment for as long as its peer
+            // takes to read it. A KeePass that offered a part of an attachment, by an offset or as
+            // a stream, would be a KeePass to read through, and the reader's reach into private
+            // fields would have no reason left.
             var type = typeof(ProtectedBinary);
             Assert.That(
                 type.IsSealed,
@@ -914,14 +918,14 @@ namespace KeePassGate.Host.Tests
         public void Windows_still_decrypts_a_piece_of_protected_memory_alone_once_the_block_ahead_is_decrypted_with_it(
             [Values(1, 4, 4096)] int blocks, [Values("start", "middle", "end")] string place)
         {
-            // What a protected attachment is read by, measured and nothing Windows documents:
-            // its protection of process memory chains its blocks, so a copy of a piece of the
-            // encrypted buffer decrypts on its own to the right bytes in every block but its
-            // first, and to the right bytes throughout when the block ahead of it is decrypted
-            // with it and thrown away. The piece at the start of the buffer has no block ahead
-            // and is right from its first block. `StoredBinaries` checks the same, the start of
-            // a buffer among it, on a few blocks of its own as the plugin loads. Here it is
-            // held over KeePass's own buffer for a megabyte, at each end and in the middle.
+            // A protected attachment is read by a property of Windows that is measured and not
+            // documented: its protection of process memory chains its blocks, so a copy of a piece
+            // of the encrypted buffer decrypts on its own to the right bytes in every block but its
+            // first, and to the right bytes throughout when the block ahead of it is decrypted with
+            // it and thrown away. The piece at the start of the buffer has no block ahead and is
+            // right from its first block. `StoredBinaries` checks the same, the start of a buffer
+            // among it, on a few blocks of its own as the plugin loads. Here it is held over
+            // KeePass's own buffer for a megabyte, at each end and in the middle.
             const int Block = 16;
             const int Megabyte = 1024 * 1024;
             var content = new byte[Megabyte];
@@ -964,12 +968,11 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void An_attachment_loaded_from_a_file_still_keeps_its_flag()
         {
-            // Which way an attachment is read is decided by its flag, and what the flag is for
-            // a file attached in KeePass is decided when it is attached, the test after this.
-            // So the flag has to come back from the file as it went in: an attachment held in
-            // the open that came back protected would be read through a copy of every piece,
-            // and a protected attachment that came back in the open would stand in KeePass's
-            // memory as its bytes.
+            // The flag of an attachment decides which way it is read, and for a file attached in
+            // KeePass the flag is set when it is attached, the test after this. So the flag has to
+            // come back from the file as it went in: an attachment held in the open that came back
+            // protected would be read through a copy of every piece, and a protected attachment
+            // that came back in the open would stand in KeePass's memory as its bytes.
             var open = new byte[70000];
             var guarded = new byte[70000];
             new Random(1).NextBytes(open);
@@ -1003,14 +1006,14 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_entry_dialog_still_attaches_a_file_in_the_open()
         {
-            // What a file attached in KeePass is held as, which is what the gate reads at any
-            // size: in the open, so its pieces are KeePass's own buffer with nothing copied and
-            // nothing decrypted. Read off the IL of the method behind the dialog's Attach
-            // File(s), since the dialog needs a file chooser to be driven: it constructs the
-            // attachment with the constant false for its protection, loaded straight ahead of
-            // the bytes. A KeePass that attached files protected would have every large
-            // attachment read through a copy of each piece, and a KeePass that kept them some
-            // other way would have them read through a copy of the whole.
+            // A file attached in KeePass is held in the open, and the gate reads it so at any size:
+            // its pieces are KeePass's own buffer with nothing copied and nothing decrypted. Read
+            // off the IL of the method behind the dialog's Attach File(s), since the dialog needs a
+            // file chooser to be driven: it constructs the attachment with the constant false for
+            // its protection, loaded straight ahead of the bytes. A KeePass that attached files
+            // protected would have every large attachment read through a copy of each piece, and a
+            // KeePass that kept them some other way would have them read through a copy of the
+            // whole.
             var import = typeof(PwEntryForm).GetMethod(
                 "BinImportFiles", BindingFlags.Instance | BindingFlags.NonPublic);
             var made = typeof(ProtectedBinary).GetConstructor(new[] { typeof(bool), typeof(byte[]) });
@@ -1051,10 +1054,11 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// Where a method's body holds this opcode with the other method as its operand.
+        /// The offsets at which a method's body holds this opcode with the other method as its
+        /// operand.
         /// </summary>
         /// <remarks>
-        /// Scanned as <see cref="Calls"/> scans, and wrong the way it can be.
+        /// Scanned as <see cref="Calls"/> scans, and can be wrong in the same way.
         /// </remarks>
         private static System.Collections.Generic.List<int> Sites(MethodBase caller, MethodBase callee, byte opcode)
         {
@@ -1144,9 +1148,10 @@ namespace KeePassGate.Host.Tests
         [TestCase(KeePassContract.EntryFormTypeName)]
         public void Both_node_dialogs_still_carry_the_database_they_belong_to(string typeName)
         {
-            // What `NodeDialog` reads a node's database out of, which is whose store the grant
-            // editor reads and an OK on its tab writes. A KeePass that renames the field leaves the
-            // editor with no store, read only, so the field is pinned like the rest of them.
+            // `NodeDialog` reads a node's database out of this field. The grant editor reads that
+            // database's store, and an OK on its tab writes it. A KeePass that renames the field
+            // leaves the editor with no store, read only, so the field is pinned like the rest of
+            // them.
             var type = KeePassAssembly.GetType(typeName, false);
             var field = type.GetField(
                 KeePassContract.NodeFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
@@ -1172,14 +1177,14 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_save_that_failed_still_tells_FileSaved_that_it_failed()
         {
-            // What the writer goes by when its database closes inside its own save, which a
+            // The writer goes by `FileSaved` when its database closes inside its own save, which a
             // trigger or another plugin's handler can do: the change is written down as in force
-            // only when KeePass raised `FileSaved` for a save of that database that landed. That
-            // holds only while a save that failed raises it too, as a failure, which is a database
-            // closed before the file was written: `PwDatabase.Save` throws on it, the catch around
-            // that call clears the flag the event is made from, and the event is raised after
-            // the catch. Read off the IL, because the save needs a main window a test cannot
-            // build; the end to end tier closes a database inside a real save.
+            // only when KeePass raised that event for a save of that database that landed. That
+            // holds only while a save that failed raises it too, as a failure. Such a failure is a
+            // database closed before the file was written: `PwDatabase.Save` throws on it, the
+            // catch around that call clears the flag the event is made from, and the event is
+            // raised after the catch. Read off the IL, because the save needs a main window a test
+            // cannot build; the end to end tier closes a database inside a real save.
             var save = typeof(MainForm).GetMethod(
                 KeePassContract.MainFormSaveDatabaseMethod, new[] { typeof(KeePassLib.PwDatabase), typeof(object) });
             var write = typeof(KeePassLib.PwDatabase).GetMethod(
@@ -1372,7 +1377,8 @@ namespace KeePassGate.Host.Tests
             // as the tab is built, which is after the dialog's constructor. The dialog subscribes
             // its own handler there, and that one takes it off the window manager, which detaches
             // the page and disposes the panel: the tab's handler therefore runs with the page gone
-            // and must need nothing from it. `AuthorityPanelFactory.Commit` says so, on this.
+            // and must need nothing from it. `AuthorityPanelFactory.Commit` documents that and
+            // relies on this test.
             var dialog = typeof(DatabaseSettingsForm);
             var closed = dialog.GetMethod(
                 "OnFormClosed",
@@ -1638,8 +1644,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void KeePass_still_announces_a_database_opening_and_closing()
         {
-            // How the plugin learns about a lock. Without these it never drops the authority key
-            // and never mints a responder, and nothing about that would be visible at run time.
+            // The plugin learns about a lock from these events. Without them it never drops the
+            // authority key and never mints a responder, and nothing about that would be visible at
+            // run time.
             var opened = typeof(KeePass.Forms.MainForm).GetEvent("FileOpened");
             var closed = typeof(KeePass.Forms.MainForm).GetEvent("FileClosed");
 
@@ -1653,7 +1660,7 @@ namespace KeePassGate.Host.Tests
         public void A_lock_is_still_told_apart_from_a_close_by_a_flag()
         {
             // The whole difference between a database the gate keeps answering for and one it
-            // forgets. KeePass raises the same event for both and only this says which.
+            // forgets. KeePass raises the same event for both and only this flag tells which.
             var flags = typeof(KeePass.Forms.FileClosedEventArgs).GetProperty("Flags");
 
             Assert.That(flags, Is.Not.Null);
@@ -1679,15 +1686,15 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_dictionary_still_finds_a_key_only_in_the_culture_it_was_sorted_in()
         {
-            // Why `GateListener` serves every connection in KeePass's culture. Custom data, an
-            // entry's strings and its attachments are each sorted under the default comparer,
-            // which collates in the culture of the thread asking, so what KeePass's thread put in
-            // under its translation's culture is searched on a pool thread in the regional
-            // format's order. Danish sorts `aa` after `z` and English sorts it before `b`: three
-            // keys put in in Danish order leave the `aa` one to the right of the tree's root, and
-            // English goes left to look for it. Listing finds it either way, since a walk compares
-            // nothing. A KeePass whose dictionaries compared byte for byte would fail this, and the
-            // culture the listener carries would then be protecting nothing.
+            // This is the reason `GateListener` serves every connection in KeePass's culture.
+            // Custom data, an entry's strings and its attachments are each sorted under the default
+            // comparer, which collates in the culture of the thread asking, so what KeePass's
+            // thread put in under its translation's culture is searched on a pool thread in the
+            // regional format's order. Danish sorts `aa` after `z` and English sorts it before `b`:
+            // three keys put in in Danish order leave the `aa` one to the right of the tree's root,
+            // and English goes left to look for it. Listing finds it either way, since a walk
+            // compares nothing. A KeePass whose dictionaries compared byte for byte would fail
+            // this, and the culture the listener carries would then be protecting nothing.
             var danish = CultureInfo.GetCultureInfo("da-DK");
             var english = CultureInfo.GetCultureInfo("en-US");
             var thread = Thread.CurrentThread;

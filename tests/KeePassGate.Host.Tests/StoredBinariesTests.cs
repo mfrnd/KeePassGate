@@ -137,12 +137,12 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Reading_an_attachment_held_in_the_open_allocates_next_to_nothing()
         {
-            // What reading out of KeePass's own buffer buys: an answer serving megabytes keeps
-            // none of them alive beside the attachment itself. Measured once the reader has
-            // found what it reads of KeePass, which it does a single time, with what takes the
-            // pieces made beforehand, and after a collection that blocks: the 16 MiB made for the
-            // attachment can start a background collection, which charges the thread for bytes
-            // nobody allocated, `Allocated`.
+            // Reading out of KeePass's own buffer buys this: an answer serving megabytes keeps none
+            // of them alive beside the attachment itself. Measured once the reader has found what
+            // it reads of KeePass, which it does a single time, with what takes the pieces made
+            // beforehand, and after a collection that blocks: the 16 MiB made for the attachment
+            // can start a background collection, which charges the thread for bytes nobody
+            // allocated, `Allocated`.
             const int Size = 8 * 1024 * 1024;
             var binary = new ProtectedBinary(false, Invented(Size));
             long handed = 0;
@@ -443,12 +443,12 @@ namespace KeePassGate.Host.Tests
         {
             // KeePass's own read decrypts a protected attachment and encrypts it again through
             // whatever cipher stands by then, and a save reads every attachment. So how an
-            // attachment is kept is no property of the object for good: an attachment the gate
-            // read in place is read through KeePass once KeePass has read it under another
-            // plugin's cipher, and in place again once KeePass has read it with that cipher
-            // gone, the gate's own read through KeePass among those reads. Which is why the
-            // reader asks how the buffer is kept at every read. That it asks at every piece of
-            // a read is held by the test after this.
+            // attachment is kept is no property of the object for good: an attachment the gate read
+            // in place is read through KeePass once KeePass has read it under another plugin's
+            // cipher, and in place again once KeePass has read it with that cipher gone, the gate's
+            // own read through KeePass among those reads. The reader therefore asks at every read
+            // how the buffer is kept. The test after this holds it to asking at every piece of a
+            // read.
             var content = Invented(Piece + 5);
             var binary = new ProtectedBinary(true, content);
             Assume.That(KeePassMemory.KeptAs(binary), Is.EqualTo("ProtectedMemory"));
@@ -603,12 +603,11 @@ namespace KeePassGate.Host.Tests
         public void An_attachment_read_through_KeePass_alone_is_handed_out_in_the_same_pieces_from_a_single_copy(
             [Values(false, true)] bool isProtected, [ValueSource(nameof(Sizes))] int size)
         {
-            // What a read is on a KeePass or a Windows where nothing is read in place, asked
-            // for here since no machine the tests run on is such a machine: KeePass's own
-            // read, for an attachment held in the open as for a protected attachment. The
-            // pieces are the pieces a read in place hands out, from a single copy of the
-            // whole, which is overwritten, and which is no array of KeePass's: overwriting it
-            // leaves the attachment what it was.
+            // This is a read on a KeePass or a Windows where nothing is read in place, asked for
+            // here since no machine the tests run on is such a machine: KeePass's own read, for an
+            // attachment held in the open as for a protected attachment. The pieces are the pieces
+            // a read in place hands out, from a single copy of the whole, which is overwritten, and
+            // which is no array of KeePass's: overwriting it leaves the attachment what it was.
             var content = Invented(size);
             var binary = new ProtectedBinary(isProtected, content);
             var held = KeePassMemory.Buffer(binary);

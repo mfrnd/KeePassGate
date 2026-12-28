@@ -59,10 +59,10 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The operation the dialog's audit line names.</summary>
         protected abstract string Operation { get; }
 
-        /// <summary>What the database holds before KeePass starts.</summary>
+        /// <summary>Writes what the database holds before KeePass starts.</summary>
         private protected abstract void Seed(ThrowawayKeePass keePass);
 
-        /// <summary>What the operator does before the request is made.</summary>
+        /// <summary>Does what the operator does before the request is made.</summary>
         private protected abstract void Prepare(KeePassDriver driver, ThrowawayKeePass keePass);
 
         /// <summary>

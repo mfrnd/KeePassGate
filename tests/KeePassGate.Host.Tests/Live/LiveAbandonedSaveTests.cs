@@ -17,7 +17,7 @@ namespace KeePassGate.Host.Tests.Live
     /// and what the main window shows of the change kept in memory.
     /// </summary>
     /// <remarks>
-    /// **What only this proves** is the window. `MainForm.SaveDatabase` returns without
+    /// **Only this proves** the state of the window. `MainForm.SaveDatabase` returns without
     /// `UpdateUIState` when its own look at the file finds it rewritten and the operator cancels,
     /// so the flag the change raised was never drawn. The file is not what KeePass read, so the
     /// change stays in the database with the flag up, and the writer has the window redrawn. The
@@ -25,9 +25,9 @@ namespace KeePassGate.Host.Tests.Live
     ///
     /// **A second plugin is the other program**, compiled here and installed beside the gate. It
     /// appends to the database file from `FileSavingPre`, which KeePass raises after the writer's
-    /// own look at the file and before its own, and only once a marker beside the database asks
-    /// it to, so nothing at start up is touched. A sync client writing its copy in that gap is
-    /// what it stands for, and no timing on the test's side could land in the gap reliably.
+    /// own look at the file and before its own, and only once a marker beside the database asks it
+    /// to, so nothing at start up is touched. It stands for a sync client writing its copy in that
+    /// gap, which no timing on the test's side could hit reliably.
     ///
     /// **The file is put back before the session ends**, byte for byte, so that the save the test
     /// makes finds the file KeePass read and goes through without a question, puts the change into

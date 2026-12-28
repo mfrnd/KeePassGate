@@ -427,20 +427,22 @@ namespace KeePassGate.Host.Tests
                 _box.Dispose();
             }
 
-            /// <summary>What the pane shows while this entry is selected.</summary>
+            /// <summary>The pane's text while this entry is selected.</summary>
             public string Of(PwEntry entry)
             {
                 GAction<string, string> link = (before, text) => { };
                 return Of("BuildEntryDetails", entry, ". ", ".", link);
             }
 
-            /// <summary>What the pane shows of a group while none of its entries is selected.</summary>
+            /// <summary>
+            /// The pane's text for a group while none of its entries is selected.
+            /// </summary>
             public string Of(PwGroup group)
             {
                 return Of("BuildGroupDetails", group, ". ", ".");
             }
 
-            /// <summary>What the pane shows of a text on its own.</summary>
+            /// <summary>The pane's text for a text on its own.</summary>
             public string Of(string text)
             {
                 var builder = Builder();

@@ -24,24 +24,25 @@ namespace KeePassGate.Host.Tests.Live
     /// **The transition, not the value.** Waiting until the text reads the wanted second can arrive
     /// nine tenths of the way through it. So the reading is checked once before the wait begins:
     /// if it is already there the margin was too small, which is a fact about how long everything
-    /// before the shutter took rather than a defect in what is being screenshotted, and it says so.
-    /// Everything after that is the tick itself, with a whole second behind it.
+    /// before the shutter took rather than a defect in what is being screenshotted, and the failure
+    /// message explains it. Everything after that is the tick itself, with a whole second behind
+    /// it.
     ///
     /// **And it is asked again afterwards.** Two exposures either side of a tick would solve to a
     /// picture of two different dialogs, and one taken in a different second than the last run is a
-    /// picture that cannot be regenerated. Neither is committed: the run fails and says which
-    /// second it opened on and which it closed on.
+    /// picture that cannot be regenerated. Neither is committed: the run fails and names the second
+    /// it opened on and the second it closed on.
     /// </remarks>
     internal sealed class Countdown : ISteadyMoment
     {
         /// <summary>
-        /// How often to look. Short against a second, and each look is one call across a process
-        /// boundary, so the shutter opens within a twentieth of a second of the tick.
+        /// The pause between two looks. Short against a second, and each look is one call across a
+        /// process boundary, so the shutter opens within a twentieth of a second of the tick.
         /// </summary>
         private static readonly TimeSpan Look = TimeSpan.FromMilliseconds(20);
 
         /// <summary>
-        /// How long to keep looking. Generous, because the only way to wait this long is for the
+        /// The time to keep looking. Generous, because the only way to wait this long is for the
         /// wanted second to have gone past already, and the message for that is worth reaching.
         /// </summary>
         private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);

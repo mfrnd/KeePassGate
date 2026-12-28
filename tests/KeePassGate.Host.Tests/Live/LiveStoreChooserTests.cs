@@ -41,10 +41,15 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The second copy, beside the copy KeePass opens.</summary>
         private const string OtherCopy = "other-copy.kdbx";
 
-        /// <summary>What each copy's client is admitted for. The status route asks for no grant.</summary>
+        /// <summary>
+        /// The profile each copy's client is admitted for. The status route asks for no grant.
+        /// </summary>
         private const string Profile = "ops";
 
-        /// <summary>What KeePass puts in the main window's title while the database holds changes nobody has saved.</summary>
+        /// <summary>
+        /// The mark KeePass puts in the main window's title while the database holds changes nobody
+        /// has saved.
+        /// </summary>
         private const string UnsavedMark = "* - ";
 
         private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(60);

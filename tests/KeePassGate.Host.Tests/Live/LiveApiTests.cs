@@ -19,7 +19,7 @@ namespace KeePassGate.Host.Tests.Live
     /// `SslStream` in this one, and the certificate it presents was issued by the authority inside
     /// the database file, which this test can do because it holds the file and its password.
     ///
-    /// What it proves that the loopback tests cannot: that a write through the gate reaches
+    /// This fixture proves what the loopback tests cannot: that a write through the gate reaches
     /// KeePass's own save, on KeePass's own thread, and is on disk when the answer comes back. And
     /// that the rules are what let it: a client one grant away is told there is nothing there.
     ///
@@ -227,8 +227,8 @@ namespace KeePassGate.Host.Tests.Live
             // every fixture uses supplies an `AccessCheck` of its own over an audit that keeps
             // nothing. So taking that argument away leaves the router authorizing identically and
             // changes nothing about who may reach what. The whole suite went on passing while the
-            // plugin recorded not one decision. What is lost is silent, which is the single
-            // thing an audit exists to make impossible.
+            // plugin recorded not one decision. The loss is silent, which is the single thing an
+            // audit exists to make impossible.
             //
             // The session is over by the time any of these run, and KeePass's exit waited for the
             // audit's writer to write every line it was handed, so the file is complete rather
@@ -239,9 +239,9 @@ namespace KeePassGate.Host.Tests.Live
 
             var lines = File.ReadAllLines(path);
 
-            // Both directions, because an audit that only kept refusals would say nothing about
-            // what an agent actually reached, and one that only kept grants would be useless for
-            // the question anybody opens it to ask.
+            // Both directions, because an audit that only kept refusals would show nothing of what
+            // an agent actually reached, and one that only kept grants would be useless for the
+            // question anybody opens it to ask.
             Assert.That(lines.Any(l => l.Contains("\"decision\":\"" + AuditEntry.Granted + "\"")),
                 Is.True, "the permitted requests of this session are not in it");
             Assert.That(lines.Any(l => l.Contains("\"decision\":\"" + AuditEntry.Refused + "\"")),

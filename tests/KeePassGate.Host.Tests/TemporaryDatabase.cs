@@ -133,11 +133,11 @@ namespace KeePassGate.Host.Tests
         /// Saves, closes and opens the same `PwDatabase` again.
         /// </summary>
         /// <remarks>
-        /// What KeePass does when a workspace is locked and unlocked, which is not what
-        /// `SaveCloseAndReopen` does: `MainForm` keeps the document's database object and calls
-        /// `Open` on it, so the instance is the same and the root group behind it is a new one.
-        /// Anything holding the old group is then holding a group nothing writes to any more, and
-        /// only a reopen of this shape can show it.
+        /// KeePass does this when a workspace is locked and unlocked, and `SaveCloseAndReopen` does
+        /// something else: `MainForm` keeps the document's database object and calls `Open` on it,
+        /// so the instance is the same and the root group behind it is a new one. Anything holding
+        /// the old group is then holding a group nothing writes to any more, and only a reopen of
+        /// this shape can show it.
         /// </remarks>
         public void LockAndUnlock()
         {
@@ -203,8 +203,8 @@ namespace KeePassGate.Host.Tests
                 }
                 catch (UnauthorizedAccessException)
                 {
-                    // What Windows answers instead for a file that is still being let go. Tried
-                    // again as well.
+                    // Windows answers with this instead for a file that is still being let go. It
+                    // is tried again as well.
                 }
 
                 System.Threading.Thread.Sleep(100);

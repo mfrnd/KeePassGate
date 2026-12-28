@@ -3,7 +3,7 @@ using System;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What a piece of work is charged for allocating on the thread that runs it, measured right
+    /// The bytes a thread is charged for allocating while it runs a piece of work, measured right
     /// after a collection that blocks.
     /// </summary>
     /// <remarks>

@@ -24,7 +24,7 @@ namespace KeePassGate.Host.Tests
     /// builds its writer with no watch, which makes `DatabaseWriter.Blocking` answer null for
     /// everything, so the rule `KdbxVault` documents was true only of its source. A change that
     /// asked about the group above an entry, or stopped asking on one route, would pass that
-    /// fixture with nothing to say about it.
+    /// fixture unnoticed.
     ///
     /// Both halves of the rule are here, because half of it is an allowance rather than a refusal:
     /// **the node being written and only that node**. Neither dialog holds the list of what is
@@ -34,7 +34,7 @@ namespace KeePassGate.Host.Tests
     /// back out takes nothing in.
     ///
     /// The dialogs are built and initialized and never shown, as they are in `GroupDialogsTests`.
-    /// What is under test is what the watcher sees from the window notification, and a modal window
+    /// The tests are about what the watcher sees from the window notification, and a modal window
     /// would stop the run rather than answer anything.
     /// </remarks>
     [TestFixture]
@@ -335,7 +335,7 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            // What the dialog's OK does, and the entry is somewhere the file will carry it.
+            // The dialog's OK does this, and the entry is somewhere the file will carry it.
             Group(group).AddEntry(typed, true);
             Assert.That(Entry(typed.Uuid.ToHexString()), Is.SameAs(typed));
         }
@@ -367,11 +367,11 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Nothing_is_saved_to_a_database_the_tan_wizard_is_open_on()
         {
-            // The wizard adds its entries from inside its own OK, and KeePass's save pumps
-            // messages while it walks the tree, so an OK pressed during a write's save added to
-            // the list the save was walking: the save threw, KeePass showed its save warning, and
-            // the write was answered as not saved. What is refused is the save, so a write about
-            // a group the wizard knows nothing of is refused too, and so is a pairing's record.
+            // The wizard adds its entries from inside its own OK, and KeePass's save pumps messages
+            // while it walks the tree, so an OK pressed during a write's save added to the list the
+            // save was walking: the save threw, KeePass showed its save warning, and the write was
+            // answered as not saved. The save is what is refused, so a write about a group the
+            // wizard knows nothing of is refused too, and so is a pairing's record.
             var bank = Created(_vault.CreateGroup(_vault.RootAlias, "Bank", null));
             var elsewhere = Created(_vault.CreateGroup(_vault.RootAlias, "Elsewhere", null));
             var entry = Created(_vault.CreateEntry(elsewhere, Named("Invented")));

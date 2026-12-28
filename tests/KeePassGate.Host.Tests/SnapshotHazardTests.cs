@@ -66,9 +66,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Only_the_group_dialog_s_OK_puts_its_copy_back()
         {
-            // Why a write survives Cancel: nothing the dialog runs on any other way out assigns the
-            // copy back over the group. Read off its IL, since its buttons cannot be clicked here,
-            // across every method and constructor the dialog declares.
+            // A write survives Cancel because nothing the dialog runs on any other way out assigns
+            // the copy back over the group. Read off its IL, since its buttons cannot be clicked
+            // here, across every method and constructor the dialog declares.
             var groupForm = typeof(Plugin).Assembly.GetType(KeePassContract.GroupFormTypeName, false);
             Assert.That(groupForm, Is.Not.Null, KeePassContract.GroupFormTypeName + " is gone from this KeePass.");
 
@@ -219,8 +219,8 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What KeePass's group dialog does to custom data, with its own types: a deep copy when it
-        /// opens, and that copy assigned back on OK. Only the timing is ours.
+        /// Treats custom data as KeePass's group dialog does, with its own types: a deep copy when
+        /// it opens, and that copy assigned back on OK. Only the timing is ours.
         /// </summary>
         private sealed class SnapshotDialog
         {

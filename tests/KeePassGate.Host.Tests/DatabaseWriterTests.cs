@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace KeePassGate.Host.Tests
 {
     /// <summary>
-    /// What the single writer answers when the save does not go through.
+    /// The single writer's answers when the save does not go through.
     /// </summary>
     /// <remarks>
     /// Two subjects here. The first is a caller being told something untrue about its own request,
@@ -25,10 +25,10 @@ namespace KeePassGate.Host.Tests
     /// one, which a real user interface thread produces when the work was already running.
     ///
     /// The second is a save that would stop and ask somebody. `MainForm.SaveDatabase` has three
-    /// questions that can be seen coming, `DESIGN.md` §119 says no API request may raise a dialog of
+    /// questions that can be seen coming. `DESIGN.md` §119 lets no API request raise a dialog of
     /// KeePass's own that could have been foreseen, and these are the three refusals that keep that
-    /// true. Two cases that must still go through are here beside them, because a check on the
-    /// file is one wrong comparison away from refusing every write there is.
+    /// true. Two cases that must still go through are here beside them, because a check on the file
+    /// is one wrong comparison away from refusing every write there is.
     /// </remarks>
     [TestFixture]
     [NonParallelizable]
@@ -138,11 +138,11 @@ namespace KeePassGate.Host.Tests
         {
             // `PwDatabase.Save` clears `Modified` as soon as it has committed the bytes, and
             // `PostSavingEx` only then hashes the file back and compares it with what was written.
-            // When those differ KeePass warns the operator that writing has failed and does
-            // nothing else: it throws nothing and it leaves the flag clear. So the flag alone says
-            // a change landed over a file that may not hold it, and a client told `201` with an
+            // When those differ KeePass warns the operator that writing has failed and does nothing
+            // else: it throws nothing and it leaves the flag clear. So the flag alone reports a
+            // change as landed over a file that may not hold it, and a client told `201` with an
             // identifier records success and never asks again. A sync client putting its own copy
-            // back is what this is, and failing storage has the same shape.
+            // back does this, and failing storage has the same shape.
             _database.Save();
             var theCopyAsItWas = System.IO.File.ReadAllBytes(_database.Path);
 
@@ -237,8 +237,8 @@ namespace KeePassGate.Host.Tests
 
             var writer = Writer(new RunsUiThread(), db =>
             {
-                // What `MainForm.SaveDatabase` does with it: a warning of its own, and a
-                // return that tells its caller nothing.
+                // The exception goes no further here, as in `MainForm.SaveDatabase`, which shows a
+                // warning of its own and whose return tells its caller nothing.
                 _ = Thrown.By(() => db.Save(new CancelsPartWay()));
             });
 
@@ -346,7 +346,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_failed_save_that_left_the_file_alone_still_says_there_is_nothing_unsaved()
         {
-            // The other half, and the one that says this is not simply refusing to clear the flag.
+            // The other half, which shows that the writer does not simply refuse to clear the flag.
             // A transacted save that never touched the file, and a save that threw before it wrote
             // anything, leave a file that is exactly what KeePass read; the change has been taken
             // back out, so a database claiming unsaved work would put an asterisk in the title bar
@@ -382,9 +382,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_change_that_carries_no_way_back_is_still_answered_honestly()
         {
-            // A refusal converts to a change with no undo, and so does anything that did not say
-            // how to reverse itself. There is nothing to take back, and the caller is told the
-            // same thing either way.
+            // A refusal converts to a change with no undo, and so does anything that came without a
+            // way to reverse itself. There is nothing to take back, and the caller is told the same
+            // thing either way.
             var writer = Writer(new RunsUiThread(), db => { });
 
             var outcome = writer.Change(_database.Database, () => VaultWrite.Created("abcd"));
@@ -492,9 +492,10 @@ namespace KeePassGate.Host.Tests
         public void A_change_taken_back_out_redraws_the_mark_saying_there_is_something_to_save()
         {
             // `MainForm.SaveDatabase` ends a failed save in `UpdateUIState` while the change is
-            // still in, so its title bar and save button say the database has something to save.
-            // The put back then clears the flag, and a window left as it was keeps an asterisk for
-            // a change the client was told did not happen, until something else redraws it.
+            // still in, so its title bar and save button show that the database has something to
+            // save. The put back then clears the flag, and a window left as it was keeps an
+            // asterisk for a change the client was told did not happen, until something else
+            // redraws it.
             _database.Database.Modified = false;
 
             var redraws = 0;
@@ -597,9 +598,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_file_nobody_touched_is_saved_as_before()
         {
-            // The other half of the check, and the one that says it is not simply refusing. A
-            // database whose file is the one KeePass read is the ordinary case, and every write
-            // has to go through it.
+            // The other half of the check, which shows that it does not simply refuse. A database
+            // whose file is the one KeePass read is the ordinary case, and every write has to go
+            // through it.
             _database.Save();
 
             var saves = 0;
@@ -668,9 +669,9 @@ namespace KeePassGate.Host.Tests
             }
             finally
             {
-                // The setter refuses null, so where nothing was set a permissive one goes back.
-                // That is what `AppPolicyFlags` starts as and what a running KeePass has unless an
-                // administrator has said otherwise, so the process is left saying what it said.
+                // The setter refuses null, so where nothing was set, a permissive policy goes back.
+                // A new `AppPolicyFlags` is permissive, and so is the policy of a running KeePass
+                // unless an administrator has changed it, so the process is left as it was.
                 KeePass.App.AppPolicy.Current = was ?? new KeePass.App.AppPolicyFlags();
             }
         }
@@ -696,9 +697,9 @@ namespace KeePassGate.Host.Tests
         /// </summary>
         /// <remarks>
         /// `KdbxFile` asks the status logger once per entry, so an empty database is written
-        /// without ever asking and a cancellation has nowhere to land. Saving afterwards is what
-        /// gives the file a hash for the check to compare against, and what leaves the database
-        /// saying it has nothing unsaved, which is the state this is about.
+        /// without ever asking and a cancellation has nowhere to land. Saving afterwards gives the
+        /// file a hash for the check to compare against, and leaves the database marked as having
+        /// nothing unsaved, which is the state this is about.
         /// </remarks>
         private void FillWithEntriesAndSave()
         {
@@ -761,9 +762,9 @@ namespace KeePassGate.Host.Tests
         {
             // Being on KeePass's thread is not being alone on it. Its save, its import and its
             // export all pump that thread's queue, so a marshaled write is dispatched inside
-            // whichever of them is running: it changes the tree that operation is walking, and
-            // the nested save either loses its own change under the outer one or commits half of
-            // the operator's import with nothing left saying the rest is unsaved.
+            // whichever of them is running: it changes the tree that operation is walking, and the
+            // nested save either loses its own change under the outer one or commits half of the
+            // operator's import with nothing left to show that the rest is unsaved.
             var changes = 0;
             var saves = 0;
             var writer = new DatabaseWriter(
@@ -896,8 +897,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_writer_with_nothing_to_ask_about_KeePass_still_writes()
         {
-            // Null is "nobody can say", and outside KeePass there is no operation of KeePass's
-            // for a write to land inside. Every test above this one relies on it.
+            // Null means that nobody can tell, and outside KeePass there is no operation of
+            // KeePass's for a write to land inside. Every test above this one relies on it.
             var writer = Writer(new RunsUiThread(), db => { db.Modified = false; });
 
             Assert.That(writer.Change(_database.Database, () => VaultWrite.Created("abcd")).Ok, Is.True);
@@ -907,8 +908,8 @@ namespace KeePassGate.Host.Tests
         public void A_database_that_closed_while_the_change_waited_is_not_called_busy()
         {
             // A lock or a File > Close runs on KeePass's thread and can come before a change that
-            // was queued there behind it. `PwDatabase.Close` leaves an empty connection behind,
-            // and asked about that, the save's own questions said the database had no file:
+            // was queued there behind it. `PwDatabase.Close` leaves an empty connection behind, and
+            // asked about that, the save's own questions answered that the database had no file:
             // `503 busy`, which tells a client to try again against a database that is gone.
             // `Change` answers the same event one instruction earlier as a failure.
             var changes = 0;
@@ -931,11 +932,12 @@ namespace KeePassGate.Host.Tests
         [TestCase(typeof(System.ComponentModel.Win32Exception))]
         public void A_handler_that_fails_before_the_save_leaves_nothing_behind(Type thrown)
         {
-            // What `MainForm.SaveDatabase` lets out is not KeePass's own save, which it catches,
-            // but the handlers of every other plugin around it and the window work either side. A
-            // handler refused access to a path of its own throws before anything is written, and
-            // read by its type rather than by the database, that left the change in memory with
-            // the flag up: the client was told `500` and the next save wrote the change anyway.
+            // `MainForm.SaveDatabase` catches the exceptions of KeePass's own save. The exceptions
+            // it lets out come from the handlers of every other plugin around the save and from the
+            // window work either side. A handler refused access to a path of its own throws before
+            // anything is written. Judged by the exception's type rather than by the database, that
+            // left the change in memory with the flag up: the client was told `500` and the next
+            // save wrote the change anyway.
             _database.Save();
             _database.Database.Modified = false;
 
@@ -955,9 +957,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_defect_before_the_save_still_takes_the_change_back_out()
         {
-            // What no filter here names goes on to the connection thread, which answers `500`.
-            // Left in the database, the change was kept by the operator's next save, and a client
-            // that retried its create made a second entry.
+            // An exception no filter here names goes on to the connection thread, which answers
+            // `500`. Left in the database, the change was kept by the operator's next save, and a
+            // client that retried its create made a second entry.
             _database.Save();
             _database.Database.Modified = false;
 
@@ -1114,9 +1116,9 @@ namespace KeePassGate.Host.Tests
 
         /// <summary>Runs the work and reports that it could not be waited for.</summary>
         /// <remarks>
-        /// What the real one does when the work was already running: it waits it out and answers
-        /// false, having done everything. The side effects are real and the answer says they are
-        /// not, which is the whole of the first test above.
+        /// The real user interface thread does this when the work was already running: it waits the
+        /// work out and answers false, having done everything. The side effects are real and the
+        /// answer denies them, which is the whole of the first test above.
         /// </remarks>
         private sealed class LateUiThread : IUiThread
         {

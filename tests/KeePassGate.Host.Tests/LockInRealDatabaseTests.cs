@@ -49,8 +49,8 @@ namespace KeePassGate.Host.Tests
             _open = new List<PwDatabase> { _database.Database };
             _targets = new OpenDatabaseTargets(delegate { return _open; }, _log);
 
-            // What the plugin does when KeePass says a database has been opened, and what mints the
-            // responder that a later lock will answer with.
+            // The plugin makes this call when KeePass announces that a database has been opened,
+            // and it mints the responder that a later lock will answer with.
             Assert.That(_targets.Unlock(_database.Path), Is.Empty, "a first open lifts no lock");
         }
 
@@ -646,9 +646,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_lock_whose_own_mint_fails_answers_with_the_responder_minted_at_the_unlock()
         {
-            // What the mint at the first serve is for: `Responder` fails for an authority whose
-            // dates have passed, and the lock then answers with the one it holds while that one is
-            // current, rather than with nothing at all.
+            // The mint at the first serve is for this case: `Responder` fails for an authority
+            // whose dates have passed, and the lock then answers with the responder it holds while
+            // that responder is current, rather than with nothing at all.
             byte[] held = null;
             _targets.MintResponder = authority =>
             {
@@ -784,8 +784,8 @@ namespace KeePassGate.Host.Tests
         public void A_connection_that_lands_between_the_close_and_the_lock_leaves_it_answering()
         {
             // KeePass clears the database first and announces the lock afterwards, so a connection
-            // arriving in between asks for the targets and finds the database shut. What it must
-            // not do is take away what the lock is about to answer with.
+            // arriving in between asks for the targets and finds the database shut. The connection
+            // must not take away what the lock is about to answer with.
             var before = _targets.Current().Single();
             var databaseId = before.DatabaseId;
             var gateKey = before.GateKey;
@@ -812,8 +812,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_connection_that_lands_between_the_close_and_a_real_close_leaves_nothing()
         {
-            // The other half of the same window. What is kept there is kept in case the event says
-            // lock, and a close is the event saying it does not.
+            // The other half of the same window. Whatever is kept there is kept in case the event
+            // announces a lock, and here the event announces a close.
             _targets.Current();
             var path = _database.Path;
 
@@ -927,8 +927,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_lock_after_a_save_as_still_answers_for_the_database()
         {
-            // Save As moves the path under the same `PwDatabase` and KeePass says so only as a
-            // save. With no connection between it and the lock, the entry still carried the old
+            // Save As moves the path under the same `PwDatabase` and KeePass announces that only as
+            // a save. With no connection between it and the lock, the entry still carried the old
             // path, the lock matched nothing and the locked database answered nothing at all.
             var databaseId = _targets.Current().Single().DatabaseId;
             var moved = Paths.Join(System.IO.Path.GetDirectoryName(_database.Path), "moved.kdbx");
@@ -1019,9 +1019,9 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// What KeePass does when the workspace is locked: the database is closed and the file it
-        /// came from is remembered elsewhere. The plugin is told the path, which is all that is
-        /// left to recognize it by.
+        /// Locks the database as KeePass does when the workspace is locked: the database is closed
+        /// and the file it came from is remembered elsewhere. The plugin is told the path, which is
+        /// all that is left to recognize the database by.
         /// </summary>
         private void Lock()
         {

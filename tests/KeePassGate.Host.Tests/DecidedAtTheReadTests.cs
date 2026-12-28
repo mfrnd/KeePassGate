@@ -218,11 +218,11 @@ namespace KeePassGate.Host.Tests
         [TestCase("/groups/{group}/entries")]
         public void A_listing_written_once_the_hold_has_ended_is_of_the_entries_as_they_stood_inside(string path)
         {
-            // Which entries a caller is shown is decided inside the hold, and the listing is
-            // written after it, each title and address read then. The description a listing is
-            // written from keeps the string the entry held inside the hold, so a title the
-            // operator types the moment the hold is let go, an entry added and an entry removed
-            // are in the listing that follows and not in this listing.
+            // The entries a caller is shown are decided inside the hold, and the listing is written
+            // after it, each title and address read then. The description a listing is written from
+            // keeps the string the entry held inside the hold, so a title the operator types the
+            // moment the hold is let go, an entry added then and an entry removed then show in the
+            // listing that follows and not in this listing.
             var before = Send(CurrentThread.Instance, path);
             Assume.That(before.Status, Is.EqualTo(200), before.Document());
             Assume.That(before.Document(), Does.Contain("an invented service"));
@@ -351,7 +351,9 @@ namespace KeePassGate.Host.Tests
 
             public bool Ran { get; private set; }
 
-            /// <summary>How many times the thread was taken, a hold inside a hold not counted.</summary>
+            /// <summary>
+            /// The number of times the thread was taken, not counting a hold inside a hold.
+            /// </summary>
             public int Holds { get; private set; }
 
             public long Stamp

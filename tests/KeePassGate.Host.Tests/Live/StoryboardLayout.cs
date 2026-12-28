@@ -4,8 +4,8 @@ using System.Drawing;
 namespace KeePassGate.Host.Tests.Live
 {
     /// <summary>
-    /// Where everything in the moving picture goes: the titles, the terminal, the pane showing the
-    /// part of the screen the dialogs were on, the caption under both and the rail along the foot.
+    /// The layout of the moving picture: the titles, the terminal, the pane showing the part of the
+    /// screen the dialogs were on, the caption under both and the rail along the foot.
     /// </summary>
     /// <remarks>
     /// **Every measure of the picture is here**, and <see cref="Storyboard"/> asks this for places
@@ -28,10 +28,10 @@ namespace KeePassGate.Host.Tests.Live
         private const int MostHeight = 820;
         private const int CaptionHeight = 46;
 
-        /// <summary>How far below the panes the caption's line begins.</summary>
+        /// <summary>The distance from the panes down to the start of the caption's line.</summary>
         private const int CaptionDrop = 12;
 
-        /// <summary>How tall the rail along the foot of the picture is.</summary>
+        /// <summary>The height of the rail along the foot of the picture.</summary>
         private const int RailHeight = 4;
 
         private readonly Rectangle _screen;
@@ -56,7 +56,9 @@ namespace KeePassGate.Host.Tests.Live
             Height = Desk.Bottom + CaptionHeight;
         }
 
-        /// <summary>How much smaller than on the screen the KeePass side is drawn, at most 1.</summary>
+        /// <summary>
+        /// The scale the KeePass side is drawn at, against its size on the screen, at most 1.
+        /// </summary>
         public double Scale { get; }
 
         /// <summary>The terminal's pane, on the left.</summary>
@@ -65,19 +67,23 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The pane on the right, showing the part of the screen the dialogs were on.</summary>
         public Rectangle Desk { get; }
 
-        /// <summary>How wide the whole picture is.</summary>
+        /// <summary>The width of the whole picture.</summary>
         public int Width { get; }
 
-        /// <summary>How tall the whole picture is, the caption under the panes included.</summary>
+        /// <summary>
+        /// The height of the whole picture, the caption under the panes included.
+        /// </summary>
         public int Height { get; }
 
-        /// <summary>How far down from the top the titles over the two panes are drawn.</summary>
+        /// <summary>The distance from the top down to the titles over the two panes.</summary>
         public int TitleTop
         {
             get { return Margin; }
         }
 
-        /// <summary>Where the caption under both panes begins, the number of its step first.</summary>
+        /// <summary>
+        /// The start of the caption under both panes, the number of its step first.
+        /// </summary>
         public Point Caption
         {
             get { return new Point(Margin, Desk.Bottom + CaptionDrop); }
@@ -95,7 +101,7 @@ namespace KeePassGate.Host.Tests.Live
             return Rectangle.Inflate(pane, -PaneInset, -PaneInset);
         }
 
-        /// <summary>Where a point on the screen falls in the picture.</summary>
+        /// <summary>The place in the picture of a point on the screen.</summary>
         public Point OnDesk(Point screen)
         {
             return new Point(

@@ -20,17 +20,17 @@ namespace KeePassGate.Host.Tests.Live
     /// warning, `STORE.md` §632.
     /// </summary>
     /// <remarks>
-    /// **What no other tier shows**: the press of Start store again on the real settings dialog,
-    /// the warning raised over it and answered Yes through its own button, the start held until
-    /// the settings dialog's OK and written there on KeePass's thread, the client of the earlier
-    /// store refused at the handshake from the next connection on, and a pairing under the new
-    /// authority landing. The seeded store holds a version record of a later format, put in before
-    /// KeePass opens the file, so the page reads outdated and a client is answered `503 outdated`,
-    /// since a running KeePass overwrites what is written underneath it.
+    /// **Shown by no other tier**: the press of Start store again on the real settings dialog, the
+    /// warning raised over it and answered Yes through its own button, the start held until the
+    /// settings dialog's OK and written there on KeePass's thread, the client of the earlier store
+    /// refused at the handshake from the next connection on, and a pairing under the new authority
+    /// landing. The seeded store holds a version record of a later format, put in before KeePass
+    /// opens the file, so the page reads outdated and a client is answered `503 outdated`, since a
+    /// running KeePass overwrites what is written underneath it.
     ///
-    /// **What is waited for at OK is the tab's own line**, `what the KeePassGate tab held was put
-    /// into the database`: the line of a database served again is written by the reading a
-    /// connection makes, and only once a client has asked.
+    /// **The wait at OK is for the tab's own line**,
+    /// `what the KeePassGate tab held was put into the database`: the line of a database served
+    /// again is written by the reading a connection makes, and only once a client has asked.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -42,8 +42,8 @@ namespace KeePassGate.Host.Tests.Live
         private const string Profile = "ops";
 
         /// <summary>
-        /// What KeePass puts between the file's name and its own in the main window's title while
-        /// the database holds changes nobody has saved.
+        /// The text KeePass puts between the file's name and its own in the main window's title
+        /// while the database holds changes nobody has saved.
         /// </summary>
         private const string UnsavedMark = "* - ";
 

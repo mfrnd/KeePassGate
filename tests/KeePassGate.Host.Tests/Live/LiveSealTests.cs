@@ -20,13 +20,13 @@ namespace KeePassGate.Host.Tests.Live
     /// dialog, `STORE.md` §625.
     /// </summary>
     /// <remarks>
-    /// **What no other tier shows**: the press of Seal store again on the real settings dialog,
-    /// the seal's dialog raised over it and answered through its own button, the seal held until
-    /// the settings dialog's OK and written there on KeePass's thread, and the gate serving again
-    /// from the next request with nothing reloaded. The seeded store loses its summary entry and
-    /// the version of the root's rule for the client's profile, each deleted for good with a
-    /// deletion record before KeePass opens the file, as KeePass's own delete and an emptied
-    /// recycle bin leave them, since a running KeePass overwrites what is written underneath it.
+    /// **Shown by no other tier**: the press of Seal store again on the real settings dialog, the
+    /// seal's dialog raised over it and answered through its own button, the seal held until the
+    /// settings dialog's OK and written there on KeePass's thread, and the gate serving again from
+    /// the next request with nothing reloaded. The seeded store loses its summary entry and the
+    /// version of the root's rule for the client's profile, each deleted for good with a deletion
+    /// record before KeePass opens the file, as KeePass's own delete and an emptied recycle bin
+    /// leave them, since a running KeePass overwrites what is written underneath it.
     /// </remarks>
     [TestFixture]
     [Category(TestCategories.Live)]
@@ -37,8 +37,8 @@ namespace KeePassGate.Host.Tests.Live
         private const string Profile = "ops";
 
         /// <summary>
-        /// What KeePass puts between the file's name and its own in the main window's title while
-        /// the database holds changes nobody has saved.
+        /// The text KeePass puts between the file's name and its own in the main window's title
+        /// while the database holds changes nobody has saved.
         /// </summary>
         private const string UnsavedMark = "* - ";
 

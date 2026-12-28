@@ -443,7 +443,9 @@ namespace KeePassGate.Host.Tests
             Assert.That(database.Database.DeletedObjects.Any(deleted => deleted.Uuid.Equals(entry.Uuid)), Is.False);
         }
 
-        /// <summary>How many entries of the tree are under the identifier of this record.</summary>
+        /// <summary>
+        /// The number of entries of the tree under the identifier of this record.
+        /// </summary>
         private static int Under(TemporaryDatabase database, StoreRecord record)
         {
             return database.RootGroup.GetEntries(true).Count(entry => entry.Uuid.Equals(new PwUuid(record.Identifier)));
@@ -631,8 +633,8 @@ namespace KeePassGate.Host.Tests
         {
             // `STORE.md` §627: the entries added are removed with no deletion record, the entries
             // deleted are put back with their deletion records removed, a record set back is put
-            // back as it was edited, with the history it had, and a group made is removed. What
-            // takes a failed application back is the undo of each part, run in reverse,
+            // back as it was edited, with the history it had, and a group made is removed. A failed
+            // application is taken back by the undo of each part, run in reverse,
             // `StoreEntries.Undo`.
             var database = Database();
             var ids = StoreSeeds.Undecided(Store(database));

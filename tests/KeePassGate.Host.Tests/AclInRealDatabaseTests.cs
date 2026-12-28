@@ -290,9 +290,8 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_tree_nobody_has_written_a_rule_on_grants_nothing()
         {
-            // The state every database is in on the day this plugin is installed. It is not a
-            // database that cannot be reached, it is a database nothing may reach until somebody
-            // says otherwise.
+            // Every database starts in this state on the day the plugin is installed: it can be
+            // reached, but nothing may reach into it until somebody writes a rule.
             var entry = EntryIn(GroupUnderRoot("Fictitious"));
 
             foreach (var verb in new[] { AclVerb.Read, AclVerb.Update, AclVerb.Create, AclVerb.Delete })
@@ -369,10 +368,10 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void The_editor_s_view_answers_for_the_root_a_child_of_the_root_and_a_group_an_entry_is_added_to()
         {
-            // What a write at a dialog's OK cuts to is what arrives at the dialog's node: the walk
-            // from its parent group, which is the root for a group under the root, nothing for
-            // the root, and the group an entry is added to in the Add Entry dialog, where the
-            // entry is in no group yet.
+            // At a dialog's OK, a write is cut to what arrives at the dialog's node: the walk from
+            // its parent group. For a group under the root that parent is the root, and the root
+            // itself has none. An entry in the Add Entry dialog is in no group yet, so there it is
+            // the group the entry is added to.
             StoreSeeds.Rule(_store, Id(_database.RootGroup), ("reader", "RUL"));
             var child = GroupUnderRoot("Fictitious");
             StoreSeeds.Rule(_store, Id(child), ("reader", "R"));

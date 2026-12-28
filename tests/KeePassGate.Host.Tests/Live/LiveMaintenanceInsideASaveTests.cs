@@ -33,16 +33,16 @@ namespace KeePassGate.Host.Tests.Live
     /// and runs the same presses at every such point in process, for every write of the plugin's
     /// own; this is where KeePass is seen handling them there.
     ///
-    /// **A renewal is the write here**, approved on the plugin's dialog over the open window: what
-    /// only a real KeePass shows, its pointer and its pump handling a press inside a save, is the
-    /// same whichever write the save is for, and what differs between the writes is the writer's,
-    /// which the host tier runs at every moment.
+    /// **A renewal is the write here**, approved on the plugin's dialog over the open window. Only
+    /// a real KeePass shows its pointer and its pump handling a press inside a save, and that is
+    /// the same whichever write the save is for. The writes differ in the writer's part, which the
+    /// host tier runs at every moment.
     ///
-    /// **What a press changes is told apart from what was there by age and by name**: every entry
-    /// carries history items aged past each history press's number of days and an item younger
-    /// than all of them, so each press takes away a band of its own; each Plugin Data press deletes a key
-    /// of its own; each deletion record press clears whatever the writes before it left, the write's
-    /// own among them.
+    /// **The change a press makes is told apart from what was there by age and by name**: every
+    /// entry carries history items aged past each history press's number of days and an item
+    /// younger than all of them, so each press takes away a band of its own; each Plugin Data press
+    /// deletes a key of its own; each deletion record press clears whatever the writes before it
+    /// left, the write's own among them.
     ///
     /// **Every renewal lands under the window**, and is read back from the file its save left and
     /// from the file the operator's next save left. The table of cells is printed with the result.
@@ -56,16 +56,24 @@ namespace KeePassGate.Host.Tests.Live
     {
         private const string Profile = "reader";
 
-        /// <summary>How long deriving the key takes, which most of every save and every open of the file spends.</summary>
+        /// <summary>
+        /// The time deriving the key takes, which is most of every save and of every open of the
+        /// file.
+        /// </summary>
         private static readonly TimeSpan KeyDerivation = TimeSpan.FromSeconds(3);
 
-        /// <summary>How far into the save the press inside it is made: into the key derivation.</summary>
+        /// <summary>
+        /// The time from the save's start to the press inside it, which puts the press in the key
+        /// derivation.
+        /// </summary>
         private static readonly TimeSpan IntoTheSave = TimeSpan.FromMilliseconds(300);
 
-        /// <summary>How long a save is given to begin once the write is asked for, and then to end.</summary>
+        /// <summary>
+        /// The time a save is given to begin once the write is asked for, and then to end.
+        /// </summary>
         private static readonly TimeSpan SaveTimeout = TimeSpan.FromSeconds(60);
 
-        /// <summary>How long a dialog of the plugin's or KeePass's is given to come up.</summary>
+        /// <summary>The time a dialog of the plugin's or KeePass's is given to come up.</summary>
         private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(30);
 
         private const int PollMilliseconds = 5;
@@ -599,8 +607,8 @@ namespace KeePassGate.Host.Tests.Live
             }
 
             /// <summary>
-            /// What the gate answers about the client once the renewal is answered, from the
-            /// client's side.
+            /// The gate's answer to the client once the renewal is answered, from the client's
+            /// side.
             /// </summary>
             public string Afterwards()
             {
@@ -646,7 +654,7 @@ namespace KeePassGate.Host.Tests.Live
             return body == null ? string.Empty : body.Length > 80 ? body.Substring(0, 80) + "..." : body;
         }
 
-        /// <summary>What a file holds that a press or the write changes.</summary>
+        /// <summary>The part of a file's contents that a press or the write changes.</summary>
         private sealed class Seen
         {
             public StoreState State { get; set; }
