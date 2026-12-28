@@ -3,16 +3,16 @@
 The C# side draws the same line: a tier of tests that cannot load KeePass by construction, and a
 tier that drives the real thing. This is the first of those. The gate itself is
 `pykeepassgate.testing`, which the package ships so that a program built on this client can be
-tested the same way: a certificate authority, a host certificate under it, and a TLS 1.3 server
-that answers one request per connection and then closes, which is exactly what the plugin's
-transport does. What is here are the fixtures that build one for each test.
+tested the same way: a certificate authority, a host certificate under it, and a TLS 1.3 server that
+answers one request per connection and then closes, which is exactly what the plugin's transport
+does. The fixtures here build one for each test.
 
 It is not a second implementation of the protocol. It answers whatever a test tells it to answer,
 including nonsense, because most of what a client has to get right is what it does with a refusal.
 The one place a test computes something is the pairing exchange, and there it uses this package's
-own `proofs`, so what those tests prove is that the client drives the exchange in the right order
+own `proofs`. Those tests therefore prove that the client drives the exchange in the right order
 with the right values carried across, not that the construction is the one the document describes.
-The vectors taken from the plugin are what prove that.
+The vectors taken from the plugin prove that.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def host(authority: Authority) -> Issued:
 
 @pytest.fixture
 def responder(authority: Authority) -> Issued:
-    """What a locked database answers with: the same authority, and the marker that says so."""
+    """The certificate a locked database answers with: the same authority, marked as a responder."""
     return authority.issue(
         "KeePassGate responder",
         x509.oid.ExtendedKeyUsageOID.SERVER_AUTH,
@@ -91,10 +91,10 @@ def gate(host: Issued, authority: Authority) -> Iterator[FakeGate]:
 def refused_dials(gate: FakeGate) -> Iterator[list[tuple[str, int]]]:
     """Every address the standard library is asked to connect to, each refused as nothing there.
 
-    A refused connect costs two seconds on Windows and nothing on Linux; refused here it costs
+    A refused connect costs two seconds on Windows and nothing on Linux. Refused here it costs
     nothing anywhere, and the dial a client has unless given another still runs down to the
-    `socket.create_connection` it calls. What it was asked for is recorded, so a host dropped on
-    the way down is seen rather than passing. Undone before the gate stops, which wakes its own
+    `socket.create_connection` it calls. Every address asked for is recorded, so a host dropped on
+    the way down is noticed rather than passing. Undone before the gate stops, which wakes its own
     accept with a connection of its own.
     """
     asked: list[tuple[str, int]] = []
@@ -110,15 +110,14 @@ def refused_dials(gate: FakeGate) -> Iterator[list[tuple[str, int]]]:
 
 @pytest.fixture
 def bundle(authority: Authority, client_certificate: Issued, host: Issued) -> dict[str, Any]:
-    """What `/pair/request` hands over, with the members the plugin sends.
+    """The body `/pair/request` hands over, with the members the plugin sends.
 
-    The identity is a PKCS#12 with no password, which is what the gate sends: what protects it in
-    the database is the database, and what protects it on this side is the file. It is one
-    `cryptography` serialized itself with its own defaults, though, not the one Bouncy Castle writes
-    for the plugin, `CertifiedKey.ToPkcs12`, with a SHA-1 MAC and both bags under triple DES, which
-    `cryptography` cannot write under an empty password. So reading this proves nothing about
-    reading the plugin's, and `LiveReferenceClientTests` is where that is held, as `TESTING.md`
-    explains.
+    The identity is a PKCS#12 with no password, as the gate sends it: in the database the database
+    protects it, and on this side the file does. It is one `cryptography` serialized itself with its
+    own defaults, though, not the one Bouncy Castle writes for the plugin, `CertifiedKey.ToPkcs12`,
+    with a SHA-1 MAC and both bags under triple DES, which `cryptography` cannot write under an
+    empty password. So reading this proves nothing about reading the plugin's, and
+    `LiveReferenceClientTests` is where that is held, as `TESTING.md` explains.
 
     Its `clientKey` is no digest of the certificate, by either rule a client key was ever made by,
     so a client that made its own key from the certificate rather than storing the gate's would

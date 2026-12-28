@@ -322,8 +322,8 @@ def test_a_head_naming_a_part_is_refused_by_its_status_alone(
 def test_a_503_keeps_the_word_and_the_delay_the_gate_gave(
     gate: FakeGate, paired: GateClient, error: str
 ) -> None:
-    # The word is what a caller catching the base reads, which a word this client does not know
-    # needs most of all: it is the whole of what that refusal says.
+    # A caller that catches the base class reads the word. A word this client does not know needs
+    # that most of all, because nothing else in that refusal names the reason.
     gate.version = None
     gate.handler = lambda path, body, client: (503, json.dumps({"error": error}))
     gate.retry_after = "2"
@@ -394,8 +394,8 @@ def test_a_revoked_client_and_one_that_never_paired_look_the_same(
 )
 def test_every_setting_is_passed_by_name(made: Callable[..., Any], positional: list[str]) -> None:
     # A setting added in the middle once changed what the fourth argument meant, with nothing to
-    # warn of it; keyword only, a setting added later cannot. What comes before the settings is
-    # what `docs/pykeepassgate.md` names, and everything after it is held here, not a sample.
+    # warn of it; keyword only, a setting added later cannot. The parameters before the settings are
+    # those `docs/pykeepassgate.md` names, and everything after them is held here, not a sample.
     parameters = inspect.signature(made).parameters.values()
 
     assert [
@@ -427,8 +427,8 @@ def test_a_certificate_that_has_expired_is_named_as_expired_before_anything_is_d
         GateClient(stored, connection_timeout=PEER_TIMEOUT).status()
 
     assert gate.names == [], "nothing was dialed to learn it"
-    # The same refusal is met whatever was asked, so it says what to do for giving the identity up
-    # as well as for going on with it.
+    # The same refusal is met whatever was asked, so it explains how to give the identity up as well
+    # as how to go on with it.
     assert "`revoke` takes them away" in str(refused.value)
 
 
@@ -679,7 +679,7 @@ def test_an_answer_over_the_client_s_limit_fails_whole(
 def test_a_limit_raised_past_an_answer_takes_it(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
 ) -> None:
-    # What a caller with a database too large for the default does for every read it makes,
+    # A caller with a database too large for the default raises the limit for every read it makes,
     # since the gate serves a listing of groups or of entries whole.
     credentials_module.save(tmp_path / "kept", gate.port, bundle)
     gate.handler = lambda path, body, client: (200, json.dumps({"ok": True, "pad": "x" * 4096}))
@@ -755,7 +755,7 @@ TAGGED: dict[str, Callable[..., object]] = {
 
 
 class TestWaitingOutARefusal:
-    """The three retry budgets, which are `None` unless a caller says otherwise."""
+    """The three retry budgets, which are `None` unless a caller sets them."""
 
     @pytest.fixture
     def waited(self, monkeypatch: pytest.MonkeyPatch) -> list[float]:
@@ -1062,8 +1062,8 @@ class TestWaitingOutARefusal:
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, responder: Issued,
         waited: list[float],
     ) -> None:
-        # The safest refusal there is to repeat: nothing was sent, because a responder is refused
-        # before the request. Nothing says when to come back either, so the fallback covers it.
+        # No refusal is safer to repeat: nothing was sent, because a responder is refused before the
+        # request. The refusal names no delay either, so the fallback covers it.
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
         gate.serve_with(responder)
 
@@ -1097,8 +1097,8 @@ class TestWaitingOutARefusal:
     def test_one_call_can_take_away_a_budget_the_client_was_built_with(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
     ) -> None:
-        # Which is why "not given" cannot be `None`: `None` is a decision, and a call has to be
-        # able to make it against a client that was built to wait.
+        # This is the reason "not given" cannot be `None`: `None` is a decision, and a call has to
+        # be able to make it against a client that was built to wait.
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
         self._refusing(gate, 1)
         client = self._client(stored, retry_busy_timeout=30.0)
@@ -1132,7 +1132,7 @@ STATUS = json.dumps(
 
 
 class GaveUp(Exception):
-    """What a program's own `on_wait` raises to stop waiting, which is nothing of this client's."""
+    """A program's own error, raised by its `on_wait` to stop waiting, and none of this client's."""
 
 
 async def waiting_later(error: GateUnavailable | CreateUncertain, delay: float) -> None:
@@ -1428,9 +1428,9 @@ class TestTheCallbackBeforeAWait:
         ("retry_undecided_timeout", math.nan),
         ("max_response_kilobytes", 1.5),
         ("max_response_kilobytes", 0),
-        # What `transport.connect` takes for an exchange no setting reaches, and so the one value
-        # a change could let through as a limit nobody set. The rest are `response_limit`'s, and
-        # `TestASettingThatCannotWork` holds all of them.
+        # `transport.connect` takes `None` for an exchange no setting reaches, so `None` is the one
+        # value a change could let through as a limit nobody set. The rest are `response_limit`'s,
+        # and `TestASettingThatCannotWork` holds all of them.
         ("max_response_kilobytes", None),
         ("on_wait", 5),
         ("on_wait", waiting_later),
@@ -1489,7 +1489,7 @@ TAGGED_METHODS = (
     "update_field", "strip_field", "create_attachment", "update_attachment", "strip_attachment",
 )
 
-#: What each of them takes for one call, as `send` declares it.
+#: The settings each of them takes for one call, as `send` declares them.
 PER_CALL = (
     "connection_timeout", "retry_busy_timeout", "retry_locked_timeout", "retry_undecided_timeout"
 )
@@ -1608,7 +1608,7 @@ def test_open_hands_the_create_budget_to_the_client_it_opens(
     assert client._retry_create_timeout == 7.5
 
 
-#: What makes an answer longer than the smallest limit a read can be given, as a member no
+#: Padding that makes an answer longer than the smallest limit a read can be given, as a member no
 #: reader asks for.
 PAD = "x" * 2048
 
@@ -1643,7 +1643,7 @@ GROWING: dict[str, tuple[Callable[..., object], dict[str, Any]]] = {
     "send": (lambda client, **given: client.send("GET", "/entries", **given), {"entries": []}),
 }
 
-#: What the status route answers, for a test that scripts it.
+#: The answer of the status route, for a test that scripts it.
 SERVING = {"ok": True, "database": "abcdef01", "version": __version__, "revision": "0123abcd"}
 
 
@@ -1694,12 +1694,12 @@ BOUNDED: dict[str, tuple[Callable[[GateClient], object], dict[str, Any]]] = {
     "head": (_head, {}),
 }
 
-#: What is read under the bounded limit and tested where its exchange is scripted: a renewal,
-#: in `test_renewal.py`, by a client built to read a kilobyte.
+#: The call whose answer is read under the bounded limit and which is tested where its exchange is
+#: scripted: a renewal, in `test_renewal.py`, by a client built to read a kilobyte.
 ELSEWHERE = {"renew"}
 
-#: What sends no request at all, so that no limit has anything to bound: the identifier a create
-#: key gives, computed from the client key this client holds.
+#: The call that sends no request at all, so that no limit has anything to bound: it computes the
+#: identifier a create key gives from the client key this client holds.
 UNASKED = {"entry_uuid"}
 
 
@@ -1776,8 +1776,8 @@ def test_a_read_given_a_limit_under_its_answer_fails_whole_where_the_client_s_ow
 def test_a_read_given_a_limit_over_the_client_s_own_takes_what_the_client_s_own_refuses(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, read: str
 ) -> None:
-    # What a program does for the attachment it knows is large: the limit on that read alone,
-    # and a low limit left on everything else.
+    # A program does this for the attachment it knows is large: it raises the limit on that read
+    # alone, and leaves a low limit on everything else.
     call, answer = GROWING[read]
     _padded(gate, answer)
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
@@ -2033,7 +2033,7 @@ class TestSendingACreateAgain:
     def stored(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
     ) -> credentials_module.Credentials:
-        """What pairing with this gate kept, for a client built with settings of its own."""
+        """The credentials of a pairing with this gate, for a client built with its own settings."""
         return credentials_module.save(tmp_path / "kept", gate.port, bundle)
 
     @staticmethod
@@ -2153,8 +2153,8 @@ class TestSendingACreateAgain:
     def test_a_create_whose_answers_are_all_lost_is_uncertain_and_carries_no_value(
         self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float]
     ) -> None:
-        # Six seconds is the first try and three more. What is raised carries what settling the
-        # create takes and nothing the entry holds, since an exception is what gets logged.
+        # Six seconds is the first try and three more. The error carries what settling the create
+        # takes and nothing the entry holds, since an exception is what gets logged.
         made, keys = self._making(gate)
         gate.lose_answers = 100
         client = GateClient(stored, connection_timeout=PEER_TIMEOUT, retry_create_timeout=6)

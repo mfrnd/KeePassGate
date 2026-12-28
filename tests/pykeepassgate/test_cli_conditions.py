@@ -1,9 +1,9 @@
 """The command line's half of writing against what was read: `--if-match` and the tag it prints.
 
-What a condition means is the library's and the plugin's. What is held here is what each command
+The library and the plugin define what a condition means. The tests here hold what each command
 adds: that a write sends the tag it was given exactly, that a read prints the tag it was answered
-with under `-o json` and nowhere in `plain`, and that a write which changed nothing because the
-node has changed since fails the command.
+with under `-o json` and nowhere in `plain`, and that a write which changed nothing because the node
+has changed since fails the command.
 """
 
 from __future__ import annotations

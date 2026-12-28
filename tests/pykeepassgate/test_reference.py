@@ -1,8 +1,8 @@
 """The claim that this is the reference client, made checkable.
 
-`src/pykeepassgate/README.md` says a route the gate serves and this does not cover is a gap, and a
-method here with no route behind it is a lie. Until the plugin's routing table was a document, that
-was a promise. Now it is a file, so it is a test: this reads the same `openapi.yaml` the plugin
+`src/pykeepassgate/README.md` calls a route the gate serves and this client does not cover a gap,
+and a method here with no route behind it a lie. Until the plugin's routing table was a document,
+that was a promise. Now it is a file, so it is a test: this reads the same `openapi.yaml` the plugin
 embeds and holds the client to it.
 
 The map below is the whole of the claim. Adding a route to the document fails this until somebody
@@ -32,10 +32,10 @@ from pykeepassgate.pairing import Pairing
 #: it is an assertion about the package rather than something the package needs.
 #:
 #: One name appears against two operations twice over. `head()` answers for every `head` the
-#: document declares, because a `head` carries no content and so has nothing to shape per route.
-#: And `entries()` asks the flat sweep with no group and the group's own listing with one,
-#: because they are two questions rather than one narrowed, and a caller says which by naming a
-#: group or not.
+#: document declares, because a `head` carries no content and so has nothing to shape per route. And
+#: `entries()` asks the flat sweep with no group and the group's own listing with one, because they
+#: are two questions rather than one narrowed, and a caller chooses between them by naming a group
+#: or not.
 COVERED = {
     "getStatus": (GateClient, "status"),
     "headStatus": (GateClient, "head"),
@@ -87,7 +87,7 @@ COVERED = {
     "stripAttachment": (GateClient, "strip_attachment"),
 }
 
-#: Where the repository is, if these tests are in one: its `pyproject.toml` is what says so.
+#: The root of the repository, if these tests are in one, which its `pyproject.toml` shows.
 REPOSITORY = Path(__file__).resolve().parents[2]
 
 DOCUMENT = REPOSITORY / "src" / "KeePassGate" / "Spec" / "openapi.yaml"
@@ -127,7 +127,7 @@ def document() -> dict[str, Any]:
     return routing_table()
 
 
-#: What a key under a path item has to be to be an operation. OpenAPI 3.0.3 also allows `summary`,
+#: The keys under a path item that are operations. OpenAPI 3.0.3 also allows `summary`,
 #: `description`, `parameters`, `servers` and `$ref` there, and the plugin's reader ignores them.
 #: Reading every key as a method would make this file report a `TypeError` out of a helper whose
 #: whole job is to report that the document and this client disagree.
@@ -153,9 +153,9 @@ def test_this_client_is_installed_as_the_version_the_repository_holds() -> None:
     """One version for the plugin, this client and the document, written once.
 
     The build writes `Version` from `Directory.Build.props` into the document as it embeds it, so
-    the document needs holding to nothing here. What is left is the install: hatchling reads the
-    same line for the package, and an install made before the number moved keeps the version it
-    was made with. Asked the way hatchling asks it, with the path and the pattern `pyproject.toml`
+    the document needs holding to nothing here. That leaves the install: hatchling reads the same
+    line for the package, and an install made before the number moved keeps the version it was made
+    with. The test reads that line as hatchling does, by the path and the pattern `pyproject.toml`
     gives it.
     """
     if not (REPOSITORY / "pyproject.toml").exists():  # pragma: no cover, only outside it
@@ -278,8 +278,8 @@ def test_both_pairing_routes_declare_what_a_caller_that_may_not_pair_gets(
     """Neither of them answers one thing to everybody, so the document declares both.
 
     A connection that may not pair gets `401` when the database does not admit it and `404` when it
-    does. Declaring only one would leave a client reading this ready for half of what the gate
-    says. The `404` was the one declared, which is the half a stranger never sees.
+    does. Declaring only one would leave a client reading this ready for half of the gate's answers.
+    The `404` was the one declared, which is the half a stranger never sees.
     """
     for name in ("pairHello", "pairRequest"):
         declared = set(operations(document)[name]["responses"])
@@ -319,7 +319,7 @@ def test_every_route_naming_a_part_declares_the_word_this_client_raises_for_it(
 def test_the_two_pairing_routes_are_the_only_ones_reachable_without_a_certificate(
     document: dict[str, Any],
 ) -> None:
-    # What `api.pair` relies on: it has no certificate to offer, so if anything else ever became
+    # `api.pair` relies on this. It has no certificate to offer, so if anything else ever became
     # reachable without one, this client would be the wrong shape for it.
     open_routes = {
         name for name, operation in operations(document).items()

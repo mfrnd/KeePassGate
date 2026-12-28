@@ -1,4 +1,4 @@
-"""The promise `errors.py` makes: one root, and a name that says what to do next."""
+"""The promise `errors.py` makes: one root, and names that show a caller what to do next."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ import pykeepassgate
 import pykeepassgate.api as api
 import pykeepassgate.errors as errors
 
-#: Where the repository is, if these tests are in one, as `test_reference.py` finds it.
+#: The root of the repository, if these tests are in one, as `test_reference.py` finds it.
 REPOSITORY = Path(__file__).resolve().parents[2]
 
 #: The page that lists what to catch.
 PAGE = REPOSITORY / "docs" / "pykeepassgate.md"
 
-#: What the client raises from the standard library, each for a mistake in the calling program
-#: rather than anything the gate said.
+#: The standard library's exceptions this client raises, each for a mistake in the calling program
+#: rather than anything the gate answered.
 STANDARD = {"ValueError", "AttributeError", "KeyError", "TypeError"}
 
 
@@ -125,9 +125,9 @@ PICKLED: dict[type[Exception], Exception] = {
     ids=lambda kind: kind.__name__,
 )
 def test_every_exception_survives_being_pickled_as_what_it_was(kind: type[Exception]) -> None:
-    # What a process pool does with an exception raised in a worker. A class whose constructor
-    # takes more than a message cannot be made again from the message `Exception` keeps: two of
-    # them could not be copied at all, and `Withheld` came back as a sentence built around itself.
+    # A process pool pickles an exception raised in a worker. A class whose constructor takes more
+    # than a message cannot be made again from the message `Exception` keeps: two of them could not
+    # be copied at all, and `Withheld` came back as a sentence built around itself.
     made = PICKLED.get(kind) or kind("a message")
     copied = pickle.loads(pickle.dumps(made))  # noqa: S301, its own bytes
 
@@ -137,8 +137,8 @@ def test_every_exception_survives_being_pickled_as_what_it_was(kind: type[Except
 
 
 def test_the_pairing_failures_are_one_family() -> None:
-    # So a caller that only wants to know whether pairing worked can catch one thing, and one that
-    # wants to know whether to try again can catch the two that say.
+    # A caller that only wants to know whether pairing worked can catch one class, and a caller that
+    # wants to know whether to try again can catch the two that tell it.
     for kind in (errors.ProofRefused, errors.PairingRefused, errors.PairingUnanswered):
         assert issubclass(kind, errors.PairingError)
 
@@ -170,10 +170,10 @@ def test_nothing_is_told_apart_only_by_its_message() -> None:
 
 
 def test_what_a_caller_does_next_is_one_class_each_under_the_one_root() -> None:
-    # Each of these is its own row in the tables a caller acts on, and each says something
-    # different to do next. One moved under another is caught by the wrong handler: a revoked
-    # client under `TransportError` would be retried by code that retries a connection that
-    # failed, and a refused route under `GateUnavailable` would be waited out as a `503`.
+    # Each of these is its own row in the tables a caller acts on, and each calls for something
+    # different to do next. A class moved under another is caught by the wrong handler: a revoked
+    # client under `TransportError` would be retried by code that retries a connection that failed,
+    # and a refused route under `GateUnavailable` would be waited out as a `503`.
     separate = (
         errors.GateUnavailable,
         errors.NotAdmitted,
@@ -274,7 +274,8 @@ def test_a_withheld_value_names_the_field_and_what_would_open_it() -> None:
 
 
 def test_a_withheld_value_reached_through_a_reference_names_the_reference() -> None:
-    # The value asked for was another one, so the message says what stood for this one.
+    # The value asked for was another one, so the message names the reference that stood for this
+    # value.
     refused = errors.Withheld("Password", through="{REF:P@I:" + "A1" * 16 + "}")
 
     assert refused.name == "Password"

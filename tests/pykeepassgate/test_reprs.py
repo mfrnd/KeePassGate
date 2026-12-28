@@ -2,7 +2,7 @@
 
 A repr is what a log line, a traceback, a debugger and an agent's transcript carry, so every model
 object, every response and every exception prints what it is and none of what it holds. Names are
-printed, because they say what an object is; the values behind them are not, and neither are an
+printed, because they show what an object is; the values behind them are not, and neither are an
 attachment's bytes or the body of an answer, which is where all of those arrive.
 """
 
@@ -53,7 +53,7 @@ def answering(gate: FakeGate, body: dict[str, Any] | str, status: int = 200) -> 
 
 
 def refusal(call: Any) -> GateError:
-    """What a call raised, which is printed as everything else here is."""
+    """The error a call raised, which is printed as everything else here is."""
     with pytest.raises(GateError) as raised:
         call()
 
@@ -145,8 +145,8 @@ def test_no_object_this_client_reads_or_raises_prints_a_value(
         refusal(lambda: transport._parse(b"HTTP/1.1 200 OK\r\nContent-Length: 99\r\n\r\n" + body))
     )
 
-    # What the resolver refuses, about a value holding the secret beside a reference it will not
-    # follow, and beside a placeholder naming a field only in another case beyond ASCII.
+    # The resolver's refusals of a value holding the secret beside a reference it will not follow,
+    # and beside a placeholder naming a field only in another case beyond ASCII.
     # cspell:ignore Übung übung
     searching = f"{SENTINEL}{{REF:P@T:{SENTINEL}}}"
     printed.append(refusal(lambda: refs.resolve(paired, entry, searching)))

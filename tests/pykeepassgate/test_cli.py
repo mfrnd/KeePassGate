@@ -27,8 +27,8 @@ from pykeepassgate.testing import FakeGate, Issued
 
 
 def test_a_command_is_required(capsys: pytest.CaptureFixture[str]) -> None:
-    # Exit 2 is what a shell reads as "you typed it wrong", and `argparse` raises rather than
-    # returns, so this asserts the raise rather than the return.
+    # A shell reads exit code 2 as a mistyped command, and `argparse` raises rather than returns, so
+    # this asserts the raise rather than the return.
     with pytest.raises(SystemExit) as raised:
         cli.main([])
 
@@ -111,8 +111,8 @@ def test_a_reader_that_stops_reading_ends_the_command_without_a_traceback(
 def test_the_same_error_raised_while_the_reader_is_there_is_not_taken_for_it_going(
     monkeypatch: pytest.MonkeyPatch, raised: OSError
 ) -> None:
-    # What a closed pipe raises, raised by something else while standard output still writes,
-    # which is a defect to be seen rather than a reader to be quiet for.
+    # The error a closed pipe raises, raised by something else while standard output still writes.
+    # That is a defect to be seen, not a reader that has gone, for which the command stays quiet.
     def failed(arguments: object) -> int:
         raise raised
 
@@ -270,7 +270,7 @@ def test_identity_says_what_this_client_is_without_connecting(
 
 
 def admission_key(issued: Issued) -> str:
-    """What the plugin keys a certificate's record on, worked out here from the certificate."""
+    """The key the plugin gives a certificate's record, worked out here from the certificate."""
     return hashlib.sha256(issued.certificate.public_bytes(serialization.Encoding.DER)).hexdigest()
 
 
@@ -388,10 +388,11 @@ def test_identity_names_a_stored_file_every_command_that_dials_would_refuse(
     name: str,
     password: str | None,
 ) -> None:
-    # What is run to find out which side a problem is on: printed as though it were sound, an
-    # identity beside a file that stops every other command sent the search to the gate. Read
-    # without asking for a password, which an encrypted key is read up to and not opened by, so a
-    # key cut short is named either way. `identity.pem` keeps its certificate here, cut in its key.
+    # `identity` is run to find out which side a problem is on. Printed as though it were sound, an
+    # identity beside a file that stops every other command sent the search to the gate. The files
+    # are read without asking for a password: an encrypted key is read to its end and not opened, so
+    # a key cut short is named either way. `identity.pem` keeps its certificate here, cut in its
+    # key.
     def never(prompt: str = "Password: ", stream: object = None) -> str:
         raise AssertionError("identity asked for a password")
 
@@ -410,11 +411,11 @@ def test_identity_names_a_stored_file_every_command_that_dials_would_refuse(
 
 
 def _shows_no_credential(printed: str, bundle: dict[str, Any], *also: str) -> None:
-    """Whether output keeps the promise the module docstring makes: no credential, ever.
+    """Assert that output keeps the promise the module docstring makes: no credential, ever.
 
-    The gate key in both of its spellings, the start of the identity the gate handed over, and
-    the marker of a private key in PEM, which is what the identity becomes on disk. What gets
-    printed ends up in scrollback, CI logs and agent transcripts.
+    The gate key in both of its spellings, the start of the identity the gate handed over, and the
+    marker of a private key in PEM, which is what the identity becomes on disk. Printed output ends
+    up in scrollback, CI logs and agent transcripts.
     """
     gate_key = bundle["gateKey"]
     for secret in (gate_key, base64.b64decode(gate_key).hex(), bundle["identity"][:24], *also):
@@ -502,7 +503,7 @@ def test_a_certificate_that_has_expired_is_reported_as_expired(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Not as a missing record, which is what the gate's `401` alone would have said.
+    # The gate's `401` alone would have reported this as a missing record.
     stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
     expires = credentials_module.certificate_in(stored.identity).not_valid_after_utc
     monkeypatch.setattr(transport, "now", lambda: expires + timedelta(days=1))
@@ -875,10 +876,10 @@ def test_pairing_from_the_command_line_passes_on_what_it_was_given(
     bundle: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # No `--connection-timeout`, which is the case that matters: saying nothing has to leave the
-    # pairing its own longer timeout rather than the ordinary one, or the command hangs up on an
-    # operator who is still reading. And a profile rather than a directory, because saving
-    # writes in place and a profile that did not arrive stores over the default identity.
+    # No `--connection-timeout` is given, which is the case that matters: the pairing then has to
+    # keep its own longer timeout rather than the ordinary one, or the command hangs up on an
+    # operator who is still reading. The test names a profile rather than a directory, because
+    # saving writes in place, and a profile that did not arrive stores over the default identity.
     from test_pairing import INVITATION, Gate, spy_on_pairing
 
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
@@ -952,8 +953,8 @@ def test_a_revocation_the_gate_did_not_confirm_keeps_what_was_stored(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], error: str,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    # `not saved` leaves the client admitted, so the files are still its identity. `not verified`
-    # is a revocation the operator may yet lose, and the next `status` says which it was.
+    # `not saved` leaves the client admitted, so the files are still its identity. `not verified` is
+    # a revocation the operator may yet lose, and the next `status` shows which it was.
     gate.handler = lambda path, body, client: (500, json.dumps({"error": error}))
     where = tmp_path / "kept"
     credentials_module.save(where, gate.port, bundle)
@@ -1051,8 +1052,8 @@ def test_a_revocation_whose_files_will_not_go_is_still_reported_as_one(
 
 
 def test_pairing_asks_for_the_lifetime_it_was_given(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Days on the command line, a `timedelta` in the library, and nothing at all when nothing was
-    # said, which the dialog answers by offering a year.
+    # Days on the command line, a `timedelta` in the library, and nothing at all when the flag is
+    # left out, which the dialog answers by offering a year.
     asked: list[timedelta | None] = []
 
     def pair(**arguments: Any) -> Any:
@@ -1104,8 +1105,8 @@ def test_a_host_nothing_could_dial_is_an_argument_error(
 def test_pairing_passes_the_shared_directory_choice_to_the_library(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # The flag is a front end to the parameter and nothing more, so what is pinned is that it
-    # arrives, and that saying nothing arrives as the refusal.
+    # The flag is a front end to the parameter and nothing more, so the test pins that it arrives,
+    # and that leaving it out arrives as the refusal.
     asked: list[bool] = []
 
     def pair(**arguments: Any) -> Any:
@@ -1141,9 +1142,10 @@ def test_the_module_runs_as_its_own_entry_point() -> None:
 
 
 def test_naming_the_identity_twice_is_an_argument_error(tmp_path: Path) -> None:
-    # `--profile` and `--directory` are two ways to say one thing, and the directory used to win
-    # in silence: `pair --directory D --profile work` stored where `status --profile work` would
-    # never look. Exit code 2, which the module docstring reserves for arguments that are wrong.
+    # `--profile` and `--directory` are two ways to name the same thing, and the directory used to
+    # win in silence: `pair --directory D --profile work` stored where `status --profile work` would
+    # never look. The exit code is 2, which the module docstring reserves for arguments that are
+    # wrong.
     with pytest.raises(SystemExit) as raised:
         cli.main(["identity", "--profile", "work", "--directory", str(tmp_path / "kept")])
 

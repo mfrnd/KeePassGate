@@ -42,7 +42,7 @@ GROUP = "C1" * 16
 
 
 def _vectors() -> dict[str, Any]:
-    """What KeePass made, or nothing where these tests are not in the repository."""
+    """The vectors KeePass made, or nothing where these tests are not in the repository."""
     if not VECTORS.exists():  # pragma: no cover, only outside the repository
         return {"entries": [], "cases": []}
 
@@ -56,7 +56,7 @@ DOCUMENT = _vectors()
 def answer(
     uuid: str, fields: dict[str, str | None], protected: tuple[str, ...] = ()
 ) -> dict[str, Any]:
-    """What the gate answers a read of an entry with, `null` for a value it withholds.
+    """The gate's answer to a read of an entry, with `null` for a value it withholds.
 
     Every value withheld is protected, and so is every name in `protected`, readable here.
     """
@@ -77,7 +77,7 @@ class Database:
         self._entries = {entry["uuid"].upper(): entry for entry in entries}
         self.asked: list[str] = []
 
-        #: How much of its answer each read was told to take, in the order of `asked`.
+        #: The limit each read was given for its answer, in the order of `asked`.
         self.limits: list[object] = []
 
     def entry(
@@ -150,8 +150,8 @@ def test_a_spelling_only_keepass_can_compare_is_refused(name: str, value: str) -
         refs.resolve(Database([]), entry, value)
 
 
-#: What the culture's collation gives no weight to, so that a name holding such a character is the
-#: name without it: a soft hyphen beyond ASCII, and the null, the only such character within it.
+#: Characters the culture's collation gives no weight to, so that a name holding such a character is
+#: the name without it: a soft hyphen beyond ASCII, and the null, the only such character within it.
 IGNORED = pytest.mark.parametrize(
     "ignored", [chr(0xAD), "\0"], ids=["a soft hyphen", "a null"]
 )
