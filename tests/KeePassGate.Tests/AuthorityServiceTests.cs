@@ -48,8 +48,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_change_that_was_made_carries_no_words_for_the_tab_to_repeat()
         {
-            // What changed is on the tab in what it draws next, and the tab shows nothing for a
-            // change that was made: a sentence composed here had nobody to read it.
+            // The tab shows a change in what it draws next, and shows no message for a change that
+            // was made: a sentence composed here had nobody to read it.
             Assert.That(_service.Create().Message, Is.Empty);
             Assert.That(_service.Recreate().Message, Is.Empty);
             Assert.That(_service.Delete().Message, Is.Empty);
@@ -249,8 +249,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_recreated_authority_stays_replaced_when_a_stale_copy_brings_the_old_one_back()
         {
-            // What a merge with a copy taken before the recreation does to the file: it brings back
-            // every entry that copy holds, the authority it served among them.
+            // A merge with a copy taken before the recreation brings back every entry that copy
+            // holds, the authority it served among them.
             _service.Create();
             var stale = _records.Copy();
 

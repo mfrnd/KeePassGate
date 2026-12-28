@@ -12,10 +12,10 @@ namespace KeePassGate.Tests
     /// take turns on that thread, for four seconds and past them until enough turns were taken.
     /// </summary>
     /// <remarks>
-    /// **What is measured is the longest stretch of the stream with no tick in it**, from the
-    /// timer's start through every tick to the stream's end, and a test holds it to half the
-    /// stream. A turn that goes ahead of the timer holds it off for the whole stream, and then
-    /// there is no gap between two ticks to measure at all: the stretch is the stream itself.
+    /// **The measure is the longest stretch of the stream with no tick in it**, from the timer's
+    /// start through every tick to the stream's end, and a test holds it to half the stream. A turn
+    /// that goes ahead of the timer holds it off for the whole stream, and then there is no gap
+    /// between two ticks to measure at all: the stretch is the stream itself.
     ///
     /// **The two outcomes are far apart, and the limit sits a factor of two from each.** With the
     /// turns started from a posted message, the timer ticked not once in any of 260 runs, alone
@@ -99,7 +99,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the timer did while the turns were taken.</summary>
+        /// <summary>The timer's record while the turns were taken.</summary>
         internal sealed class Measured
         {
             public Measured(double longest, double stream, int turns)
@@ -112,10 +112,10 @@ namespace KeePassGate.Tests
             /// <summary>The longest stretch with no tick, in milliseconds.</summary>
             public double Longest { get; }
 
-            /// <summary>How long the turns were taken for, in milliseconds.</summary>
+            /// <summary>The time the turns were taken for, in milliseconds.</summary>
             public double Stream { get; }
 
-            /// <summary>How many turns were taken.</summary>
+            /// <summary>The number of turns taken.</summary>
             public int Turns { get; }
         }
     }

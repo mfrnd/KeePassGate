@@ -6,8 +6,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What ends in pairing ends by elapsed time, whatever the system clock is set to meanwhile,
-    /// and what is shown and sent stays the wall-clock time read when each thing was made.
+    /// Everything that ends in pairing ends by elapsed time, whatever the system clock is set to
+    /// meanwhile. The times shown and sent stay the wall-clock time read when each thing was made.
     /// </summary>
     /// <remarks>
     /// The operator's ruling of 2026-11-08. Each of these sets the wall clock back an hour, or
@@ -110,8 +110,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_clock_given_as_a_wall_clock_alone_moves_its_elapsed_time_with_it()
         {
-            // What a test that moves a wall clock relies on, and what makes two parts handed the
-            // same wall clock agree about when a thing they share ends.
+            // This is what a test that moves a wall clock relies on, and what makes two parts
+            // handed the same wall clock agree about when a thing they share ends.
             var wall = _wall;
             var first = PairingClock.For(() => wall);
             var second = PairingClock.For(() => wall);

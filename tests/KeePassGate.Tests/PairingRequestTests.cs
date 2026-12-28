@@ -12,9 +12,9 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a pairing request answers the dialog showing it: which rows changed and how, which
-    /// rows open checked or a Refresh unchecks, and what an approval of it is held to, each over
-    /// readings of a store, as the dialog reads them.
+    /// The answers of a pairing request to the dialog showing it: which rows changed and how, which
+    /// rows open checked or a Refresh unchecks, and what an approval of it is held to. Each is
+    /// tested over readings of a store, as the dialog reads them.
     /// </summary>
     [TestFixture]
     public sealed class PairingRequestTests
@@ -189,7 +189,7 @@ namespace KeePassGate.Tests
                 earlier, before, null, () => Read(profiles));
         }
 
-        /// <summary>What a dialog for these profiles reads of the store now.</summary>
+        /// <summary>Reads the store now as a dialog for these profiles does.</summary>
         private AskedProfiles Read(params string[] profiles)
         {
             using (var reading = _store.Read())

@@ -637,8 +637,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_dialog_with_no_icon_to_offer_still_gets_its_tab()
         {
-            // Which is every test of this, and every KeePass with no main window to read icons off.
-            // A tab without a picture on it is a tab.
+            // The tests of this have no icon to offer, and neither has any KeePass with no main
+            // window to read icons off. A tab without a picture on it is a tab.
             using (var form = Dialogs.WithNestedTabControl("General"))
             {
                 var injector = new TabPageInjector(

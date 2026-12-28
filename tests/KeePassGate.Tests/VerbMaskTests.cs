@@ -8,9 +8,9 @@ namespace KeePassGate.Tests
     /// A grant as eight characters, and everything that is not one.
     /// </summary>
     /// <remarks>
-    /// The mask is the only thing an operator reads a rule off, so a mask that says more than the
-    /// rule does is the same defect as a document that reads more than it says. These are mostly
-    /// refusals for that reason.
+    /// The mask is the only thing an operator reads a rule off, so a mask that shows more than the
+    /// rule grants is the same defect as a document that claims more than it holds. These are
+    /// mostly refusals for that reason.
     /// </remarks>
     [TestFixture]
     public sealed class VerbMaskTests
@@ -26,7 +26,7 @@ namespace KeePassGate.Tests
         public void Every_letter_stands_for_exactly_one_verb()
         {
             // The letter is the verb's own first letter, so nothing chooses it separately and
-            // nothing can drift. The day two verbs share an initial, this is what says so.
+            // nothing can drift. The day two verbs share an initial, this test reports it.
             var seen = new HashSet<char>();
 
             foreach (var verb in AclVerbs.Grantable)
@@ -112,7 +112,7 @@ namespace KeePassGate.Tests
         [TestCase("read", TestName = "the word instead")]
         public void Anything_that_is_not_exactly_a_mask_is_refused(string mask)
         {
-            // What is read here was written by `VerbMask.Of`, so anything that is not exactly a
+            // The text read here was written by `VerbMask.Of`, so anything that is not exactly a
             // mask is a defect to refuse rather than a rule to guess at. A letter in the wrong
             // column is the letter worth refusing loudly, because taking it to mean the verb it
             // names is how an editor grants a verb nobody chose.

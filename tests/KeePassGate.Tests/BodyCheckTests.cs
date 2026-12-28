@@ -12,7 +12,7 @@ using NUnit.Framework;
 
 namespace KeePassGate.Tests
 {
-    /// <summary>What a body has to be, and what it may not be.</summary>
+    /// <summary>The bodies the check accepts, and the bodies it refuses.</summary>
     [TestFixture]
     public sealed class BodyCheckTests
     {
@@ -269,11 +269,11 @@ namespace KeePassGate.Tests
         [Test]
         public void A_keyword_nothing_enforces_is_refused_wherever_it_sits()
         {
-            // Four keywords a list of refusals once left out. `readOnly` is
-            // the one that costs something: on a request body it says the member must not be
-            // sent, and letting it through accepted a member the document forbids. `default` and
-            // `nullable` promise a caller something no handler here delivers, and `writeOnly` is
-            // named because a document using it expects the distinction enforced somewhere.
+            // Four keywords that a list of refusals once left out. `readOnly` is the one that costs
+            // something: on a request body it means that the member must not be sent, and letting
+            // it through accepted a member the document forbids. `default` and `nullable` promise a
+            // caller something no handler here delivers, and `writeOnly` is named because a
+            // document using it expects the distinction enforced somewhere.
             foreach (var member in new[] { Nullable(), ReadOnly(), WriteOnly(), Defaulted() })
             {
                 var schema = new OpenApiSchema
@@ -418,7 +418,7 @@ namespace KeePassGate.Tests
         {
             // The allow list is only as complete as the reader's own schema object. A reader that
             // learns a keyword fails here, before a document using it loads with nothing enforcing
-            // it: give it a writer above, and the test above says whether `BodyCheck` refuses it.
+            // it: give it a writer above, and the test above shows whether `BodyCheck` refuses it.
             var annotations = new[]
             {
                 "Type", "Title", "Description", "Example", "Deprecated", "ExternalDocs", "Xml",
@@ -438,8 +438,7 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// Every property of the reader's schema object that says something about a value, and how
-        /// to write it.
+        /// Every property of the reader's schema object that bears on a value, and how to write it.
         /// </summary>
         private static readonly Dictionary<string, Action<OpenApiSchema>> Writes =
             new Dictionary<string, Action<OpenApiSchema>>(StringComparer.Ordinal)

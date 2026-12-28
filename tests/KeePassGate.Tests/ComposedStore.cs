@@ -39,7 +39,7 @@ namespace KeePassGate.Tests
         /// </summary>
         public List<byte[]> Tree { get; } = new List<byte[]>();
 
-        /// <summary>How many times a reading asked for <see cref="Tree"/>.</summary>
+        /// <summary>The number of times a reading asked for <see cref="Tree"/>.</summary>
         public int Walks { get; private set; }
 
         public StoreComposer.Composed Add(StoreComposer.Composed record)

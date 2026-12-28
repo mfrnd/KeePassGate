@@ -11,9 +11,9 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What an OK on the KPG tab of a node's dialog writes, `STORE.md` §617 and §629: each act
-    /// composed over the reading the write is planned against, from the presses the tab handed
-    /// over and what the tab showed at each of them.
+    /// The acts an OK on the KPG tab of a node's dialog writes, `STORE.md` §617 and §629. Each is
+    /// composed over the reading the write is planned against, from the presses the tab handed over
+    /// and what the tab showed at each of them.
     /// </summary>
     /// <remarks>
     /// The records are held to `tests/Shared/StoreRecordVectors.json`, printed by the measured
@@ -2316,7 +2316,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What a node of the tree gives a profile, as the store holds the rules now.</summary>
+        /// <summary>
+        /// The verbs a node of the tree gives a profile, as the store holds the rules now.
+        /// </summary>
         private static string Gives(MemoryStore store, string node, string profile)
         {
             using (var reading = store.Read())
@@ -2412,7 +2414,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What each change told of holds: its profile, whether it was pressed, and why it was not written.</summary>
+        /// <summary>
+        /// Each reported change as its profile, whether it was pressed, and why it was not written.
+        /// </summary>
         private static IEnumerable<(string, bool, RuleLeftReason)> Told(IEnumerable<RuleLeft> left)
         {
             return left.Select(version => (version.Profile, version.Pressed, version.Reason)).ToList();
@@ -2517,8 +2521,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What the KPG tab of a node's dialog keeps as it opens on the store as it stands now: the
-        /// node's rules and the standing versions below it.
+        /// The state the KPG tab of a node's dialog keeps as it opens on the store as it stands
+        /// now: the node's rules and the standing versions below it.
         /// </summary>
         private static (NodeRule Shown, IReadOnlyCollection<string> Below) Tab(MemoryStore store, string node, IRuledTree tree)
         {
@@ -2576,7 +2580,9 @@ namespace KeePassGate.Tests
             return Above(store, node, tree, press(tab.Shown, tab.Below), out _);
         }
 
-        /// <summary>What a node of the tree gives a profile, as the store holds the rules now.</summary>
+        /// <summary>
+        /// The verbs a node of the tree gives a profile, as the store holds the rules now.
+        /// </summary>
         private static string GivesIn(MemoryStore store, IRuledTree tree, string node, string profile)
         {
             using (var reading = store.Read())

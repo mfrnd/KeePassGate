@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// A locked database over a real socket: the handshake still completes, and the answer says
+    /// A locked database over a real socket: the handshake still completes, and the answer reports
     /// only that it is locked.
     /// </summary>
     /// <remarks>
@@ -38,7 +38,7 @@ namespace KeePassGate.Tests
             _authority = TestAuthority.New();
             _gateKey = _authority.GateKey;
 
-            // What the plugin holds after a lock: the gate key, and a responder minted while the
+            // The plugin holds this after a lock: the gate key, and a responder minted while the
             // database was still open.
             _locked = new LockedTarget(_authority.DatabaseId, _gateKey, Responder());
 
@@ -115,7 +115,7 @@ namespace KeePassGate.Tests
         public void A_body_it_has_already_decided_to_refuse_is_never_invited()
         {
             // `Expect: 100-continue`, and no body behind it. An unlocked database answers
-            // `100 Continue` and waits; this one has already decided, and saying so costs the
+            // `100 Continue` and waits. This one has already decided, and its refusal costs the
             // client nothing but the head it has already sent.
             var reply = GateClient.Send(
                 _listener.Port,
@@ -236,7 +236,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Closing_every_connection_is_something_the_listener_can_do()
         {
-            // What both lock transitions call. There is nothing being served here, so this is about
+            // Both lock transitions call this. Nothing is being served here, so the test is about
             // the answer rather than the effect: it must be safe to ask at any time.
             Assert.That(_listener.CloseAll("a database was locked"), Is.Zero);
         }

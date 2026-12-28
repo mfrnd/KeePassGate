@@ -19,9 +19,9 @@ namespace KeePassGate.Tests
     /// The approval dialog, built and pressed without ever putting a window on the screen.
     /// </summary>
     /// <remarks>
-    /// What is being tested is the part that decides: which button leads to which answer, what the
-    /// dialog is showing when it does, and the fact that nothing at all leads to an approval by
-    /// default. The end to end tier presses these buttons for real.
+    /// The tests cover the part that decides: which button leads to which answer, what the dialog
+    /// is showing when it does, and the fact that nothing at all leads to an approval by default.
+    /// The end to end tier presses these buttons for real.
     /// </remarks>
     // Alone, because some of these show the dialog and ask where the focus went, and a window
     // another fixture shows meanwhile takes it.
@@ -50,11 +50,11 @@ namespace KeePassGate.Tests
             _minted.Dispose();
         }
 
-        /// <summary>How wide the smallest screen the dialog is held to is, at 100%.</summary>
+        /// <summary>The width of the smallest screen the dialog has to fit, at 100%.</summary>
         private const int SmallestScreenWidth = 1024;
 
         /// <summary>
-        /// How tall the working area of the smallest screen the dialog is held to is, at 100%: a
+        /// The height of the working area of the smallest screen the dialog has to fit, at 100%: a
         /// screen 768 pixels tall less a taskbar of 48.
         /// </summary>
         private const int SmallestWorkingHeight = 720;
@@ -449,9 +449,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// Where a control sits in the dialog's client area, added up through its parents. A
-        /// control's own bounds are in its parent's coordinates, and a button measured against the
-        /// dialog inside the row that holds it can never be found off the side.
+        /// The bounds of a control in the dialog's client area, added up through its parents. A
+        /// control's own bounds are in its parent's coordinates, so a button inside a row, judged
+        /// by its own bounds, can never be found off the side of the dialog.
         /// </summary>
         private static Rectangle InDialog(Control control, Form dialog)
         {
@@ -1288,8 +1288,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_reading_that_throws_under_the_dialog_leaves_the_database_unreadable_and_reads_no_more()
         {
-            // What no list names goes on to the handler of the tick, which counts it: once, since
-            // the dialog reads nothing more, with Approve and Refresh disabled until it ends.
+            // An exception that no catch list names goes on to the handler of the tick, which
+            // counts it. That happens once, since the dialog reads nothing more, and Approve and
+            // Refresh are disabled until it ends.
             using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
@@ -1667,7 +1668,9 @@ namespace KeePassGate.Tests
             return place;
         }
 
-        /// <summary>Where the lifetime, the countdown and the answers stand on the dialog.</summary>
+        /// <summary>
+        /// The bounds of the lifetime, the countdown and the answer buttons on the dialog.
+        /// </summary>
         private static Rectangle[] Below(Form dialog)
         {
             return new Control[]
@@ -1858,9 +1861,9 @@ namespace KeePassGate.Tests
         [Test]
         public void Refresh_with_no_picture_is_named_tipped_pressed_by_F5_and_throws_nothing()
         {
-            // Where the reading of KeePass's picture answers nothing, as with no KeePass, Refresh
-            // is a button with no picture and no text, as large as with a picture, named for UI
-            // automation, with its tooltip, and F5 presses it.
+            // When the reading of KeePass's picture answers nothing, as with no KeePass, Refresh is
+            // a button with no picture and no text, as large as with a picture. It is still named
+            // for UI automation and has its tooltip, and F5 presses it.
             using (var authority = _minted.Afresh())
             {
                 authority.KnownProfiles = new[] { "ops" };
@@ -2035,7 +2038,7 @@ namespace KeePassGate.Tests
             return picture;
         }
 
-        /// <summary>What a control draws of itself as it stands, its pixels as numbers.</summary>
+        /// <summary>The pixels a control draws of itself as it stands, as numbers.</summary>
         private static int[] Pixels(Control control)
         {
             using (var picture = Drawn(control))
@@ -2368,7 +2371,7 @@ namespace KeePassGate.Tests
                 Assert.That(TipOf(list, CellOf(list, 1, GateTab.ApprovalProfileColumnName)), Is.Empty, "a row unchecked by the operator, unchanged");
                 Assert.That(TipOf(list, CellOf(list, 2, GateTab.ApprovalProfileColumnName)), Is.Empty, "a row checked, unchanged");
 
-                // What UI automation reads as each row's box; the name alone is drawn, in the
+                // UI automation reads this as each row's box. The name alone is drawn, in the
                 // column of names.
                 Assert.That(ProfileRows.Spoken(list), Is.EqualTo(new[]
                 {
@@ -2785,7 +2788,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What a single notch of a wheel turns by.</summary>
+        /// <summary>The amount a single notch of a wheel turns by.</summary>
         private const int WheelNotch = 120;
 
         [Test]
@@ -3349,9 +3352,8 @@ namespace KeePassGate.Tests
         /// </summary>
         /// <remarks>
         /// **And that the step painted the whole view in its own handling and left nothing of the
-        /// table to a later paint**, <see cref="PaintLog"/>. What no test without a screen holds
-        /// is the pictures the screen shows meanwhile, which a series of pictures of a real screen
-        /// does.
+        /// table to a later paint**, <see cref="PaintLog"/>. No test without a screen checks the
+        /// pictures the screen shows meanwhile. A series of pictures of a real screen does.
         /// </remarks>
         private static void AssertScrolledWhole(Action<Control> down, Action<Control> up, bool focusFirstBox = false)
         {
@@ -3400,23 +3402,26 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What the view and every part inside it paint during a step and after it: a step is put
-        /// on the queue, a message behind it marks where its handling ends, and the loop runs.
+        /// Records the paints of the view and of every part inside it, during a step and after it.
+        /// A step is put on the queue, a message behind it marks where its handling ends, and the
+        /// loop runs.
         /// </summary>
         /// <remarks>
-        /// **A step that scrolls paints the whole view**: the view and every row in sight painting,
-        /// each row over all of it that is in sight, since a view painted where the scroll uncovered
-        /// it alone shows of what the scroll copied only what a paint covers. **A scroll by the wheel, the
-        /// keys or the scroll bar paints in its own handling and nothing after it**, since
-        /// whatever a step left to paint waits for a loop that more turns of a wheel keep busy.
-        /// **A later paint with nothing to paint is no part of the table left to it**: the system
-        /// draws the view's scroll bar again where a real pointer rests on it and the thumb moves
-        /// under the pointer, a while after the step, and the view painted into a single buffer
-        /// with its rows is then painted with an empty clip, which draws no pixel.
-        /// **A box brought into view by the focus paints once, after the focus has moved**, so
-        /// that the scroll and the focus reach the screen in the same paint. A view shown off the
-        /// screen paints nothing at all, which is why the steps are taken on the screen and the
-        /// paint is looked for rather than its absence alone.
+        /// **A step that scrolls paints the whole view**: the view and every row in sight paint,
+        /// each row over all of it that is in sight. The system moves the rows a scroll keeps by
+        /// copying them, and the view is painted in a single buffer, so the screen shows a copied
+        /// row only where a later paint covers it. A paint of the uncovered strip alone would not
+        /// show the copied rows at their new place. **A scroll by the wheel, the keys or the scroll
+        /// bar paints in its own handling and nothing after it**, since whatever a step left to
+        /// paint waits for a loop that more turns of a wheel keep busy. **A later paint with
+        /// nothing to paint is no part of the table left to it**: the system draws the view's
+        /// scroll bar again where a real pointer rests on it and the thumb moves under the pointer,
+        /// a while after the step, and the view painted into a single buffer with its rows is then
+        /// painted with an empty clip, which draws no pixel. **A box brought into view by the focus
+        /// paints once, after the focus has moved**, so that the scroll and the focus reach the
+        /// screen in the same paint. A view shown off the screen paints nothing at all, which is
+        /// why the steps are taken on the screen and the paint is looked for rather than its
+        /// absence alone.
         /// </remarks>
         private sealed class PaintLog : IDisposable
         {
@@ -3425,7 +3430,9 @@ namespace KeePassGate.Tests
             private readonly List<Control> _during = new List<Control>();
             private readonly List<Control> _after = new List<Control>();
 
-            /// <summary>What painted after the step with something to paint, a clip not empty.</summary>
+            /// <summary>
+            /// The parts that painted after the step with something to paint, a clip not empty.
+            /// </summary>
             private readonly List<Control> _drawnAfter = new List<Control>();
 
             private readonly Dictionary<Control, List<Rectangle>> _clips = new Dictionary<Control, List<Rectangle>>();
@@ -3582,7 +3589,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What the scroll bar sends a view it scrolls, as a press on the bar sends it.</summary>
+        /// <summary>
+        /// Sends a view the message its scroll bar sends it when the bar is pressed.
+        /// </summary>
         private static void SendScrollBar(Control view, int how)
         {
             TestNativeMethods.SendMessage(view.Handle, WmVScroll, (IntPtr)how, IntPtr.Zero);
@@ -3888,7 +3897,7 @@ namespace KeePassGate.Tests
             return picture;
         }
 
-        /// <summary>What asks a window to show or hide its focus cues.</summary>
+        /// <summary>The message that asks a window to show or hide its focus cues.</summary>
         private const int ChangeUiStateMessage = 0x0127;
 
         /// <summary>Clear the hiding of focus cues and of access keys, `UIS_CLEAR` of both.</summary>
@@ -4018,7 +4027,9 @@ namespace KeePassGate.Tests
             return window;
         }
 
-        /// <summary>Runs the message loop until it has happened, or long enough to say it did not.</summary>
+        /// <summary>
+        /// Runs the message loop until it has happened, or long enough to conclude that it did not.
+        /// </summary>
         private static bool PumpUntil(Func<bool> happened, TimeSpan patience)
         {
             var until = DateTime.UtcNow + patience;
@@ -4592,8 +4603,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a double click in the middle of a control puts on the queue: a press, a release,
-        /// the second press as a double click, and its release.
+        /// Puts the messages of a double click in the middle of a control on the queue: a press, a
+        /// release, the second press as a double click, and its release.
         /// </summary>
         private static void DoubleClick(Control control)
         {
@@ -4643,12 +4654,12 @@ namespace KeePassGate.Tests
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
         /// <summary>
-        /// What is left of a pairing budget with all of it still ahead, which gives a dialog the
+        /// The time left of a pairing budget with all of it still ahead, which gives a dialog the
         /// whole of its time.
         /// </summary>
         private static readonly TimeSpan Ample = TimeSpan.FromMinutes(10);
 
-        /// <summary>How long a test waits on another thread before calling it a failure.</summary>
+        /// <summary>The time a test waits on another thread before calling it a failure.</summary>
         private static readonly TimeSpan Patience = TimeSpan.FromSeconds(5);
 
         private RecordingGateLog _log;
@@ -4781,10 +4792,10 @@ namespace KeePassGate.Tests
         public void A_dialog_that_comes_up_late_is_given_what_is_left_rather_than_the_whole_time()
         {
             // A dialog behind another on the screen, or behind a busy KeePass, used to give the
-            // operator the whole of their time from when it came up, and so took the pairing past
-            // the budget its connection is closed at: the invitation spent and the record saved,
-            // with no certificate handed back. What it is given now is what is left, counted from
-            // when it was asked for, and its countdown starts from that.
+            // operator the whole of their time from when it came up. That took the pairing past the
+            // budget its connection is closed at: the invitation spent and the record saved, with
+            // no certificate handed back. The dialog is now given the time that is left, counted
+            // from when it was asked for, and its countdown starts from that.
             var late = TimeSpan.FromMilliseconds(300);
             var left = PairingApprovalPrompt.Shortest + TimeSpan.FromSeconds(10);
             var given = TimeSpan.Zero;
@@ -5545,7 +5556,7 @@ namespace KeePassGate.Tests
                 stands);
         }
 
-        /// <summary>The plugin's writes, saying what a test tells them to.</summary>
+        /// <summary>The plugin's writes, with the answers a test sets.</summary>
         private sealed class ScriptedWrites : IWriterState
         {
             public ScriptedWrites()
@@ -5553,10 +5564,12 @@ namespace KeePassGate.Tests
                 Quiets = true;
             }
 
-            /// <summary>How many deliveries, from the first, find the plugin's save running.</summary>
+            /// <summary>
+            /// The number of deliveries, from the first, that find the plugin's save running.
+            /// </summary>
             public int SavingFor { get; set; }
 
-            /// <summary>What KeePass is part way through, or null for nothing.</summary>
+            /// <summary>The work KeePass is part way through, or null for nothing.</summary>
             public string Busy { get; set; }
 
             public bool LockDue { get; set; }
@@ -5564,10 +5577,10 @@ namespace KeePassGate.Tests
             /// <summary>Whether the write in flight ends within the wait.</summary>
             public bool Quiets { get; set; }
 
-            /// <summary>How long the write in flight takes to end.</summary>
+            /// <summary>The time the write in flight takes to end.</summary>
             public TimeSpan QuietAfter { get; set; }
 
-            /// <summary>How long the write in flight was waited for.</summary>
+            /// <summary>The time the write in flight was waited for.</summary>
             public TimeSpan Waited { get; private set; }
 
             public int SavingAsked { get; private set; }
@@ -5600,8 +5613,8 @@ namespace KeePassGate.Tests
         /// </summary>
         /// <remarks>
         /// The work itself is never run, because running it puts a real modal dialog on a real
-        /// screen and nothing would ever answer it. What is under test is the gate in front of the
-        /// dialog rather than the dialog behind it.
+        /// screen and nothing would ever answer it. The gate in front of the dialog is under test,
+        /// not the dialog behind it.
         ///
         /// Every wait is bounded, including the one inside `Run`, so a test that fails fails with
         /// an assertion rather than by hanging the suite.

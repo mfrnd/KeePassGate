@@ -20,9 +20,10 @@ namespace KeePassGate.Tests
     /// record of the store, and neither writes a rule: a client holds only the names the list
     /// still names, so the list is what decides whether the rules for a name are in force.
     ///
-    /// **What a profile's count is**, `STORE.md` §636: the groups and entries of the tree walked
-    /// at which a version of its row that grants stands, an empty rule among them, each counted
-    /// once however many versions stand, and none for a rule taken off, lost or out of form.
+    /// **A profile's count**, `STORE.md` §636, covers the groups and entries of the tree walked at
+    /// which a version of its row that grants stands, an empty rule among them. Each is counted
+    /// once, however many versions stand, and none is counted for a rule taken off, lost or out of
+    /// form.
     /// </remarks>
     [TestFixture]
     public sealed class DatabaseProfilesTests
@@ -390,8 +391,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Adding_a_removed_name_back_names_every_client_that_regains_it()
         {
-            // Which clients regain a name is the whole of what the operator is agreeing to, so the
-            // warning names each of them, as the Clients page calls it, before the rules.
+            // The clients that regain a name are the whole of what the operator is agreeing to, so
+            // the warning names each of them, as the Clients page calls it, before the rules.
             var database = Serving(new FakeGateDatabase { Nodes = new TestRuledNodes(new TestRuledNode(Group), new TestRuledNode(Entry)) });
             TestRuledNodes.Rule(database.Records, Group, "ops", "row:R");
             TestRuledNodes.Rule(database.Records, Entry, "ops", "row:L");

@@ -10,11 +10,11 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the grant editor decides, with no window anywhere near it: what each row of a node's
-    /// rules stands for, which press each row takes, and what OK is handed.
+    /// The decisions of the grant editor, with no window anywhere near it: what each row of a
+    /// node's rules stands for, which press each row takes, and what OK is handed.
     /// </summary>
     /// <remarks>
-    /// The table is the easy half. What is worth testing is what a row shows for each way the
+    /// The table is the easy half. Two things are worth testing: what a row shows for each way the
     /// store can hold a rule, and that a press changes the sheet and nothing else, because the
     /// sheet is what the dialog's OK writes and Cancel throws away.
     /// </remarks>

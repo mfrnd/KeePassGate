@@ -134,8 +134,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_key_bag_asking_for_five_million_iterations_is_refused_without_deriving_them()
         {
-            // What the counts above are for, measured: Bouncy Castle derived this one for three
-            // seconds before finding it would not decrypt, on KeePass's thread at every open.
+            // This case is the reason for the counts above, as measured: Bouncy Castle derived this
+            // key for three seconds before finding that it would not decrypt, on KeePass's thread
+            // at every open.
             var crafted = Pkcs12(Written, Plain(Shrouded(Pkcs3Des(5000000), Garbage())), Sealed(Written, CertificateBag(_host.Certificate)));
 
             var elapsed = Stopwatch.StartNew();
@@ -544,8 +545,8 @@ namespace KeePassGate.Tests
         [Test]
         public void One_instance_issues_and_serves_from_many_threads_at_once()
         {
-            // What every target does: one authority key issuing for every pairing, renewal and
-            // responder, and one host key presented by every connection's TLS server, at once. It
+            // Every target does all of this at once: one authority key issues for every pairing,
+            // renewal and responder, and every connection's TLS server presents one host key. It
             // holds because nothing in the instance is written after it is made, and a field filled
             // in later would race here. Each issued certificate is checked to the byte, and every
             // handshake to its answer.

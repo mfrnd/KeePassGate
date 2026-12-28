@@ -15,14 +15,14 @@ namespace KeePassGate.Tests
     public sealed class LineWriterTests
     {
         /// <summary>
-        /// How long a test waits for the writer, or for a thread handing it a line, before it gives
+        /// The time a test waits for the writer, or for a thread handing it a line, before it gives
         /// up on either: a minute, since a wait that ends as it should costs a passing test
         /// nothing, and a shorter wait would fail a test on a host that is merely busy.
         /// </summary>
         private static readonly TimeSpan WriterWait = TimeSpan.FromMinutes(1);
 
         /// <summary>
-        /// How long a held pass waits to be let go before it goes on regardless: longer than
+        /// The time a held pass waits to be let go before it goes on regardless. It is longer than
         /// <see cref="WriterWait"/>, so that a test waiting for something the hold is not meant to
         /// release gives up first, rather than being let through by the pass ending.
         /// </summary>
@@ -107,9 +107,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_drop_is_counted_on_a_line_the_writer_has_not_taken()
         {
-            // What is counted on a line is read once a pass has taken it, so a line being written
-            // is no line to count on. With the bound of one filled by the line being written, the
-            // next line goes past the bound, and the drops after it are counted on it.
+            // The drops counted on a line are read once a pass has taken the line, so a line being
+            // written is no line to count on. With the bound of one filled by the line being
+            // written, the next line goes past the bound, and the drops after it are counted on it.
             var counted = new List<string>();
             using (var owner = new HeldOwner())
             using (var writer = owner.Writer(

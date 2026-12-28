@@ -97,11 +97,12 @@ namespace KeePassGate.Tests
         [Test]
         public void The_largest_attachment_write_fits_the_body_the_transport_reads()
         {
-            // What the ceiling on a write is for. The transport refuses a body over its cap by
-            // `Content-Length` before the document is consulted, so a length the document accepts
-            // and the transport does not is a write the document declares and nothing takes, and
-            // nothing but this relates the two. Counted at its worst: base64 is ASCII, and any
-            // other string may be every character escaped as six bytes of `\uXXXX`.
+            // This is what the ceiling on a write is for. The transport refuses a body over its cap
+            // by `Content-Length` before the document is consulted. A length the document accepts
+            // and the transport does not is therefore a write the document declares and nothing
+            // takes, and nothing but this test relates the two. The body is counted at its worst:
+            // base64 is ASCII, and any other string may be every character escaped as six bytes of
+            // `\uXXXX`.
             const int EscapedCharacter = 6;
             const int Punctuation = 6;
 
@@ -242,9 +243,9 @@ namespace KeePassGate.Tests
         public void The_table_is_the_size_the_design_argues_from()
         {
             // `DESIGN.md` §128 answers "spec-first routing is slower than a switch statement" by
-            // saying how small the table is, so the answer is only as good as the number in it.
-            // The number was written when the API was pairing and a status route, said "fewer
-            // than a dozen" ever after, and was wrong by a factor of three by the time the
+            // pointing to the small size of the table, so the answer is only as good as the number
+            // in it. The number was written when the API was pairing and a status route, stayed at
+            // "fewer than a dozen" ever after, and was wrong by a factor of three by the time the
             // routes landed. A count nothing reads cannot notice that.
             //
             // A route added here fails this test on purpose: the sentence in §128 is the thing
@@ -274,9 +275,9 @@ namespace KeePassGate.Tests
         [Test]
         public void Every_get_it_declares_has_a_head_beside_it()
         {
-            // RFC 9110 section 9.1 expects a server to answer HEAD, and section 9.3.2 says
-            // it answers what its GET answers without the content. Declared rather than
-            // derived so that this document is the whole account of what the API answers.
+            // RFC 9110 section 9.1 expects a server to answer HEAD, and section 9.3.2 defines the
+            // answer as its GET's without the content. The HEAD is declared rather than derived so
+            // that this document is the whole account of what the API answers.
             var declared = SpecDocument.Embedded().Operations;
 
             var gets = declared.Where(o => o.Method == "GET").Select(o => o.Path.Text);
@@ -288,13 +289,13 @@ namespace KeePassGate.Tests
         [Test]
         public void Nothing_this_serves_is_ungoverned_by_accident()
         {
-            // `none` is a decision and it is written down. What this asserts is that the only
-            // operations making it are the ones that were argued for: the status route and the
-            // caller's identity, which read nothing a rule is about, a client's revocation of
-            // itself, which touches no group or entry a rule is about, and pairing and renewal,
-            // which a person authorizes in the moment. The heads are here as well, and for the
-            // same reason their gets are: a head declares what its own get declares, which the
-            // document is refused for getting wrong.
+            // `none` is a decision and it is written down. This asserts that the only operations
+            // making it are the ones that were argued for: the status route and the caller's
+            // identity, which read nothing a rule is about, a client's revocation of itself, which
+            // touches no group or entry a rule is about, and pairing and renewal, which a person
+            // authorizes in the moment. The heads are here as well, and for the same reason their
+            // gets are: a head declares what its own get declares, which the document is refused
+            // for getting wrong.
             var ungoverned = SpecDocument.Embedded().Operations
                 .Where(o => o.Verb == AclVerb.None)
                 .Select(o => o.OperationId)
@@ -326,10 +327,10 @@ namespace KeePassGate.Tests
         [Test]
         public void The_operations_reaching_an_attachment_are_the_ones_about_attachments()
         {
-            // The switch is not a verb, so an operation reaching that far says so separately. What
-            // this asserts is that nothing else quietly does: a route added to the entry or the
-            // group side cannot pick up the attachment scope by being near one. The two heads
-            // are here because their gets are: the switch is carried over with the verb.
+            // The switch is not a verb, so an operation reaching that far declares it separately.
+            // This asserts that nothing else quietly does: a route added to the entry or the group
+            // side cannot pick up the attachment scope by being near one. The two heads are here
+            // because their gets are: the switch is carried over with the verb.
             var reaching = SpecDocument.Embedded().Operations
                 .Where(o => o.Reach == AclReach.Attachments)
                 .Select(o => o.OperationId)
@@ -449,8 +450,9 @@ namespace KeePassGate.Tests
         [Test]
         public void An_operation_needs_a_certificate_unless_it_says_otherwise()
         {
-            // Default deny, in the document as well as in the router: saying nothing means needing
-            // one, so a route added later is guarded by not having been thought about.
+            // Default deny, in the document as well as in the router: an operation that declares
+            // nothing needs a certificate, so a route added later is guarded by not having been
+            // thought about.
             var document = SpecDocument.Parse(Document(
                 "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}},\"head\":{\"operationId\":\"headReadA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"));
 
@@ -497,11 +499,11 @@ namespace KeePassGate.Tests
         [TestCase("null", TestName = "as null")]
         public void An_attachment_switch_that_is_not_a_boolean_stops_the_document_being_read(string written)
         {
-            // It read as false, which is the direction that costs something: an operation
-            // reaching an attachment and not saying so is answered for by the entry alone, so a
-            // rule holding read and not `A` reaches an attachment it was written to be kept out
-            // of. `x-kpg-attachments: "true"` in a hand-edited document is exactly that, and it
-            // looks right on the page.
+            // Such a switch used to read as false, which is the direction that costs something. An
+            // operation that reaches an attachment without declaring it is answered for by the
+            // entry alone, so a rule holding read and not `A` reaches an attachment it was written
+            // to be kept out of. `x-kpg-attachments: "true"` in a hand-edited document is exactly
+            // that, and it looks right on the page.
             var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
                 "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
                 "\"x-kpg-attachments\":" + written + ",\"responses\":{\"200\":{\"description\":\"o\"}}}," +
@@ -639,9 +641,10 @@ namespace KeePassGate.Tests
         [TestCase("{\"type\":\"integer\"}", "integer")]
         public void A_path_parameter_schema_nothing_would_keep_is_refused(string schema, string named)
         {
-            // What a body schema nothing enforces is refused for. A path parameter may be a string
-            // and say how long it is, and the router holds a segment to that; anything else the
-            // document said about a parameter loaded clean and was kept by nobody.
+            // This is refused for the same reason as a body schema nothing enforces. A path
+            // parameter may be a string and declare its length, and the router holds a segment to
+            // that. Anything else the document declared about a parameter used to load clean and
+            // was kept by nobody.
             var raised = Assert.Throws<InvalidOperationException>(() => SpecDocument.Parse(Document(
                 "\"/a/{id}\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"none\",\"parameters\":" +
                 "[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":" + schema + "}]," +
@@ -692,8 +695,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_query_parameter_declaring_what_OpenAPI_would_have_anyway_loads()
         {
-            // What is refused is a spelling other than the router's, not the router's own written
-            // down.
+            // The refusal is for a spelling other than the router's, not for the router's own
+            // spelling written down.
             Assert.DoesNotThrow(() => SpecDocument.Parse(Document(Queried(
                 "{\"name\":\"limit\",\"in\":\"query\",\"required\":false,\"style\":\"form\",\"explode\":true," +
                 "\"allowReserved\":false,\"allowEmptyValue\":false,\"schema\":{\"type\":\"string\"}}"))));
@@ -704,8 +707,8 @@ namespace KeePassGate.Tests
         [TestCase("\"explode\":true", "spelled Simple, exploded")]
         public void A_path_parameter_spelled_as_the_router_does_not_read_it_is_refused(string declared, string named)
         {
-            // The router takes the segment as it arrives, so a document saying it carries `;id=` or
-            // a leading dot describes a value nothing reads that way.
+            // The router takes the segment as it arrives, so a document that declares `;id=` or a
+            // leading dot in it describes a value nothing reads that way.
             var parameter = "[{\"name\":\"id\",\"in\":\"path\",\"required\":true," + declared +
                             ",\"schema\":{\"type\":\"string\"}}]";
 
@@ -776,9 +779,9 @@ namespace KeePassGate.Tests
         [Test]
         public void The_query_names_it_hands_back_cannot_be_added_to_either()
         {
-            // What the router refuses a query for, read on every connection too. Handed out as a
-            // set, a name added to it by anything holding the document was a name every later
-            // request could send.
+            // The router refuses a query for any name outside these, and they too are read on every
+            // connection. When they were handed out as a set, a name added to it by anything
+            // holding the document was a name every later request could send.
             var operation = SpecDocument.Embedded().Operations[0];
             var writable = operation.Query as System.Collections.Generic.ICollection<string>;
 
@@ -875,8 +878,8 @@ namespace KeePassGate.Tests
                     "\"responses\":{\"200\":{\"description\":\"o\"},\"415\":{\"description\":\"m\"}}}}"),
                 "x-kpg-unauthenticated");
 
-            // It says how far a rule reaches, not what an operation does, and an operation that
-            // named it would be one nobody could work out the verb for.
+            // The switch declares how far a rule reaches, not what an operation does, and nobody
+            // could work out the verb for an operation that named it.
             yield return Refusal(
                 "The_attachment_switch_cannot_be_declared_as_a_verb",
                 Document(
@@ -892,7 +895,7 @@ namespace KeePassGate.Tests
                 "touches no data");
 
             // A grant is resolved from an admission record, and a caller with no certificate has
-            // none, so the document would be saying a route is open that nobody it opens to could use.
+            // none, so the document would declare a route open that nobody it opens to could use.
             yield return Refusal(
                 "An_operation_needing_no_certificate_cannot_be_governed_by_a_grant",
                 Document(
@@ -1069,10 +1072,10 @@ namespace KeePassGate.Tests
                     "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
                 "unreachable");
 
-            // One request with the content left off, so one query. A name the get declares and
-            // the head does not is a target the router serves at the one and refuses as
-            // undeclared at the other, and the head would say nothing is there where the get
-            // answers with the entries.
+            // A HEAD is its GET with the content left off, so the two take one query. A name the
+            // get declares and the head does not is a target the router serves at the one and
+            // refuses as undeclared at the other. The head would then report that nothing is there,
+            // where the get answers with the entries.
             yield return Refusal(
                 "A_head_taking_other_query_parameters_than_its_own_get_stops_it_too",
                 Document(
@@ -1084,8 +1087,8 @@ namespace KeePassGate.Tests
                     "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
                 "disagree about the query parameters");
 
-            // The document is what a client is generated from, so a segment it does not say is a
-            // value is a route it does not describe.
+            // A client is generated from the document, so a segment the document does not declare
+            // as a value makes a route it does not describe.
             yield return Refusal(
                 "A_captured_name_the_operation_never_declares_is_refused",
                 Document(
@@ -1105,9 +1108,10 @@ namespace KeePassGate.Tests
                     "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
                 "does not require it");
 
-            // Every one of them answers `500 not saved` for a change that was made and did not
-            // reach the disk, and none of them said so. A client generated from a document that
-            // leaves it out meets the one outcome it must not retry as an unknown status.
+            // Every operation that changes the database answers `500 not saved` for a change that
+            // was made and did not reach the disk, and none of them declared it. A client generated
+            // from a document that leaves it out meets the one outcome it must not retry as an
+            // unknown status.
             yield return Refusal(
                 "An_operation_that_changes_the_database_and_declares_no_500_is_refused",
                 Document(
@@ -1117,10 +1121,10 @@ namespace KeePassGate.Tests
                     "\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
                 "500", "stripA");
 
-            // The router answers 415 from the one media type this API declares, so an operation
-            // taking a body and saying nothing about that answer is a document that has stopped
-            // being the whole account of what the API answers. It went undeclared everywhere
-            // until this ran, which is how the status came to have no reason phrase either.
+            // The router answers 415 from the one media type this API declares, so a document in
+            // which an operation takes a body and does not declare that answer has stopped being
+            // the whole account of what the API answers. It went undeclared everywhere until this
+            // ran, which is how the status came to have no reason phrase either.
             yield return Refusal(
                 "A_body_declared_without_the_refusal_a_wrong_media_type_gets_is_refused",
                 Document(
@@ -1180,8 +1184,8 @@ namespace KeePassGate.Tests
                     "\"head\":{\"operationId\":\"headA\",\"x-kpg-verb\":\"read\",\"responses\":{\"200\":{\"description\":\"o\"}}}}"),
                 SpecDocument.IfMatchHeader);
 
-            // The other direction, which is the same disagreement: the get would serve what the
-            // head says has changed.
+            // The same disagreement in the other direction: the get would serve what the head
+            // reports as changed.
             yield return Refusal(
                 "A_head_that_honors_a_condition_its_get_ignores_stops_it_as_well",
                 Document(

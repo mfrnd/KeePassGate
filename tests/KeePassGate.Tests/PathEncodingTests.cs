@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a percent escape means, and where it is allowed to mean it.
+    /// The meaning of a percent escape, and where in a path it is allowed to have it.
     /// </summary>
     /// <remarks>
     /// The whole subject is one rule: a path is split into segments and then each segment is

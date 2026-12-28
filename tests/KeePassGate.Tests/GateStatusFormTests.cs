@@ -110,7 +110,7 @@ namespace KeePassGate.Tests
         public void A_gate_that_could_not_bind_says_why_and_what_mends_it()
         {
             // The port is taken once, at startup, so a refusal lasts the whole session. A line
-            // saying the log knows why is a line asking somebody to go and look for something they
+            // that points to the log for the reason asks somebody to go and look for something they
             // can do nothing about.
             var down = new Gate(false, 0) { Refusal = "127.0.0.1:51100 could not be taken: in use" };
 
@@ -125,8 +125,8 @@ namespace KeePassGate.Tests
         public void A_variable_that_names_no_port_is_the_reason_given_and_a_restart_is_still_needed()
         {
             // The operator's ruling on K004: a `KEEPASSGATE_PORT` that is not a port stops the gate,
-            // and the window says which variable, what it holds, what it may hold, and that nothing
-            // is listening, in the sentence the log and the box at startup carry.
+            // and the window states which variable it is, what it holds, what it may hold, and that
+            // nothing is listening, in the sentence the log and the box at startup carry.
             string refused;
             Transport.GateOptions.PortToTake(0, "80", out refused);
             var down = new Gate(false, 0) { Refusal = refused };
@@ -145,7 +145,7 @@ namespace KeePassGate.Tests
         {
             // The half that is easy to leave out and expensive to leave out. Nothing else has
             // stopped, and an operator who reads "not listening" and closes the window would never
-            // find out that every setting on it still does what it says.
+            // find out that every setting on it still works.
             var down = new Gate(false, 0) { Refusal = "127.0.0.1:51100 could not be taken: in use" };
 
             var advice = GateStatusForm.Advice(down);
@@ -355,9 +355,9 @@ namespace KeePassGate.Tests
         [Test]
         public void Typing_the_port_the_gate_is_on_takes_a_waiting_one_back()
         {
-            // The other half, and the one that says the check above is about the box not moving
-            // rather than about the gate: the socket's own port, typed over a waiting one, is
-            // written, which is how a change is taken back from this window (H106).
+            // The other half, which shows that the check above is about the box not moving rather
+            // than about the gate: the socket's own port, typed over a waiting port, is written.
+            // That is how a change is taken back from this window (H106).
             var written = new List<int>();
 
             using (var window = new GateStatusForm(
@@ -378,10 +378,10 @@ namespace KeePassGate.Tests
         [Test]
         public void Only_a_port_that_actually_moved_is_worth_telling_the_operator_about()
         {
-            // `Changed` is what decides whether anything is said once the window has gone, and the
+            // `Changed` decides whether anything is shown once the window has gone, and the
             // sentence it carries is not a receipt: it states that the port waits for the next
-            // start, and that every client paired against the old port has to pair again. Saying that
-            // about a port nobody moved would train somebody to dismiss it.
+            // start, and that every client paired against the old port has to pair again. Showing
+            // that about a port nobody moved would train somebody to dismiss it.
             using (var window = new GateStatusForm(Listening(51776), null, Takes, 52000))
             {
                 window.Keep();
@@ -405,8 +405,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_window_with_nothing_behind_it_changes_nothing()
         {
-            // The window is handed a way to change the port, or it is not. One that was not still
-            // reports, and says plainly that it cannot act.
+            // The window may be handed no way to change the port. It then still reports, and states
+            // plainly that it cannot act.
             using (var window = new GateStatusForm(Listening(45678), null))
             {
                 Assert.That(window.Keep(), Does.Contain("Nothing here"));
@@ -429,8 +429,9 @@ namespace KeePassGate.Tests
         public void A_port_typed_outside_the_range_is_refused_rather_than_moved_into_it(string typed)
         {
             // A box held to the range moved what was typed to its nearer end, as its value was
-            // read or as it lost the focus to OK: 80 was saved as 1024 without a word. What OK
-            // takes is what was typed, refused in the words `GatePort` has for it.
+            // read or as it lost the focus to OK: 80 was saved as 1024 without a word. OK takes the
+            // text as typed, and refuses a port out of the range in the words `GatePort` has for
+            // it.
             var written = new List<int>();
 
             using (var window = new GateStatusForm(
@@ -552,9 +553,9 @@ namespace KeePassGate.Tests
         [Test]
         public void It_ends_in_OK_and_Cancel_as_a_settings_dialog_does()
         {
-            // Apply and Close said between them that the setting was already live and that leaving
+            // Apply and Close together suggested that the setting was already live and that leaving
             // was free, and a pair of buttons in the bottom right corner of a dialog is read as
-            // saying neither. This is a settings window, so it ends as KeePass's own do.
+            // meaning neither. This is a settings window, so it ends as KeePass's own do.
             using (var window = new GateStatusForm(Listening(45678), null, Takes, 0))
             {
                 var ok = ControlTree.FindByName<Button>(window, GateTab.StatusOkButtonName);
@@ -671,7 +672,7 @@ namespace KeePassGate.Tests
             return null;
         }
 
-        /// <summary>A gate that says what a test needs it to say, and listens to nothing.</summary>
+        /// <summary>A gate that reports what a test needs, and listens to nothing.</summary>
         private sealed class Gate : IGateStatus
         {
             public Gate(bool listening, int port)

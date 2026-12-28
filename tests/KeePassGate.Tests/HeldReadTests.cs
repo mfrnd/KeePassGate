@@ -322,10 +322,10 @@ namespace KeePassGate.Tests
         [TestCase("/groups/{group}/groups")]
         public void A_listing_is_written_once_the_hold_has_ended(string path)
         {
-            // Which groups and entries a caller is shown is the rules' answer, asked inside the
-            // hold. Writing the listing out needs nothing of the database but the descriptions
-            // taken there, and it grows with the database, megabytes of it for a large database,
-            // with every title it shows read for it.
+            // The rules decide which groups and entries a caller is shown, and they are asked
+            // inside the hold. Writing the listing out needs nothing of the database but the
+            // descriptions taken there, and it grows with the database, megabytes of it for a large
+            // database, with every title it shows read for it.
             var context = Asked("GET", path);
 
             Assert.That(context.Status, Is.EqualTo(200), path + " " + context.Document());
@@ -485,9 +485,9 @@ namespace KeePassGate.Tests
         [TestCaseSource(nameof(Paths))]
         public void A_hold_that_did_not_last_answers_busy_and_nothing_the_read_made(string path)
         {
-            // The read ran to its end against a database that was let go under it. What it made
-            // is not an answer, and the first answer on a request stands, so none may have been
-            // given by then.
+            // The read ran to its end against a database that was let go under it. Its result is
+            // not an answer, and the first answer on a request stands, so none may have been given
+            // by then.
             _vault.Lapses = true;
 
             var context = Asked("GET", path);

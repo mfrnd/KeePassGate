@@ -370,7 +370,7 @@ namespace KeePassGate.Tests
             return records.ToDictionary(record => record.AdmissionKey, record => ClientReach.Reaches, StringComparer.Ordinal);
         }
 
-        /// <summary>What each line shows, its two cells in order.</summary>
+        /// <summary>The text each line shows, its two cells in order.</summary>
         private static string[][] Shown(AssignmentList list)
         {
             return Grid(list).Rows.Cast<DataGridViewRow>()

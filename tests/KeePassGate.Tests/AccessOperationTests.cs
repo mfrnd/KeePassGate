@@ -142,8 +142,8 @@ namespace KeePassGate.Tests
         [Test]
         public void An_entry_that_is_not_there_is_written_down_by_the_identifier_asked_for()
         {
-            // The 404 a client is told says nothing about which; the line is the operator's, and
-            // without the identifier it could not say which reference a resolve was following.
+            // The 404 does not show which entry was asked for. The line is the operator's, and
+            // without the identifier it could not name the reference a resolve was following.
             _vault.Granting(_vault.RootAlias, Rules.Granting(("reader", "R")));
             var absent = new string('c', 32);
 

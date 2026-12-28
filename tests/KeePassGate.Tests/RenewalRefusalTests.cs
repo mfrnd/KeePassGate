@@ -5,8 +5,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The operator's standing answer to a client's renewals, as it is asked. How a stored answer
-    /// is written and read is `RenewalTextTests`'.
+    /// The operator's standing answer to a client's renewals, as it is asked. Writing and reading a
+    /// stored answer is the subject of `RenewalTextTests`.
     /// </summary>
     [TestFixture]
     public sealed class RenewalRefusalTests

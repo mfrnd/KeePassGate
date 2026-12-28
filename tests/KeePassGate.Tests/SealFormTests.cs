@@ -26,7 +26,7 @@ namespace KeePassGate.Tests
         private const int SmallestScreenWidth = 1024;
 
         /// <summary>
-        /// How tall the working area of the smallest screen the dialog is held to is, at 100%: a
+        /// The height of the working area of the smallest screen the dialog has to fit, at 100%: a
         /// screen 768 pixels tall less a taskbar of 48.
         /// </summary>
         private const int SmallestWorkingHeight = 720;

@@ -17,9 +17,9 @@ namespace KeePassGate.Tests
     /// The router authorizing, which is what makes a rule mean something to a request.
     /// </summary>
     /// <remarks>
-    /// The refusals are the subject. What a permitted request does is the handler's business; what
-    /// this decides is whether the handler runs at all, what a refused caller is told, and what a
-    /// route that forgot about authorization costs.
+    /// The refusals are the subject. A permitted request is the handler's business. The router
+    /// decides whether the handler runs at all, what a refused caller is told, and what a route
+    /// that forgot about authorization costs.
     /// </remarks>
     [TestFixture]
     public sealed class RouterAuthorizationTests
@@ -493,7 +493,9 @@ namespace KeePassGate.Tests
             }
         }
 
-        /// <summary>What a read raises when KeePass's thread could not be held still for it.</summary>
+        /// <summary>
+        /// The exception a read raises when KeePass's thread could not be held still for it.
+        /// </summary>
         private static VaultUnsettled Unsettled()
         {
             return new VaultUnsettled("KeePass's thread could not be held still for a read");
@@ -501,7 +503,7 @@ namespace KeePassGate.Tests
 
         /// <summary>
         /// A router over `readEntry` whose two reads of the tree can each be made to give up, so
-        /// that a test can say which hop met a database that would not hold still.
+        /// that a test can choose which hop meets a database that would not hold still.
         /// </summary>
         private SpecRouter Moving(bool whileChoosing, bool whileHandling, Exception handling = null)
         {
@@ -602,9 +604,9 @@ namespace KeePassGate.Tests
         [TestCase("nobody")]
         public void A_first_asking_whose_hold_did_not_last_answers_busy_with_its_line_kept(string profile)
         {
-            // What was decided in a hold KeePass's thread was let go under is no answer, a refusal
-            // no more than a permission: the request is told to come again. It is still what was
-            // decided, so its line is written, as a read's is.
+            // A decision made in a hold that KeePass's thread was let go under is no answer, a
+            // refusal no more than a permission: the request is told to come again. It is still a
+            // decision, so its line is written, as a read's is.
             var vault = new FakeVault { Lapses = true };
             var entry = Walked(vault, new List<string>(), Tree().Child("a group").Child("an entry"));
 

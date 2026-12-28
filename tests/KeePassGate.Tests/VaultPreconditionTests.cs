@@ -68,7 +68,7 @@ namespace KeePassGate.Tests
             Assert.That(VaultPrecondition.Nothing().Admits(Tag), Is.False);
             Assert.That(VaultPrecondition.Nothing().Admits(null), Is.False);
 
-            // What a client that may not be handed a tag has its condition replaced with.
+            // The condition of a client that may not be handed a tag is replaced with this.
             Assert.That(VaultPrecondition.Withheld().Admits(Tag), Is.False);
             Assert.That(VaultPrecondition.Fails(VaultPrecondition.Withheld(), () => Tag), Is.True);
         }

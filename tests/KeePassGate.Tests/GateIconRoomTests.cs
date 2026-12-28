@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// How wide a column headed by KeePass's bin has to be, at every size KeePass draws the bin.
+    /// The width a column headed by KeePass's bin needs, at every size KeePass draws the bin.
     /// </summary>
     /// <remarks>
     /// The bin is borrowed from KeePass, which scales its icons with the display, and it is painted

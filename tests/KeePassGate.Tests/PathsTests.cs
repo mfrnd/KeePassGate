@@ -39,7 +39,7 @@ namespace KeePassGate.Tests
         [TestCase("C:Windows")]
         public void A_rooted_part_after_the_first_is_refused_rather_than_taken(string rooted)
         {
-            // Where `Path.Combine` answers with the rooted part alone.
+            // For these, `Path.Combine` answers with the rooted part alone.
             Assert.That(() => Paths.Join(@"C:\data", "logs", rooted), Throws.ArgumentException);
         }
 

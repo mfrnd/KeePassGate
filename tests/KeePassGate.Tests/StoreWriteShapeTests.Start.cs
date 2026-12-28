@@ -32,10 +32,10 @@ namespace KeePassGate.Tests
     ///
     /// **The keys are taken by the model's labels**: each key the product makes is the label the
     /// model gave the key that stands alone after the same step, and every step holds the keys
-    /// found, those that stand and those set aside to the model's. **What is held under a key**
-    /// is held under the key that stands: the records present by kind, the deletion records by
-    /// kind and the summary entries, each of the model's filtered by the tags of the model's key
-    /// that stands, since the product's reading reads nothing under a key set aside.
+    /// found, those that stand and those set aside to the model's. **A comparison under a key** is
+    /// made under the key that stands: the records present by kind, the deletion records by kind
+    /// and the summary entries, each of the model's filtered by the tags of the model's key that
+    /// stands, since the product's reading reads nothing under a key set aside.
     /// </remarks>
     public sealed partial class StoreWriteShapeTests
     {
@@ -560,7 +560,7 @@ namespace KeePassGate.Tests
                     }
                 }
 
-                // What is taken away under the key that stands.
+                // The clients revoked and the authorities retired under the key that stands.
                 AssertTaken(
                     reading,
                     StoreKinds.Revoked,
@@ -576,7 +576,8 @@ namespace KeePassGate.Tests
                     "the authorities retired",
                     where);
 
-                // Who is admitted with which names, the names, what every node gives, each answer.
+                // The clients admitted with their names, the names on the list, the verbs every
+                // node gives, and each answer to a renewal.
                 var names = KeePassGate.Acl.ProfileNames.Of(reading).Names;
                 Assert.That(names, Is.EqualTo(((JArray)answer["names"]).Select(profile => (string)profile)), where + ": the names on the list");
                 var admitted = labels.Values.Distinct(StringComparer.Ordinal).Where(client => Known(clients, client))
@@ -602,7 +603,7 @@ namespace KeePassGate.Tests
                     }
                 }
 
-                // What a stopped store lost, the stops a start wrote among it.
+                // The losses of a stopped store, the stops a start wrote among them.
                 var losses = StoreLosses.Of(reading);
                 var expected = (JObject)step["losses"];
                 if (losses == null)
@@ -616,10 +617,10 @@ namespace KeePassGate.Tests
                     losses.SetAside.Select(stop => Label(label, stop.Value)),
                     Is.EqualTo(((JArray)expected["setAsideBy"]).Select(stop => byModelName[(string)stop["key"]])),
                     where + ": the stops a start wrote, by the key each names");
-                // Where no summary entry is in force the model's listing names no summary entry,
-                // and the product's names those a deletion record tells of at the greatest height
-                // of any summary entry of the store, `StoreLosses.Heads`, as the sequences of Seal
-                // again hold it; under the key that stands, as everything here is held.
+                // When no summary entry is in force, the model's listing names no summary entry.
+                // The product's names those a deletion record tells of at the greatest height of
+                // any summary entry of the store, `StoreLosses.Heads`, as the sequences of Seal
+                // again hold it. This is held under the key that stands, as everything here is.
                 var noneInForce = ((JArray)expected["reasons"]).Any(reason => (string)reason == "no summary entry of the store is in force");
                 var told = Under((JArray)step["deletions"], modelKey).Where(item => (string)item["kind"] == StoreKinds.Head).Select(item => (int)item["number"]).ToList();
                 var greatest = told

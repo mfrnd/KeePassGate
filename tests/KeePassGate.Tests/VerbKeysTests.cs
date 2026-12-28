@@ -6,14 +6,14 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// Which verb a letter toggles in the rule picker.
+    /// The verb a letter toggles in the rule picker.
     /// </summary>
     /// <remarks>
     /// The letter is the verb's own first letter, which is also the letter it occupies in a mask,
     /// so the keyboard and the column agree by construction rather than by a table somebody has to
-    /// keep in step. What is worth pinning is that it stays derived: a verb added later must get
-    /// its key without anybody editing a list, and must not take one away from a verb operators
-    /// have been pressing for years.
+    /// keep in step. The tests pin that the key stays derived: a verb added later must get its key
+    /// without anybody editing a list, and must not take one away from a verb operators have been
+    /// pressing for years.
     /// </remarks>
     [TestFixture]
     public sealed class VerbKeysTests

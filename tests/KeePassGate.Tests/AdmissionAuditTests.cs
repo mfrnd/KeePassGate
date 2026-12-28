@@ -11,12 +11,12 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What happens to a database's admissions, as the audit records it: pairings, renewals and
+    /// The changes to a database's admissions as the audit records them: pairings, renewals and
     /// revocations, in the words and at the pace each is written with.
     /// </summary>
     /// <remarks>
-    /// Every key and invitation here is invented. What the handlers write, and when, is asserted
-    /// beside each handler; this is about the lines themselves.
+    /// Every key and invitation here is invented. The tests of each handler assert what it writes
+    /// and when; this fixture is about the lines themselves.
     /// </remarks>
     [TestFixture]
     public sealed class AdmissionAuditTests
@@ -170,10 +170,11 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_s_renewals_and_revocation_are_paced_on_the_allowance_its_decisions_spend()
         {
-            // One allowance for everything a client can make the file say. Split by kind, one
-            // flooding client could push twice as much out of the file as the pace allows. Asked
-            // by a certificate the client renewed into, whose admission key is not its client
-            // key, so that a line counted by the certificate rather than the client is seen.
+            // One allowance covers everything a client can cause to be written to the file. Split
+            // by kind, one flooding client could push twice as much out of the file as the pace
+            // allows. The lines after the burst come from a certificate the client renewed into,
+            // whose admission key is not its client key, so that a line counted by the certificate
+            // rather than the client is seen.
             var paired = Client("reader");
             var renewed = Renewed(paired.ClientKey, "reader");
             var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");

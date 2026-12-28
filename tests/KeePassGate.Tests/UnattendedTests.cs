@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// Where a failure goes when the work was posted onto a message queue and nobody stayed to
+    /// Pins where a failure goes when the work was posted onto a message queue and nobody stayed to
     /// collect it.
     /// </summary>
     /// <remarks>
@@ -108,9 +108,9 @@ namespace KeePassGate.Tests
         {
             using (var form = new Form())
             {
-                // No handle, so there is no queue to post onto. The caller is still standing here
-                // and is the one that can say what it was unable to say, which is why the posting
-                // is deliberately left outside the guard.
+                // There is no handle, so there is no queue to post onto. The caller is still
+                // standing here and is the one that can report what it was unable to announce,
+                // which is why the posting is deliberately left outside the guard.
                 Assert.That(
                     () => Unattended.Post(form, () => { }, error => GC.KeepAlive(error)),
                     Throws.InstanceOf<InvalidOperationException>());

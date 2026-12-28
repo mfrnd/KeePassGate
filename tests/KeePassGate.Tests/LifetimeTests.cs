@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// How long a client certificate lasts, as the wire spells it and the dialog offers it.
+    /// The lifetime of a client certificate, as the wire spells it and the dialog offers it.
     /// </summary>
     [TestFixture]
     public sealed class LifetimeTests
@@ -66,7 +66,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_client_that_asks_for_nothing_is_offered_a_year()
         {
-            // What every client was given before any could ask.
+            // A year is the lifetime every client was given before any could ask for another.
             Assert.That(Lifetime.Unasked, Is.EqualTo(TimeSpan.FromDays(365)));
             Assert.That(Lifetime.PresetDays, Is.EqualTo(new[] { 1, 7, 30, 90, 365 }));
         }

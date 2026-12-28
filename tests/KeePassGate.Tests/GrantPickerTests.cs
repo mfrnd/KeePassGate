@@ -77,8 +77,8 @@ namespace KeePassGate.Tests
         public void An_inherited_line_carries_no_button_either()
         {
             // For the same reason and by the same drawing: the rule on this line belongs to a
-            // group above, so there is nothing here to remove, and the column's own heading says
-            // so. What it must not do is offer a box that does nothing when pressed.
+            // group above, so there is nothing here to remove, and the column's own heading states
+            // that. The line must not offer a box that does nothing when pressed.
             Inheriting((form, panel, grid) =>
             {
                 var line = grid.Rows[0];
@@ -228,7 +228,7 @@ namespace KeePassGate.Tests
         [TestCase(GrantTab.MostProfileRows)]
         public void A_profile_picker_of_as_many_names_as_fit_is_the_list_it_was(int count)
         {
-            // Where every name fits, nothing bounds the list: the host sizes it to the list's own
+            // If every name fits, nothing bounds the list: the host sizes it to the list's own
             // preferred size with no constraint on it, as it always did, so the drop-down is the
             // same pixel for pixel, with no scroll bar, as every picture of it shows.
             var names = Enumerable.Range(0, count)
@@ -336,8 +336,8 @@ namespace KeePassGate.Tests
         {
             // While a picker is open, Enter and Escape are its own, or the form's accept and cancel
             // take them and choosing a profile presses OK on somebody else's dialog. Handing them
-            // back is part of the closing that now happens a message later, so this is also what
-            // says that deferral did not simply drop it.
+            // back is part of the closing that now happens a message later, so this test also shows
+            // that the deferral did not simply drop it.
             Using((form, panel, grid) =>
             {
                 var accept = new Button();
@@ -510,8 +510,8 @@ namespace KeePassGate.Tests
             // Closed as a program closes a dialog, by a close sent to the window, which leaves the
             // picker open: a press outside it, or Alt and F4, closes the picker first. WinForms
             // closed it at the next change of activation, after the window and the panel had gone,
-            // and the picker was disposed inside its own `Closed`. What WinForms asked of it next
-            // threw from a message hook, past every handler, and ended the process: KeePass with
+            // and the picker was disposed inside its own `Closed`. The next thing WinForms asked of
+            // it threw from a message hook, past every handler, and ended the process: KeePass with
             // its fatal error, and this test host rather than this assertion.
             ToolStripDropDown open;
 
@@ -712,8 +712,8 @@ namespace KeePassGate.Tests
         [Test]
         public void The_permissions_cell_of_the_empty_line_does_nothing()
         {
-            // A rule is a profile first, and that cell is drawn as unavailable. What it must not do
-            // is look unavailable and act like a button.
+            // A rule is a profile first, and that cell is drawn as unavailable. It must not look
+            // unavailable and still act like a button.
             Using((form, panel, grid) =>
             {
                 panel.Press(grid.NewRowIndex, MaskColumn);
@@ -874,12 +874,12 @@ namespace KeePassGate.Tests
         [Test]
         public void A_defect_drawing_a_choice_is_recorded_with_the_keys_given_back_and_the_choice_on_the_sheet()
         {
-            // What a picker's close does runs a message later, posted, and what it catches there by
-            // name is what the user interface throws. A defect goes on to the window's handler,
-            // which records it, `DESIGN.md` §141. What it must not leave behind is the dialog's
-            // Enter and Escape still taken; the choice the sheet took before the table was drawn
-            // again stays on the sheet, and OK writes it. The grid's own event is where a test
-            // can make the drawing fail.
+            // The work of a picker's close runs a message later, posted, and there it catches by
+            // name the exceptions the user interface throws. A defect goes on to the window's
+            // handler, which records it, `DESIGN.md` §141. The close must not leave the dialog's
+            // Enter and Escape taken. The choice the sheet took before the table was drawn again
+            // stays on the sheet, and OK writes it. The grid's own event is where a test can make
+            // the drawing fail.
             var incidents = new GateIncidents(new RecordingGateLog());
             WindowHandlers.Incidents = incidents;
 
@@ -957,9 +957,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_closing_pickers_work_that_fails_is_shown_on_the_tab_as_a_choice_not_applied()
         {
-            // What a picker's close does runs a message later, posted, and what the user interface
-            // throws there is caught by name and put on the tab, with the choice left off the
-            // table. Giving the dialog its accept button back is the first thing it does.
+            // The work of a picker's close runs a message later, posted. An exception the user
+            // interface throws there is caught by name and put on the tab, with the choice left off
+            // the table. The first step of that work gives the dialog its accept button back.
             Using(
                 Rules.Node(false, ("reader", "R")),
                 (form, panel, grid) =>
@@ -1281,8 +1281,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_table_that_cannot_be_changed_can_still_be_scrolled_to_its_last_rule()
         {
-            // An entry's earlier version, several entries at once: the tab says nothing can be
-            // changed and that the rules stay readable. The table was disabled for it, and a
+            // An entry's earlier version, several entries at once: the tab states that nothing can
+            // be changed and that the rules stay readable. The table was disabled for it, and a
             // disabled grid takes neither its scroll bar nor the wheel, so only the rules that fit
             // could be read.
             var sheet = GrantSheet.Of(Numbered(MoreRulesThanFit, "RL"), null, null, GrantTab.EarlierVersion);
@@ -1380,7 +1380,7 @@ namespace KeePassGate.Tests
         {
             // The other half of the same rebuild: the row the operator just wrote a rule on goes
             // off the bottom with the rest of them, so the table reads exactly as it did before
-            // the edit and nothing on it says what happened.
+            // the edit and nothing on it shows what happened.
             Cramped((form, panel, grid) =>
             {
                 var last = grid.Rows.Count - 2;
@@ -1416,10 +1416,10 @@ namespace KeePassGate.Tests
         [Test]
         public void Confirming_a_grant_the_seal_refuses_lets_it_through_as_it_is()
         {
-            // The struck row's tooltip says to choose a rule here to let it through, and the
+            // The struck row's tooltip advises choosing a rule here to let it through, and the
             // picker opens with the rule above already checked. Pressing Enter on those check
             // marks wrote nothing, because they matched what the picker opened with, so the one
-            // thing the row offered did nothing and said nothing.
+            // thing the row offered did nothing and gave no sign of it.
             Sealed(
                 (form, panel, grid) =>
                 {
@@ -1577,15 +1577,17 @@ namespace KeePassGate.Tests
         /// A window too short to show every row, which is about what a group dialog gives this tab.
         /// </summary>
         /// <remarks>
-        /// Not a measurement and not asserted as one: what the group dialog's page comes to is
-        /// `GrantTabFitsTests`'s question, it is a different number on every display, and this only
-        /// has to be small enough that some row is off the bottom. Each test that uses it says so
-        /// before it does anything else, so a window that stopped being cramped fails here rather
-        /// than quietly testing the ordinary case twice.
+        /// Not a measurement and not asserted as one: the size of the group dialog's page is
+        /// `GrantTabFitsTests`'s question and a different number on every display, and this only
+        /// has to be small enough that some row is off the bottom. Each test that uses it asserts
+        /// that before it does anything else, so a window that stopped being cramped fails here
+        /// rather than quietly testing the ordinary case twice.
         /// </remarks>
         private static readonly Size TooShortForEveryRow = new Size(356, 172);
 
-        /// <summary>How many rules the cramped window is given, which is more than it can show.</summary>
+        /// <summary>
+        /// The number of rules the cramped window is given, which is more than it can show.
+        /// </summary>
         private const int MoreRulesThanFit = 12;
 
         private void OnThreadException(object sender, ThreadExceptionEventArgs e)
@@ -1598,7 +1600,7 @@ namespace KeePassGate.Tests
         /// it stops being it.
         /// </summary>
         /// <remarks>
-        /// What the user interface throws, and from where a picker meets it: a picker takes the
+        /// It throws as the user interface does, and at a point a picker passes: a picker takes the
         /// dialog's accept button away as it opens and gives it back as its close finishes.
         /// </remarks>
         private sealed class RefusingButton : Button
@@ -1606,7 +1608,7 @@ namespace KeePassGate.Tests
             public const string Refusal = "the default button would not change";
 
             /// <summary>
-            /// Which change throws: true for becoming the default, false for no longer being it,
+            /// The change that throws: true for becoming the default, false for no longer being it,
             /// and null for neither.
             /// </summary>
             public bool? Refuses { get; set; }
@@ -1698,7 +1700,7 @@ namespace KeePassGate.Tests
                     .ToArray());
         }
 
-        /// <summary>What arrives under a group granting `reader` read and list.</summary>
+        /// <summary>The rules arriving under a group that grants `reader` read and list.</summary>
         private static AclInheritance ReaderAbove()
         {
             return Sheets.Arriving(("reader", "RL"));
@@ -1752,7 +1754,7 @@ namespace KeePassGate.Tests
 
         /// <summary>The same, at a size of the test's choosing.</summary>
         /// <param name="size">
-        /// How big the window is, or an empty size for the ordinary window. A short window is the
+        /// The size of the window, or an empty size for the ordinary window. A short window is the
         /// only way a row comes to be off the bottom of the table, and every other test here wants
         /// the room rather than the crowding.
         /// </param>
@@ -1792,7 +1794,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// How much is drawn in the mask of a node's single inherited rule, with the node as given.
+        /// The number of pixels drawn in the mask of a node's single inherited rule, with the node
+        /// as given.
         /// </summary>
         private static int Ink(NodeRule rule)
         {
@@ -1803,7 +1806,9 @@ namespace KeePassGate.Tests
             return drawn;
         }
 
-        /// <summary>How many pixels in a cell are darker than the paper under them.</summary>
+        /// <summary>
+        /// The number of pixels in a cell that are darker than the paper under them.
+        /// </summary>
         private static int Marks(DataGridView grid, int column, int rowIndex)
         {
             var area = grid.GetCellDisplayRectangle(column, rowIndex, false);

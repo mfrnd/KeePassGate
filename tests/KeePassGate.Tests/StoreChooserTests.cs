@@ -14,17 +14,17 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the question of which store to keep lists of each store, `STORE.md` §649, and the
-    /// dialog that asks it over KeePass's main window.
+    /// The lines that the question of which store to keep lists for each store, `STORE.md` §649,
+    /// and the dialog that asks it over KeePass's main window.
     /// </summary>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
     public sealed class StoreChooserTests
     {
-        /// <summary>How wide the smallest screen the dialog is held to is, at 100%.</summary>
+        /// <summary>The width of the smallest screen the dialog has to fit, at 100%.</summary>
         private const int SmallestScreenWidth = 1024;
 
-        /// <summary>How tall the smallest screen the dialog is held to is, at 100%.</summary>
+        /// <summary>The height of the smallest screen the dialog has to fit, at 100%.</summary>
         private const int SmallestScreenHeight = 768;
 
         /// <summary>

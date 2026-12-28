@@ -9,8 +9,8 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What is in force under the store key, `STORE.md` §623, and which authorities a word is
-    /// answered under, `STORE.md` §656.
+    /// The reading of what is in force under the store key, `STORE.md` §623, and of the authorities
+    /// a word is answered under, `STORE.md` §656.
     /// </summary>
     [TestFixture]
     public sealed class StoreInForceTests
@@ -522,9 +522,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a summary entry written over this reading restates with no subject for a kind: of a
-        /// revocation and a retirement each keyed tag and subject hash, and of a removal each
-        /// identifier, whose subject the file names nowhere.
+        /// The items of a kind that a summary entry written over this reading restates with no
+        /// subject: of a revocation and a retirement each keyed tag and subject hash, and of a
+        /// removal each identifier, whose subject the file names nowhere.
         /// </summary>
         private static IEnumerable<string> Unnamed(StoreReading reading, string kind)
         {
@@ -2155,7 +2155,10 @@ namespace KeePassGate.Tests
                 One, "client", "client:" + client, StoreComposer.Content(("certificate", Hex('3')), ("client", client)));
         }
 
-        /// <summary>What was hashed under the reading's key for the answers to renewals and kept with it.</summary>
+        /// <summary>
+        /// The subjects hashed under the reading's key for the answers to renewals and kept with
+        /// it.
+        /// </summary>
         private static IEnumerable<string> RenewHashes(StoreReading reading)
         {
             return Subjects(reading.InForce.Key).Where(subject => subject.StartsWith("renew:", System.StringComparison.Ordinal)).ToList();
@@ -2300,7 +2303,9 @@ namespace KeePassGate.Tests
             return versions.Select(version => version.Id);
         }
 
-        /// <summary>What stands and what is lost, object by object, as lines.</summary>
+        /// <summary>
+        /// The versions that stand and those that are lost, object by object, as lines.
+        /// </summary>
         private static IEnumerable<string> Index(StoreInForce found)
         {
             return found.Objects
@@ -2318,7 +2323,7 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What was hashed under the reading's key for the rules and kept with it: the subjects of
+        /// The texts hashed under the reading's key for the rules and kept with it: the subjects of
         /// a node's rows and of its switch, and the names whose tags were made.
         /// </summary>
         private static IEnumerable<string> RuleHashes(StoreReading reading)
@@ -2338,7 +2343,7 @@ namespace KeePassGate.Tests
             return ((Dictionary<string, string>)kept.GetValue(key)).Keys.ToList();
         }
 
-        /// <summary>How many subjects were hashed under the store key and kept with it.</summary>
+        /// <summary>The number of subjects hashed under the store key and kept with it.</summary>
         private static int Hashed(StoreReading reading)
         {
             var key = reading.InForce.Records.Select(record => record.Form.StoreKey).First(found => found != null);

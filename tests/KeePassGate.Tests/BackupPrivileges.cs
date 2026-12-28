@@ -23,7 +23,7 @@ namespace KeePassGate.Tests
     /// </remarks>
     internal static class BackupPrivileges
     {
-        /// <summary>Why a test that needs the privileges did not run.</summary>
+        /// <summary>The reason a test that needs the privileges did not run.</summary>
         public const string NotHeld =
             "the account holds neither the backup nor the restore privilege, which only an elevated account does";
 

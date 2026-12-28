@@ -10,7 +10,7 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a stopped store lost, `STORE.md` §624 and §625: every condition that holds, the
+    /// The losses of a stopped store, `STORE.md` §624 and §625: every condition that holds, the
     /// entries that are damage, the summary entries deleted that nothing replaces, the records no
     /// summary entry restates, what a deletion record alone states, the lost objects with what the
     /// seal names for each, and the objects a damaged version's deletion record would make refuse.
@@ -66,10 +66,10 @@ namespace KeePassGate.Tests
                     losses.Damaged.Select(damaged => damaged.Hex + " " + damaged.Kind + " " + damaged.Title()).OrderBy(line => line, StringComparer.Ordinal),
                     Is.EqualTo(((JArray)expected["damaged"]).Select(damaged => (string)damaged["id"] + " " + (string)damaged["kind"] + " " + (string)damaged["title"])),
                     "the entries that are damage");
-                // Where no summary entry is in force the measured reading lists no summary entry,
-                // and the product lists the summary entries a deletion record tells of at the
-                // greatest height of any summary entry of the store, the summary entry deleted
-                // last, `StoreLosses.Heads`.
+                // When no summary entry is in force, the measured reading lists no summary entry.
+                // The product lists the summary entries a deletion record tells of at the greatest
+                // height of any summary entry of the store, the summary entry deleted last,
+                // `StoreLosses.Heads`.
                 var noneInForce = ((JArray)expected["reasons"]).Any(reason => (string)reason == "no summary entry of the store is in force");
                 if (noneInForce)
                 {

@@ -194,8 +194,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What laying a first dialog's table again, once the dialog has come up, moves: each
-        /// control of the table whose bounds it changes, with the bounds before and after.
+        /// The controls that move when a first dialog's table is laid again, once the dialog has
+        /// come up: each control of the table whose bounds it changes, with the bounds before and
+        /// after.
         /// </summary>
         public string[] PairingLaidAgain()
         {
@@ -223,8 +224,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What is wrong with the X of a profile off the list on a renewal dialog, against the
-        /// place of the box of a profile on it: on its row as drawn, and highlighted.
+        /// The faults of the X of a profile off the list on a renewal dialog, compared with the
+        /// place of the box of a profile on the list: on its row as drawn, and highlighted.
         /// </summary>
         public string[] RenewalCrossed()
         {
@@ -248,9 +249,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What is wrong with Refresh and the line above the table on a first dialog built at the
-        /// font a display scaled this much hands it, with a picture of sixteen pixels as at a
-        /// display of 100 percent; and the sizes measured, in <paramref name="sizes"/>.
+        /// The faults of Refresh and the line above the table on a first dialog built at the font a
+        /// display scaled this much hands it, with a picture of sixteen pixels as at a display of
+        /// 100 percent. The sizes measured are in <paramref name="sizes"/>.
         /// </summary>
         public string[] RefreshFaults(float scaling, out string sizes)
         {

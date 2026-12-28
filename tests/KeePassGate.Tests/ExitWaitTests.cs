@@ -9,8 +9,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What KeePass's exit waits for: the lines the audit and the log still have queued, both
-    /// together for <see cref="PluginFiles.ExitWait"/> at most, and then the process is let end.
+    /// KeePass's exit waits for the lines the audit and the log still have queued, at most
+    /// <see cref="PluginFiles.ExitWait"/> for both together, and then lets the process end.
     /// </summary>
     /// <remarks>
     /// The operator's ruling of 2026-11-08. The writers are background threads, so that storage
@@ -22,7 +22,7 @@ namespace KeePassGate.Tests
     public sealed class ExitWaitTests
     {
         /// <summary>
-        /// How long a test waits for a writer, or for a thread handing it a line, before it gives
+        /// The time a test waits for a writer, or for a thread handing it a line, before it gives
         /// up on either: a minute, since a wait that ends as it should costs a passing test
         /// nothing, and a shorter wait would fail a test on a host that is merely busy.
         /// </summary>

@@ -68,7 +68,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Two_profiles_granted_the_same_verb_keep_their_own_switches()
         {
-            // Both may read; only the auditor's rule says protected values too. A switch decided
+            // Both may read; only the auditor's rule covers protected values too. A switch decided
             // over every profile's rules would give the reader's mask a `P` its own rule does not
             // hold, which the case above cannot see, since there the two share no verb.
             var entry = TestNode.Root("root")
@@ -154,9 +154,9 @@ namespace KeePassGate.Tests
         [Test]
         public void The_node_is_asked_alone_as_the_tab_shows_its_rule()
         {
-            // What the rules grant at the node rather than what would succeed there: a `delete`
-            // the group above refuses is still reported, though removing the node asks that
-            // group too, and so is a `strip` on a group, though no operation strips a group.
+            // The answer is what the rules grant at the node, not what would succeed there: a
+            // `delete` the group above refuses is still reported, though removing the node asks
+            // that group too, and so is a `strip` on a group, though no operation strips a group.
             var group = TestNode.Root("root").Child("group").Holding(Rules.Node(false, ("cleaner", "S")));
             var entry = group.Child("an entry").Holding(Rules.Node(false, ("cleaner", "D")));
 
@@ -241,7 +241,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Removals_allowed_at_a_node_are_shown_where_the_node_itself_cannot_be_removed()
         {
-            // `D` is what the rule at the node says, as the tab shows it. The root cannot be
+            // `D` is what the rule at the node grants, as the tab shows it. The root cannot be
             // removed, since nothing above it allows that, and what is inside it can.
             var root = TestNode.Root("root").Granting("reader", AclVerb.Delete);
 
@@ -317,7 +317,7 @@ namespace KeePassGate.Tests
         public void Sealed_is_the_node_s_own_box_and_not_a_box_above_it()
         {
             // A group refusing what it does not name keeps everything below it from a grant above,
-            // and its box shows only on the group. What is under it answers for its own rules.
+            // and its box shows only on the group. Each node under it answers for its own rules.
             var root = TestNode.Root("root").Granting("reader", AclVerb.Read);
             var group = root.Child("sealed").Sealing("reader", AclVerb.Read, AclVerb.List);
             var entry = group.Child("an entry");
@@ -334,9 +334,9 @@ namespace KeePassGate.Tests
         [Test]
         public void Sealed_means_a_profile_the_node_does_not_name_gets_nothing_there()
         {
-            // What a program relies on the answer for: under a node answered sealed, a grant made
-            // above to a profile the node does not name reaches nothing, and under a node answered
-            // not sealed, with no rule between, it does.
+            // A program relies on the answer for this: under a node reported as sealed, a grant
+            // made above to a profile the node does not name reaches nothing. Under a node reported
+            // as not sealed, with no rule between, the grant reaches down.
             foreach (var refuses in new[] { true, false })
             {
                 var root = TestNode.Root("root").Holding(Rules.Node(false, ("reader", "R"), ("stranger", "CRUDL")));

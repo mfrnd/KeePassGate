@@ -16,7 +16,7 @@ namespace KeePassGate.Tests
     /// </summary>
     /// <remarks>
     /// The answer to a read of an entry or of a field goes out this way, with its length not
-    /// known when its head is written. What a client relies on is pinned here: the head names
+    /// known when its head is written. These tests pin what a client relies on: the head names
     /// chunks and no length, the chunks decode to exactly the text written, and content that
     /// was not finished is never closed by the last chunk. Everything written is invented.
     /// </remarks>
@@ -244,8 +244,8 @@ namespace KeePassGate.Tests
         public void A_peer_that_went_away_part_way_fails_the_write_and_is_sent_no_last_chunk()
         {
             // The stream underneath fails once the head and a chunk are out, as a client that
-            // stopped reading does. What that throws comes out of the write for the conversation
-            // to log, and nothing more is sent.
+            // stopped reading does. The exception comes out of the write for the conversation to
+            // log, and nothing more is sent.
             var under = new RecordingStream();
 
             Assert.Throws<IOException>(() => HttpResponse.Write(

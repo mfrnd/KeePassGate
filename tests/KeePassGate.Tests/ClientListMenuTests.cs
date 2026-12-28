@@ -378,11 +378,11 @@ namespace KeePassGate.Tests
         [Test]
         public void A_choice_that_fails_is_said_under_the_list_rather_than_thrown_into_the_loop()
         {
-            // What a choice does runs a message after the menu has closed, posted, where whatever
-            // escapes reaches WinForms' own dialog rather than this list. A failure of the kind
-            // the user interface throws is an ordinary failure, written under the list instead, and
-            // the remark on that guard holds that the promise should not depend on nothing
-            // throwing.
+            // The work of a choice is posted and runs one message after the menu has closed, where
+            // whatever escapes reaches WinForms' own dialog rather than this list. A failure of the
+            // kind the user interface throws is an ordinary failure, written under the list
+            // instead, and the remark on that guard holds that the promise should not depend on
+            // nothing throwing.
             Using(
                 (list, grid) =>
                 {
@@ -506,7 +506,10 @@ namespace KeePassGate.Tests
             Pump();
         }
 
-        /// <summary>What Shift and F10 and the menu key send: a request with no position.</summary>
+        /// <summary>
+        /// Asks for the menu as Shift and F10 and the menu key do, with a request that has no
+        /// position.
+        /// </summary>
         private static void AskFromTheKeyboard(DataGridView grid)
         {
             TestNativeMethods.SendMessage(grid.Handle, ContextMenu, grid.Handle, (IntPtr)(-1));
@@ -546,7 +549,7 @@ namespace KeePassGate.Tests
                    + row.Record.Admitted.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        /// <summary>What the menu shows, in order, a separator as a dash.</summary>
+        /// <summary>The items the menu shows, in order, a separator as a dash.</summary>
         private static string[] Shown(ContextMenuStrip menu)
         {
             return menu.Items.Cast<ToolStripItem>()

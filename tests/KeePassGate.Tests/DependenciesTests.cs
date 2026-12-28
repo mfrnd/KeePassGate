@@ -12,8 +12,8 @@ namespace KeePassGate.Tests
     public sealed class DependenciesTests
     {
         /// <summary>
-        /// What measuring coverage adds: a reference in the plugin it measures, and the assembly
-        /// itself beside it. Nothing ships it.
+        /// The assembly that measuring coverage adds, as a reference in the plugin it measures and
+        /// as a file beside it. Nothing ships it.
         /// </summary>
         private const string CoverageShim = "Microsoft.VisualStudio.CodeCoverage.Shim";
 
@@ -25,8 +25,9 @@ namespace KeePassGate.Tests
         public void Loading_them_loads_every_assembly_the_plugin_names_and_ships_beside_itself()
         {
             // Asked of the plugin's own references rather than listed a second time here, so a
-            // dependency added later fails this until it is loaded at the start as well. What is
-            // not beside the plugin is the framework or KeePass, which the host already has.
+            // dependency added later fails this until it is loaded at the start as well. An
+            // assembly not beside the plugin belongs to the framework or to KeePass, which the host
+            // already has.
             //
             // By full name, version included, because a reference binds only to the version it was
             // built against, and that is what makes a replaced one refuse the start too.

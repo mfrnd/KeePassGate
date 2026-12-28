@@ -11,7 +11,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What tells a node of the plugin's store by its identifier, held to the code the store's
+    /// Recognizing a node of the plugin's store by its identifier, held to the code the store's
     /// formats were measured with.
     /// </summary>
     /// <remarks>
@@ -223,8 +223,9 @@ namespace KeePassGate.Tests
         [Test]
         public void The_shared_composer_makes_the_measured_code_s_records()
         {
-            // What every test of the reading composes its stores with is held here to the probe's
-            // own output, so a record the composer makes is a record the measured code made.
+            // The composer that every test of the reading makes its stores with is held here to the
+            // probe's own output, so a record the composer makes is a record the measured code
+            // made.
             var composed = StoreComposer.Record(
                 One,
                 "withdrawn",

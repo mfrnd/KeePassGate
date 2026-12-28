@@ -17,10 +17,10 @@ namespace KeePassGate.Tests
     /// The renewal dialog, built and pressed without putting a window where anybody sees it.
     /// </summary>
     /// <remarks>
-    /// What is tested is the part that decides, as for the pairing dialog: which press leads to
-    /// which answer, what the dialog shows when it does, and that nothing leads to an approval or
-    /// to a standing refusal by default. The menu on the Refuse button is driven through the
-    /// message loop, because the keys that reach it are the point.
+    /// The tests cover the part that decides, as for the pairing dialog: which press leads to which
+    /// answer, what the dialog shows when it does, and that nothing leads to an approval or to a
+    /// standing refusal by default. The menu on the Refuse button is driven through the message
+    /// loop, because the keys that reach it are the point.
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
@@ -28,11 +28,11 @@ namespace KeePassGate.Tests
     [Desktop]
     public sealed class RenewalApprovalFormTests
     {
-        /// <summary>How wide the smallest screen the dialog is held to is, at 100%.</summary>
+        /// <summary>The width of the smallest screen the dialog has to fit, at 100%.</summary>
         private const int SmallestScreenWidth = 1024;
 
         /// <summary>
-        /// How tall the working area of the smallest screen the dialog is held to is, at 100%: a
+        /// The height of the working area of the smallest screen the dialog has to fit, at 100%: a
         /// screen 768 pixels tall less a taskbar of 48.
         /// </summary>
         private const int SmallestWorkingHeight = 720;
@@ -1177,9 +1177,9 @@ namespace KeePassGate.Tests
         [TestCase(2.0f)]
         public void A_profile_as_long_as_a_name_may_be_is_cut_at_its_column_and_shown_whole_in_its_tooltip(float scaling)
         {
-            // What is kept or dropped here is a name, whole: a name as long as a profile name may
-            // be is cut at the edge of its column, as on the pairing dialog, and the pointer on it
-            // shows it whole, so that two names alike but for their ends are told apart.
+            // A name is kept or dropped whole here. A name as long as a profile name may be is cut
+            // at the edge of its column, as on the pairing dialog, and the pointer on it shows it
+            // whole, so that two names alike but for their ends are told apart.
             var longest = new string('W', 64);
             var held = new[] { "reader", longest };
 
@@ -1246,8 +1246,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// Where a control sits in the dialog's client area, added up through its parents rather
-        /// than read off the screen, which a dialog nobody has shown is not on.
+        /// The bounds of a control in the dialog's client area, added up through its parents rather
+        /// than read off the screen, since a dialog nobody has shown is not on the screen.
         /// </summary>
         private static Rectangle InDialog(Control control, Form dialog)
         {
@@ -1269,7 +1269,9 @@ namespace KeePassGate.Tests
             return dialog.PreferredSize - (dialog.Size - dialog.ClientSize);
         }
 
-        /// <summary>What a standing answer is, in the words the gate answers it with, or null for none.</summary>
+        /// <summary>
+        /// A standing answer in the words the gate answers it with, or null for none.
+        /// </summary>
         private static string Described(RenewalRefusal standing)
         {
             if (standing == null)
@@ -1386,9 +1388,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What is wrong with the X a row draws against the place a box sits in a row of the same
-        /// table: none where red stands in that place alone in the column of boxes, at its middle,
-        /// and toward each of its four corners, as the arms of an X do.
+        /// The faults of the X a row draws, compared with the place a box sits in a row of the same
+        /// table. There are none when red stands in that place alone in the column of boxes, at its
+        /// middle, and toward each of its four corners, as the arms of an X do.
         /// </summary>
         public static string[] Faults(Control row, Rectangle place, string where)
         {

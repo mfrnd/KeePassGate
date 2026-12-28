@@ -189,8 +189,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_clock_before_its_authority_began_issues_nothing()
         {
-            // What `CertificateRequest.Create` refused while it made these, and with the type an
-            // expired authority is refused with, which every site that issues names.
+            // `CertificateRequest.Create` refused this while it made the certificates. The
+            // exception has the type an expired authority is refused with, and every site that
+            // issues a certificate names that type.
             var before = new AuthorityIssuer(() => _authorityKey.Certificate.NotBefore - TimeSpan.FromSeconds(1));
 
             Assert.Throws<InvalidOperationException>(() => before.IssueHost(_authorityKey));

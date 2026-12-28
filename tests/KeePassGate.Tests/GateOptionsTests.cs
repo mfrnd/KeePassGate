@@ -11,7 +11,7 @@ namespace KeePassGate.Tests
     /// The numbers that have to agree with each other, pinned so they cannot drift apart.
     /// </summary>
     /// <remarks>
-    /// **The ordinary budget is not one of them**, and a test here used to say it was: it added
+    /// **The ordinary budget is not one of them**, and a test here used to claim it was: it added
     /// `DatabaseWriter.LockTimeout` to `DatabaseWriter.WriteTimeout` and asserted that `Budget`
     /// exceeded the sum, as though that sum bounded a writing request. It does not, because the
     /// second of those bounds the wait for the marshaled call to start rather than the call. The
@@ -35,18 +35,18 @@ namespace KeePassGate.Tests
             // number the listener closes the connection at.
             Assert.That(pairing.ApprovalHeld, Is.EqualTo(options.PairingBudget));
 
-            // What follows the dialog, as the budget adds it up: the grace the prompt keeps beyond
-            // the dialog, a busy KeePass settling once the operator has approved, and the writer's
-            // lock and turn. The deadline is dropped before the writer's two waits, and they are
-            // set aside all the same, so that everything ahead of the save is inside the budget by
-            // construction, which is as long as the reference client waits.
+            // The waits after the dialog, as the budget adds them up: the grace the prompt keeps
+            // beyond the dialog, a busy KeePass settling once the operator has approved, and the
+            // writer's lock and turn. The deadline is dropped before the writer's two waits, and
+            // they are set aside all the same, so that everything ahead of the save is inside the
+            // budget by construction, which is as long as the reference client waits.
             var afterTheDialog = PairingApprovalPrompt.Grace + pairing.ApprovalSettle
                 + DatabaseWriter.LockTimeout + DatabaseWriter.WriteTimeout;
             Assert.That(pairing.AfterTheDialog, Is.EqualTo(afterTheDialog));
 
-            // How late a dialog can come up from the waits written down: the screen and the turn on
-            // KeePass's thread, which a second request waits for as long as its operator is going
-            // to be given, and the grace. A dialog that late still has the whole of its time.
+            // The latest a dialog can come up, by the waits written down: the screen and the turn
+            // on KeePass's thread, which a second request waits for as long as its operator is
+            // going to be given, and the grace. A dialog that late still has the whole of its time.
             var latest = pairing.ApprovalTimeout + PairingApprovalPrompt.Grace;
             var leftThen = options.PairingBudget - afterTheDialog - latest;
 

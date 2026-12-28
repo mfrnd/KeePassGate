@@ -51,8 +51,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Removing_a_node_asks_the_group_it_leaves_and_the_node_itself()
         {
-            // A removal is a move, so it is asked on both sides of it. The group says removals are
-            // allowed here; the node says it is not held back from them.
+            // A removal is a move, so it is asked on both sides of it. The group allows removals
+            // here, and the node is not held back from them.
             var group = TestNode.Root("root").Granting("reader", AclVerb.Delete);
             var entry = group.Child("an entry");
 
@@ -144,8 +144,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_rule_about_a_profile_the_record_does_not_carry_grants_nothing()
         {
-            // Half the intersection. The rules can say what they like about `editor`; a client
-            // whose record does not name it is not an editor.
+            // Half the intersection. Whatever the rules grant `editor`, a client whose record does
+            // not name it is not an editor.
             var entry = TestNode.Root("root").Granting("editor", AclVerb.Read).Child("an entry");
 
             Assert.That(_check.Decide(Client("reader"), "readEntry", AclVerb.Read, AclReach.Fields, entry).Permitted,
@@ -276,13 +276,13 @@ namespace KeePassGate.Tests
         [Test]
         public void What_is_written_down_carries_no_profile()
         {
-            // A log line says what was decided about a node, not what the client is. Which profiles
-            // a client holds is in the database already, and a log repeating them is a second copy
-            // of the thing worth stealing.
+            // A log line records what was decided about a node, not what the client is. The
+            // profiles a client holds are in the database already, and a log repeating them is a
+            // second copy of the thing worth stealing.
             //
             // The verb is not asserted here and cannot usefully be: `AuditEntry` has no member for
-            // one, so its absence is structural rather than something a line could be caught
-            // carrying. The operation is named, and naming it is the point.
+            // it, so the absence is structural and no line could be caught carrying it. The
+            // operation is named, and naming it is the point.
             var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");
 
             _check.Decide(Client("reader", "editor"), "readEntry", AclVerb.Read, AclReach.Fields, entry);
@@ -513,7 +513,8 @@ namespace KeePassGate.Tests
             // Nearest wins, so a refusal is usually decided somewhere above the node in question.
             // Without this the operator reads "a rule here does not grant it" against an entry,
             // opens that entry, finds no rule on it, and concludes the audit is wrong. A removal is
-            // worse again, being asked on two nodes, and the line could not say which said no.
+            // worse again: it is asked on two nodes, and the line could not name the node that
+            // refused.
             var entry = TestNode.Root("root").Granting("reader", AclVerb.Read).Child("an entry");
 
             _check.Decide(Client("reader"), "deleteEntry", AclVerb.Delete, AclReach.Fields, entry);
@@ -552,10 +553,10 @@ namespace KeePassGate.Tests
                 "and it says what every other verb says about a node that is not there");
         }
 
-        /// <summary>What the resolver writes down about a node that is not there.</summary>
+        /// <summary>The reason the resolver writes down for a node that is not there.</summary>
         /// <remarks>
         /// Read off a decision rather than spelled out here, so that the assertion is that a
-        /// removal says the same thing as every other verb rather than that both say one
+        /// removal gives the same reason as every other verb, rather than that both give one
         /// particular sentence.
         /// </remarks>
         private string Refused(string operationId, AclVerb verb)
@@ -609,8 +610,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_question_about_every_verb_is_not_a_removal()
         {
-            // A `D` at the node is its rule saying removals are allowed there, and asking about it
-            // asks the node alone. The group above is asked when something is actually removed.
+            // A `D` at the node means that its rule allows removals there, and asking about it asks
+            // the node alone. The group above is asked when something is actually removed.
             var group = TestNode.Root("root").Child("a group").Granting("reader", AclVerb.Delete);
 
             Assert.That(

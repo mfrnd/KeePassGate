@@ -6,8 +6,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// Where a modal dialog's close is raised when its OK is pressed inside a pump that runs under
-    /// the dialog's own loop, as a save of the plugin's own pumps under the settings dialog.
+    /// Pins where a modal dialog's close is raised when its OK is pressed inside a pump that runs
+    /// under the dialog's own loop, as a save of the plugin's own pumps under the settings dialog.
     /// </summary>
     /// <remarks>
     /// **The press is handled inside the pump, and the close only once the pump has returned.**

@@ -536,8 +536,9 @@ namespace KeePassGate.Tests
         public void A_stored_answer_is_what_the_client_is_told_when_the_session_has_one_too()
         {
             // Only a merge brings the two together, since the dialog is raised while neither
-            // refuses: forever says that pairing again is the only way, which the session's answer
-            // would leave the client to find out after KeePass next starts.
+            // refuses. The answer `forever` tells the client that pairing again is the only way.
+            // The session's answer would leave the client to find that out after KeePass next
+            // starts.
             var operatorAt = new FakeRenewalApproval(RenewalApproval.Refused(RenewalRefusal.ThisSession()));
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))
@@ -1848,9 +1849,10 @@ namespace KeePassGate.Tests
         public void A_renewal_an_earlier_answer_refuses_is_written_down_though_nobody_was_asked(
             string answer, string refused, string withoutAsking)
         {
-            // Answered at once and as often as a client cares to ask, which is why these lines are
-            // paced on the client's allowance like its decisions. The session's answer is in the
-            // plugin's memory and the other in the database, and the line says which it was.
+            // Such a renewal is answered at once, and as often as a client cares to ask, so these
+            // audit lines are paced on the client's allowance like its decisions. The session's
+            // answer is in the plugin's memory and the other in the database, and the line records
+            // which it was.
             var standing = answer == "forever" ? RenewalRefusal.Forever() : RenewalRefusal.ThisSession();
 
             using (var old = _authority.IssueAdmittedClientToRead("reader"))

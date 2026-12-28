@@ -961,7 +961,7 @@ namespace KeePassGate.Tests
                 .ToList();
         }
 
-        /// <summary>What every standing version of this rule's object grants.</summary>
+        /// <summary>The grants of every standing version of this rule's object.</summary>
         private static IReadOnlyList<string> Docs(StoreReading reading, string rule)
         {
             return reading.InForce.VersionsOf(rule).Select(standing => standing.Members[StoreKinds.Doc]).ToList();

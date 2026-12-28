@@ -10,7 +10,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// How fast one client's decisions are written down, which is how fast it can roll the audit.
+    /// The pace at which one client's decisions are written down, which is how fast it can roll the
+    /// audit.
     /// </summary>
     /// <remarks>
     /// Driven by a clock and a wait of the test's own, so nothing here sleeps: a wait is recorded

@@ -10,8 +10,8 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What a store makes of its versions of recycle bins, `STORE.md` §619: which groups it holds
-    /// out of the API's reach, by a version standing, by a version lost, and by none once released.
+    /// The groups that a store's versions of recycle bins hold out of the API's reach, `STORE.md`
+    /// §619: by a version standing, by a version lost, and by none once released.
     /// </summary>
     [TestFixture]
     public sealed class StoreBinsTests

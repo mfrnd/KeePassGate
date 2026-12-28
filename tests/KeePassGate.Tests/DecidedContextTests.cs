@@ -10,9 +10,9 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What becomes of an answer given where a request is decided: kept until the hold has
-    /// ended for a read, handed straight to the request for a change, and the same whether
-    /// the answer is a document or what writes it.
+    /// An answer given where a request is decided is kept until the hold has ended for a read, and
+    /// handed straight to the request for a change. That is the same whether the answer is a
+    /// document or what writes it.
     /// </summary>
     /// <remarks>
     /// An answer written as it is sent is read as it is written. This pins that keeping such an
@@ -116,7 +116,7 @@ namespace KeePassGate.Tests
         public void Content_answered_by_what_a_read_left_for_after_its_hold_is_delivered_the_same_way()
         {
             // A read of an entry answers from the part it leaves for after the hold, which
-            // delivering runs first. What that part answers with is handed on in the same step.
+            // delivering runs first. The answer of that part is handed on in the same step.
             var request = Request();
             var decided = new DecidedContext(request, Client(), true);
 

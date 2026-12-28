@@ -13,9 +13,9 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What the reading makes of a store as a whole, `STORE.md` §621 to §624 and §649 to §651,
-    /// as the measured reading made of it; the history rule, `STORE.md` §622; and the order of
-    /// §656, in which a store in two states answers the earlier.
+    /// The state the reading gives a store as a whole, `STORE.md` §621 to §624 and §649 to §651, as
+    /// the measured reading gave it; the history rule, `STORE.md` §622; and the order of §656, in
+    /// which a store in two states answers the earlier.
     /// </summary>
     [TestFixture]
     public sealed class StoreReadingStatesTests

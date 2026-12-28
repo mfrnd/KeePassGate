@@ -121,8 +121,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// What a step of the trimmed lists holds beside what every sequence of Seal again holds: the
-        /// most identifiers a version in force names in `after`, and the seal's row for a ledger lost.
+        /// Holds a step of the trimmed lists to the model, beside everything every sequence of Seal
+        /// again holds: the most identifiers a version in force names in `after`, and the seal's
+        /// row for a ledger lost.
         /// </summary>
         private static void AssertTrimmed(JToken step, MemoryStore store, string where)
         {
@@ -153,9 +154,9 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// How many deletion records of versions the losses list the seal composed over this
-        /// reading names in its ledger of replaced entries, which would take each as the plugin's
-        /// own, `STORE.md` §625: none where no seal is composed.
+        /// The number of deletion records of versions, among those the losses list, that the seal
+        /// composed over this reading names in its ledger of replaced entries. The ledger would
+        /// take each as the plugin's own, `STORE.md` §625. There are none when no seal is composed.
         /// </summary>
         private static int TakenBySeal(StoreReading reading, StoreLosses losses)
         {

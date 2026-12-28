@@ -95,8 +95,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_control_on_no_form_suspends_nothing_and_does_not_throw()
         {
-            // Which is every test that builds a panel without showing it, and the path the picker
-            // takes when the grid has never been drawn.
+            // This is the case in every test that builds a panel without showing it, and on the
+            // path the picker takes when the grid has never been drawn.
             using (var orphan = new Button())
             using (var keys = DialogKeys.Suspend(orphan))
             {

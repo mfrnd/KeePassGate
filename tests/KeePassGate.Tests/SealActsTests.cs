@@ -159,9 +159,9 @@ namespace KeePassGate.Tests
         [TestCaseSource(nameof(EveryStopped))]
         public void Over_every_stopped_store_the_seal_writes_what_the_measured_listing_planned_and_leaves_the_store_whole(string name)
         {
-            // What `probe/read.py` planned the seal to write, `losses.seal` in the vectors: each
-            // object, its text, `after` and `lost`, no identifier in both; and the store whole
-            // once the write is applied.
+            // The seal writes what `probe/read.py` planned for it, `losses.seal` in the vectors:
+            // each object, its text, `after` and `lost`, with no identifier in both. The store is
+            // whole once the write is applied.
             var expected = (JArray)RuleVectors.Meanings["meanings"][name]["losses"]["seal"];
             using (var reading = Stopped(name))
             {

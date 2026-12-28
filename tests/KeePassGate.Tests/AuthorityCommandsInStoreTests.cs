@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What each command for the authority writes into the plugin's store, `STORE.md` §614 and
+    /// The writes each command for the authority makes into the plugin's store, `STORE.md` §614 and
     /// §632: the key a Create starts and a Recreate and a Delete keep, and the retirements of
     /// keeping an authority, each holding the key (S11).
     /// </summary>
@@ -57,7 +57,7 @@ namespace KeePassGate.Tests
             }
             catch (InvalidOperationException) when (outcome == "thrown")
             {
-                // What a database that went raises reaches the caller as it did.
+                // The exception of a database that went away reaches the caller as it was raised.
             }
 
             Assert.That(store.Offered.Single().Key(), Is.All.EqualTo((byte)0));

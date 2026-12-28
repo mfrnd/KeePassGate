@@ -53,7 +53,7 @@ namespace KeePassGate.Tests
         {
             // The measurement this test exists for: `System.Uri` normalizes a URI with an authority
             // and no path by appending a slash, so a marker written as one thing can be read back
-            // as another. What goes in has to come out unchanged or a client cannot match on it.
+            // as another. The marker has to come out unchanged, or a client cannot match on it.
             Assert.That(CertificateUris.Of(_responder), Is.EqualTo(new[] { AuthorityIssuer.ResponderClaim }));
         }
 

@@ -22,8 +22,8 @@ namespace KeePassGate.Tests
     /// <remarks>
     /// **Held to the document**, so that a string added to an operation that creates or updates
     /// has to be put into one of the two lists here, and into this check with it, before the
-    /// fixture passes again. What the check answers for a text on its own is `PlaceholdersTests`
-    /// and `WrittenTextTests`; whether the handlers ask it of every string is this.
+    /// fixture passes again. `PlaceholdersTests` and `WrittenTextTests` cover the check's answer
+    /// for a text on its own; this fixture covers whether the handlers ask it of every string.
     /// </remarks>
     [TestFixture]
     public sealed class EveryWrittenTextTests
@@ -34,7 +34,9 @@ namespace KeePassGate.Tests
         /// <summary>A text refused wherever it is sent, for the variable KeePass would replace.</summary>
         private const string Placeholder = "an invented %INVENTED_TOKEN%";
 
-        /// <summary>What a string is once it is stored, which decides what it may hold.</summary>
+        /// <summary>
+        /// The kind of text a string is once it is stored, which decides what it may hold.
+        /// </summary>
         public enum Kind
         {
             Line,

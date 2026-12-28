@@ -171,8 +171,8 @@ namespace KeePassGate.Tests
 
                 Assert.That(Label(panel, GateTab.InvitationLabelName).Text, Does.StartWith("Expires in "));
 
-                // A second press replaces the first code rather than adding one, so the line says
-                // the same thing about the same one outstanding code.
+                // A second press replaces the first code rather than adding one, so the line reads
+                // the same, and one code is still outstanding.
                 panel.InviteClient();
 
                 Assert.That(Label(panel, GateTab.InvitationLabelName).Text, Does.StartWith("Expires in "),
@@ -183,8 +183,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Renewing_replaces_the_code_rather_than_adding_one()
         {
-            // The button says renew, and the tab has to mean it: pressing it again leaves one code
-            // outstanding, and the one on screen is the new one.
+            // The button offers to renew, and the tab has to mean it: pressing it again leaves one
+            // code outstanding, and the one on screen is the new one.
             using (var panel = NewPanel())
             {
                 panel.CreateAuthority();
@@ -204,8 +204,8 @@ namespace KeePassGate.Tests
         [Test]
         public void The_button_offers_to_renew_a_code_only_while_there_is_one()
         {
-            // It said "Renew invite" in every state, so the first press was offered as renewing a
-            // code the line above it said does not exist.
+            // The button read "Renew invite" in every state, so the first press was offered as
+            // renewing a code that did not exist, as the line above it stated.
             using (var panel = NewPanel())
             {
                 panel.CreateAuthority();
@@ -238,12 +238,12 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
                 Assert.That(Label(panel, GateTab.InvitationLabelName).Text, Is.EqualTo(InvitationText.NoAuthority));
 
-                // **And the code goes with it.** The box used to keep showing one, with the copy
-                // button still enabled beside it, because the clear only fired on the one sentence
-                // that says nothing is outstanding and a deleted authority says a different one.
-                // What was left on screen was exactly the string somebody would copy and hand over,
-                // for an authority that no longer exists: every attempt to use it resolves to
-                // nothing and is dropped without an answer.
+                // **And the code goes with it.** The box used to keep showing a code, with the copy
+                // button still enabled beside it, because it was cleared only for the one sentence
+                // that reports nothing outstanding, and a deleted authority has a different
+                // sentence. The code left on screen was exactly the string somebody would copy and
+                // hand over, for an authority that no longer exists: every attempt to use it
+                // resolves to nothing and is dropped without an answer.
                 Assert.That(Box(panel, GateTab.InvitationBoxName).Text, Is.Empty,
                     "a code for an authority that is gone must not stay on screen");
                 Assert.That(Button(panel, GateTab.CopyButtonName).Enabled, Is.False,
@@ -363,7 +363,7 @@ namespace KeePassGate.Tests
         public void A_code_that_runs_out_with_the_page_open_leaves_it_on_the_clock()
         {
             // H089: the line, the box and the copy button were worked out when the page was drawn
-            // and at no other time, so at minute eleven the page still said the code was good for
+            // and at no other time, so at minute eleven the page still showed the code as good for
             // ten, with the code in the box: the gate had swept it and dropped every connection
             // presenting it. The panel's timer calls this when the line next has to change.
             var clock = DateTimeOffset.UtcNow;
@@ -474,8 +474,8 @@ namespace KeePassGate.Tests
         {
             using (var panel = NewPanel())
             {
-                // What the clipboard throws when another program has it open, after the retries
-                // inside `SetDataObject` have all failed.
+                // The exception the clipboard throws when another program has it open, after the
+                // retries inside `SetDataObject` have all failed.
                 panel.Clipboard = new FakeClipboard
                 {
                     Fails = () => new ExternalException("the clipboard is open in another program")
@@ -569,9 +569,9 @@ namespace KeePassGate.Tests
         [Test]
         public void A_code_that_is_no_longer_outstanding_stops_being_shown()
         {
-            // It has been spent or has run out either way, so what was on screen was the one string
-            // that no longer works, beside a line saying there is none. Exactly the string somebody
-            // would copy and hand over.
+            // The code has been spent or has run out, and either way the page kept on screen the
+            // one string that no longer works, beside a line reporting that there is no code. It
+            // was exactly the string somebody would copy and hand over.
             using (var panel = NewPanel())
             {
                 panel.CreateAuthority();

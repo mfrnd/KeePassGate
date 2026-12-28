@@ -14,9 +14,9 @@ namespace KeePassGate.Tests
         public static readonly SecurityIdentifier Me = WindowsIdentity.GetCurrent().User;
 
         /// <summary>
-        /// What an administrator's append only ACL gives the account: the right to append, and the
-        /// synchronize right Windows asks for on every open. Read attributes, which it asks for as
-        /// well, comes from the directory here, since the account may list it.
+        /// The rights an administrator's append only ACL gives the account: the right to append,
+        /// and the synchronize right Windows asks for on every open. Read attributes, which it asks
+        /// for as well, comes from the directory here, since the account may list it.
         /// </summary>
         public const FileSystemRights AppendOnly = FileSystemRights.AppendData | FileSystemRights.Synchronize;
 

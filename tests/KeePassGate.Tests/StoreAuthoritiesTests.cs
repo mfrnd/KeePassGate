@@ -232,8 +232,8 @@ namespace KeePassGate.Tests
         [Test]
         public void Letting_the_material_go_overwrites_the_two_secrets_that_can_be_overwritten()
         {
-            // What `CA.md` §208 means by the normal host key being let go at lock: the gate key
-            // and the stored PKCS#12 the host certificate and its key travel in are erased, and
+            // This is what `CA.md` §208 means by the normal host key being let go at lock: the gate
+            // key and the stored PKCS#12 the host certificate and its key travel in are erased, and
             // the keys themselves, which nothing can erase, are only let go.
             var store = new MemoryStore();
             StoreSeeds.Authority(store);

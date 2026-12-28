@@ -12,12 +12,12 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// What each act on admissions composes, `STORE.md` §615 and §648: its records, the key they
-    /// are under, and what each act is held to at the write.
+    /// The records each act on admissions composes, `STORE.md` §615 and §648, the key they are
+    /// under, and what the act is held to at the write.
     /// </summary>
     /// <remarks>
-    /// The records' forms are held byte for byte to the measured code by `StoreRecordTests`; what
-    /// is held here is which records each act composes from a store as it stands.
+    /// `StoreRecordTests` holds the records' forms byte for byte to the measured code. This fixture
+    /// checks which records each act composes from a store as it stands.
     /// </remarks>
     [TestFixture]
     public sealed class AdmissionActsTests

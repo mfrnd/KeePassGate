@@ -12,8 +12,8 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// Which key stands, `STORE.md` §649: a second key, and the keep records, their items and the
-    /// deletion records that set a key aside.
+    /// The choice of the key that stands, `STORE.md` §649: a second key, and the keep records,
+    /// their items and the deletion records that set a key aside.
     /// </summary>
     [TestFixture]
     public sealed class StoreReadingKeysTests

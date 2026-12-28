@@ -78,7 +78,7 @@ namespace KeePassGate.Tests
     public sealed class TraceGateLogTests
     {
         /// <summary>
-        /// How long a test waits for the log's writer, or for a thread logging a line, before it
+        /// The time a test waits for the log's writer, or for a thread logging a line, before it
         /// gives up on either: a minute, since a wait that ends as it should costs a passing test
         /// nothing, and a shorter wait would fail a test on a host that is merely busy.
         /// </summary>
@@ -171,10 +171,10 @@ namespace KeePassGate.Tests
             return thread.Join(WriterWait);
         }
 
-        /// <summary>What a flood's thread is called, which is how its clock knows it.</summary>
+        /// <summary>The name of a flood's thread, by which its clock knows it.</summary>
         private const string FloodThread = "flood";
 
-        /// <summary>What the trace is told as a run of drops begins.</summary>
+        /// <summary>The report the trace gets as a run of drops begins.</summary>
         private const string DropReport = "log file behind by more than its queue holds";
 
         /// <summary>
@@ -212,8 +212,8 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// How many lines the queue holds behind the line the log is held writing, which counts
-        /// against the bound until it is written.
+        /// The number of lines the queue holds behind the line the log is held writing. That line
+        /// counts against the bound until it is written.
         /// </summary>
         private const int Behind = TraceGateLog.QueueBound - 1;
 
@@ -446,9 +446,9 @@ namespace KeePassGate.Tests
             new System.Text.UTF8Encoding(false).GetBytes("a line the file refuses" + Environment.NewLine);
 
         /// <summary>
-        /// How many bytes a file grows by when a stream from <paramref name="open"/> writes and
-        /// flushes <see cref="RefusedText"/> while another handle holds a byte-range lock on the
-        /// end of the file, and the lock goes before the stream is disposed.
+        /// The number of bytes a file grows by when a stream from <paramref name="open"/> writes
+        /// and flushes <see cref="RefusedText"/> while another handle holds a byte-range lock on
+        /// the end of the file, and the lock goes before the stream is disposed.
         /// </summary>
         private long GrowthAfterARefusedWrite(Func<string, FileStream> open)
         {
@@ -608,7 +608,10 @@ namespace KeePassGate.Tests
             Assert.That(File.ReadAllText(path), Does.Contain("KPG INFO after the wait"), "logged after the wait");
         }
 
-        /// <summary>What the file holds, read sharing writing so that the log's writer is not refused.</summary>
+        /// <summary>
+        /// The content of the file, read with write sharing so that the log's writer is not
+        /// refused.
+        /// </summary>
         private static string Shared(string path)
         {
             try
@@ -670,10 +673,10 @@ namespace KeePassGate.Tests
         [TestCase("2026-12-22 09:00:00.000Z KPG INFO a whole line\r\n")]
         public void A_pass_after_a_write_that_failed_starts_on_a_line_of_its_own(string left)
         {
-            // A single write that fails part way, which a share can do, can leave the start of its
-            // text in the file. So the pass after it begins with a line break where the file ends
-            // partway through a line, and only there. What the failed write left is written here
-            // through the handle holding the file.
+            // A single write that fails part way, as it can on a share, can leave the start of its
+            // text in the file. So the pass after it begins with a line break if the file ends
+            // partway through a line, and only then. The test writes the leftover of the failed
+            // write itself, through the handle holding the file.
             var path = Paths.Join(_directory, "gate.log");
             var log = Opened(path);
 

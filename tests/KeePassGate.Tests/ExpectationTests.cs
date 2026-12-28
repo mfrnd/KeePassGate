@@ -161,9 +161,9 @@ namespace KeePassGate.Tests
         [Test]
         public void What_was_expected_is_not_repeated_into_the_log()
         {
-            // The one string a peer chooses that reached the plugin's log, at any length the head
-            // allows and carrying whatever it carried. What was refused is named; what it said is
-            // not.
+            // The expectation was the one string chosen by a peer that reached the plugin's log, at
+            // any length the head allows and with any content. The log names what was refused, and
+            // not the text the peer sent.
             var expected = "the-moon-on-a-stick-" + new string('x', 4000);
 
             var stream = Serve("POST", "Expect: " + expected + "\r\n", "{}");
