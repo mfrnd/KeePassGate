@@ -192,7 +192,7 @@ still ends wider or refusing.
 
 ### What this reverses §604
 
-Each of these is a settled decision of the product, recorded in `CLAUDE.md`, `CA.md` and
+Each of these is a settled decision of the product, recorded in `DECISIONS.md`, `CA.md` and
 `DESIGN.md`, and each is reversed on the measurements of `spikes/storage-survival`. `EVALUATION.md`
 there is the argument, and `RESULTS.md` there records every measurement with its reproduction.
 
@@ -8298,7 +8298,7 @@ the API's contract: a 0.x release may break a client of an earlier 0.x release.
 
 **What may refer to an earlier store.** Nothing merged refers to how an earlier release kept its
 data: not code, comments, tests, the routing document, the client, text an operator reads, the
-log, the audit or `docs/`. The design documents, `CHANGELOG.md` and `CLAUDE.md` are the
+log, the audit or `docs/`. The design documents, `CHANGELOG.md` and `DECISIONS.md` are the
 exception, where a reversal is recorded with its argument, and how an operator moves from an
 earlier release is in `CHANGELOG.md` alone. The code that exists only for an earlier store is
 removed, with its tests, by the pull request that replaces it.

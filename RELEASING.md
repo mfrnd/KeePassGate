@@ -78,6 +78,12 @@ fails at the step that needs it until it is done.
     GitHub offers no check before. The ruleset waits for the threads a review opened, and a review
     that failed, was canceled or never started opened none. Not in `release gate`: the workflow
     runs on pull requests alone, so no commit on `master` has the check.
+14. **GitHub**, under Settings then Actions then General, for pull requests from forks: **Require
+    approval for all external contributors**. The gate and the code scan run the workflow files and
+    the scripts a pull request brings, so a fork's can change what either check does. Changes under
+    `.github/` and `tools/` and to `build.ps1` are read before its runs are approved.
+    `suppressions.yml` runs without an approval, and as it is on `master`. A release does not fail
+    without it.
 
 ## A rehearsal
 
@@ -118,7 +124,8 @@ builds and checks everything and publishes nothing.
    build writes into the routing document as well, and the version's heading in `CHANGELOG.md`,
    with the date in place of unreleased, as `## 0.1.0, 2026-10-25`, or
    `## 0.1.1, the plugin, 2026-11-02` for a patch. The gate checks it like any other, and the
-   ruleset on `master` waits for it.
+   ruleset on `master` waits for it. The ruleset does not wait for the checks of `release`, the
+   release notes among them, so those have to be green before the merge as well.
 
    **The same pull request names every dependency the version ships that moved**, since Dependabot
    updates them and cannot write the changelog. A `PackageReference` of the plugin ships, unless it

@@ -112,7 +112,7 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void Each_method_takes_the_side_its_rule_names_for_a_key_both_hold()
         {
-            // The table `CLAUDE.md` and `CA.md` §204 reason from. `KeepExisting` and `None` copy
+            // The table `FINDINGS.md` and `CA.md` §204 reason from. `KeepExisting` and `None` copy
             // nothing; `OverwriteExisting` takes the source's key whatever the times; the other
             // three take it only where its time is strictly newer or only it has one, and between
             // two keys with no time only where the source's settings are newer, since the target

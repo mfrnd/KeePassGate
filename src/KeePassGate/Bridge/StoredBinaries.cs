@@ -84,7 +84,7 @@ namespace KeePassGate.Bridge
     /// `JsonWriter.Base64`. What was written into an answer stays in the buffers of the text
     /// writer and of the TLS under it, which cannot be overwritten, until the runtime reuses
     /// that memory, as a served string does, `StoredStrings`. Nothing here is a control
-    /// against code running as the user, which `CLAUDE.md` concedes.
+    /// against code running as the user, which `AGENTS.md` concedes.
     /// </remarks>
     internal static class StoredBinaries
     {

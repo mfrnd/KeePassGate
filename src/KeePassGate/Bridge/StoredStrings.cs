@@ -63,7 +63,7 @@ namespace KeePassGate.Bridge
     /// not undo it for a value KeePass has not itself decoded. A piece of a value that is
     /// served is a string in this process until the runtime reuses its memory, and so is the
     /// answer it is written into: neither can be overwritten. Nothing here is a control
-    /// against code running as the user, which `CLAUDE.md` concedes.
+    /// against code running as the user, which `AGENTS.md` concedes.
     /// </remarks>
     internal static class StoredStrings
     {

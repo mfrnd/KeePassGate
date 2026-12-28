@@ -684,7 +684,7 @@ namespace KeePassGate.Pipeline
             //
             // The saving on a refusal is the whole of the reason for reading late. It is not a
             // claim that a value a caller is refused is safer for not having been decrypted:
-            // `CLAUDE.md` concedes local code execution as the user and forbids claiming a
+            // `AGENTS.md` concedes local code execution as the user and forbids claiming a
             // control that only defends against it, which is the only thing such a property
             // would be.
             Reading asked;
