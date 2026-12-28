@@ -56,7 +56,7 @@ permissions:
 
 jobs:
   decide:
-    name: what this release publishes
+    name: version and contents of this release
     runs-on: windows-latest
     timeout-minutes: 10
     permissions:
@@ -180,7 +180,7 @@ jobs:
             $found = $LASTEXITCODE -eq 0
             $ErrorActionPreference = 'Stop'
             if (-not $found -or -not $previous) {
-              throw "v$version is a patch, and no tag before it shows what it patches."
+              throw "v$version is a patch, and no earlier tag shows the release it patches."
             }
             # A half's files are what it is built from and what its package holds. The plugin's are
             # its own directory, the SDK `global.json` picks, the KeePass it compiles against, the
@@ -217,7 +217,7 @@ jobs:
             }
             $releases = if ($plugin -and $client) { 'the plugin and the client' } elseif ($plugin) { 'the plugin' } else { 'the client' }
             if ($named -ne $releases) {
-              throw "CHANGELOG.md's heading for $version names $named, and what changed since $previous releases $releases."
+              throw "CHANGELOG.md's heading for $version names $named, and the changes since $previous require a release of $releases."
             }
           }
 

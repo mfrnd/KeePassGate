@@ -59,7 +59,7 @@ permissions:
 
 jobs:
   gates:
-    name: what this branch checks
+    name: gates of this branch
     runs-on: windows-latest
     timeout-minutes: 10
     outputs:
@@ -75,7 +75,7 @@ jobs:
         run: |
           $gates = @(& .\build.ps1 -ListGates)
           if (-not $gates) {
-            throw 'build.ps1 declares no gates. A green check here would say this branch was checked when nothing ran.'
+            throw 'build.ps1 declares no gates. A green check here would report this branch as checked although nothing ran.'
           }
           Write-Host "gates: $($gates -join ', ')"
 

@@ -604,7 +604,7 @@ function Assert-Executed {
     param([string] $Trx, [string] $Tier, [string] $Meaning = 'A tier that ignored itself has not passed.')
 
     if (-not (Test-Path $Trx)) {
-        throw "The $Tier tests produced no result file, so nothing can say what ran."
+        throw "The $Tier tests produced no result file, so it is unknown whether any test ran."
     }
 
     $run = ([xml] (Get-Content -LiteralPath $Trx -Raw)).DocumentElement
@@ -667,7 +667,7 @@ function Assert-Outcomes {
 
     $files = @(Get-ChildItem -LiteralPath $Directory -Filter '*.xml' -ErrorAction SilentlyContinue)
     if ($files.Count -lt 1) {
-        throw "The $Tier tests wrote no NUnit result file under $Directory, so nothing tells a failed assumption from a test held back."
+        throw "The $Tier tests wrote no NUnit result file under $Directory, so a failed assumption cannot be distinguished from a test held back."
     }
 
     $refused = @()
@@ -678,7 +678,7 @@ function Assert-Outcomes {
         $run = New-Object System.Xml.XmlDocument
         $run.Load($file.FullName)
         if ($run.DocumentElement.LocalName -ne 'test-run') {
-            throw "$($file.FullName) is not a result file of NUnit's, so nothing tells what the $Tier tests left."
+            throw "$($file.FullName) is not a result file of NUnit's, so the results of the $Tier tests are unknown."
         }
 
         $refused += @($run.SelectNodes(
@@ -880,7 +880,7 @@ function Write-LiveEvidence {
     }
 
     Write-Host ''
-    Write-Host '==> what the failed end to end run left behind' -ForegroundColor Cyan
+    Write-Host '==> Files left by the failed end to end run' -ForegroundColor Cyan
 
     try {
         if (-not (Test-Path -LiteralPath $Trx)) {
@@ -1171,7 +1171,7 @@ function Invoke-Deploy {
 
     $product = (Get-Item $pluginDll).VersionInfo.ProductName
     if ($product -ne 'KeePass Plugin') {
-        throw "$pluginDll reports the product name '$product'. KeePass silently ignores any plugin that does not say 'KeePass Plugin'."
+        throw "$pluginDll reports the product name '$product'. KeePass silently ignores any plugin whose product name is not 'KeePass Plugin'."
     }
 
     # **A directory of its own under `plugins`, never `plugins` itself.** KeePass scans `plugins`
@@ -1237,7 +1237,7 @@ function Get-PdbDocuments {
     $reader = New-Object System.IO.BinaryReader (New-Object System.IO.MemoryStream (, $bytes))
 
     if ($bytes.Length -lt 16 -or $reader.ReadUInt32() -ne 0x424A5342) {
-        throw "$Path is not a portable PDB, so nothing can say which source paths it names."
+        throw "$Path is not a portable PDB, so the source paths it names cannot be checked."
     }
 
     # Signature, major and minor version and a reserved word, then the version string's length.
@@ -1264,7 +1264,7 @@ function Get-PdbDocuments {
 
     foreach ($wanted in '#~', '#Blob') {
         if (-not $streams.ContainsKey($wanted)) {
-            throw "$Path has no $wanted stream, so nothing can say which source paths it names."
+            throw "$Path has no $wanted stream, so the source paths it names cannot be checked."
         }
     }
 
@@ -1278,7 +1278,7 @@ function Get-PdbDocuments {
 
     $documentBit = [uint64] 1 -shl 0x30
     if (($present -band $documentBit) -eq 0 -or ($present -band ($documentBit - 1)) -ne 0) {
-        throw "$Path does not begin its tables with its documents, so nothing can say which source paths it names."
+        throw "$Path does not begin its tables with its documents, so the source paths it names cannot be checked."
     }
 
     # One row count for each table present, in the order of their numbers, and the rows after.
@@ -1319,7 +1319,7 @@ function Get-PdbDocuments {
         $nameIndex = $(if ($wideBlob) { $reader.ReadUInt32() } else { $reader.ReadUInt16() })
         $blob = Read-Blob $nameIndex
         if ($blob.Length -lt 1 -or $blob[0] -ge 0x80) {
-            throw "$Path names a document in a form this cannot read, so nothing can say which source paths it names."
+            throw "$Path names a document in a form this cannot read, so the source paths it names cannot be checked."
         }
 
         $separator = ''
@@ -1517,7 +1517,7 @@ function Invoke-Package {
     }
 
     if ($LASTEXITCODE -ne 0) {
-        throw "git could not say whether $root has changes nobody committed, and Package builds only a commit."
+        throw "git could not report whether $root has uncommitted changes, and Package builds only a commit."
     }
 
     if ($changes.Count -gt 0) {
@@ -1565,7 +1565,7 @@ function Invoke-Package {
     }
 
     if ($LASTEXITCODE -ne 0 -or -not $committed) {
-        throw "git could not say when HEAD was committed, which is the time every entry in the package carries."
+        throw "git could not report the commit time of HEAD, which every entry in the package carries."
     }
 
     $stamp = [DateTimeOffset]::FromUnixTimeSeconds([long] ([string] $committed).Trim())
@@ -1590,7 +1590,7 @@ function Invoke-Package {
     $plugin = Join-Path $output 'KeePassGate.dll'
     $product = (Get-Item $plugin).VersionInfo.ProductName
     if ($product -ne 'KeePass Plugin') {
-        throw "$plugin reports the product name '$product'. KeePass silently ignores any plugin that does not say 'KeePass Plugin'."
+        throw "$plugin reports the product name '$product'. KeePass silently ignores any plugin whose product name is not 'KeePass Plugin'."
     }
 
     # The version the plugin carries, without the commit the SDK appends after a plus sign, so the
@@ -1833,7 +1833,7 @@ function Invoke-Run {
     Start-Sleep -Milliseconds 750
 
     if ($process.HasExited) {
-        throw "KeePass started and exited at once, with code $($process.ExitCode). $log is where the plugin would have said why."
+        throw "KeePass started and exited at once, with code $($process.ExitCode). If the plugin recorded a reason, it is in $log."
     }
 
     Write-Host "KeePass $($process.Id) is running with the $Configuration build." -ForegroundColor Green

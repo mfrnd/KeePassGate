@@ -50,12 +50,12 @@ function Get-KeePassPin {
 
     $versionFile = Join-Path $script:Root 'keepass.version'
     if (-not (Test-Path $versionFile)) {
-        throw "No keepass.version at $versionFile. That file is what says which KeePass this repository builds against."
+        throw "No keepass.version at $versionFile. That file names the KeePass version this repository builds against."
     }
 
     $version = (Get-Content $versionFile -Raw).Trim()
     if ($version -notmatch '^\d+\.\d+(\.\d+)?$') {
-        throw "keepass.version says '$version', which is not a KeePass version."
+        throw "keepass.version contains '$version', which is not a KeePass version."
     }
 
     # The sha256sum format, so the same file can be checked with `sha256sum -c` and so more than

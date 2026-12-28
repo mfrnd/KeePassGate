@@ -209,7 +209,7 @@ function Read-Git {
     }
 
     if ($failed -and -not $MayFail) {
-        throw "git $($Arguments -join ' ') failed, so nothing tells whether a section number was used before."
+        throw "git $($Arguments -join ' ') failed, so earlier use of a section number cannot be checked."
     }
 
     if (-not $failed) {
