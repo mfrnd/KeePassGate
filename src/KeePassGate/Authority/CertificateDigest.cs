@@ -11,7 +11,7 @@ namespace KeePassGate.Authority
     /// </summary>
     /// <remarks>
     /// Not <see cref="X509Certificate2.Thumbprint"/>, which is SHA-1: measured at 40 hex
-    /// characters. A design that says SHA-256 throughout should not key anything on it.
+    /// characters. A design that specifies SHA-256 throughout should not key anything on it.
     /// </remarks>
     public static class CertificateDigest
     {
@@ -39,7 +39,7 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What the input of a client key's digest begins with, ahead of the certificate's DER:
+        /// The start of the input of a client key's digest, ahead of the certificate's DER:
         /// ASCII, with no terminator, since it never varies.
         /// </summary>
         public const string ClientKeyLabel = "kpg-client-key";

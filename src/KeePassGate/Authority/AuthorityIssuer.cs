@@ -63,10 +63,10 @@ namespace KeePassGate.Authority
         private const string SignatureAlgorithm = "SHA256WITHECDSA";
 
         /// <summary>
-        /// What marks a responder certificate, so a client can tell one without reading a subject
-        /// name. `CA.md` §208 requires it to be told apart by what it carries rather than by a
-        /// convention, because a client has to be able to refuse to send real requests over this
-        /// identity.
+        /// The mark of a responder certificate, so a client can tell such a certificate without
+        /// reading a subject name. `CA.md` §208 requires it to be told apart by what it carries
+        /// rather than by a convention, because a client has to be able to refuse to send real
+        /// requests over this identity.
         /// </summary>
         /// <remarks>
         /// A URI in the subject alternative name rather than a private extension, and that is a
@@ -107,15 +107,15 @@ namespace KeePassGate.Authority
         /// on the same date a hundred years on: 2100 is no leap year.
         ///
         /// **The fallback the operator named, because the end of year 9999 cannot be read back.**
-        /// What was asked for was no expiry at all, RFC 5280's `99991231235959Z`. The builder
+        /// The request was for no expiry at all, RFC 5280's `99991231235959Z`. The builder
         /// writes that as the RFC asks, and `X509Certificate2.NotAfter` answers an earlier moment
-        /// for it in any time zone ahead of UTC without saying so; a hundred years is read exactly
-        /// by everything on the path. `LongLivedCertificateTests` is the measurement.
+        /// for it in any time zone ahead of UTC without reporting it; a hundred years is read
+        /// exactly by everything on the path. `LongLivedCertificateTests` is the measurement.
         ///
         /// Nothing warns as the end approaches and nothing refuses ahead of it, which is the rest
         /// of the same decision, `CA.md` §207: a shorter life protects nothing here, since the
         /// host key cannot leak without the authority's beside it, and a leaked authority is
-        /// answered by recreating it whatever its dates say.
+        /// answered by recreating it whatever its dates are.
         /// </remarks>
         public static readonly TimeSpan AuthorityLifetime = TimeSpan.FromDays(36524);
 
@@ -124,17 +124,17 @@ namespace KeePassGate.Authority
         /// </summary>
         /// <remarks>
         /// It was seven days, on the reasoning that a responder is re-minted at every unlock and
-        /// only has to outlive one session. What it has to outlive is the lock, and a lock is
+        /// only has to outlive one session. The lock is what it has to outlive, and a lock is
         /// unbounded: a machine left locked over a holiday presented an expired certificate, a
         /// client that reads `PAIRING.md` §304 refused it, and the operator got the bare handshake
         /// failure this certificate exists to replace. Failing at exactly the case it was built for
         /// is worse than the window being wider.
         ///
-        /// What a short window buys is a bound on how long a responder key that leaked is still
+        /// The gain of a short window is a bound on how long a responder key that leaked is still
         /// accepted, and that key can do one thing: claim a database is locked. `CA.md` §208 is
-        /// where the marker stops a client acting on anything else it says, and the marker is what
-        /// carries that argument, not the dates. Ninety days is longer than any lock this should
-        /// fail on.
+        /// where the marker stops a client acting on anything else it claims, and the marker is
+        /// what carries that argument, not the dates. Ninety days is longer than any lock this
+        /// should fail on.
         /// </remarks>
         public static readonly TimeSpan ResponderLifetime = TimeSpan.FromDays(90);
 
@@ -142,9 +142,9 @@ namespace KeePassGate.Authority
         public const string ProfileClaimPrefix = "kpg://profile/";
 
         /// <summary>
-        /// What a client may be called. Deliberately narrow: the name arrives from outside at
-        /// pairing, it ends up in a distinguished name and in an audit log, and neither is a place
-        /// for arbitrary text.
+        /// The limit on what a client may be called. Deliberately narrow: the name arrives from
+        /// outside at pairing, it ends up in a distinguished name and in an audit log, and neither
+        /// is a place for arbitrary text.
         /// </summary>
         public const int MaxSubjectLength = 64;
 
@@ -303,8 +303,8 @@ namespace KeePassGate.Authority
         /// approved profiles as claims.
         /// </summary>
         /// <remarks>
-        /// The claims are a convenience for a human reading a certificate and nothing more. What a
-        /// client may reach is read from its admission record in the database, so a certificate
+        /// The claims are a convenience for a human reading a certificate and nothing more. The
+        /// reach of a client is read from its admission record in the database, so a certificate
         /// whose record is missing grants nothing at all.
         ///
         /// A year when nobody picked one, which is what the approval dialog offers a client that
@@ -394,7 +394,7 @@ namespace KeePassGate.Authority
                 return false;
             }
 
-            // **What the rule protects now is reading the name back.** Bouncy Castle writes a
+            // **Reading the name back is what the rule protects now.** Bouncy Castle writes a
             // space at either end as it is given, and Windows renders such a common name in
             // quotes, `CN=" agent"`, so the subject the record, the log, the bundle and the
             // Clients page carry would no longer be `CN=` and the name, and
@@ -438,7 +438,7 @@ namespace KeePassGate.Authority
         /// Sixteen random bytes with the top bit cleared. RFC 5280 section 4.1.2.2 requires a
         /// positive integer of at most twenty octets, and DER encodes a leading one bit as a
         /// negative number, so clearing it is what keeps the serial positive without a seventeenth
-        /// octet in front to say so. It does not keep every serial at sixteen: DER writes an
+        /// octet in front to mark it so. It does not keep every serial at sixteen: DER writes an
         /// integer in as few octets as hold it, so one whose first byte is zero and whose second is
         /// below 0x80, about one in 256, is written as fifteen octets or fewer, with the same value.
         /// https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.2
@@ -590,10 +590,10 @@ namespace KeePassGate.Authority
                                           || error is Asn1ParsingException
                                           || error is ArgumentException)
             {
-                // What Bouncy Castle's ASN.1 reader throws for bytes that will not parse, measured
-                // over some hundreds of thousands of them: an `IOException` for a length or a tag
-                // that runs out, an `Asn1ParsingException` for a tagged object that does, and an
-                // `ArgumentException` for a primitive whose contents its type cannot hold.
+                // The exceptions Bouncy Castle's ASN.1 reader throws for bytes that will not parse,
+                // measured over some hundreds of thousands of them: an `IOException` for a length
+                // or a tag that runs out, an `Asn1ParsingException` for a tagged object that does,
+                // and an `ArgumentException` for a primitive whose contents its type cannot hold.
                 return null;
             }
         }
@@ -654,7 +654,7 @@ namespace KeePassGate.Authority
         /// </summary>
         /// <param name="generator">The certificate to sign, with every field and extension set.</param>
         /// <param name="signer">The key that signs it: the authority's, or its own when self-signed.</param>
-        /// <param name="random">What the signature's nonce is drawn from.</param>
+        /// <param name="random">The source the signature's nonce is drawn from.</param>
         /// <param name="key">The private key the certificate is for.</param>
         private static CertifiedKey Roundtrip(
             X509V3CertificateGenerator generator,

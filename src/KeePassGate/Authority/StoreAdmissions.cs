@@ -6,8 +6,8 @@ using KeePassGate.Store;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// Who a database's store admits, `STORE.md` §615: the admissions, read by their meaning from
-    /// what is in force under the store key.
+    /// The clients a database's store admits, `STORE.md` §615: the admissions, read by their
+    /// meaning from what is in force under the store key.
     /// </summary>
     /// <remarks>
     /// **Read from the reading of the hold, and kept nowhere**, `STORE.md` §620: the gate asks it
@@ -18,8 +18,8 @@ namespace KeePassGate.Authority
     /// **A certificate is admitted** by a single admission in force that reads, whose client key
     /// no revocation names, whose certificate was not taken away, whose issuer no retirement names
     /// and is the authority served, in a store that is whole, and whose chain of origins passes
-    /// the rules of `STORE.md` §648. **What does not read admits nobody**, and is counted among no
-    /// admissions of a certificate, and neither is an admission a decision refuses (S24).
+    /// the rules of `STORE.md` §648. **A record that does not read admits nobody**, and is counted
+    /// among no admissions of a certificate, and neither is an admission a decision refuses (S24).
     ///
     /// **Total, and no certificate is parsed but those asked about**: a hold parses the admission
     /// of the certificate on the connection and the admissions of origin its chain leads to, and a
@@ -236,7 +236,7 @@ namespace KeePassGate.Authority
         /// **Kept for a single question or a single listing, and never longer.** `Admitted` makes
         /// its own for the certificate on the connection, given the admission it read, and lets it
         /// go with its answer; `Listing` makes its own for the whole listing, given every admission
-        /// it read. What either was given is not read again.
+        /// it read. The admissions either was given are not read again.
         /// </remarks>
         private sealed class Origins
         {

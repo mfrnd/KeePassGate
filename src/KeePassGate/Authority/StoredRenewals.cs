@@ -5,7 +5,7 @@ using KeePassGate.Store;
 
 namespace KeePassGate.Authority
 {
-    /// <summary>Where the answer about a client's renewals comes from, `STORE.md` §618.</summary>
+    /// <summary>The source of the answer about a client's renewals, `STORE.md` §618.</summary>
     internal enum RenewalCause
     {
         /// <summary>No version stands and none is lost: the operator is asked.</summary>
@@ -22,9 +22,9 @@ namespace KeePassGate.Authority
     }
 
     /// <summary>
-    /// What a reading of the store holds of the standing answers about a single client, `STORE.md`
-    /// §618: the standing versions and the lost versions of `renew:` and the client key, and the
-    /// answer they give together.
+    /// The state of the standing answers about a single client in a reading of the store,
+    /// `STORE.md` §618: the standing versions and the lost versions of `renew:` and the client key,
+    /// and the answer they give together.
     /// </summary>
     /// <remarks>
     /// **Read with no clock.** The answer is a refusal forever, a refusal until a moment, or none;
@@ -66,7 +66,7 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What these standing versions and these lost versions give together: a lost version
+        /// The answer these standing versions and these lost versions give together: a lost version
         /// refuses forever, then a standing text out of form, then the strictest standing text,
         /// `refuse:forever` above the later moment above the earlier above `ask`.
         /// </summary>
@@ -140,7 +140,10 @@ namespace KeePassGate.Authority
     /// </remarks>
     internal static class StoredRenewals
     {
-        /// <summary>What the reading holds about a client's renewals; no answer where it holds nothing or the key is out of form.</summary>
+        /// <summary>
+        /// The answer the reading holds about a client's renewals; no answer where it holds nothing
+        /// or the key is out of form.
+        /// </summary>
         public static RenewalStanding Of(StoreInForce inForce, string client)
         {
             string key;
@@ -154,8 +157,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What these standing and lost versions of the client's object give, taken from a reading
-        /// before: no answer where the key is out of form.
+        /// The answer these standing and lost versions of the client's object give, taken from a
+        /// reading before: no answer where the key is out of form.
         /// </summary>
         public static RenewalStanding Of(string client, IReadOnlyList<StoreNaming> standing, IReadOnlyList<string> lost)
         {

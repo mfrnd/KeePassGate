@@ -12,8 +12,8 @@ namespace KeePassGate.Authority
     /// A store that will not answer and a database that has admitted nobody both produce no
     /// admissions, and telling them apart only in the log made them one answer to every caller.
     /// On the gate that costs nothing, because the safe reply to "may this certificate in" is no
-    /// either way. Wherever the count is shown to a person it is not: an empty list reads as
-    /// nobody being admitted, which is a sentence about who has access, and saying it when
+    /// either way. That is not so in any place the count is shown to a person: an empty list reads
+    /// as nobody being admitted, which is a sentence about who has access, and stating it when
     /// nothing could be counted tells the operator something false about their own file.
     ///
     /// **Deliberately not a list.** Being enumerable would let a caller write a `foreach` and never
@@ -42,13 +42,13 @@ namespace KeePassGate.Authority
         /// many clients wait for their admissions to be deleted.
         /// </summary>
         /// <param name="standing">
-        /// What each admission comes to, an admission absent from it admitting.
+        /// The standing of each admission, an admission absent from it admitting.
         /// </param>
         /// <param name="unreadable">
         /// The records of kind `client` in force that do not read as admissions.
         /// </param>
         /// <param name="waiting">
-        /// How many clients a decision refuses whose admissions wait to be deleted.
+        /// The number of clients a decision refuses whose admissions wait to be deleted.
         /// </param>
         public AdmissionListing(
             IReadOnlyList<AdmissionRecord> records,
@@ -73,7 +73,7 @@ namespace KeePassGate.Authority
             get { return _records; }
         }
 
-        /// <summary>What an admission of <see cref="Records"/> comes to.</summary>
+        /// <summary>The standing of an admission of <see cref="Records"/>.</summary>
         public AdmissionStanding StandingOf(AdmissionRecord record)
         {
             AdmissionStanding standing;
@@ -90,8 +90,8 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// How many clients a revocation, a retirement or a certificate taken away refuses while
-        /// their admissions are still in the file, which the plugin's next write deletes,
+        /// The number of clients a revocation, a retirement or a certificate taken away refuses
+        /// while their admissions are still in the file, which the plugin's next write deletes,
         /// `STORE.md` §627. Counted by client key, and by entry for a record that names no client
         /// key.
         /// </summary>
@@ -110,7 +110,7 @@ namespace KeePassGate.Authority
         }
     }
 
-    /// <summary>What an admission in force that reads comes to, `STORE.md` §615.</summary>
+    /// <summary>The standing of an admission in force that reads, `STORE.md` §615.</summary>
     public enum AdmissionStanding
     {
         /// <summary>It admits its certificate under the authority served.</summary>

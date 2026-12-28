@@ -23,13 +23,13 @@ namespace KeePassGate.Authority
     /// </remarks>
     internal static class AdmissionActs
     {
-        /// <summary>What the log calls an admission's act.</summary>
+        /// <summary>The log's name for an admission's act.</summary>
         public const string AdmitName = "admitting a client";
 
-        /// <summary>What the log calls a revocation's act.</summary>
+        /// <summary>The log's name for a revocation's act.</summary>
         public const string RevokeName = "revoking a client";
 
-        /// <summary>What the log calls the act of taking a certificate away.</summary>
+        /// <summary>The log's name for the act of taking a certificate away.</summary>
         public const string TakeAwayName = "taking a certificate away";
 
         /// <summary>
@@ -171,7 +171,7 @@ namespace KeePassGate.Authority
                 origins.Add(null);
             }
 
-            // Where no admission in force of the certificate reads, the certificate admitted
+            // If no admission in force of the certificate reads, the certificate admitted
             // nobody and ends nothing renewed from it: its statement names nothing, and what was
             // renewed from it stays refused.
             var counted = admissions.Any(admission => string.Equals(admission.AdmissionKey, admissionKey, StringComparison.Ordinal));

@@ -17,7 +17,7 @@ namespace KeePassGate.Authority
     ///
     /// **An authority is whole or damaged, never absent.** An authority that passes its check and does not
     /// read whole stands, gives its key, and is never served: recreating is the remedy, and that is
-    /// a decision with consequences only the operator can take. What is wrong is reported in words
+    /// a decision with consequences only the operator can take. The damage is reported in words
     /// the operator can act on.
     /// </remarks>
     internal static class AuthorityRecord
@@ -31,10 +31,14 @@ namespace KeePassGate.Authority
         /// <summary>The member holding the gate key.</summary>
         public const string SniKeyMember = "sniKey";
 
-        /// <summary>What an authority filed under an `id` that is not its own is reported as.</summary>
+        /// <summary>
+        /// The problem reported for an authority filed under an `id` that is not its own.
+        /// </summary>
         internal const string MisfiledProblem = "The authority is filed under a digest that is not its own.";
 
-        /// <summary>What begins a problem that is an exception, before the exception's own message.</summary>
+        /// <summary>
+        /// The start of a problem that is an exception, before the exception's own message.
+        /// </summary>
         internal const string CouldNotReadProblem = "The authority could not be read: ";
 
         /// <summary>The members of an authority's record holding this material under this store key.</summary>
@@ -219,7 +223,7 @@ namespace KeePassGate.Authority
             return bytes;
         }
 
-        /// <summary>What a gate key of the wrong length is reported as.</summary>
+        /// <summary>The problem reported for a gate key of the wrong length.</summary>
         private static string WrongLengthProblem(int length)
         {
             return "The gate key is " + length + " bytes rather than " + AuthorityMaterial.SniKeyLength + ".";

@@ -3,7 +3,7 @@ using System;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// What happened when the operator asked for something: done, or refused and why. A result
+    /// The outcome when the operator asked for something: done, or refused and why. A result
     /// rather than an exception, because a refusal is put in front of the operator, on the KPG tab
     /// or by the authority chooser, and none of them may reach KeePass.
     /// </summary>
@@ -33,7 +33,9 @@ namespace KeePassGate.Authority
             get { return _succeeded; }
         }
 
-        /// <summary>Why it was refused, which is what the operator is shown. Empty when it was done.</summary>
+        /// <summary>
+        /// The reason it was refused, which is what the operator is shown. Empty when it was done.
+        /// </summary>
         public string Message
         {
             get { return _message; }

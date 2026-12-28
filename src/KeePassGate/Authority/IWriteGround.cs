@@ -3,9 +3,10 @@ using System.Collections.Generic;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// What an admission's write is held to in its own turn on KeePass's thread: the admissions,
-    /// the profile names, their removals and the clients holding them, and the standing answers
-    /// to a client's renewals that the database's store holds, read from that store in that turn.
+    /// The ground an admission's write is held to in its own turn on KeePass's thread: the
+    /// admissions, the profile names, their removals and the clients holding them, and the standing
+    /// answers to a client's renewals that the database's store holds, read from that store in that
+    /// turn.
     /// </summary>
     /// <remarks>
     /// Asked by the condition a pairing or a renewal hands the writer, last of the questions and

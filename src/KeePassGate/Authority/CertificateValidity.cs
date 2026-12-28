@@ -73,7 +73,7 @@ namespace KeePassGate.Authority
             return now > notAfter;
         }
 
-        /// <summary>How long is left, for a tab that has to warn before something stops working.</summary>
+        /// <summary>The time left, for a tab that has to warn before something stops working.</summary>
         public static TimeSpan RemainingOn(X509Certificate2 certificate, DateTimeOffset now)
         {
             if (certificate == null)

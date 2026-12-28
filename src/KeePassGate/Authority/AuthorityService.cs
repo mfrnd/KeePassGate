@@ -9,10 +9,10 @@ using KeePassGate.Store;
 namespace KeePassGate.Authority
 {
     /// <summary>
-    /// What an operator can do to a database's authority: create it, recreate it, delete it, and
-    /// keep an authority where several stand, each a write into the plugin's store, `STORE.md` §614;
-    /// seal the store again where it stopped, §625; start the store again under a new key, §632;
-    /// and keep the store under one store key among several found, §649.
+    /// The commands an operator has for a database's authority: create it, recreate it, delete it,
+    /// and keep an authority where several stand, each a write into the plugin's store, `STORE.md`
+    /// §614; seal the store again where it stopped, §625; start the store again under a new key,
+    /// §632; and keep the store under one store key among several found, §649.
     /// </summary>
     /// <remarks>
     /// Nothing is destroyed implicitly: creating where an authority stands is refused rather than
@@ -38,15 +38,15 @@ namespace KeePassGate.Authority
     public sealed class AuthorityService
     {
         /// <summary>
-        /// Why a Create or a Recreate is refused where its write would leave the store without
-        /// room for the write after it, `STORE.md` §643: a frozen store takes no pairing, so an
-        /// authority made by the write that fills the store would have no client until the store
-        /// had room again.
+        /// The reason a Create or a Recreate is refused where its write would leave the store
+        /// without room for the write after it, `STORE.md` §643: a frozen store takes no pairing,
+        /// so an authority made by the write that fills the store would have no client until the
+        /// store had room again.
         /// </summary>
         public const string Full = "the store would be left full, and no client pairs then";
 
         /// <summary>
-        /// What the log calls the act that keeps an authority among several, retiring every other
+        /// The log's name for the act that keeps an authority among several, retiring every other
         /// authority: the act whose landing the audit's `authority kept` line is written for.
         /// </summary>
         public const string KeepName = "keeping an authority";
@@ -71,14 +71,14 @@ namespace KeePassGate.Authority
         public const string CreateName = "Create";
 
         /// <summary>
-        /// Why a press is refused where the store has no room for its write, `STORE.md` §643,
-        /// before what makes room: a write that needs room, an item more or a longer `after`.
+        /// The reason a press is refused where the store has no room for its write, `STORE.md`
+        /// §643, before what makes room: a write that needs room, an item more or a longer `after`.
         /// </summary>
         public const string IsFull = "the store is full";
 
         /// <summary>
-        /// What makes room on the Certificate Authority page, where the page offers Start store
-        /// again: a start writes a store of its own under a new key,
+        /// The remedy that makes room on the Certificate Authority page, where the page offers
+        /// Start store again: a start writes a store of its own under a new key,
         /// `STORE.md` §632, whose summary entry names no earlier summary entry and restates
         /// nothing of the earlier store, so it leaves room, §643. It is also the way out of a
         /// store held back that only a start lifts.
@@ -125,7 +125,9 @@ namespace KeePassGate.Authority
             _log = log ?? NullGateLog.Instance;
         }
 
-        /// <summary>What the database holds. The caller disposes what comes back.</summary>
+        /// <summary>
+        /// The state of the database's authorities. The caller disposes what comes back.
+        /// </summary>
         /// <remarks>
         /// **A store that cannot be read is damage, never absence**: an absent authority is
         /// created, and a store the plugin could not read may hold an authority that stands.
@@ -143,8 +145,9 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What the database holds, with the store read for it, for a caller that asks more of
-        /// that reading and lets it go; the reading is null where the store could not be read.
+        /// The state of the database's authorities, with the store read for it, for a caller that
+        /// asks more of that reading and lets it go; the reading is null where the store could not
+        /// be read.
         /// </summary>
         internal AuthorityReading Read(out StoreReading stored)
         {
@@ -165,8 +168,8 @@ namespace KeePassGate.Authority
         /// <summary>
         /// Creates an authority, and refuses if any authority stands. A damaged authority is refused too:
         /// recreating is the answer to that, and it is a different button because it has
-        /// different consequences. Where no store key stands, the authority starts a store under
-        /// a new key, `STORE.md` §632.
+        /// different consequences. The authority starts a store under a new key where no store key
+        /// stands, `STORE.md` §632.
         /// </summary>
         public AuthorityChange Create()
         {
@@ -574,7 +577,7 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// How many clients a reading of the store admits, as the clients page counts them and
+        /// The number of clients a reading of the store admits, as the clients page counts them and
         /// the question Start store again asks counts them, `ClientReaches.Admitted`, over the
         /// store the write is planned over: a revocation held for the same OK is not taken off it.
         /// None where nothing is in force.
@@ -613,7 +616,9 @@ namespace KeePassGate.Authority
             return records;
         }
 
-        /// <summary>Why an authority standing cannot be kept, or null where it reads whole.</summary>
+        /// <summary>
+        /// The reason an authority standing cannot be kept, or null where it reads whole.
+        /// </summary>
         private static string Unreadable(FoundRecord record)
         {
             using (var material = StoreAuthorities.Material(record, new List<string>()))
@@ -622,10 +627,15 @@ namespace KeePassGate.Authority
             }
         }
 
-        /// <summary>What a ground that went answers, for a caller that tells a choice overtaken apart.</summary>
+        /// <summary>
+        /// The answer of a ground that went, for a caller that tells a choice overtaken apart.
+        /// </summary>
         private const string Overtaken = "the authorities it was asked about no longer stand as they did";
 
-        /// <summary>What a store reading made already holds, with its admissions counted.</summary>
+        /// <summary>
+        /// The state of the authorities a store reading made already holds, with its admissions
+        /// counted.
+        /// </summary>
         internal static AuthorityReading Read(StoreReading reading)
         {
             var listing = StoreAdmissions.Listing(reading);
@@ -793,11 +803,11 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Why a Create or a Recreate over this reading would not be taken, or null where its write
-        /// would be taken and leave the store whole, `STORE.md` §614 and §643: the records the
-        /// write holds, planned over the reading and applied in memory, and the store they leave
-        /// judged. Asked by the press before anything is minted, written or held, and by the page
-        /// that offers the press; a Create is asked only where no authority stands, so the
+        /// The reason a Create or a Recreate over this reading would not be taken, or null where
+        /// its write would be taken and leave the store whole, `STORE.md` §614 and §643: the
+        /// records the write holds, planned over the reading and applied in memory, and the store
+        /// they leave judged. Asked by the press before anything is minted, written or held, and by
+        /// the page that offers the press; a Create is asked only where no authority stands, so the
         /// retirements are those of a Recreate.
         /// </summary>
         /// <remarks>
@@ -884,10 +894,10 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Why a write is refused where the store has no room for it, `STORE.md` §643, with what
-        /// makes room as <see cref="RefusedRemedy"/> names it: the refusal of the KPG tab's buffer,
-        /// `Ui.PendingRecords`, of a Delete before it asks, and what the operator is told of a write
-        /// of the operator's elsewhere that the store refuses for its room.
+        /// The reason a write is refused where the store has no room for it, `STORE.md` §643, with
+        /// what makes room as <see cref="RefusedRemedy"/> names it: the refusal of the KPG tab's
+        /// buffer, `Ui.PendingRecords`, of a Delete before it asks, and what the operator is told of
+        /// a write of the operator's elsewhere that the store refuses for its room.
         /// </summary>
         /// <remarks>
         /// **Never Compact store**: a write past the line compacts first, `CompactActs.Planned`,
@@ -900,10 +910,10 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What makes room for a Create or a Recreate that would leave the store full, or for a
-        /// write a full store has no room for, as a line of the Certificate Authority page names
-        /// it: Start store again where the page offers it, and otherwise that nothing on the page
-        /// does, which names no press the tab does not offer. A compaction is never named, as
+        /// The remedy that makes room for a Create or a Recreate that would leave the store full,
+        /// or for a write a full store has no room for, as a line of the Certificate Authority page
+        /// names it: Start store again where the page offers it, and otherwise that nothing on the
+        /// page does, which names no press the tab does not offer. A compaction is never named, as
         /// <see cref="NoRoomFor"/> gives the reason.
         /// </summary>
         internal static string RoomRemedy(bool startOffered)
@@ -912,10 +922,10 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// What makes room for a write refused for its room, as a refusal names it, wherever it is
-        /// shown, with the page of the press: Start store again where the Certificate Authority
-        /// page offers it, and otherwise that nothing there does. A compaction is never named,
-        /// <see cref="NoRoomFor"/> gives the reason.
+        /// The remedy that makes room for a write refused for its room, as a refusal names it,
+        /// wherever it is shown, with the page of the press: Start store again where the
+        /// Certificate Authority page offers it, and otherwise that nothing there does. A
+        /// compaction is never named, <see cref="NoRoomFor"/> gives the reason.
         /// </summary>
         internal static string RefusedRemedy(bool startOffered)
         {
@@ -923,9 +933,9 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Why a Delete pressed over the store as it stands would be refused for want of room,
-        /// `STORE.md` §643, or null: asked before the page asks its question, as a Create and a
-        /// Recreate are asked before anything is minted, so that a Delete the store could only
+        /// The reason a Delete pressed over the store as it stands would be refused for want of
+        /// room, `STORE.md` §643, or null: asked before the page asks its question, as a Create and
+        /// a Recreate are asked before anything is minted, so that a Delete the store could only
         /// refuse asks nothing.
         /// </summary>
         /// <remarks>
@@ -961,7 +971,10 @@ namespace KeePassGate.Authority
             }
         }
 
-        /// <summary>What a command that mints an authority writes, as the log names it: the store where it is started again.</summary>
+        /// <summary>
+        /// The log's name for what a command that mints an authority writes: the store where it is
+        /// started again.
+        /// </summary>
         private static string Subject(string verb)
         {
             return verb == StartedAgain ? "the store" : "the authority";

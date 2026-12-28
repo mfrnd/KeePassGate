@@ -43,13 +43,17 @@ namespace KeePassGate.Authority
             get { return _fingerprint; }
         }
 
-        /// <summary>Null when the document will not read, and <see cref="Problems"/> says why.</summary>
+        /// <summary>
+        /// Null when the document will not read, and <see cref="Problems"/> holds the reason.
+        /// </summary>
         public AuthorityMaterial Material
         {
             get { return _material; }
         }
 
-        /// <summary>What is wrong with it, in words an operator can act on. Empty when nothing is.</summary>
+        /// <summary>
+        /// The problems with it, in words an operator can act on. Empty when there are none.
+        /// </summary>
         public IReadOnlyList<string> Problems
         {
             get { return _problems; }
