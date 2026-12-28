@@ -144,8 +144,8 @@ namespace KeePassGate.Tests
         [Test]
         public void A_record_a_ledger_carries_otherwise_is_not_restated()
         {
-            // The same identifier with another `renewed` restates nothing, `STORE.md` §648, "What
-            // restates it": the store stops on the record nothing restates.
+            // The same identifier with another `renewed` restates nothing, `STORE.md` §648, "The
+            // item that restates it": the store stops on the record nothing restates.
             var store = new ComposedStore(One);
             var record = store.Add(Withdrawn(One, Hex('c'), Hex('d')));
             store.Add(StoreComposer.Ledger(One, Array.Empty<string>(), new[] { (record.Hex, Hex('c'), string.Empty, NoFrom) }));
