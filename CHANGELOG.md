@@ -12,6 +12,16 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
+## 0.5.1, the plugin, unreleased
+
+### Changed
+
+- **Messages of the plugin are reworded**, on the KPG tab, in its dialogs, in the window under
+  Tools and in the plugin's log. "The gate is not listening. The log says why." is now "The gate is
+  not listening. The log has the reason.", for example. No message is added or removed, and no
+  answer of the API changes. A script that searches the log for a sentence of an earlier release
+  has to be compared with the new text.
+
 ## 0.5.0, 2026-12-28
 
 ### Upgrading from 0.4

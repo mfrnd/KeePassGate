@@ -88,8 +88,8 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                _log.Warn("the KPG tab was not told of an answer to a renewal held in memory, " +
-                          "so it shows the client as it was: " + error.Message);
+                _log.Warn("the KPG tab was not notified of an answer to a renewal held in " +
+                          "memory, so it shows the client as it was: " + error.Message);
             }
         }
 
@@ -98,7 +98,7 @@ namespace KeePassGate.Ui
             if (_incidents != null)
             {
                 _incidents.Record(
-                    "the KPG tab could not be told of an answer to a renewal held in memory", error);
+                    "the KPG tab could not be notified of an answer to a renewal held in memory", error);
             }
         }
     }

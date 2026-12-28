@@ -402,8 +402,8 @@ namespace KeePassGate.Spec
                         // out, and there is nothing to declare here in its place.
                         throw new InvalidOperationException(
                             operation.OperationId + " declares " + written + " as its " +
-                            VerbExtension + ", which says how far a rule reaches rather than what " +
-                            "an operation does." +
+                            VerbExtension + ", which is a switch that extends the reach of a rule " +
+                            "and not a verb of an operation." +
                             (verb.Value == AclVerb.Attachments ? " Use " + AttachmentsExtension + "." : string.Empty));
                     }
 
@@ -512,8 +512,8 @@ namespace KeePassGate.Spec
                             // document is for.
                             throw new InvalidOperationException(
                                 operation.OperationId + " declares a body and no " +
-                                UnsupportedMediaTypeStatus + ", so the document does not say what" +
-                                " a body sent under another media type is answered with.");
+                                UnsupportedMediaTypeStatus + ", so the document lacks the" +
+                                " answer to a body sent under another media type.");
                         }
 
                         body = content.Schema;
@@ -539,8 +539,8 @@ namespace KeePassGate.Spec
                         // treating the one outcome it must not retry as an unknown.
                         throw new InvalidOperationException(
                             operation.OperationId + " changes the database and declares no " +
-                            NotSavedStatus + ", so the document does not say what a change that" +
-                            " was not saved is answered with.");
+                            NotSavedStatus + ", so the document lacks the answer to a change" +
+                            " that was not saved.");
                     }
 
                     var captures = new Dictionary<string, OpenApiSchema>(StringComparer.Ordinal);
@@ -593,8 +593,8 @@ namespace KeePassGate.Spec
                         // leaves out what its own condition does.
                         throw new InvalidOperationException(
                             operation.OperationId + " declares " + IfMatchHeader + " and no " +
-                            PreconditionFailedStatus + ", so the document does not say what a" +
-                            " condition that does not hold is answered with.");
+                            PreconditionFailedStatus + ", so the document lacks the" +
+                            " answer to a condition that does not hold.");
                     }
 
                     operations.Add(new SpecOperation(

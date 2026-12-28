@@ -618,7 +618,7 @@ namespace KeePassGate.Ui
             if (gate != null && !gate.IsListening)
             {
                 var why = string.IsNullOrEmpty(gate.Refusal)
-                    ? "The gate is not listening. The log says why."
+                    ? "The gate is not listening. The log has the reason."
                     : Sentence(gate.Refusal);
 
                 return why

@@ -132,7 +132,7 @@ namespace KeePassGate.Host.Tests
                         Assert.That(pressedInside, Is.True, "the OK was pressed while the save ran");
                         Assert.That(lines.Recorded, Is.EqualTo(new[] { false }),
                             "the revocation's line is written once, after the save returned");
-                        Assert.That(log.Warnings, Has.None.Contains("was not written"),
+                        Assert.That(log.Warnings, Has.None.Contains("not written"),
                             "the writer's guard refused nothing of the OK");
                         Assert.That(written.Ok, Is.True, written.Reason);
                         Assert.That(saves, Is.EqualTo(1));

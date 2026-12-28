@@ -558,7 +558,7 @@ namespace KeePassGate.Tests
                 "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"protected\"," +
                 "\"responses\":{\"200\":{\"description\":\"o\"}}}}")));
 
-            Assert.That(raised.Message, Does.Contain("how far a rule reaches"));
+            Assert.That(raised.Message, Does.Contain("extends the reach of a rule"));
             Assert.That(raised.Message, Does.Not.Contain("x-kpg-attachments"),
                 "there is no extension to send anybody to for this one");
         }

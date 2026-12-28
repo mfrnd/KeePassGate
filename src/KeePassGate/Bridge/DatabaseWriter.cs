@@ -1725,7 +1725,7 @@ namespace KeePassGate.Bridge
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                _log.Warn("KeePass was not told what changed, so its window is showing the " +
+                _log.Warn("KeePass was not notified of the change, so its window still shows the " +
                           "database as it was: " + error.Message);
             }
         }
@@ -1782,8 +1782,8 @@ namespace KeePassGate.Bridge
             }
             catch (Exception error) when (Expected.OfCustomData(error))
             {
-                _log.Error("a change could not be taken back out either, so the database is " +
-                           "holding one the caller was told did not happen", error);
+                _log.Error("the change could not be undone either, so the database holds a " +
+                           "change that was reported to the caller as not made", error);
             }
 
             return answer;
@@ -2074,8 +2074,8 @@ namespace KeePassGate.Bridge
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                _log.Warn("a record landed and the tab showing the clients was not told, so it " +
-                          "is listing them as they were: " + error.Message);
+                _log.Warn("a record was written and the tab showing the clients was not " +
+                          "notified, so it still lists them as they were: " + error.Message);
             }
         }
     }

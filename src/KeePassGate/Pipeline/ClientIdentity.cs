@@ -211,7 +211,8 @@ namespace KeePassGate.Pipeline
         {
             if (string.IsNullOrEmpty(error))
             {
-                throw new ArgumentException("An unavailable database says why.", nameof(error));
+                throw new ArgumentException(
+                    "An unavailable database needs a reason.", nameof(error));
             }
 
             return new ClientIdentity(false, null, null, databaseId, Nothing, null, error);

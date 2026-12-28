@@ -64,7 +64,8 @@ namespace KeePassGate.Transport
 
             if (string.IsNullOrEmpty(error))
             {
-                throw new ArgumentException("An unavailable database says why.", nameof(error));
+                throw new ArgumentException(
+                    "An unavailable database needs a reason.", nameof(error));
             }
 
             var logger = log ?? NullGateLog.Instance;

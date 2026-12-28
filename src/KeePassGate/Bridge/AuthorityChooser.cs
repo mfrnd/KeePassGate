@@ -597,8 +597,8 @@ namespace KeePassGate.Bridge
                 {
                     _log.Info(Because(
                         store,
-                        "the " + Subject(store) + " the operator chose could not be kept, which the operator is " +
-                        "told once KeePass is out of the middle of something",
+                        "the " + Subject(store) + " the operator chose could not be kept, and the operator " +
+                        "will be informed once KeePass is no longer busy",
                         kept));
                 }
 

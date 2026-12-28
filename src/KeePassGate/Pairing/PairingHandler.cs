@@ -1342,7 +1342,7 @@ namespace KeePassGate.Pairing
             }
             catch (Exception error) when (Expected.OfCustomData(error))
             {
-                _log.Warn("a database would not say what it is called: " + error.Message);
+                _log.Warn("the name of a database could not be read: " + error.Message);
                 return string.Empty;
             }
         }

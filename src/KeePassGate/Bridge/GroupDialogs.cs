@@ -1000,9 +1000,9 @@ namespace KeePassGate.Bridge
 
                 if (merged == null)
                 {
-                    _log.Warn("an entry dialog no longer says whether it is about several entries in " +
-                              KeePassContract.EntryFormMultipleField +
-                              ", so every entry of its database is refused while one is open");
+                    _log.Warn("an entry dialog no longer has the field " + KeePassContract.EntryFormMultipleField +
+                              ", which shows whether it edits several entries, " +
+                              "so every entry of its database is refused while one is open");
                     return null;
                 }
 

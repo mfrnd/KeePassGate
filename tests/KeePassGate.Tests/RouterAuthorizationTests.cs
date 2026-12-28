@@ -303,7 +303,7 @@ namespace KeePassGate.Tests
                 new Dictionary<string, NodeSelector>(),
                 new AccessCheck(_audit)));
 
-            Assert.That(raised.Message, Does.Contain("which node it is about"));
+            Assert.That(raised.Message, Does.Contain("nothing names the node it is about"));
         }
 
         [Test]

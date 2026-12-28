@@ -475,7 +475,7 @@ namespace KeePassGate.Tests
                 var reply = GateClient.Get(_listener.Port, _first.NewName(), certificate, GateOperations.StatusPath);
 
                 Assert.That(reply.Answered, Is.False);
-                Assert.That(_log.Warnings.Count(w => w.Message.Contains("cannot be told apart")), Is.EqualTo(1));
+                Assert.That(_log.Warnings.Count(w => w.Message.Contains("cannot be distinguished")), Is.EqualTo(1));
                 Assert.That(Drops(GateOutcome.Ambiguous), Is.Zero, "and no second line for the same connection");
             }
         }

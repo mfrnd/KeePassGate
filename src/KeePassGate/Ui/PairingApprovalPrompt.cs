@@ -352,7 +352,7 @@ namespace KeePassGate.Ui
         /// The text of the log line and of the incident when the operator could not be told of an
         /// answer.
         /// </summary>
-        internal const string Untold = "the operator could not be told of an answer to a renewal that was not kept as given";
+        internal const string Untold = "the operator could not be informed of an answer to a renewal that was not kept as given";
 
         /// <summary>
         /// The reason another window of the plugin's own waits, or null: a dialog here is in front

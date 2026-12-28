@@ -105,7 +105,7 @@ namespace KeePassGate.Tests
 
             Assert.That(refusals.Refuses(Key), Is.True);
             Assert.That(log.Entries, Has.Some.Matches<RecordingGateLog.Entry>(
-                entry => entry.Message.Contains("was not told of an answer to a renewal held in memory")));
+                entry => entry.Message.Contains("was not notified of an answer to a renewal held in memory")));
         }
 
         [Test]
