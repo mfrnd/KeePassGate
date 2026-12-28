@@ -17,8 +17,8 @@ mainly means: nothing about the author's actual database. No credentials, no hos
 entry titles, no group layout, no subject identities, no examples lifted from a real `.kdbx`.
 Examples and tests use invented names, obviously invented.
 
-**A `.kdbx` is never committed**, on any branch, for any reason. Anything that needs one builds its
-own, throwaway, somewhere temporary.
+**A `.kdbx` is never committed**, on any branch, for any reason. Anything that needs a database
+builds its own, throwaway, somewhere temporary.
 
 ## Branches
 
@@ -52,6 +52,26 @@ carries the product keeps what a proof established, not the code that establishe
   nobody: an imperative reaches the reader without pointing at them, and most sentences read better
   once the pronoun goes. A quotation keeps its own words, because a reported sentence, an example
   error message and an instinct being argued with are not the document addressing anybody.
+- **No `say` for a thing without a voice.** A rule grants, a name identifies, a section settles, and
+  none of them says anything. The verb that names the effect is shorter and more exact.
+- **No statement opens with `what`, `which`, `where`, `who`, `why` or `how`**, a title or a heading
+  included. Such an opening holds back the subject, so the sentence starts with the subject instead:
+  "Entries deleted without a record cannot be shown", not "What was deleted without a record cannot
+  be shown". A question may open that way. `When` is fine as the conjunction of a full sentence.
+- **A title names the actual change or subject.** This holds for the title of a pull request, the
+  subject of a commit, a heading and the first line of a comment. Verbs such as `Make`, `Tell`, `Say`
+  and `Ask` hide what happens: "Import `AGENTS.md` from `CLAUDE.md`", not "Make `AGENTS.md` the
+  instructions". An exact verb such as `Fix`, `Add`, `Remove` or `Rename` is fine. No verb is followed
+  by a question word: "Measure the calls that block a save", not "Measure which calls block a save".
+- **The noun, not `one`.** "Keep another authority", not "keep another one": a reader at the moment
+  of a decision should not have to look for the noun. `One` as a number is fine.
+- **A count fits every number there can be.** A text about copies of a database holds for three
+  copies as well as for two, unless the code allows no more than two.
+- **A set of cases is listed in one place.** Every other place points to the list and gives no
+  count, because the next case would make each such count wrong.
+
+The rules from `say` on hold for every text that is new or changed. Older text is corrected when it
+is changed for another reason, and not in a sweep of its own.
 
 ## References
 
@@ -93,9 +113,9 @@ written in one place and everything else takes it from there, the routing docume
 which the build writes it into, so there is no second place for a version to be moved in and not
 the first.
 
-**Which number a change moves is a rule of the API's contract, and [`API.md`](API.md) §411 holds
+**The number a change moves is a rule of the API's contract, and [`API.md`](API.md) §411 holds
 it**, together with which client works with which gate. It is a design rule rather than a
-convention a release checks, so it is not repeated here. What the contract does not cover is the
+convention a release checks, so it is not repeated here. The contract does not cover the
 operator, and a change the operator has to act on is a minor version as well: a patch is a fix
 that nobody has to do anything about.
 
@@ -125,9 +145,9 @@ that makes the version names every shipped dependency that moved, as
 
 **One thing has one name, everywhere.** Prose, identifiers, commit messages and the pages written
 for whoever runs the result all use the same word for the same thing, because a reader who meets
-two names for one thing spends the paragraph deciding whether they are the same thing. Where a
-name is genuinely contested, the design documents settle it and hold the list; nothing else
-introduces a synonym for something already named there.
+two names for one thing spends the paragraph deciding whether they are the same thing. The design
+documents settle a name that is genuinely contested and hold the list; nothing else introduces a
+synonym for something already named there.
 
 A name belonging to somebody else keeps their spelling: a property on a library type, a quoted
 button, a third-party option.
@@ -136,13 +156,13 @@ button, a third-party option.
 
 - **Every control this plugin builds carries a `Name`**, on every window and every tab, whether or
   not anything automates it today. WinForms reports that name to UI automation as the
-  `AutomationId`, so a control without one cannot be pointed at from outside the process at all,
-  and the next person who needs to point at one has to change the product before they can write the
-  test. A name costs a line and removes the question. They begin `Kpg`, so a control of ours is
+  `AutomationId`, so a control without a name cannot be pointed at from outside the process at
+  all, and the next person who needs to point at it has to change the product before they can write
+  the test. A name costs a line and removes the question. They begin `Kpg`, so a control of ours is
   recognizable in a tree that also holds KeePass's own and any other plugin's.
 - **`AccessibleName` is not a test hook, and using it as one does harm.** It replaces what a
-  control reports as its name, so a button carrying one announces that instead of its caption, to a
-  screen reader as much as to a test. Where the desktop tests point at a control they point by its
+  control reports as its name, so a button carrying it announces that instead of its caption, to a
+  screen reader as much as to a test. The desktop tests point at a control by its
   `AutomationId`, which comes from `Name`, so a hook was never what it was for. Set it only where a
   control has no text that already names it, a box or a grid or a spin control, and then set it to a
   phrase somebody would want read aloud rather than to the control's name.
@@ -151,22 +171,37 @@ button, a third-party option.
   desktop tier needing it and is not the same claim at all. Measured by removing it and running the
   desktop tier, which was forty-seven tests on the day: all of them passed, because a tab already
   reports its caption as its name. The count is what that run had, not a standing number.
+- **A dialog or a tab shows what changes and what has to be acted on.** A fact that reads the same
+  on every visit goes into a tooltip and into `docs/`. A press that went through puts no message on
+  the screen, since its effect shows there, and a press that was refused gets the reason.
+
+## Files
+
+- **Dead code is removed**, not switched off and not kept for later, also where that means rewriting
+  its callers. A reader takes everything in the tree for intended.
+- **The files describe the present state.** A tool or a setting that was dropped leaves no trace in
+  them, and the commit message has the history. A decision that was reversed is the exception, a
+  decision about a tool included: the document that records it, `CLAUDE.md` among them, keeps the
+  argument.
+- **The steps for moving from a particular version to the next are in `CHANGELOG.md` alone.**
+- **A file is added to a commit by its name**, never with `git add -A`, which takes whatever lies in
+  the working tree.
 
 ## Commits
 
 - **One logical unit each**, imperative mood, subject starting with a capital letter, no
   `component:` prefix. Split file hunks and introduce intermediate deltas where a commit would
   otherwise claim something that is not true yet.
-- **Each commit stands alone and says why**, not merely what. The history is read as if it were a
-  pull request, by somebody who was not here.
+- **Each commit stands alone and gives its reason**, not merely the change. The history is read as
+  if it were a pull request, by somebody who was not here.
 - **A forward reference belongs in a design document and nowhere else.** Describing what is to be
   built is what a design document is for, so `DESIGN.md`, `CA.md`, `PAIRING.md` and `STORE.md` may
   name what does not exist yet. Anywhere else, a comment, a page or a commit message describes
   what is, and a pull request brings whatever its own lines refer to.
 - **A professional tone.** Plain technical language: no anthropomorphism, no rhetorical openers, no
   cuteness. A gate does not answer "civilly", a test does not "assume", and a subject does not open
-  with "Say what". The subject states what the commit does and the body says why, both in the
-  register a reviewer would use.
+  with "Say what". The subject states what the commit does and the body gives the reason, both in
+  the register a reviewer would use.
 - **No `Claude-Session:` trailer.** It is a link only one person can open, into a session nobody
   else has, and this history is written for anybody to read. `Co-Authored-By` stays, because
   that one says something a reader can act on.
