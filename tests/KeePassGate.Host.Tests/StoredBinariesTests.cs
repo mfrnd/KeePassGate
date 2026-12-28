@@ -243,7 +243,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_takes_the_pieces_throwing_stops_the_read_and_leaves_no_piece_in_the_clear(
+        public void A_throw_while_a_piece_is_taken_stops_the_read_and_leaves_no_piece_in_the_clear(
             [Values(false, true)] bool isProtected)
         {
             // An answer is written to a peer, and a peer that goes away throws out of the
@@ -595,8 +595,8 @@ namespace KeePassGate.Host.Tests
             // no buffer where the reader looks, every read of any attachment does. That is
             // told here before it is met. The plugin asks the same as it loads, and logs the
             // answer.
-            Assert.That(StoredBinaries.WhyNothingInPlace, Is.Null);
-            Assert.That(StoredBinaries.WhyNoProtectedInPlace, Is.Null);
+            Assert.That(StoredBinaries.NothingInPlaceReason, Is.Null);
+            Assert.That(StoredBinaries.NoProtectedInPlaceReason, Is.Null);
         }
 
         [Test]
@@ -652,7 +652,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_takes_the_pieces_throwing_leaves_no_copy_of_the_whole_in_the_clear()
+        public void A_throw_while_a_piece_is_taken_leaves_no_copy_of_the_whole_in_the_clear()
         {
             // A peer that goes away part way through an attachment read through KeePass: the
             // read stops there, what was thrown comes out as it was thrown, and the copy of the

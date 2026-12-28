@@ -46,7 +46,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_stream_that_says_nothing_reads_as_nothing()
+        public void An_empty_stream_reads_as_empty_text()
         {
             using (var stream = new MemoryStream(Array.Empty<byte>()))
             {

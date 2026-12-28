@@ -111,7 +111,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_body_that_is_not_utf8_says_so_rather_than_reporting_a_short_read()
+        public void A_body_that_is_not_utf8_is_refused_for_its_encoding_and_not_for_a_short_read()
         {
             // Every declared byte arrives, so nothing about the socket or the length is wrong. A
             // refusal naming the length sends whoever reads it looking at the one thing that is in
@@ -336,7 +336,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_refusal_says_how_much_body_is_still_on_its_way()
+        public void A_body_over_the_limit_is_refused_with_its_announced_length()
         {
             // The length the refusal has to take off the wire before the connection ends. Without
             // it the answer is written into a socket that is then closed over the peer's unread
@@ -517,7 +517,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_was_announced_is_dropped_rather_than_kept()
+        public void Discarding_drops_the_announced_bytes_and_leaves_the_rest()
         {
             var stream = Stream("0123456789");
 
@@ -538,7 +538,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_connection_that_says_nothing_is_answered_with_nothing()
+        public void A_connection_that_sends_nothing_is_read_as_silent()
         {
             using (var stream = new MemoryStream(Array.Empty<byte>()))
             {

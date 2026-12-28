@@ -169,7 +169,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(1.25f)]
         [TestCase(1.50f)]
         [TestCase(2.00f)]
-        public void Where_the_database_names_no_profile_the_notice_stands_alone_and_the_table_takes_the_room_of_the_line_at_the_top(float scaling)
+        public void The_notice_stands_alone_and_the_table_takes_the_room_of_the_top_line_when_the_database_names_no_profile(float scaling)
         {
             // The same tab over a database that names a profile and over a database that names
             // none, in the room of the real dialog: the table under the notice alone is taller by
@@ -628,7 +628,7 @@ namespace KeePassGate.Host.Tests
     [Serializable]
     internal sealed class GridFit
     {
-        public string Where { get; set; }
+        public string Description { get; set; }
 
         public int Height { get; set; }
 
@@ -644,7 +644,7 @@ namespace KeePassGate.Host.Tests
 
             return new GridFit
             {
-                Where = "The table on the " + (dialog is GroupForm ? "group" : "entry") + " dialog, "
+                Description = "The table on the " + (dialog is GroupForm ? "group" : "entry") + " dialog, "
                         + state + ", at " + scaling.ToString("0.00", CultureInfo.InvariantCulture) + " text,",
                 Height = grid.Height,
                 Heading = grid.ColumnHeadersHeight,
@@ -660,7 +660,7 @@ namespace KeePassGate.Host.Tests
 
         public override string ToString()
         {
-            return Where + " is " + Height.ToString(CultureInfo.InvariantCulture) + " high where its heading and a row need "
+            return Description + " is " + Height.ToString(CultureInfo.InvariantCulture) + " high where its heading and a row need "
                    + Heading.ToString(CultureInfo.InvariantCulture) + " and "
                    + Row.ToString(CultureInfo.InvariantCulture) + ", and shows "
                    + Rows.ToString(CultureInfo.InvariantCulture) + " rows";

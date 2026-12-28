@@ -258,7 +258,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Revoking_a_row_that_is_not_there_says_so()
+        public void Revoking_a_row_that_is_not_there_reports_no_such_client()
         {
             using (var list = ListOf(Refuses, Record("agent-fictitious", "ops")))
             {
@@ -270,7 +270,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_the_store_takes_no_write_no_row_carries_the_X()
+        public void No_row_carries_the_X_when_the_store_takes_no_write()
         {
             // `STORE.md` §636: no command on the store where nothing is written into it in the
             // session, as the first page turns its buttons off.
@@ -405,7 +405,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_database_that_has_admitted_nobody_says_so()
+        public void An_empty_listing_states_that_no_client_has_been_admitted()
         {
             using (var list = ListOf(Allows))
             {
@@ -447,7 +447,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_last_client_leaving_turns_the_list_into_that_sentence()
+        public void Revoking_the_last_client_leaves_the_list_empty()
         {
             using (var list = ListOf(Allows, Record("agent-fictitious", "ops")))
             {
@@ -495,7 +495,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_record_this_authority_did_not_issue_says_so_where_a_date_would_be()
+        public void A_record_this_authority_did_not_issue_is_marked_not_this_authority_in_place_of_a_date()
         {
             // The gate pins the anchor before it looks at the usage, the dates or the record
             // itself, so a certificate chaining somewhere else is refused whatever its own dates
@@ -526,7 +526,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_admission_naming_an_authority_that_is_not_served_says_so_where_a_date_would_be()
+        public void An_admission_naming_an_authority_that_is_not_served_is_marked_not_this_authority_in_place_of_a_date()
         {
             // `STORE.md` §615: an admission whose `issuer` is not the authority served admits
             // nobody, whatever its certificate chains to. The row shows the listing's judgment, so
@@ -550,7 +550,7 @@ namespace KeePassGate.Tests
 
         [TestCase(ClientReach.NotForClients, ClientList.NotForClientsText)]
         [TestCase(ClientReach.NotYetValid, ClientList.NotYetValidText)]
-        public void What_the_gate_refuses_before_the_dates_is_said_where_a_date_would_be(ClientReach reach, string said)
+        public void A_record_the_gate_refuses_before_its_dates_shows_the_reason_in_place_of_a_date(ClientReach reach, string said)
         {
             // H055 and J064: the gate asks for client authentication and for a certificate that
             // has begun before it looks at the record, and the page asked neither, so a record
@@ -1047,7 +1047,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_refused_lift_leaves_the_name_red_and_says_why()
+        public void A_refused_lift_leaves_the_name_red_and_reports_the_reason()
         {
             var record = Record("agent-fictitious", "ops");
 

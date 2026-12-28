@@ -68,7 +68,7 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
                 StoreChoice listed = null;
-                panel.AskWhichStoreToKeep = (choice, name) =>
+                panel.AskToKeepStore = (choice, name) =>
                 {
                     listed = choice;
                     return _foreign;
@@ -105,7 +105,7 @@ namespace KeePassGate.Tests
             var accepted = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(accepted, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.AskToKeepStore = (choice, name) => _foreign;
                 panel.ChooseStore();
             }
 
@@ -144,7 +144,7 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
                 StoreSeeds.Name(pending.Store, "early");
-                panel.AskWhichStoreToKeep = (choice, name) =>
+                panel.AskToKeepStore = (choice, name) =>
                 {
                     Assert.Fail("the store was asked about");
                     return null;
@@ -169,9 +169,9 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.AskToKeepStore = (choice, name) => _foreign;
                 panel.ChooseStore();
-                panel.AskWhichStoreToKeep = (choice, name) =>
+                panel.AskToKeepStore = (choice, name) =>
                 {
                     Assert.Fail("the store was asked about again");
                     return null;
@@ -192,7 +192,7 @@ namespace KeePassGate.Tests
             var prompt = new FakePrompt(true);
             using (var panel = new AuthorityPanel(pending, prompt, _log, new InvitationBook(_log), null))
             {
-                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.AskToKeepStore = (choice, name) => _foreign;
                 panel.ChooseStore();
                 panel.StartStoreAgain();
                 using (var buffered = pending.Store.Read())
@@ -215,7 +215,7 @@ namespace KeePassGate.Tests
                 panel.StartStoreAgain();
                 Assume.That(((IPendingChanges)started).StartWaiting, Is.True);
                 var asked = 0;
-                panel.AskWhichStoreToKeep = (choice, name) =>
+                panel.AskToKeepStore = (choice, name) =>
                 {
                     asked++;
                     return _foreign;
@@ -268,7 +268,7 @@ namespace KeePassGate.Tests
                 panel.SealAgain();
                 Assume.That(((IPendingChanges)pending).SealWaiting, Is.True, Result(panel));
 
-                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.AskToKeepStore = (choice, name) => _foreign;
                 panel.ChooseStore();
                 Assert.That(((IPendingChanges)pending).KeepWaiting, Is.False, "no keep beside the seal");
                 Assert.That(
@@ -316,7 +316,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.AskToKeepStore = (choice, name) => _foreign;
                 panel.ChooseStore();
                 Assume.That(((IPendingChanges)pending).KeepWaiting, Is.True);
                 StoreSeeds.Name(pending.Store, "late");
@@ -356,7 +356,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, new InvitationBook(_log), null))
             {
-                panel.AskWhichStoreToKeep = (choice, name) => _foreign;
+                panel.AskToKeepStore = (choice, name) => _foreign;
                 panel.ChooseStore();
                 Assert.That(((IPendingChanges)pending).KeepWaiting, Is.True);
             }

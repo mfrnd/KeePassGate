@@ -290,7 +290,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_host_is_issued_by_the_authority_and_says_so()
+        public void A_host_names_its_own_subject_and_the_authority_as_its_issuer()
         {
             using (var host = _issuer.IssueHost(_authorityKey).Read())
             {

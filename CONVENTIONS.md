@@ -69,6 +69,9 @@ carries the product keeps what a proof established, not the code that establishe
   copies as well as for two, unless the code allows no more than two.
 - **A set of cases is listed in one place.** Every other place points to the list and gives no
   count, because the next case would make each such count wrong.
+- **The names of functions follow these rules too.** The name of a test gives the condition and the
+  outcome the test proves: `The_time_left_is_never_negative`, not `What_is_left_is_never_negative`.
+  A rename takes every reference with it, in comments and in documents.
 
 The rules from `say` on hold for every text that is new or changed. Older text is reworded in pull
 requests that change the wording and nothing else. `ANALYSIS.md` and the released sections of

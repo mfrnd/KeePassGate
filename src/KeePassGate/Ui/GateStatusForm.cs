@@ -438,7 +438,7 @@ namespace KeePassGate.Ui
 
             if (_apply == null)
             {
-                return Said("Nothing here can change the port.");
+                return ShowResult("Nothing here can change the port.");
             }
 
             var wanted = ChosenPort;
@@ -451,25 +451,25 @@ namespace KeePassGate.Ui
                 // takes nothing, is written whether or not it moved: OK there is the only way to
                 // choose that port over the variable, and it used to answer that nothing changed.
                 Applied = true;
-                return Said(Untouched(wanted));
+                return ShowResult(Untouched(wanted));
             }
 
             var refused = GatePort.Refuse(wanted);
             if (refused != null)
             {
-                return Said(refused);
+                return ShowResult(refused);
             }
 
             refused = _apply(wanted);
             if (refused != null)
             {
-                return Said("The port was not remembered: " + refused);
+                return ShowResult("The port was not remembered: " + refused);
             }
 
             Applied = true;
             Changed = true;
 
-            return Said(Kept(wanted));
+            return ShowResult(Kept(wanted));
         }
 
         /// <summary>
@@ -509,7 +509,7 @@ namespace KeePassGate.Ui
                 + "and clients paired against the old port have to pair again against the new one.";
         }
 
-        private string Said(string what)
+        private string ShowResult(string what)
         {
             _result.Text = what;
             _result.Visible = !string.IsNullOrEmpty(what);
@@ -573,7 +573,7 @@ namespace KeePassGate.Ui
         {
             var facts = new List<Fact>
             {
-                new Fact("Listening", Where(gate))
+                new Fact("Listening", ListeningText(gate))
             };
 
             var summary = incidents == null ? null : incidents.Summary;
@@ -589,7 +589,7 @@ namespace KeePassGate.Ui
         /// The address the gate is listening on, or that it is not listening. The address is always
         /// loopback, and showing that answers the question this window is usually opened for.
         /// </summary>
-        private static string Where(IGateStatus gate)
+        private static string ListeningText(IGateStatus gate)
         {
             if (gate == null)
             {

@@ -94,7 +94,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_build_that_carries_no_commit_says_so_rather_than_leaving_it_out()
+        public void A_build_that_carries_no_commit_answers_an_empty_revision()
         {
             // Empty, and still there: the document requires the member, and a client reading it
             // as the document declares it would refuse an answer without one.
@@ -130,7 +130,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_router_with_no_pairing_says_no_more_about_those_paths_than_any_other()
+        public void A_router_with_no_pairing_answers_a_stranger_on_the_pairing_paths_with_401()
         {
             // The identity refusal cannot come first, because pairing exists to serve somebody who
             // has nothing. Instead, the document declares which operations need no certificate, and
@@ -684,7 +684,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Nothing_it_answers_says_anything_about_the_database_contents()
+        public void The_status_is_short_and_holds_no_password()
         {
             var context = Request("GET", GateOperations.StatusPath, Paired("db"));
 
@@ -1292,7 +1292,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_certificate_that_says_client_authentication_passes_the_usage_check()
+        public void A_certificate_for_client_authentication_passes_the_usage_check()
         {
             using (var connecting = SelfSigned(AuthorityIssuer.ClientAuthOid))
             {

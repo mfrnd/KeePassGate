@@ -309,7 +309,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void The_plugin_said_what_was_renewed_and_reported_only_the_operators_refusals()
+        public void The_plugin_logged_the_renewal_and_the_lifted_answer_and_no_failure_but_the_refusals()
         {
             var old = CertificateDigest.Shorten(_oldKey);
             var renewed = CertificateDigest.Shorten(_newKey);

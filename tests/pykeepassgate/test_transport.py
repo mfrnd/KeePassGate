@@ -132,7 +132,7 @@ class TestResponse:
         assert transport.Response(500, '{"ok":true}').error() == ""
 
 
-class TestWhatA503Is:
+class TestReadingA503:
     """One place reads a `503`'s word, and hands back the class that names it."""
 
     @staticmethod
@@ -256,7 +256,7 @@ class TestParsingChunks:
 
         assert (reply.status, reply.body, reply.etag) == (200, '{"ok":1}', '"abc"')
 
-    def test_what_several_chunks_hold_is_joined_in_order(self) -> None:
+    def test_a_body_in_several_chunks_is_joined_in_order(self) -> None:
         raw = _in_chunks(b'2\r\n{"\r\n3\r\nok"\r\n3\r\n:1}\r\n0\r\n\r\n')
 
         assert transport._parse(raw).body == '{"ok":1}'
@@ -600,7 +600,7 @@ class TestDialing:
         ) as connection:
             assert connection._socket.gettimeout() == PEER_TIMEOUT
 
-    def test_a_dial_that_fails_is_a_transport_error_saying_where(self) -> None:
+    def test_a_dial_that_fails_is_a_transport_error_naming_the_host_and_the_port(self) -> None:
         def refusing(host: str, port: int, timeout: float) -> socket.socket:
             raise ConnectionRefusedError("refused by an invented relay")
 
@@ -689,7 +689,7 @@ class TestDialing:
         ):
             pass  # pragma: no cover, the dial is what raises
 
-    def test_what_a_dial_handed_back_by_mistake_is_closed(self) -> None:
+    def test_an_object_a_dial_hands_back_in_place_of_a_socket_is_closed(self) -> None:
         # Something socket-like from another library, which owns a descriptor of its own.
         closed: list[bool] = []
 
@@ -888,7 +888,7 @@ class TestTheResponder:
         assert refused.value.error == "locked", "the word a `503 locked` carries, read off nothing"
 
 
-class TestWhatThisClientWillNotSend:
+class TestARequestLineThatCannotBeSent:
     """A path is caller data, and a request line it cannot be is refused here rather than sent."""
 
     def test_a_path_carrying_a_line_break_is_refused(
@@ -1404,16 +1404,16 @@ class TestWhenToComeBack:
         # and a client that only matched that spelling would be pinning its own gate's spelling.
         assert self._answer("retry-after:   7 \r\n").retry_after == 7.0
 
-    def test_an_answer_that_did_not_say_says_nothing(self) -> None:
+    def test_an_answer_without_a_retry_after_carries_no_delay(self) -> None:
         assert self._answer("").retry_after is None
 
-    def test_the_date_form_is_the_same_as_having_said_nothing(self) -> None:
+    def test_a_retry_after_in_the_date_form_carries_no_delay(self) -> None:
         # Also allowed by section 10.2.3, and deliberately not read: a date is a clock the two
         # sides would have to agree about. Unreadable narrows what a client knows rather than
         # stopping it, so this falls back rather than refusing the answer.
         assert self._answer("Retry-After: Wed, 23 Sep 2026 22:48:07 GMT\r\n").retry_after is None
 
-    def test_a_delay_that_is_not_a_delay_says_nothing_either(self) -> None:
+    def test_a_retry_after_of_a_word_or_a_negative_number_carries_no_delay(self) -> None:
         assert self._answer("Retry-After: soon\r\n").retry_after is None
         assert self._answer("Retry-After: -5\r\n").retry_after is None
 
@@ -1422,7 +1422,7 @@ class TestWhenToComeBack:
         assert self._answer(f"Retry-After: {delay}\r\n").retry_after is None
 
     @pytest.mark.parametrize("digits", [400, 5000], ids=["past a float", "past what int reads"])
-    def test_a_delay_too_long_to_hold_says_nothing_rather_than_overflowing(
+    def test_a_retry_after_too_long_to_hold_carries_no_delay_rather_than_overflowing(
         self, digits: int
     ) -> None:
         # Four hundred digits raised `OverflowError` out of the parse, which is no `GateError`,
@@ -1461,7 +1461,7 @@ class TestABudget:
         assert transport.Budget(None).wait(2.0) is False
         assert waited == []
 
-    def test_what_the_gate_asked_for_is_what_gets_waited(self, waited: list[float]) -> None:
+    def test_the_delay_the_gate_asked_for_is_waited(self, waited: list[float]) -> None:
         assert transport.Budget(10.0).wait(3.0) is True
         assert waited == [3.0]
 
@@ -1485,7 +1485,7 @@ class TestABudget:
         assert transport.Budget(10.0).wait(30.0) is False
         assert waited == []
 
-    def test_a_refusal_that_said_nothing_waits_the_fallback(self, waited: list[float]) -> None:
+    def test_a_refusal_without_a_delay_waits_the_fallback(self, waited: list[float]) -> None:
         assert transport.Budget(10.0).wait(None) is True
         assert waited == [transport.FALLBACK_RETRY_AFTER]
 
@@ -1750,7 +1750,7 @@ class TestTheCallbackBeforeAWait:
         assert told == [2.0]
         assert waited == [2.0]
 
-    def test_what_the_callback_raises_ends_the_wait_and_spends_nothing(
+    def test_an_exception_the_callback_raises_ends_the_wait_and_spends_nothing(
         self, waited: list[float]
     ) -> None:
         calls: list[float] = []
@@ -1783,7 +1783,7 @@ class TestTheCallbackBeforeAWait:
         ],
         ids=["a false value", "a list", "text", "a value with a close", "a mock", "an iterator"],
     )
-    def test_what_the_callback_returns_otherwise_changes_nothing(
+    def test_any_other_value_handed_back_is_left_alone_and_the_wait_goes_on(
         self, waited: list[float], made: object, untouched: Callable[[Any], bool]
     ) -> None:
         # Only a coroutine, a generator, an async generator or another awaitable is refused, so
@@ -1883,7 +1883,7 @@ class TestTheCallbackBeforeAWait:
         ],
         ids=["a generator", "a coroutine"],
     )
-    def test_what_has_started_already_is_refused_and_left_as_it_is(
+    def test_a_started_generator_or_coroutine_is_refused_and_left_as_it_is(
         self, waited: list[float], start: Callable[[list[str]], Started], left: str
     ) -> None:
         # Closing it would run its `finally` in the middle of the wait, and what that raised

@@ -202,7 +202,7 @@ namespace KeePassGate.Store
         /// The reason the act no longer applies to the store as the ground has it, or null where it
         /// applies.
         /// </summary>
-        internal string Why(StoreGround ground)
+        internal string RefusalOn(StoreGround ground)
         {
             return _ground == null ? null : _ground(ground);
         }

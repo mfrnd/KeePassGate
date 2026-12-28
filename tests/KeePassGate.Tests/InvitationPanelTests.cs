@@ -162,7 +162,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_tab_says_what_is_outstanding()
+        public void A_new_code_and_a_renewed_code_both_show_their_expiry()
         {
             using (var panel = NewPanel())
             {
@@ -345,7 +345,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Copying_says_it_happened_because_nothing_on_screen_would_otherwise_change()
+        public void Copying_a_code_reports_that_it_is_on_the_clipboard()
         {
             using (var panel = NewPanel())
             {
@@ -430,7 +430,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Copying_a_code_that_ran_out_copies_nothing_and_says_so()
+        public void Copying_a_code_that_ran_out_copies_nothing_and_reports_the_code_gone()
         {
             // The other half of H089: a press of the copy button between two ticks, which copied
             // whatever was in the box.
@@ -470,7 +470,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_clipboard_somebody_else_is_holding_says_so_and_leaves_the_token_on_screen()
+        public void A_clipboard_another_program_holds_is_reported_and_the_token_stays_on_screen()
         {
             using (var panel = NewPanel())
             {
@@ -534,7 +534,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_box_says_what_a_code_is_in_its_tooltip()
+        public void The_tooltip_of_the_box_explains_the_code()
         {
             using (var panel = NewPanel())
             {
@@ -544,7 +544,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_copy_button_says_what_it_is_to_anything_that_cannot_see_the_icon()
+        public void The_copy_button_has_a_name_for_a_screen_reader_in_place_of_a_caption()
         {
             using (var panel = NewPanel())
             {
@@ -827,7 +827,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void One_outstanding_says_how_long_is_left()
+        public void An_outstanding_code_shows_the_minutes_left_and_its_name()
         {
             using (var invitation = At(Now.AddMinutes(7)))
             {
@@ -863,7 +863,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void One_that_has_just_run_out_says_that_rather_than_a_negative_number()
+        public void A_code_a_second_past_its_expiry_reads_as_just_run_out()
         {
             using (var invitation = At(Now.AddSeconds(-1)))
             {

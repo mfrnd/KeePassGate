@@ -89,7 +89,7 @@ namespace KeePassGate.Tests
         [TestCase("/pair/request")]
         [TestCase("/anything")]
         [TestCase("/")]
-        public void And_what_it_says_is_that_it_is_locked(string path)
+        public void Every_path_is_answered_503_locked(string path)
         {
             // Declared, undeclared and pairing alike. Nothing reads the path, which is what makes
             // the list above a demonstration rather than a specification: there is no route here

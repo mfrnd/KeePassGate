@@ -40,10 +40,10 @@ namespace KeePassGate.Bridge
     /// **If that cannot be done, KeePass reads.** The operator's ruling of 2026-11-14, which
     /// reversed a ruling of the same day that nothing be read there: an attachment KeePass can read
     /// is an attachment a client is handed. Every attachment on a KeePass that keeps its buffer
-    /// otherwise, <see cref="WhyNothingInPlace"/>; a protected attachment on a KeePass that keeps
-    /// its lock or its kind otherwise and on a Windows that no longer protects memory the way a
-    /// piece is read by, <see cref="WhyNoProtectedInPlace"/>, each checked once and logged as the
-    /// plugin loads; a protected attachment kept any other way, by KeePass's own cipher where
+    /// otherwise, <see cref="NothingInPlaceReason"/>; a protected attachment on a KeePass that
+    /// keeps its lock or its kind otherwise and on a Windows that no longer protects memory the way
+    /// a piece is read by, <see cref="NoProtectedInPlaceReason"/>, each checked once and logged as
+    /// the plugin loads; a protected attachment kept any other way, by KeePass's own cipher where
     /// `ProtectedMemory` is not supported or by the cipher another plugin gave KeePass through
     /// `ProtectedBinary.ExtCrypt`; and a buffer that is not the shape a piece is read from: each is
     /// read through `ReadData`, a single copy of the whole attachment, handed out in the same
@@ -306,7 +306,7 @@ namespace KeePassGate.Bridge
         /// that a KeePass on which every read of an attachment and of a value it keeps encrypted
         /// copies the whole of it is in the log, and by the test that pins it.
         /// </remarks>
-        public static string WhyNothingInPlace
+        public static string NothingInPlaceReason
         {
             get { return Kept.Value.Data == null ? Kept.Value.NoProtected : null; }
         }
@@ -318,9 +318,9 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// The bytes of a protected value are read through here as well, `StoredStrings`, so
         /// what this answers holds for a protected value too. Asked as the plugin loads and
-        /// by the test that pins it, as <see cref="WhyNothingInPlace"/> is.
+        /// by the test that pins it, as <see cref="NothingInPlaceReason"/> is.
         /// </remarks>
-        public static string WhyNoProtectedInPlace
+        public static string NoProtectedInPlaceReason
         {
             get { return Kept.Value.NoProtected; }
         }

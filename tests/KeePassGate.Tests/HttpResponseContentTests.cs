@@ -171,7 +171,7 @@ namespace KeePassGate.Tests
         [TestCase("something let go")]
         [TestCase("a decryption that failed")]
         [TestCase("a failure of the gate's own")]
-        public void What_the_content_throws_is_told_from_what_the_connection_throws_whatever_its_kind(string kind)
+        public void A_failure_of_the_content_is_told_from_a_failure_of_the_connection_whatever_its_kind(string kind)
         {
             // The filters around the write of an answer are written for a connection: an
             // `IOException`, an `ObjectDisposedException`, and on the connection's thread a

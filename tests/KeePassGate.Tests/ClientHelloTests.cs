@@ -213,7 +213,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_connection_that_says_nothing_is_refused()
+        public void A_connection_that_sends_nothing_is_refused()
         {
             using (var stream = new MemoryStream(Array.Empty<byte>()))
             {

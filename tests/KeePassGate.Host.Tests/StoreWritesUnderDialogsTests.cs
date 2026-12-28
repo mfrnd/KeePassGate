@@ -83,7 +83,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(KeePassContract.DataEditorFormTypeName, "", "")]
         [TestCase(KeePassContract.XmlReplaceFormTypeName, "", "")]
         [TestCase(KeePassContract.OtpGeneratorFormTypeName, "", "")]
-        public void What_each_watched_window_and_Database_Maintenance_write_into_an_entry(string window, string puts, string removes)
+        public void Each_watched_window_and_Database_Maintenance_put_back_and_remove_only_what_is_listed(string window, string puts, string removes)
         {
             // The entry dialog alone puts an entry's strings, history and attachments back, which
             // are a record's content and the versions it counts by; it removes from the entry's

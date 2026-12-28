@@ -291,7 +291,7 @@ namespace KeePassGate.Host.Tests
                             var needed = Needed(column);
                             TestContext.Out.WriteLine(
                                 scaling.ToString("0.00", CultureInfo.InvariantCulture) +
-                                "  " + state.Description + ", " + Where(column) +
+                                "  " + state.Description + ", " + Place(column) +
                                 ": needs " + needed + " of " + room +
                                 (needed.Height > room.Height || needed.Width > room.Width ? "   OVER" : ""));
                         }
@@ -540,7 +540,7 @@ namespace KeePassGate.Host.Tests
                     var name = new string('p', 64);
                     var sentences = new[]
                     {
-                        DatabaseProfiles.Said(name, 9999, 9999),
+                        DatabaseProfiles.RemovalMessage(name, 9999, 9999),
                         DatabaseProfiles.NoAuthorityRefusal,
                         ProfileList.RemovedMeanwhile(name),
                         ProfileList.CannotBeAdded(name),
@@ -1123,7 +1123,7 @@ namespace KeePassGate.Host.Tests
 
                 var room = Room(column);
                 var needed = Needed(column);
-                var which = where + ", " + Where(column);
+                var which = where + ", " + Place(column);
 
                 TestContext.Out.WriteLine(which + ": needs " + needed + " of " + room);
 
@@ -1598,7 +1598,7 @@ namespace KeePassGate.Host.Tests
             return column.Dock == DockStyle.Bottom ? MinimumPageHeight : MinimumListHeight;
         }
 
-        private static string Where(Control column)
+        private static string Place(Control column)
         {
             var page = Page(column);
             if (page != null)

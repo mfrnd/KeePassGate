@@ -134,7 +134,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_OK_wrote_into_the_store_is_listed_as_landed_and_a_cancel_lists_nothing()
+        public void A_revocation_OK_wrote_is_listed_as_landed_and_a_cancel_lists_nothing()
         {
             // The audit writes its lines for each revocation OK wrote, read off this list.
             var live = new FakeGateDatabase();

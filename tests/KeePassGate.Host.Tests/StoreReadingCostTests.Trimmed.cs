@@ -39,7 +39,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(2000, 400000)]
         [TestCase(9000, 360000)]
-        public void What_a_hold_and_an_OK_cost_with_the_lists_trimmed(int standing, int renewals)
+        public void The_cost_of_a_hold_and_an_OK_with_the_lists_trimmed_and_untrimmed(int standing, int renewals)
         {
             var what = standing.ToString(CultureInfo.InvariantCulture) + " versions, " + renewals.ToString(CultureInfo.InvariantCulture) + " renewals";
             Line(string.Format(

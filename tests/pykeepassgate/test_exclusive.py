@@ -60,7 +60,7 @@ class Waiting(Gate):
 
 
 @pytest.fixture
-def where(tmp_path: Path, gate: FakeGate, bundle: dict[str, Any]) -> Path:
+def directory(tmp_path: Path, gate: FakeGate, bundle: dict[str, Any]) -> Path:
     """The directory of an identity paired with the gate."""
     directory = tmp_path / "profiles" / "default"
     credentials_module.save(directory, gate.port, bundle)
@@ -82,10 +82,10 @@ def waiting(gate: FakeGate, authority: Authority, bundle: dict[str, Any]) -> Ite
 
 
 @contextlib.contextmanager
-def another_program(script: str, where: Path) -> Iterator[subprocess.Popen[bytes]]:
+def another_program(script: str, directory: Path) -> Iterator[subprocess.Popen[bytes]]:
     """Another program running `script` over the directory, ended with the test."""
     command = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-c", script, str(where)], stderr=subprocess.PIPE
+        [sys.executable, "-c", script, str(directory)], stderr=subprocess.PIPE
     )
     try:
         yield command
@@ -96,70 +96,74 @@ def another_program(script: str, where: Path) -> Iterator[subprocess.Popen[bytes
             command.stderr.close()
 
 
-def operations(where: Path, port: int) -> dict[str, Callable[[], object]]:
+def operations(directory: Path, port: int) -> dict[str, Callable[[], object]]:
     """Every operation that changes what an identity's directory holds."""
-    client = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+    client = GateClient.open(directory, connection_timeout=PEER_TIMEOUT)
     return {
-        "the pairing": lambda: api.pair(INVITATION, "agent-invented", port=port, directory=where),
+        "the pairing": lambda: api.pair(
+            INVITATION, "agent-invented", port=port, directory=directory
+        ),
         "the renewal": client.renew,
-        "the removal": lambda: api.forget(where),
+        "the removal": lambda: api.forget(directory),
         "the removal of what a renewal keeps": lambda: api.forget(
-            credentials_module.beside(where, "renewing")
+            credentials_module.beside(directory, "renewing")
         ),
     }
 
 
 def test_every_operation_is_refused_while_another_program_renews(
-    where: Path, gate: FakeGate, waiting: Waiting, capsys: pytest.CaptureFixture[str]
+    directory: Path, gate: FakeGate, waiting: Waiting, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    held = {name: (where / name).read_bytes() for name in credentials_module.FILES}
+    held = {name: (directory / name).read_bytes() for name in credentials_module.FILES}
 
-    with another_program(RENEWING, where) as renewing:
+    with another_program(RENEWING, directory) as renewing:
         assert waiting.asked_for.wait(PEER_TIMEOUT)
         before = len(gate.requests)
 
-        for operation, run in operations(where, gate.port).items():
+        for operation, run in operations(directory, gate.port).items():
             with pytest.raises(IdentityInUse) as refused:
                 run()
-            assert str(where) in str(refused.value)
+            assert str(directory) in str(refused.value)
             assert " ".join(operation.split()[:2]) in str(refused.value)
 
-        assert cli.main(["revoke", "--directory", str(where)]) == cli.FAILED
+        assert cli.main(["revoke", "--directory", str(directory)]) == cli.FAILED
         printed = capsys.readouterr()
         assert printed.out == ""
-        assert f"{where} is in use" in printed.err
+        assert f"{directory} is in use" in printed.err
         assert "the revocation did not start" in printed.err
 
         # Nothing was asked of the gate for any of them, and nothing there changed: what the
         # renewal opened to write into is as it was.
         assert len(gate.requests) == before
-        assert {name: (where / name).read_bytes() for name in credentials_module.FILES} == held
+        assert {name: (directory / name).read_bytes() for name in credentials_module.FILES} == held
 
         # An ordinary request waits for nobody.
-        requesting = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+        requesting = GateClient.open(directory, connection_timeout=PEER_TIMEOUT)
         assert requesting.identity()
 
         waiting.answer.set()
         _, wrong = renewing.communicate(timeout=PEER_TIMEOUT)
         assert renewing.returncode == 0, wrong.decode()
 
-    assert api.load(where).expires == "2127-01-02T03:04:05Z", "the other program's renewal landed"
-    api.forget(where)
-    assert not where.exists()
+    assert api.load(directory).expires == "2127-01-02T03:04:05Z", (
+        "the other program's renewal landed"
+    )
+    api.forget(directory)
+    assert not directory.exists()
 
 
 def test_a_program_killed_while_it_holds_the_directory_leaves_it_free(
-    where: Path, waiting: Waiting
+    directory: Path, waiting: Waiting
 ) -> None:
     # The lock is the open file's, so the file left behind means nothing.
-    with another_program(RENEWING, where) as renewing:
+    with another_program(RENEWING, directory) as renewing:
         assert waiting.asked_for.wait(PEER_TIMEOUT)
         renewing.kill()
         renewing.wait()
 
     waiting.answer.set()
-    assert where.with_name("default.lock").exists()
-    client = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+    assert directory.with_name("default.lock").exists()
+    client = GateClient.open(directory, connection_timeout=PEER_TIMEOUT)
     # The Python of a virtual environment on Windows runs another, which ends a moment after it.
     until = time.monotonic() + PEER_TIMEOUT
     while True:
@@ -171,19 +175,19 @@ def test_a_program_killed_while_it_holds_the_directory_leaves_it_free(
             time.sleep(0.05)
 
     assert renewal.retired is None
-    assert where.with_name("default.lock").exists(), "and is never removed"
+    assert directory.with_name("default.lock").exists(), "and is never removed"
 
 
 def test_two_threads_of_one_program_exclude_each_other(
-    where: Path, gate: FakeGate, waiting: Waiting
+    directory: Path, gate: FakeGate, waiting: Waiting
 ) -> None:
     # A POSIX record lock belongs to the process, which would let both through.
-    client = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+    client = GateClient.open(directory, connection_timeout=PEER_TIMEOUT)
     with ThreadPoolExecutor(1) as another:
         renewing = another.submit(client.renew)
         assert waiting.asked_for.wait(PEER_TIMEOUT)
 
-        for run in (*operations(where, gate.port).values(), client.renew):
+        for run in (*operations(directory, gate.port).values(), client.renew):
             with pytest.raises(IdentityInUse):
                 run()
 
@@ -192,21 +196,21 @@ def test_two_threads_of_one_program_exclude_each_other(
 
 
 def test_a_removal_after_a_revocation_is_held_as_one_operation(
-    where: Path, waiting: Waiting
+    directory: Path, waiting: Waiting
 ) -> None:
     # Held over both, so that another removal waits for neither, and the thread that holds it
     # removes the files as a step of its own.
-    with ThreadPoolExecutor(1) as another, api.exclusive(where, "giving it up"):
-        GateClient.open(where, connection_timeout=PEER_TIMEOUT).revoke_certificate()
+    with ThreadPoolExecutor(1) as another, api.exclusive(directory, "giving it up"):
+        GateClient.open(directory, connection_timeout=PEER_TIMEOUT).revoke_certificate()
         with pytest.raises(IdentityInUse):
-            another.submit(api.forget, where).result()
-        api.forget(where, held=True)
+            another.submit(api.forget, directory).result()
+        api.forget(directory, held=True)
 
-    assert not where.exists()
+    assert not directory.exists()
 
 
 def test_a_second_renewal_started_inside_the_first_is_refused(
-    where: Path, gate: FakeGate, waiting: Waiting
+    directory: Path, gate: FakeGate, waiting: Waiting
 ) -> None:
     # On the thread that holds the directory, by an `on_wait`, which wrote one renewed identity
     # over the other and lost its key.
@@ -216,23 +220,23 @@ def test_a_second_renewal_started_inside_the_first_is_refused(
 
     def renewing(*_: object) -> None:
         with pytest.raises(IdentityInUse) as refused:
-            GateClient.open(where, connection_timeout=PEER_TIMEOUT).renew()
+            GateClient.open(directory, connection_timeout=PEER_TIMEOUT).renew()
         again.append(refused)
         waiting.renewal = (200, json.dumps(waiting.renewed))
 
     client = GateClient.open(
-        where, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30, on_wait=renewing
+        directory, connection_timeout=PEER_TIMEOUT, retry_busy_timeout=30, on_wait=renewing
     )
 
     assert client.renew().retired is None
     assert len(again) == 1
-    assert api.load(where).expires == "2127-01-02T03:04:05Z"
+    assert api.load(directory).expires == "2127-01-02T03:04:05Z"
 
 
-def linked(where: Path) -> Path:
+def linked(directory: Path) -> Path:
     """Another name for the directory: a junction on Windows, which any account may make."""
-    link = where.with_name("another name")
-    directory_link(link, where)
+    link = directory.with_name("another name")
+    directory_link(link, directory)
     try:
         link.stat()
     except OSError as error:
@@ -243,34 +247,34 @@ def linked(where: Path) -> Path:
 
 
 @pytest.mark.parametrize("name", ["a link", "renewing", "retired"])
-def test_every_name_of_an_identity_is_held_by_the_same_lock(where: Path, name: str) -> None:
+def test_every_name_of_an_identity_is_held_by_the_same_lock(directory: Path, name: str) -> None:
     # Through a link, a revocation removed the files under a renewal that then wrote the only copy
     # of the new key into them.
     if name == "a link":
-        other = linked(where)
+        other = linked(directory)
     else:
-        other = credentials_module.beside(where, name)
+        other = credentials_module.beside(directory, name)
         other.mkdir()
 
-    with api.exclusive(where, "the test"), pytest.raises(IdentityInUse):
+    with api.exclusive(directory, "the test"), pytest.raises(IdentityInUse):
         api.forget(other)
 
-    assert api.load(where)
+    assert api.load(directory)
 
 
 @pytest.mark.usefixtures("waiting")
 def test_revoke_through_a_link_names_what_is_kept_beside_the_directory_itself(
-    where: Path, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
+    directory: Path, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    retired = credentials_module.beside(where, "retired")
-    credentials_module.save(retired, api.load(where).port, bundle)
+    retired = credentials_module.beside(directory, "retired")
+    credentials_module.save(retired, api.load(directory).port, bundle)
 
-    assert cli.main(["revoke", "--directory", str(linked(where)), "-o", "json"]) == 0
+    assert cli.main(["revoke", "--directory", str(linked(directory)), "-o", "json"]) == 0
     assert json.loads(capsys.readouterr().out)["kept"] == [str(retired.resolve())]
 
 
 def test_a_hold_ends_with_the_operation_though_a_program_it_started_has_the_file_open(
-    where: Path, monkeypatch: pytest.MonkeyPatch
+    directory: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # A copy of the open file, as a child process inherits on POSIX, keeps a lock that is only
     # closed, and Windows lets go of such a lock some time later.
@@ -283,7 +287,7 @@ def test_a_hold_ends_with_the_operation_though_a_program_it_started_has_the_file
     monkeypatch.setattr(credentials_module, "_lock", copied)
     try:
         for _ in range(2):
-            with api.exclusive(where, "the test"):
+            with api.exclusive(directory, "the test"):
                 pass
     finally:
         for each in copies:
@@ -292,15 +296,15 @@ def test_a_hold_ends_with_the_operation_though_a_program_it_started_has_the_file
 
 @pytest.mark.parametrize("command", ["identity", "a password that is asked for"])
 def test_every_way_to_open_an_identity_waits_for_the_four_files_being_written(
-    where: Path, command: str
+    directory: Path, command: str
 ) -> None:
     def opening() -> object:
         if command == "identity":
-            return cli.main(["identity", "--directory", str(where)])
-        return GateClient.open(where, key_password=lambda: "not used")
+            return cli.main(["identity", "--directory", str(directory)])
+        return GateClient.open(directory, key_password=lambda: "not used")
 
     with ThreadPoolExecutor(1) as another:
-        with credentials_module.unwritten(where):
+        with credentials_module.unwritten(directory):
             opened = another.submit(opening)
             time.sleep(0.2)
             assert not opened.done()
@@ -309,22 +313,22 @@ def test_every_way_to_open_an_identity_waits_for_the_four_files_being_written(
 
 
 def test_a_file_held_for_good_is_read_after_a_while(
-    where: Path, monkeypatch: pytest.MonkeyPatch
+    directory: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(credentials_module, "_SHORT_WAIT", 0.1)
 
     # Let go of before the other thread is waited for, so that an opening that waits for good ends.
-    with ThreadPoolExecutor(1) as another, credentials_module.unwritten(where):
-        opened = another.submit(GateClient.open, where).result(timeout=5.0)
+    with ThreadPoolExecutor(1) as another, credentials_module.unwritten(directory):
+        opened = another.submit(GateClient.open, directory).result(timeout=5.0)
 
-    assert opened.credentials == api.load(where)
+    assert opened.credentials == api.load(directory)
 
 
 def test_a_key_password_is_asked_for_once_everything_else_is_found_usable(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any]
 ) -> None:
-    where = tmp_path / "kept"
-    credentials_module.save(where, gate.port, bundle, key_password="correct horse")
+    directory = tmp_path / "kept"
+    credentials_module.save(directory, gate.port, bundle, key_password="correct horse")
     asked: list[str] = []
 
     def typing() -> str:
@@ -332,30 +336,30 @@ def test_a_key_password_is_asked_for_once_everything_else_is_found_usable(
         return "correct horse"
 
     with pytest.raises(ValueError, match="connection_timeout"):
-        GateClient.open(where, key_password=typing, connection_timeout=-1)
+        GateClient.open(directory, key_password=typing, connection_timeout=-1)
     assert asked == []
 
-    opened = GateClient.open(where, key_password=typing)
-    assert opened.credentials == api.load(where)
+    opened = GateClient.open(directory, key_password=typing)
+    assert opened.credentials == api.load(directory)
     assert asked == ["asked"]
 
-    (where / credentials_module.AUTHORITY_FILE).write_bytes(b"")
+    (directory / credentials_module.AUTHORITY_FILE).write_bytes(b"")
     with pytest.raises(StorageError, match=r"authority\.pem"):
-        GateClient.open(where, key_password=typing)
+        GateClient.open(directory, key_password=typing)
     assert asked == ["asked"]
 
 
 def test_opening_an_identity_waits_for_the_four_files_another_operation_is_writing(
-    where: Path, gate: FakeGate, waiting: Waiting, monkeypatch: pytest.MonkeyPatch
+    directory: Path, gate: FakeGate, waiting: Waiting, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Opened with two of the four written over, the identity was some of each, or a file cut
     # short, and the message was the message for a renewal that crashed.
     half, go_on = threading.Event(), threading.Event()
     write = credentials_module._write
-    client = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+    client = GateClient.open(directory, connection_timeout=PEER_TIMEOUT)
 
     def pausing(path: Path, descriptor: int, content: bytes) -> None:
-        if path == where / credentials_module.AUTHORITY_FILE:
+        if path == directory / credentials_module.AUTHORITY_FILE:
             os.ftruncate(descriptor, 0)
             half.set()
             go_on.wait(PEER_TIMEOUT)
@@ -366,7 +370,7 @@ def test_opening_an_identity_waits_for_the_four_files_another_operation_is_writi
     with ThreadPoolExecutor(2) as others:
         renewing = others.submit(client.renew)
         assert half.wait(PEER_TIMEOUT)
-        opening = others.submit(GateClient.open, where, connection_timeout=PEER_TIMEOUT)
+        opening = others.submit(GateClient.open, directory, connection_timeout=PEER_TIMEOUT)
         time.sleep(0.2)
         assert not opening.done(), "it waits rather than reading half of each"
         go_on.set()
@@ -380,26 +384,26 @@ def test_an_identity_written_while_its_password_is_typed_is_opened_as_it_is_then
 ) -> None:
     # The certificate was loaded once and named from a second read after the prompt, so a client
     # presented one certificate and called another its own.
-    where = tmp_path / "kept"
-    credentials_module.save(where, gate.port, bundle, key_password="correct horse")
+    directory = tmp_path / "kept"
+    credentials_module.save(directory, gate.port, bundle, key_password="correct horse")
 
     def typing() -> str:
         waiting.answer.set()
         GateClient.open(
-            where, connection_timeout=PEER_TIMEOUT, key_password="correct horse"
+            directory, connection_timeout=PEER_TIMEOUT, key_password="correct horse"
         ).renew()
         return "correct horse"
 
-    opened = GateClient.open(where, connection_timeout=PEER_TIMEOUT, key_password=typing)
+    opened = GateClient.open(directory, connection_timeout=PEER_TIMEOUT, key_password=typing)
 
-    assert opened.credentials == api.load(where)
+    assert opened.credentials == api.load(directory)
     assert opened._presenting == opened.credentials.admission_key
     assert opened.identity().admission_key == opened._presenting, "and it is what it presents"
 
 
 @pytest.mark.parametrize("expired", [False, True])
 def test_a_client_kept_open_past_another_programs_renewal_is_told_to_open_it_again(
-    where: Path,
+    directory: Path,
     waiting: Waiting,
     client_certificate: Issued,
     monkeypatch: pytest.MonkeyPatch,
@@ -408,8 +412,8 @@ def test_a_client_kept_open_past_another_programs_renewal_is_told_to_open_it_aga
     # Told to pair again, a person paired over the renewed identity, and told that nothing stored
     # was of any use, they removed it: the only key of a certificate the gate admits either way.
     waiting.answer.set()
-    kept_open = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
-    GateClient.open(where, connection_timeout=PEER_TIMEOUT).renew()
+    kept_open = GateClient.open(directory, connection_timeout=PEER_TIMEOUT)
+    GateClient.open(directory, connection_timeout=PEER_TIMEOUT).renew()
     waiting.refused.add(
         client_certificate.certificate.public_bytes(serialization.Encoding.DER)
     )
@@ -419,28 +423,28 @@ def test_a_client_kept_open_past_another_programs_renewal_is_told_to_open_it_aga
     with pytest.raises(NotAdmitted, match="open the identity again") as refused:
         kept_open.identity()
 
-    assert str(where) in str(refused.value)
+    assert str(directory) in str(refused.value)
     assert "pair again" not in str(refused.value).lower()
-    renewed = GateClient.open(where, connection_timeout=PEER_TIMEOUT)
+    renewed = GateClient.open(directory, connection_timeout=PEER_TIMEOUT)
     assert renewed.identity()
 
 
 def test_a_directory_nothing_is_stored_in_gets_no_lock_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    where = tmp_path / "mistyped"
+    directory = tmp_path / "mistyped"
 
-    api.forget(where)
-    assert cli.main(["revoke", "--directory", str(where)]) == cli.FAILED
+    api.forget(directory)
+    assert cli.main(["revoke", "--directory", str(directory)]) == cli.FAILED
     assert "pair first" in capsys.readouterr().err
     with pytest.raises(NotPaired):
-        api.exclusive(where, "anything").__enter__()
+        api.exclusive(directory, "anything").__enter__()
 
     assert list(tmp_path.iterdir()) == []
 
 
 def test_a_link_that_cannot_be_followed_is_named(
-    where: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    directory: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # A junction Windows will not follow is refused before this, by the `stat` that looks for the
     # directory. This is a path which `stat` follows and `resolve` does not.
@@ -449,29 +453,29 @@ def test_a_link_that_cannot_be_followed_is_named(
 
     monkeypatch.setattr(Path, "resolve", refusing)
 
-    assert cli.main(["revoke", "--directory", str(where)]) == cli.FAILED
+    assert cli.main(["revoke", "--directory", str(directory)]) == cli.FAILED
     assert "could not be followed: " in capsys.readouterr().err
     with pytest.raises(StorageError, match="could not be followed: "):
-        api.forget(where)
-    assert api.load(where)
+        api.forget(directory)
+    assert api.load(directory)
 
 
-def test_a_lock_file_that_cannot_be_opened_is_named(where: Path) -> None:
-    lock = where.with_name("default.lock")
+def test_a_lock_file_that_cannot_be_opened_is_named(directory: Path) -> None:
+    lock = directory.with_name("default.lock")
     lock.unlink()
     lock.mkdir()
 
     with pytest.raises(StorageError, match=r"default\.lock could not be opened"):
-        api.forget(where)
-    assert api.load(where)
+        api.forget(directory)
+    assert api.load(directory)
 
 
 def test_an_identity_is_given_up_where_no_lock_file_can_be_made(
-    where: Path, waiting: Waiting, monkeypatch: pytest.MonkeyPatch
+    directory: Path, waiting: Waiting, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # A volume mounted under a root nobody may write to: the parent takes no lock file, and no
     # directory of a renewal's either.
-    where.with_name("default.lock").unlink()
+    directory.with_name("default.lock").unlink()
     opened = os.open
 
     def refusing(path: Any, *rest: Any, **options: Any) -> int:
@@ -482,19 +486,19 @@ def test_an_identity_is_given_up_where_no_lock_file_can_be_made(
     monkeypatch.setattr(os, "open", refusing)
 
     for writing in (
-        GateClient.open(where, connection_timeout=PEER_TIMEOUT).renew,
-        lambda: api.pair(INVITATION, "agent-invented", port=1, directory=where),
+        GateClient.open(directory, connection_timeout=PEER_TIMEOUT).renew,
+        lambda: api.pair(INVITATION, "agent-invented", port=1, directory=directory),
     ):
         with pytest.raises(StorageError, match=r"default\.lock could not be opened"):
             writing()
     assert not waiting.asked_for.is_set()
 
-    assert cli.main(["revoke", "--directory", str(where)]) == 0
-    assert not where.exists()
+    assert cli.main(["revoke", "--directory", str(directory)]) == 0
+    assert not directory.exists()
 
 
 def test_a_file_system_without_locks_is_named_and_still_read_from(
-    where: Path, monkeypatch: pytest.MonkeyPatch
+    directory: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # cspell:ignore ENOSYS
     def refusing(descriptor: int) -> bool:
@@ -503,6 +507,6 @@ def test_a_file_system_without_locks_is_named_and_still_read_from(
     monkeypatch.setattr(credentials_module, "_lock", refusing)
 
     with pytest.raises(StorageError, match=r"could not be locked: .*no locks here"):
-        api.forget(where)
-    opened = GateClient.open(where)
-    assert opened.credentials == api.load(where)
+        api.forget(directory)
+    opened = GateClient.open(directory)
+    assert opened.credentials == api.load(directory)

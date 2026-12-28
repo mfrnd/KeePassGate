@@ -744,26 +744,26 @@ namespace KeePassGate.Ui
         {
             if (index < 0 || index >= _rows.Count)
             {
-                return Said("There is no such client.");
+                return ShowResult("There is no such client.");
             }
 
             var row = _rows[index];
             if (!Answerable(row))
             {
-                return Said(row.Record == null
+                return ShowResult(row.Record == null
                     ? "That record does not read."
                     : "Renewal is allowed on a client's first row.");
             }
 
             if (Standing(row) == null)
             {
-                return Said("No answer refuses renewal: the next renewal raises the dialog.");
+                return ShowResult("No answer refuses renewal: the next renewal raises the dialog.");
             }
 
             var refused = _allowRenewal(row.ClientKey);
             if (refused != null)
             {
-                return Said(StaysRefusedText + refused);
+                return ShowResult(StaysRefusedText + refused);
             }
 
             // Found again rather than trusting the index, for the reason a revoked group is: a host
@@ -796,13 +796,13 @@ namespace KeePassGate.Ui
         {
             if (index < 0 || index >= _rows.Count)
             {
-                return Said("There is no such client.");
+                return ShowResult("There is no such client.");
             }
 
             var row = _rows[index];
             if (!row.Own || row.ClientKey == null)
             {
-                return Said(row.ClientKey == null
+                return ShowResult(row.ClientKey == null
                     ? "That record names no client to revoke."
                     : "A client is revoked on its first row.");
             }
@@ -810,7 +810,7 @@ namespace KeePassGate.Ui
             var refused = _revoke(row.ClientKey);
             if (refused != null)
             {
-                return Said("That client is still admitted: " + refused);
+                return ShowResult("That client is still admitted: " + refused);
             }
 
             Waiting = true;
@@ -853,19 +853,19 @@ namespace KeePassGate.Ui
         {
             if (index < 0 || index >= _rows.Count)
             {
-                return Said("There is no such certificate.");
+                return ShowResult("There is no such certificate.");
             }
 
             var certificate = _rows[index].Certificate;
             if (certificate == null)
             {
-                return Said("That record names no certificate to take away.");
+                return ShowResult("That record names no certificate to take away.");
             }
 
             var refused = _takeAway(certificate);
             if (refused != null)
             {
-                return Said("That certificate was not taken away: " + refused);
+                return ShowResult("That certificate was not taken away: " + refused);
             }
 
             Waiting = true;
@@ -1552,7 +1552,7 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                Said("The menu could not be opened: " + error.Message);
+                ShowResult("The menu could not be opened: " + error.Message);
             }
         }
 
@@ -1619,7 +1619,7 @@ namespace KeePassGate.Ui
                 }
                 catch (Exception error) when (Expected.OfUserInterface(error))
                 {
-                    Said("That could not be done: " + error.Message);
+                    ShowResult("That could not be done: " + error.Message);
                 }
             });
 
@@ -1635,7 +1635,7 @@ namespace KeePassGate.Ui
             }
             catch (Exception error) when (Expected.OfUserInterface(error))
             {
-                Said("That could not be done: " + error.Message);
+                ShowResult("That could not be done: " + error.Message);
             }
         }
 
@@ -1868,7 +1868,7 @@ namespace KeePassGate.Ui
         /// revocation carries whatever the store reported, at a length this plugin does not choose,
         /// and nothing on the page scrolls.
         /// </remarks>
-        private string Said(string what)
+        private string ShowResult(string what)
         {
             _said = Clipped.Message(what);
             Note();

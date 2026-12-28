@@ -25,7 +25,7 @@ from pykeepassgate.errors import NotPaired, ProtocolError, StorageError
 from pykeepassgate.testing import Issued
 
 
-def test_what_pairing_hands_over_is_written_where_ssl_can_read_it(
+def test_a_saved_bundle_is_written_as_the_pem_files_ssl_reads(
     tmp_path: Path, bundle: dict[str, Any]
 ) -> None:
     stored = credentials.save(tmp_path / "kept", 45678, bundle)
@@ -104,7 +104,7 @@ def test_an_identity_holding_no_key_is_neither_encrypted_nor_not(
         _ = stored.key_encrypted
 
 
-def test_an_identity_that_has_gone_is_said_to_have_gone(
+def test_key_encrypted_of_an_identity_that_has_gone_is_a_storage_error(
     tmp_path: Path, bundle: dict[str, Any]
 ) -> None:
     stored = credentials.save(tmp_path / "kept", 45678, bundle)
@@ -199,7 +199,7 @@ def test_an_identity_with_no_certificate_in_it_has_no_admission_key(
         _ = stored.admission_key
 
 
-def test_what_was_saved_is_what_is_loaded(tmp_path: Path, bundle: dict[str, Any]) -> None:
+def test_loading_returns_the_saved_credentials(tmp_path: Path, bundle: dict[str, Any]) -> None:
     saved = credentials.save(tmp_path / "kept", 45678, bundle)
     loaded = credentials.load(tmp_path / "kept")
 
@@ -209,7 +209,7 @@ def test_what_was_saved_is_what_is_loaded(tmp_path: Path, bundle: dict[str, Any]
     assert loaded.port == 45678
 
 
-def test_loading_from_nowhere_says_where_it_looked(tmp_path: Path) -> None:
+def test_loading_names_the_directory_that_holds_no_paired_client(tmp_path: Path) -> None:
     with pytest.raises(NotPaired, match="no paired client") as refused:
         credentials.load(tmp_path / "nothing")
 
@@ -815,7 +815,7 @@ def test_the_secrets_do_not_follow_a_roaming_profile(monkeypatch: pytest.MonkeyP
 
 
 @pytest.mark.skipif(os.name == "nt", reason="XDG_CONFIG_HOME is read where LOCALAPPDATA is not")
-def test_a_relative_config_home_is_ignored_as_the_specification_says(
+def test_a_relative_config_home_is_ignored_and_an_absolute_path_is_used(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # A relative value names another directory from every working directory, so a pairing made
@@ -958,7 +958,7 @@ def test_a_directory_another_account_could_write_into_is_not_this_clients() -> N
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows decides this with an ACL instead")
-def test_a_shared_directory_is_refused_where_the_platform_can_say_so(tmp_path: Path) -> None:
+def test_a_shared_directory_is_refused_by_its_mode_without_the_flag(tmp_path: Path) -> None:
     where = tmp_path / "shared"
     where.mkdir()
     where.chmod(0o777)
@@ -998,7 +998,7 @@ def test_a_directory_a_renewal_keeps_beside_names_what_mends_it_and_no_flag(
         assert "allow" not in str(refused.value)
 
 
-def test_a_caller_who_says_so_may_keep_credentials_in_a_shared_directory(
+def test_the_shared_directory_flag_allows_a_directory_of_another_account(
     tmp_path: Path, bundle: dict[str, Any], stranger: None
 ) -> None:
     where = tmp_path / "kept"
@@ -1013,7 +1013,7 @@ def test_a_caller_who_says_so_may_keep_credentials_in_a_shared_directory(
     assert stored.identity.is_file()
 
 
-def test_saying_so_waives_nothing_else(
+def test_the_shared_directory_flag_waives_no_other_refusal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stranger: None
 ) -> None:
     taken = tmp_path / "taken"
@@ -1035,7 +1035,7 @@ def test_saying_so_waives_nothing_else(
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows decides this with an ACL instead")
-def test_a_shared_directory_is_accepted_when_the_caller_says_so(
+def test_a_shared_directory_the_flag_allows_keeps_its_mode_and_the_key_is_private(
     tmp_path: Path, bundle: dict[str, Any]
 ) -> None:
     where = tmp_path / "shared"
@@ -1111,7 +1111,7 @@ def test_a_link_planted_once_the_directory_is_made_is_refused_too(
     assert list(victim.iterdir()) == []
 
 
-def test_a_link_in_a_shared_directory_is_refused_whatever_the_caller_says(
+def test_a_link_in_a_shared_directory_is_refused_despite_the_flag(
     tmp_path: Path, bundle: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     where = tmp_path / "shared"

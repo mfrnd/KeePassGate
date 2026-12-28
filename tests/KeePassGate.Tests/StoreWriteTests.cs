@@ -71,7 +71,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_no_key_stands_only_an_act_that_brings_an_authority_is_taken()
+        public void An_act_that_brings_no_authority_is_refused_when_no_key_stands()
         {
             var write = StoreWrite.Plan(new MemoryStore().Read(), new[] { Starting(One, Retirement(One, 'a')) }, Plugin);
 
@@ -1180,7 +1180,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_write_keeps_of_versions_replaced_is_the_same_in_whatever_order_their_entries_are_walked()
+        public void A_write_keeps_the_same_replaced_versions_in_whatever_order_their_entries_are_walked()
         {
             // W names M and N, which each name Y; W does not name Y. Each copy keeps both M and N
             // and deletes Y, whatever order its tree holds them in, so copies that meet keep alike.

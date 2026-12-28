@@ -415,7 +415,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_is_kept_goes_when_the_cache_lets_go_whoever_still_reads()
+        public void The_kept_key_is_overwritten_when_the_cache_lets_go_and_later_readings_keep_nothing()
         {
             // A connection can hold a target after the cache has let go of it at a lock, a pairing
             // for its whole budget: the key the kept forms hold is overwritten then, and the

@@ -367,9 +367,9 @@ namespace KeePassGate.Host.Tests.Live
 
             AskToRenew();
 
-            AskWhichStoreToKeep();
+            ShowTheStoreChooser();
 
-            AskWhichAuthorityToKeep();
+            ShowTheAuthorityChooser();
 
             // The moving picture last, because it starts from the database as it was before any
             // of this, which it puts back, and ends with a client paired and revoked in it.
@@ -853,7 +853,7 @@ namespace KeePassGate.Host.Tests.Live
         /// **Canceled rather than answered**, because the pictures are of the question and of the
         /// page while it stands, and the database is put back either way.
         /// </remarks>
-        private void AskWhichStoreToKeep()
+        private void ShowTheStoreChooser()
         {
             var keePass = _session.KeePass;
             var before = keePass.CopyDatabase(BeforeTheSplit);
@@ -965,7 +965,7 @@ namespace KeePassGate.Host.Tests.Live
         /// **Canceled rather than answered**, because the picture is of the question and nothing
         /// after it needs an answer.
         /// </remarks>
-        private void AskWhichAuthorityToKeep()
+        private void ShowTheAuthorityChooser()
         {
             var keePass = _session.KeePass;
             var other = keePass.CopyDatabase(OtherCopy);

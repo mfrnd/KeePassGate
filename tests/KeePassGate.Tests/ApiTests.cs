@@ -339,7 +339,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Listing_says_a_name_and_reading_says_a_value()
+        public void The_list_verb_alone_shows_an_entry_s_name_and_refuses_a_read()
         {
             // This makes `list` worth granting on its own: a client that may find an entry cannot
             // read what is in it.
@@ -1410,7 +1410,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Reading_an_entry_gives_its_fields_and_says_which_are_protected()
+        public void Reading_an_entry_gives_its_fields_and_a_list_of_the_protected_fields()
         {
             _vault.Granting(_group, AllButProtected);
             Send("PUT", "/entries/" + _entry, "{\"UserName\":\"agent-fictitious\"}");
@@ -1600,7 +1600,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_field_said_to_be_unprotected_in_so_many_words_is_created()
+        public void A_field_explicitly_marked_unprotected_is_created_unprotected()
         {
             // The other half of the marker, and the reason refusing what is neither costs an honest
             // caller nothing: a body may carry either word, and a body with neither leaves the
@@ -2682,7 +2682,7 @@ namespace KeePassGate.Tests
         [TestCase("/entries", true)]
         [TestCase("/groups/{group}", false)]
         [TestCase("/gate/status", false)]
-        public void What_grows_with_the_database_is_handed_over_as_what_writes_it(string path, bool written)
+        public void An_answer_that_grows_with_the_database_is_handed_over_as_its_writer(string path, bool written)
         {
             // A listing grows with the database, so it is handed to the transport as what
             // writes it; a single group is of a bounded size and handed over whole.
@@ -2706,7 +2706,7 @@ namespace KeePassGate.Tests
         [TestCase("/attachments", true)]
         [TestCase("/attachments/notes.txt", true)]
         [TestCase("/access", false)]
-        public void What_grows_with_what_an_entry_holds_is_handed_over_as_what_writes_it(string under, bool written)
+        public void An_answer_that_grows_with_the_entry_is_handed_over_as_its_writer(string under, bool written)
         {
             // Written as it is sent, an answer keeps nothing of itself alive, so the answers
             // that grow with what an entry holds are handed to the transport as what writes
@@ -4358,7 +4358,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_write_this_gate_could_not_attempt_says_so_rather_than_naming_the_route()
+        public void A_write_this_gate_could_not_attempt_is_an_internal_error_and_not_a_missing_route()
         {
             // The database closing under a request, or KeePass answering the attempt with an
             // error. That is the gate failing, and it used to be reported as `404 no such route`,
@@ -4531,7 +4531,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_read_says_when_an_entry_expires_and_null_when_it_does_not()
+        public void A_read_gives_the_moment_an_entry_expires_or_null_where_it_never_does()
         {
             // An entry the operator expired, by a date or with Expire Now, read exactly as a live
             // one, so an agent went on using a credential KeePass had struck through. Written the
@@ -4546,7 +4546,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_listing_does_not_say_when_an_entry_expires()
+        public void A_listing_leaves_out_the_moment_an_entry_expires()
         {
             // `list` gives names, and a moment is not one, so the listing is exactly what it was.
             _vault.Expire(_entry, Moment);

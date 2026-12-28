@@ -169,7 +169,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Before_the_seal_the_client_is_answered_that_the_store_is_stopped()
         {
-            Assert.That(_beforeSealing.Status, Is.EqualTo(503), Said(_beforeSealing));
+            Assert.That(_beforeSealing.Status, Is.EqualTo(503), FailureOrBody(_beforeSealing));
             Assert.That(_beforeSealing.Body, Does.Contain("\"stopped\""));
         }
 
@@ -193,13 +193,14 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Nothing_lands_before_the_settings_dialog_s_OK()
         {
-            Assert.That(_whileTheSettingsDialogStood.Status, Is.EqualTo(503), Said(_whileTheSettingsDialogStood));
+            Assert.That(_whileTheSettingsDialogStood.Status, Is.EqualTo(503),
+                FailureOrBody(_whileTheSettingsDialogStood));
         }
 
         [Test]
         public void After_OK_the_client_is_served()
         {
-            Assert.That(_afterOk.Status, Is.EqualTo(200), Said(_afterOk));
+            Assert.That(_afterOk.Status, Is.EqualTo(200), FailureOrBody(_afterOk));
         }
 
         [Test]
@@ -283,7 +284,7 @@ namespace KeePassGate.Host.Tests.Live
             return rows;
         }
 
-        private static string Said(LiveReply reply)
+        private static string FailureOrBody(LiveReply reply)
         {
             return reply.Failure ?? reply.Body;
         }

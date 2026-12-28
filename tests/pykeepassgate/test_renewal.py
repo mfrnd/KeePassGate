@@ -425,7 +425,7 @@ def test_a_renewal_asks_for_the_lifetime_it_was_given(
     assert json.loads(renewing.seen[0][1]) == sent
 
 
-def test_what_a_renewal_sends_is_what_the_document_declares(
+def test_a_renewal_sends_the_request_the_document_declares(
     gate: FakeGate, paired: GateClient, renewing: Gate
 ) -> None:
     # The route's own case of `test_api_routes`, kept here because a renewal is an exchange: the
@@ -735,7 +735,7 @@ def test_a_renewed_identity_expiring_while_it_is_asked_about_is_judged_as_expire
     assert {each: (kept / each).read_bytes() for each in credentials_module.FILES} == before
 
 
-def test_what_a_renewal_kept_is_given_up_by_the_command_it_names(
+def test_revoke_gives_up_a_kept_identity_the_gate_refuses_and_a_renewal_runs_again(
     tmp_path: Path,
     gate: FakeGate,
     bundle: dict[str, Any],
@@ -956,7 +956,7 @@ def failing_at(
     monkeypatch.setattr(credentials_module, "_write", wrapped)
 
 
-def test_an_identity_that_cannot_be_put_back_either_says_where_each_one_is(
+def test_an_identity_that_cannot_be_put_back_names_the_directories_of_both_identities(
     gate: FakeGate,
     paired: GateClient,
     renewing: Gate,
@@ -2365,7 +2365,7 @@ TAKE_AWAY = (
 )
 
 
-def test_what_a_refusal_names_on_the_clients_page_is_what_the_page_shows() -> None:
+def test_the_rows_and_commands_a_refusal_names_are_those_the_clients_page_shows() -> None:
     # Held to the plugin's source, since a refusal sends the operator to a row of that page by
     # what it shows: the start of an admission key in the first line of a row's menu, the
     # caption of an earlier certificate's row and the menu's command that takes a certificate away
@@ -2777,7 +2777,7 @@ def test_a_renewed_identity_given_up_where_its_removal_was_held_is_written_over_
     assert [method for method, _ in gate.requests] == ["DELETE", "POST", "DELETE"]
 
 
-def test_what_a_renewal_that_stopped_before_its_answer_left_is_written_over(
+def test_the_empty_files_of_a_renewal_stopped_before_its_answer_are_written_over(
     paired: GateClient, renewing: Gate
 ) -> None:
     # Files opened and never written, which is all a renewal stopped while the operator read
@@ -3197,7 +3197,7 @@ def test_a_callback_that_raises_while_the_old_certificate_is_given_up_is_noted_o
     ],
     ids=["stopped by the callback", "refused by the gate"],
 )
-def test_what_a_renewal_notes_about_the_old_certificate_is_let_go_with_it(
+def test_the_exceptions_noted_on_a_renewal_are_let_go_with_the_renewal(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
     monkeypatch: pytest.MonkeyPatch, revocation: tuple[int, dict[str, str]],
     on_wait: transport.OnWait | None, noted: int,
@@ -3404,7 +3404,7 @@ def exiting(error: GateUnavailable | CreateUncertain, delay: float) -> None:
     [(interrupting, KeyboardInterrupt), (exiting, SystemExit)],
     ids=["an interrupt", "an exit"],
 )
-def test_what_is_no_exception_still_leaves_the_renewal_while_the_old_certificate_is_given_up(
+def test_an_interrupt_or_exit_while_the_old_certificate_is_given_up_is_raised_after_the_renewal(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
     monkeypatch: pytest.MonkeyPatch, stopping: transport.OnWait, raised: type[BaseException],
 ) -> None:
@@ -3556,7 +3556,7 @@ def test_a_callback_that_raises_while_the_gate_is_asked_about_this_client_ends_i
 
 
 @pytest.mark.parametrize("beside", ["kept.renewing", "kept.retired"])
-def test_what_a_callback_raised_is_let_go_where_the_gate_is_asked_about_an_identity(
+def test_an_exception_a_callback_raises_is_let_go_where_the_gate_is_asked_about_an_identity(
     tmp_path: Path, gate: FakeGate, bundle: dict[str, Any], renewing: Gate,
     monkeypatch: pytest.MonkeyPatch, beside: str,
 ) -> None:
@@ -3592,7 +3592,7 @@ def test_what_a_callback_raised_is_let_go_where_the_gate_is_asked_about_an_ident
         gc.enable()
 
 
-def test_what_a_renewal_kept_is_not_given_up_while_the_gate_refuses_this_client(
+def test_a_kept_identity_is_not_given_up_while_the_gate_refuses_this_client(
     gate: FakeGate, paired: GateClient, renewing: Gate, renewed_certificate: Issued
 ) -> None:
     # Once the gate refuses the certificate this client presents, the identity kept may be the
@@ -3853,7 +3853,7 @@ def test_an_interrupt_while_the_operator_reads_ends_the_renewal_with_the_identit
     assert not where.with_name("default.retired").exists()
 
 
-def test_too_early_says_from_when_to_ask_again(paired: GateClient, renewing: Gate) -> None:
+def test_a_renewal_too_early_names_the_earliest_moment(paired: GateClient, renewing: Gate) -> None:
     refused = {"error": "too early", "notBefore": "2026-10-09T22:00:00Z"}
     renewing.renewal = (409, json.dumps(refused))
 
@@ -3864,7 +3864,7 @@ def test_too_early_says_from_when_to_ask_again(paired: GateClient, renewing: Gat
     assert "2026-10-09T22:00:00Z" in str(caught.value)
 
 
-def test_the_command_line_renews_and_says_what_it_stored(
+def test_the_command_line_renews_and_prints_the_subject_and_the_new_expiry(
     tmp_path: Path,
     gate: FakeGate,
     bundle: dict[str, Any],
@@ -3927,7 +3927,7 @@ def test_renewing_passes_the_shared_directory_choice_to_the_library(
     assert asked == [False, True]
 
 
-def test_the_command_line_says_how_to_give_up_what_it_could_not(
+def test_the_command_line_prints_the_revoke_command_for_a_kept_identity(
     tmp_path: Path,
     gate: FakeGate,
     bundle: dict[str, Any],
@@ -3982,7 +3982,7 @@ def test_renew_prints_one_document_naming_what_it_kept(
     assert shown["retired"] == (str(where.with_name("kept.retired")) if kept else None)
 
 
-def test_what_was_kept_for_a_revoked_certificate_and_could_not_be_removed_is_named(
+def test_the_directory_of_a_revoked_certificate_that_could_not_be_removed_is_named(
     tmp_path: Path,
     gate: FakeGate,
     bundle: dict[str, Any],
@@ -4160,7 +4160,7 @@ def test_the_command_line_does_not_call_a_certificate_it_could_not_present_admit
         (504, {"error": "unanswered"}, "ask again"),
     ],
 )
-def test_the_command_line_says_what_a_refusal_means(
+def test_the_command_line_explains_each_refusal_of_a_renewal(
     tmp_path: Path,
     gate: FakeGate,
     bundle: dict[str, Any],

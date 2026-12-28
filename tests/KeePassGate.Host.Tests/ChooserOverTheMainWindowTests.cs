@@ -87,7 +87,7 @@ namespace KeePassGate.Host.Tests
                         };
 
                         timer.Start();
-                        chooser.AskWhichToKeep(choice, "Invented Vault");
+                        chooser.AskToKeepAuthority(choice, "Invented Vault");
                     }
 
                     Assert.That(seen, Is.True, "the chooser never came up, so nothing below is measured");

@@ -148,7 +148,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_the_gate_last_served_with_answers_the_store_s_word_over_a_real_handshake_and_busy_where_none_stands()
+        public void The_certificate_and_key_last_served_with_carry_the_store_s_word_over_a_real_handshake_or_busy_without_one()
         {
             // `STORE.md` §656: where the reading finds no authority to answer with, the gate
             // answers from the host certificate and the gate key it last served with, and `lost`

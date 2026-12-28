@@ -36,7 +36,7 @@ namespace KeePassGate.Tests
         }
 
         [TestCaseSource(nameof(Stopped))]
-        public void What_a_stopped_store_lost_is_what_the_measured_reading_listed(string name)
+        public void The_losses_of_a_stopped_store_are_what_the_measured_reading_listed(string name)
         {
             // `tests/Shared/StoreMeaningVectors.json` holds, for each store of the family, what
             // `probe/read.py` listed of what it lost, with its listing on: every condition that
@@ -285,7 +285,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_deletion_record_alone_states_is_told_apart_from_a_record_and_an_item()
+        public void The_losses_list_only_the_decisions_a_deletion_record_alone_tells_of()
         {
             // `STORE.md` §623 step 2: each is in force by the union either way, and the dialog
             // shows as deleted only what no record present and no item names. A certificate taken

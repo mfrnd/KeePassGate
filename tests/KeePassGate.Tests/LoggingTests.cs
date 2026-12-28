@@ -944,7 +944,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_log_with_nothing_named_writes_where_the_environment_says()
+        public void A_log_with_nothing_named_writes_to_the_file_the_environment_names()
         {
             var path = Paths.Join(_directory, "named.log");
             var was = Environment.GetEnvironmentVariable(TraceGateLog.LogFileVariable);

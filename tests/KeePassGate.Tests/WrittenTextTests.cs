@@ -78,7 +78,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_string_of_an_entry_is_follows_from_its_name()
+        public void The_kind_of_an_entry_s_string_follows_from_its_name()
         {
             Assert.That(new[] { "Title", "UserName", "Password", "URL" }.Select(WrittenText.KindOf), Is.All.EqualTo(WrittenTextKind.Line));
             Assert.That(

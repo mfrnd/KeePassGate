@@ -358,7 +358,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_standard_field_the_database_protects_is_reported_protected_whatever_the_string_says()
+        public void A_standard_field_the_database_protects_is_reported_protected_whatever_flag_its_string_holds()
         {
             // The two halves of one rule, which used to disagree in the direction that leaks. A
             // `.kdbx` written by something other than KeePass can hold a standard string with no
@@ -378,7 +378,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_title_the_database_protects_is_withheld_from_a_listing_whatever_the_string_says()
+        public void A_title_and_a_URL_the_database_protects_are_reported_protected_whatever_flag_their_strings_hold()
         {
             // The listing half. A title and a URL are the two values `list` alone hands over, so
             // they are the two a rule without the `protected` scope must not be given, and both
@@ -410,7 +410,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_custom_field_is_protected_only_when_the_string_says_so()
+        public void A_custom_field_is_protected_only_when_its_string_holds_the_flag()
         {
             // The other half of the same rule, and the reason the flag term stays. The database has
             // no setting for a name it does not know, so a custom field's protection is whatever
@@ -1045,7 +1045,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_closed_database_says_so_and_lists_nothing()
+        public void A_closed_database_reports_itself_closed_and_lists_nothing()
         {
             // At a lock, KeePass closes the database underneath a request, and every lookup the
             // vault makes finds nothing. `IsOpen` tells that apart from a node that has gone. The
@@ -1291,7 +1291,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_was_written_is_in_the_file_afterwards()
+        public void A_created_field_is_in_the_file_afterwards()
         {
             var uuid = Created(_vault.CreateEntry(_vault.RootAlias, Named("an invented service")));
             _vault.CreateField(uuid, "Invented", "a value", false, VaultAskings.Free);
@@ -1452,7 +1452,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void How_much_history_is_kept_is_the_database_s_own_setting()
+        public void The_database_s_own_setting_limits_the_history_kept()
         {
             // Rather than a switch of this plugin's own. `HistoryMaxItems` is what an operator
             // sets in Database Settings, it governs KeePass's own edits, and a second answer here
@@ -1906,7 +1906,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_refused_change_says_why_in_the_log()
+        public void A_refused_change_logs_its_reason()
         {
             // A client is told `503 busy`, `409 conflict` or `500` and nothing more, which is all
             // it can act on. The cause the operator has to clear, a dialog left open or a file that

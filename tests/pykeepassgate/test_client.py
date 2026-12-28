@@ -57,7 +57,7 @@ def paired(tmp_path: Path, bundle: dict[str, Any], gate: FakeGate) -> GateClient
     return GateClient(stored, connection_timeout=PEER_TIMEOUT)
 
 
-def test_the_status_route_says_what_the_gate_and_the_database_are(
+def test_status_returns_every_member_of_the_gate_s_answer(
     gate: FakeGate, paired: GateClient
 ) -> None:
     gate.version = None
@@ -120,7 +120,7 @@ def test_a_client_revokes_itself_with_a_request_that_names_nothing(
         (503, "frozen", StoreFrozen),
     ],
 )
-def test_a_revocation_that_did_not_happen_says_what_was_left_behind(
+def test_a_refused_revocation_raises_the_class_and_the_word_of_its_refusal(
     gate: FakeGate, paired: GateClient, status: int, error: str, raised: type[Exception]
 ) -> None:
     # The word is what tells `not saved`, which kept nothing and may be asked again, from `not
@@ -562,7 +562,7 @@ def test_a_client_is_one_identity_for_as_long_as_it_lives(
     assert name != sni.name_for(repaired, nonce)
 
 
-def test_opening_a_client_can_say_how_long_to_wait(
+def test_open_hands_the_connection_timeout_to_the_client_it_opens(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
 ) -> None:
     # A setting nothing can reach is a setting nobody has: `open` is how a caller is meant to
@@ -582,7 +582,7 @@ def test_a_client_dials_loopback_unless_it_is_told_otherwise(
     assert GateClient(stored).host == transport.LOOPBACK
 
 
-def test_a_client_that_dials_nowhere_says_where_it_tried(
+def test_a_client_whose_dial_fails_names_the_host_it_dialed(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, refused_dials: list[tuple[str, int]]
 ) -> None:
     # The gate binds to loopback, so a tunnel is what puts it anywhere else, and the tunnel's own
@@ -1262,7 +1262,7 @@ class TestTheCallbackBeforeAWait:
         assert waited == []
         assert len(gate.requests) == 1
 
-    def test_what_the_callback_raises_inside_its_own_except_has_what_that_caught_as_context(
+    def test_an_exception_from_the_callback_s_except_chains_the_caught_error_and_the_refusal(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
     ) -> None:
         # The chain as the docs give it: what the callback's own `except` caught comes first,
@@ -1317,7 +1317,7 @@ class TestTheCallbackBeforeAWait:
         assert told == [3.0]
         assert waited == [3.0]
 
-    def test_what_the_callback_raises_is_what_the_caller_gets_and_nothing_more_is_asked(
+    def test_an_exception_the_callback_raises_reaches_the_caller_as_raised_and_ends_the_call(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float]
     ) -> None:
         stored = credentials_module.save(tmp_path / "kept", gate.port, bundle)
@@ -1361,7 +1361,7 @@ class TestTheCallbackBeforeAWait:
         assert waited == []
 
     @pytest.mark.parametrize("raising", ["the refusal it was handed", "an exception of its own"])
-    def test_what_the_callback_raises_is_let_go_with_the_client_that_waited(
+    def test_an_exception_the_callback_raises_is_let_go_with_the_client_that_waited(
         self, tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, waited: list[float],
         raising: str,
     ) -> None:
@@ -1920,7 +1920,7 @@ def test_credentials_naming_a_port_tcp_does_not_have_make_no_client(
         GateClient(dataclasses.replace(stored, port=70000))
 
 
-def test_an_identity_cut_short_opens_no_client_and_says_which_file(
+def test_an_identity_cut_short_opens_no_client_and_the_error_names_its_file(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate
 ) -> None:
     # `client.json` reads and names its port, so `load` finds nothing wrong: the key beside it is
@@ -2678,7 +2678,7 @@ class TestSendingACreateAgain:
     @pytest.mark.parametrize(
         "stop", [RuntimeError("a deadline of the program's"), GateError("a stop of the program's")]
     )
-    def test_what_on_wait_raises_between_tries_ends_the_call_above_the_uncertain_create(
+    def test_an_on_wait_raising_between_tries_ends_the_call_above_the_uncertain_create(
         self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
         stop: Exception,
     ) -> None:
@@ -2703,7 +2703,7 @@ class TestSendingACreateAgain:
     @pytest.mark.parametrize(
         "stop", [RuntimeError("a deadline of the program's"), GateError("a stop of the program's")]
     )
-    def test_what_on_wait_raises_inside_a_try_after_a_lost_answer_ends_the_call_too(
+    def test_an_on_wait_raising_inside_a_second_try_ends_the_call_above_the_uncertain_create(
         self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
         stop: Exception,
     ) -> None:
@@ -2814,7 +2814,7 @@ class TestSendingACreateAgain:
             ]
         ],
     )
-    def test_what_a_create_met_is_let_go_however_the_call_ends(
+    def test_a_create_lets_go_of_its_refusals_and_its_client_however_the_call_ends(
         self, gate: FakeGate, stored: credentials_module.Credentials, waited: list[float],
         monkeypatch: pytest.MonkeyPatch, ending: str, outcome: tuple[str, int],
     ) -> None:

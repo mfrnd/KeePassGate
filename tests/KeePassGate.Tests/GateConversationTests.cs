@@ -60,7 +60,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_response_says_the_connection_is_over()
+        public void The_headers_declare_JSON_and_no_store_and_close_the_connection()
         {
             var stream = new ConversationStream("GET / HTTP/1.1\r\nHost: gate\r\n\r\n");
 
@@ -402,7 +402,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_connection_that_says_nothing_is_answered_with_nothing()
+        public void A_connection_that_sends_nothing_is_answered_with_nothing()
         {
             var stream = new ConversationStream(string.Empty);
 

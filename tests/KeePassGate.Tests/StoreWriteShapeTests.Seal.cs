@@ -484,7 +484,7 @@ namespace KeePassGate.Tests
                 var key = act.Key();
                 try
                 {
-                    alone = new StoreAct(act.Name, key, act.Against, act.Records.Where(record => record.Kind == StoreKinds.Client).ToList(), act.Why);
+                    alone = new StoreAct(act.Name, key, act.Against, act.Records.Where(record => record.Kind == StoreKinds.Client).ToList(), act.RefusalOn);
                 }
                 finally
                 {

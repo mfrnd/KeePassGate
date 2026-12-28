@@ -93,7 +93,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_listed_is_what_arrives_with_every_cut_on_the_way()
+        public void The_letters_listed_are_the_letters_that_arrive_after_every_cut_on_the_way()
         {
             // A group taking a rule off, or an inheriting switch, cuts what arrives below it, and
             // the editor of a node under that group is shown the cut letters and nothing wider.
@@ -170,7 +170,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_node_says_itself_is_included_when_it_is_asked_about_itself()
+        public void A_node_s_own_rule_is_included_when_the_walk_starts_at_that_node()
         {
             // The walk starts where it is told to start. The editor asks about the node above, so
             // it gets what that node holds and everything over it, which is exactly what its own

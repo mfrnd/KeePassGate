@@ -89,7 +89,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_request_commits_to_is_what_the_client_commits_to()
+        public void A_request_commits_to_what_the_client_commits_to()
         {
             Assert.That(
                 PairingProof.Asked("agent-invented", new[] { "reader", "writer" }, "P30D"),

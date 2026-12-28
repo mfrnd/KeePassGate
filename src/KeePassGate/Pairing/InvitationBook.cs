@@ -156,7 +156,7 @@ namespace KeePassGate.Pairing
                 _invitations.Add(invitation);
             }
 
-            Say(said);
+            LogEach(said);
             _log.Info("invitation " + invitation.Id + " outstanding until " + Moments.Wire(invitation.Expires));
             return invitation;
         }
@@ -186,7 +186,7 @@ namespace KeePassGate.Pairing
                 live = new List<Invitation>(_invitations);
             }
 
-            Say(said);
+            LogEach(said);
             return live;
         }
 
@@ -260,7 +260,7 @@ namespace KeePassGate.Pairing
                 }
             }
 
-            Say(said);
+            LogEach(said);
 
             if (taken == null)
             {
@@ -350,7 +350,7 @@ namespace KeePassGate.Pairing
             }
         }
 
-        private void Say(List<string> said)
+        private void LogEach(List<string> said)
         {
             foreach (var line in said)
             {

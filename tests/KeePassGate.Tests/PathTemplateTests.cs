@@ -103,7 +103,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_template_says_what_the_document_wrote()
+        public void A_template_reads_back_as_the_document_wrote_it()
         {
             // A log or a failure names a template by this text, so it is the document's own text
             // rather than something reconstructed from the parts.
@@ -165,7 +165,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_a_template_with_no_captures_hands_back_cannot_be_written_to()
+        public void The_empty_set_of_captures_cannot_be_written_to()
         {
             // One object, shared by every capture-less match in the process, and published into
             // per-request state. A caller that downcast it would be writing into what every

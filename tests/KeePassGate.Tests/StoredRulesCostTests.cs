@@ -51,7 +51,7 @@ namespace KeePassGate.Tests
         [TestCase(200, 50)]
         [TestCase(2000, 50)]
         [TestCase(2000, 400)]
-        public void What_the_rules_of_a_reading_cost_where_every_version_names_many(int nodes, int named)
+        public void The_cost_of_the_rules_of_a_reading_where_every_version_names_many(int nodes, int named)
         {
             var key = StoreComposer.Key("one");
             var store = new ComposedStore(key);

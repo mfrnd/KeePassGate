@@ -209,7 +209,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Withdrawing_one_takes_it_back_and_says_so_differently_from_spending_it()
+        public void Withdrawing_an_invitation_removes_it_and_logs_a_withdrawal_and_no_spending()
         {
             var invitation = _book.Invite(Database);
             var name = invitation.NewName();

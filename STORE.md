@@ -1588,34 +1588,34 @@ otherwise
 **The X carries what it does as the tooltip of its own cell**, and a row without an X shows no
 tooltip in that column. **If the store takes no write in the session** (§636), no row
 carries the X and a row's menu offers neither Revoke nor Take certificate away
-(`ClientListMenuTests.Where_the_store_takes_no_write_the_menu_offers_Allow_renewal_alone`). A
-certificate that several admissions name (S24) reads `listed twice` on each of its rows. **A
-renewal that does not count reads `not counted` where its date would be**, as a record that does
-not read does, and its tooltip gives the reason: "Renewed, directly or further back, from a
-certificate that was taken away without naming the renewal made from it, or that no single
-admission admits, so it admits nobody." (rules 3 to 5). The row keeps its place in its client's
-group, with the commands of any row. **Everything that counts or names clients takes only admissions
-that admit**, by the same listing: the count that a Recreate or a Delete is confirmed against,
-the warnings about certificates near their end, and the clients the dialog that asks which
-authority to keep lists for each authority, which are the admissions that would count were that
-authority kept. A certificate listed twice, an admission under another authority and a renewal
-that does not count are no client to any of them. *Held by*
+(`ClientListMenuTests.The_menu_of_a_refused_client_offers_Allow_renewal_alone_when_the_store_takes_no_write`).
+A certificate that several admissions name (S24) reads `listed twice` on each of its rows. **A
+renewal that does not count reads `not counted` where its date would be**, as a record that does not
+read does, and its tooltip gives the reason: "Renewed, directly or further back, from a certificate
+that was taken away without naming the renewal made from it, or that no single admission admits, so
+it admits nobody." (rules 3 to 5). The row keeps its place in its client's group, with the commands
+of any row. **Everything that counts or names clients takes only admissions that admit**, by the
+same listing: the count that a Recreate or a Delete is confirmed against, the warnings about
+certificates near their end, and the clients the dialog that asks which authority to keep lists for
+each authority, which are the admissions that would count were that authority kept. A certificate
+listed twice, an admission under another authority and a renewal that does not count are no client
+to any of them. *Held by*
 `ClientListTests.A_renewal_that_does_not_count_reads_not_counted_with_why_in_its_tooltip`,
 `StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does`,
 `AuthorityPanelTests.A_renewal_that_does_not_count_and_a_certificate_listed_twice_cost_nothing_to_recreate`,
 `AuthorityDescriptionTests.An_admission_that_admits_nobody_is_not_warned_about` and
-`AuthorityChooserTests.A_renewal_that_would_not_count_were_its_issuer_kept_is_no_client_of_it`.
-**A row reads `not this authority` where its date would be** in two cases: a certificate that
-the authority served did not issue, by the anchor pin, and an admission whose `issuer` is not
-the authority served, by the judgment of the listing (§615). The row takes what an admission
-comes to from the listing, as the gate does, so the page shows no date for an admission whose
-certificate chains to the authority served while its `issuer` names another. Like everything on
-the tab, each command waits for the settings dialog's OK. No column is added for any of this,
-and nothing on the tab scrolls. **The Client column is held at least as wide as the fixed text of
-an indented row**, `earlier certificate` or the text of a record that does not read under its
-client, at every scaling: a client's name on its own row may be cut, since its tooltip holds it
-whole, and a fixed text has no other place to be read. *Held by* `ClientListTests`, among them
-`An_admission_naming_an_authority_that_is_not_served_says_so_where_a_date_would_be`,
+`AuthorityChooserTests.A_renewal_that_would_not_count_were_its_issuer_kept_is_no_client_of_it`. **A
+row reads `not this authority` where its date would be** in two cases: a certificate that the
+authority served did not issue, by the anchor pin, and an admission whose `issuer` is not the
+authority served, by the judgment of the listing (§615). The row takes what an admission comes to
+from the listing, as the gate does, so the page shows no date for an admission whose certificate
+chains to the authority served while its `issuer` names another. Like everything on the tab, each
+command waits for the settings dialog's OK. No column is added for any of this, and nothing on the
+tab scrolls. **The Client column is held at least as wide as the fixed text of an indented row**,
+`earlier certificate` or the text of a record that does not read under its client, at every scaling:
+a client's name on its own row may be cut, since its tooltip holds it whole, and a fixed text has no
+other place to be read. *Held by* `ClientListTests`, among them
+`An_admission_naming_an_authority_that_is_not_served_is_marked_not_this_authority_in_place_of_a_date`,
 `Records_that_do_not_read_of_a_client_no_group_lists_stand_together_under_the_first_of_them`,
 `A_certificate_listed_twice_and_a_record_that_does_not_read_show_why_in_their_own_words` and
 `The_X_shows_what_it_does_on_its_own_cell_and_a_row_without_an_X_shows_nothing_there`, and
@@ -4325,7 +4325,7 @@ the plugin's own ceilings, and the client is answered as for a store that has no
 nothing written. *Held by* `HttpResponseTests`, the word in the field, and by
 `PairingHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`,
 `RenewalHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`
-and `RevocationOperationTests.What_the_write_came_to_is_what_the_client_is_told`, each word,
+and `RevocationOperationTests.Each_outcome_of_the_write_has_an_answer_of_its_own`, each word,
 `undecided` and `frozen` among them,
 `PairingHandlerTests.A_store_frozen_at_the_write_is_answered_frozen_and_lets_the_approval_go`;
 and through the writer over real databases by
@@ -4593,7 +4593,7 @@ added, the records set back and a group made. A database
 that closed inside the save is taken nothing back from, and no certificate is handed over. A write
 that stands has KeePass's group tree and entry list rebuilt, since it adds and deletes entries of
 the plugin's group, `DESIGN.md` §119. **The time a pairing's write holds KeePass's thread**
-(measured by `StoreReadingCostTests.What_a_pairing_s_write_holds_the_thread_for`, explicit, in
+(measured by `StoreReadingCostTests.The_time_a_pairing_s_write_holds_the_thread`, explicit, in
 Release, the median of 21 pairings after a first, each a new client with a profile, beside
 10,000 entries in a hundred groups and an authority the product created, each series on a
 database of its own): the writer's whole turn with a save that writes nothing, which is the
@@ -4608,7 +4608,7 @@ series. **A pairing that approves 32 names the list does not hold**, each an add
 admission's own write, took 18.6 ms at the median and 31 at worst against 7.1 ms in the same
 series for a pairing whose name the list held, and 49 against 34 ms where every entry holds
 ten history items
-(`StoreReadingCostTests.What_a_pairing_s_write_approving_32_new_names_holds_the_thread_for`):
+(`StoreReadingCostTests.The_time_a_pairing_s_write_approving_32_new_names_holds_the_thread`):
 about 11 to 15 ms for the most names a pairing can ask for. Each figure was measured with no
 settings, group or entry dialog open. The KPG tab of each such dialog open as the record lands
 reads its own database's store again inside the same turn, the settings tab for its redraw and
@@ -4666,7 +4666,7 @@ write, and each group that loses entries is written once: the store's write dele
 replaced versions beside 10,000 entries took 76 ms at the median of 21 after a first, against
 106 ms for a write that walked the tree for each of those steps, and 85 against 121 ms where
 every entry holds ten history items, each the median of three series run in turn
-(`StoreReadingCostTests.What_a_write_deleting_2000_replaced_versions_holds_the_thread_for`,
+(`StoreReadingCostTests.The_time_a_write_deleting_2000_replaced_versions_holds_the_thread`,
 explicit, in Release). **The acts about a name are built as the buffer holds them**: the last
 press for each name, composed again at OK, the additions of a pairing in the admission's own act,
 and an addition left out at OK for a removal the press never saw named in the log.
@@ -5822,9 +5822,9 @@ release refuses every store written before its format (§652). *Held by*
 `HeldBackGateTests.A_candidate_whose_own_authority_no_longer_stands_among_several_is_answered_busy`,
 `OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_an_authority_that_no_longer_stands_finds_no_target`,
 `LockInRealDatabaseTests.A_connection_made_before_a_second_authority_stood_is_told_undecided_as_a_new_connection_is`,
-`LockInRealDatabaseTests.What_a_database_was_served_with_answers_undecided_once_it_holds_several_authorities`,
+`LockInRealDatabaseTests.The_target_kept_for_a_served_database_answers_undecided_once_several_authorities_stand`,
 `LockInRealDatabaseTests.A_connection_whose_authority_went_while_several_others_came_to_stand_is_answered_as_its_authority_went`,
-`LockInRealDatabaseTests.What_a_database_was_served_with_answers_busy_once_its_authority_went_while_several_others_stand`,
+`LockInRealDatabaseTests.The_target_kept_for_a_served_database_answers_busy_once_its_authority_went_while_several_others_stand`,
 `KeepStoreInRealDatabaseTests.A_target_taken_while_the_store_was_split_is_answered_busy_once_a_store_is_kept`,
 `StoreInRealDatabaseTests.A_stop_that_ends_with_several_authorities_standing_logs_nothing_as_served`,
 `StoreWordsTests`, `StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`,
@@ -6105,10 +6105,11 @@ edit does, and in KeePass 2.62, as measured:
   it lifts an answer for this session, and a stored answer it cannot lift is refused there with
   the reason, under the list as "Renewal stays refused:" and the reason (§618). The Profiles
   page then shows neither the row that adds a name nor an X (§616), and shows neither under a
-  store that cannot be judged either, where the clients page lists nobody. Built, and held by `AuthorityPanelTests`, `OpenDatabaseTests`,
-  `ClientListTests.Where_the_store_takes_no_write_no_row_carries_the_X`,
-  `ClientListMenuTests.Where_the_store_takes_no_write_the_menu_offers_Allow_renewal_alone` and
-  `ProfileListTests.A_page_over_a_store_that_takes_no_write_offers_no_Add_and_no_X`.
+  store that cannot be judged either, where the clients page lists nobody. Built, and held by
+  `AuthorityPanelTests`, `OpenDatabaseTests`,
+  `ClientListTests.No_row_carries_the_X_when_the_store_takes_no_write`,
+  `ClientListMenuTests.The_menu_of_a_refused_client_offers_Allow_renewal_alone_when_the_store_takes_no_write`
+  and `ProfileListTests.A_page_over_a_store_that_takes_no_write_offers_no_Add_and_no_X`.
 
 ### The grant editor §657
 
@@ -7259,7 +7260,7 @@ renewal replacing an item and adding none, and a write is a single write whateve
 summary entry's own `after` grows by a single identifier (read from the measured code).
 
 **The time an OK above many nodes holds KeePass's thread** (measured by
-`StoreReadingCostTests.What_an_OK_above_versions_that_follow_holds_the_thread_for`, explicit, in
+`StoreReadingCostTests.The_time_an_OK_above_versions_that_follow_holds_the_thread`, explicit, in
 Release, on a developer's machine, beside 10,000 entries in a hundred groups: an OK at the root
 group above versions that follow, the median of ten after a first, each renewing every version
 below, the median of three series). Above 200, 2,000 and 9,000 such versions the whole write
@@ -7288,7 +7289,7 @@ The model's own figure, 113 seconds for 2,000 nodes, is of a model that reads it
 again for each node, and is no figure for the product.
 
 **The lasting cost of every renewal** (measured by
-`StoreReadingCostTests.What_a_hold_and_an_OK_cost_after_this_many_renewals`, explicit, in
+`StoreReadingCostTests.The_cost_of_a_hold_and_an_OK_after_this_many_renewals`, explicit, in
 Release, on a developer's machine, beside the same 10,000 entries: a store composed as writes
 above leave it, 2,000 versions below the root naming between them 0, 20,000, 100,000 and 400,000
 renewals, and 9,000 naming 0, 90,000 and 360,000, each renewal an identifier at its own version's
@@ -7321,12 +7322,12 @@ after about 740, and above 9,000 versions it is past a second at its first write
 seconds after about 90. That is the line of the lists untrimmed.
 
 **With the lists trimmed** (§617; measured by
-`StoreReadingCostTests.What_a_hold_and_an_OK_cost_with_the_lists_trimmed`, explicit, in Release, on
-a developer's machine, other processes taking about 5% of its processors: the same shapes composed
-both ways, `RenewedShapes`, trimmed with each version naming the renewal it replaced last and a
-ledger naming every other, the deletion records the same in both; the two interleaved run by run,
-the order changing every run, the median of 21 after a first). **The OK's line is smaller, and
-stays**: an OK above those versions composes and writes again what was replaced since the last
+`StoreReadingCostTests.The_cost_of_a_hold_and_an_OK_with_the_lists_trimmed_and_untrimmed`, explicit,
+in Release, on a developer's machine, other processes taking about 5% of its processors: the same
+shapes composed both ways, `RenewedShapes`, trimmed with each version naming the renewal it replaced
+last and a ledger naming every other, the deletion records the same in both; the two interleaved run
+by run, the order changing every run, the median of 21 after a first). **The OK's line is smaller,
+and stays**: an OK above those versions composes and writes again what was replaced since the last
 compaction, and in the place of the lists it reads and checks the ledger, afresh at every OK, since
 the writer's reading keeps no checked form from one reading to the next. Above 2,000 versions naming
 400,000 renewals the OK not applied took 434 ms where untrimmed it took 1,328 (the reading 253
@@ -7349,31 +7350,30 @@ As the product writes them, each naming a single identifier in `after`, a versio
 `refuse:forever` holds 286 bytes in the store's strings, names and values, a version of
 `refuse:until:` and a moment 305 and a version of `ask` 275, or 427, 446 and 416
 with the entry's other strings, and the items that restate them 206, 225 and 195 bytes
-(`What_an_answer_adds_to_the_store`). Each further answer about the client adds 33 characters to
-the `after` of the version and of its item and leaves a deletion record for the version it
-replaces (computed from those texts), until a compaction, after which the next answer names only
-the answers given since (§617). The deletion records are not pruned. **The cost to a hold**
-(`What_a_connection_s_hold_costs_beside_standing_answers`): beside 10,000 entries without
-history, a composed store of about as many entries as the growth run left and a single admission,
-whose client is among those
-answered, the hold a connection is judged in took 2.75 ms beside no answer, 3.40 ms beside 100
-clients each holding a standing answer given once and 9.53 ms beside 1,000, the worst 4.22 and
-14.1 ms; each of those answers given ten times, each naming the versions before it, which left
-a deletion record each, 3.74 and 12.5 ms, the worst 28.2 and 41.2 ms. So a standing answer
-costs every hold about 7 microseconds, and each answer it replaced about 0.3 to 0.4, the line
+(`The_bytes_an_answer_adds_to_the_store`). Each further answer about the client adds 33 characters
+to the `after` of the version and of its item and leaves a deletion record for the version it
+replaces (computed from those texts), until a compaction, after which the next answer names only the
+answers given since (§617). The deletion records are not pruned. **The cost to a hold**
+(`The_cost_of_a_connection_s_hold_beside_standing_answers`): beside 10,000 entries without history,
+a composed store of about as many entries as the growth run left and a single admission, whose
+client is among those answered, the hold a connection is judged in took 2.75 ms beside no answer,
+3.40 ms beside 100 clients each holding a standing answer given once and 9.53 ms beside 1,000, the
+worst 4.22 and 14.1 ms; each of those answers given ten times, each naming the versions before it,
+which left a deletion record each, 3.74 and 12.5 ms, the worst 28.2 and 41.2 ms. So a standing
+answer costs every hold about 7 microseconds, and each answer it replaced about 0.3 to 0.4, the line
 renewals above follow; the hold parses no text. **The time an answer's write holds KeePass's
-thread** (`What_an_answer_s_write_holds_the_thread_for`): the turn of the writer in which the
-renewal dialog's refusal forever is written and saved (§618), each refusal about a client of its own
-beside 10,000 entries and an authority, took 5.7 ms at the median and 17.9 at worst for the
-store's own part, which is the reading with every entry, the act, the plan, the entries asked
-about and the application, with a save that writes nothing and the file hashed back; and 124 ms
-at the median and 143 at worst with KeePass's own save of the database, which the answer's
-write makes. With ten history items on every entry, 34 and 57 ms for the store's own part,
-and 1.17 seconds at the median and 1.23 at worst with the save, each figure the median of
-three series. Beside a pairing's write in the same series, the store's own part
-took 5.7 ms against the pairing's 7.1, and with the save 124 against 125 ms, 1.17 against 1.13
-seconds with the histories: the answer's write costs what a pairing's does, and its save is
-what grows, which no sum of the plugin's timeouts bounds (`DESIGN.md` §119).
+thread** (`The_time_an_answer_s_write_holds_the_thread`): the turn of the writer in which the
+renewal dialog's refusal forever is written and saved (§618), each refusal about a client of its
+own beside 10,000 entries and an authority, took 5.7 ms at the median and 17.9 at worst for the
+store's own part, which is the reading with every entry, the act, the plan, the entries asked about
+and the application, with a save that writes nothing and the file hashed back; and 124 ms at the
+median and 143 at worst with KeePass's own save of the database, which the answer's write makes.
+With ten history items on every entry, 34 and 57 ms for the store's own part, and 1.17 seconds at
+the median and 1.23 at worst with the save, each figure the median of three series. Beside a
+pairing's write in the same series, the store's own part took 5.7 ms against the pairing's 7.1, and
+with the save 124 against 125 ms, 1.17 against 1.13 seconds with the histories: the answer's write
+costs what a pairing's does, and its save is what grows, which no sum of the plugin's timeouts
+bounds (`DESIGN.md` §119).
 
 **Ruled nodes that fit into the 9,999 item names of a summary entry** (S13; the same
 computation). With a record for each node and profile, 1,999 nodes of four rows each with the

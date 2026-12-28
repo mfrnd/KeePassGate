@@ -159,7 +159,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_was_expected_is_not_repeated_into_the_log()
+        public void An_unmet_expectation_is_not_repeated_into_the_log()
         {
             // The expectation was the one string chosen by a peer that reached the plugin's log, at
             // any length the head allows and with any content. The log names what was refused, and

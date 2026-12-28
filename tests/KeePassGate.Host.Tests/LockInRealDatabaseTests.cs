@@ -274,7 +274,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_a_database_was_served_with_is_carried_through_a_choice_and_answers_lost_once_the_key_goes()
+        public void The_target_kept_for_a_served_database_outlasts_a_choice_and_answers_lost_once_the_key_goes()
         {
             // An authority from another copy arrives beside the authority served, and each is
             // answered `undecided`; then every entry holding the store key goes, and what the gate
@@ -471,7 +471,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_a_database_was_served_with_answers_busy_once_its_authority_went_while_several_others_stand()
+        public void The_target_kept_for_a_served_database_answers_busy_once_its_authority_went_while_several_others_stand()
         {
             // Beside the case below: the authority the target was kept from is retired and two
             // others stand, and the target answers as it answers once its authority went.
@@ -492,7 +492,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_a_database_was_served_with_answers_undecided_once_it_holds_several_authorities()
+        public void The_target_kept_for_a_served_database_answers_undecided_once_several_authorities_stand()
         {
             // The target kept from what the gate served answers `lost` while the file holds no
             // store key; once the store is whole again with a second authority beside the first, a
@@ -696,7 +696,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_it_answers_with_while_locked_is_marked_as_a_responder()
+        public void The_certificate_a_locked_database_answers_with_is_marked_as_a_responder()
         {
             _targets.Current();
 

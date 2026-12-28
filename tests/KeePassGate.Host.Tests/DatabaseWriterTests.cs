@@ -94,13 +94,13 @@ namespace KeePassGate.Host.Tests
             });
 
             Assert.That(outcome.IsBusy, Is.True, outcome.Reason);
-            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Why));
+            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Reason));
             Assert.That(ui.Asked, Is.Zero, "nothing was queued for KeePass's thread");
             Assert.That(changed, Is.Zero, "and nothing was changed");
         }
 
         [Test]
-        public void A_save_that_throws_says_the_same_thing()
+        public void A_change_whose_save_throws_is_answered_as_unsaved()
         {
             var writer = Writer(new RunsUiThread(), db => { throw new System.IO.IOException("the share went away"); });
 
@@ -344,7 +344,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_failed_save_that_left_the_file_alone_still_says_there_is_nothing_unsaved()
+        public void A_failed_save_that_left_the_file_alone_leaves_no_unsaved_mark_on_the_database()
         {
             // The other half, which shows that the writer does not simply refuse to clear the flag.
             // A transacted save that never touched the file, and a save that threw before it wrote
@@ -489,7 +489,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_change_taken_back_out_redraws_the_mark_saying_there_is_something_to_save()
+        public void A_change_taken_back_out_redraws_the_window_s_mark_and_rebuilds_no_list()
         {
             // `MainForm.SaveDatabase` ends a failed save in `UpdateUIState` while the change is
             // still in, so its title bar and save button show that the database has something to
@@ -1056,7 +1056,7 @@ namespace KeePassGate.Host.Tests
             var outcome = writer.AnswerRenewal(_database.Database, new string('a', 64), RenewalRefusal.Forever(), Array.Empty<string>());
 
             Assert.That(outcome.IsBusy, Is.True, outcome.Reason);
-            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Why));
+            Assert.That(outcome.Reason, Is.EqualTo(StalledUiThread.Reason));
             Assert.That(ui.Asked, Is.Zero, "nothing was queued");
             Assert.That(saves, Is.Zero);
             Assert.That(new StoredAdmissions(_database.Database).Answer(new string('a', 64)),
@@ -1151,13 +1151,13 @@ namespace KeePassGate.Host.Tests
         /// <summary>A thread inside a dialog of Windows' own, which reports it and is never asked anything.</summary>
         private sealed class StalledUiThread : IUiThread
         {
-            public const string Why = "a message box is open";
+            public const string Reason = "a message box is open";
 
             public int Asked { get; private set; }
 
             public string Stalled
             {
-                get { return Why; }
+                get { return Reason; }
             }
 
             public bool Run(Action work, TimeSpan timeout)

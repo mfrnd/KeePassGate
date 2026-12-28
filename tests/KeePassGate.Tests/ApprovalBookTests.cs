@@ -75,7 +75,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_lock_lets_go_of_every_approval_and_says_so_on_each()
+        public void A_lock_lets_go_of_every_approval_and_marks_each_as_cleared()
         {
             var one = Hold("one");
             var two = Hold("two", "another db");
@@ -388,14 +388,14 @@ namespace KeePassGate.Tests
 
             StoreSeeds.Name(store, "new");
             Assert.That(StaleIn(store, held), Is.EqualTo(HeldStaleness.Profiles), "a name shown as new is on the list by now");
-            Assert.That(WhyStale(store, held), Is.EqualTo("a profile the approval rests on is on the list, and the dialog showed that profile off the list"));
+            Assert.That(StaleReason(store, held), Is.EqualTo("a profile the approval rests on is on the list, and the dialog showed that profile off the list"));
 
             // Taking `new` off the list again leaves a removal of it that the dialog did not hold,
             // which the same pass names beside `ops` leaving the list.
             StoreSeeds.Unname(store, "new");
             StoreSeeds.Unname(store, "ops");
             Assert.That(StaleIn(store, held), Is.EqualTo(HeldStaleness.Profiles), "a name shown as held is off the list by now");
-            Assert.That(WhyStale(store, held), Is.EqualTo(
+            Assert.That(StaleReason(store, held), Is.EqualTo(
                 "a profile the approval rests on is off the list, and the dialog showed that profile on the list; "
                 + "the store holds a removal of an approved profile that the dialog did not show"));
         }
@@ -424,13 +424,13 @@ namespace KeePassGate.Tests
 
             StoreRecords.RemovedApart(store, "new");
             Assert.That(StaleIn(store, fresh), Is.EqualTo(HeldStaleness.Profiles), "a name shown as new was removed since");
-            Assert.That(WhyStale(store, fresh),
+            Assert.That(StaleReason(store, fresh),
                 Is.EqualTo("the store holds a removal of an approved profile that the dialog did not show"));
             Assert.That(StaleIn(store, back), Is.EqualTo(HeldStaleness.None));
 
             StoreRecords.RemovedApart(store, "gone");
             Assert.That(StaleIn(store, back), Is.EqualTo(HeldStaleness.Profiles), "a name shown as removed was removed again");
-            Assert.That(WhyStale(store, back),
+            Assert.That(StaleReason(store, back),
                 Is.EqualTo("the store holds a removal of an approved profile that the dialog did not show"));
         }
 
@@ -458,7 +458,7 @@ namespace KeePassGate.Tests
 
             StoreRecords.RemovedApart(store, "ops");
             Assert.That(StaleIn(store, held), Is.EqualTo(HeldStaleness.Profiles));
-            Assert.That(WhyStale(store, held),
+            Assert.That(StaleReason(store, held),
                 Is.EqualTo("the store holds a removal of an approved profile that the dialog did not show"));
         }
 
@@ -493,7 +493,7 @@ namespace KeePassGate.Tests
                 }
 
                 Assert.That(StaleIn(store, held), Is.EqualTo(HeldStaleness.Profiles));
-                Assert.That(WhyStale(store, held), Is.EqualTo(
+                Assert.That(StaleReason(store, held), Is.EqualTo(
                     "a client regains an approved profile, and the dialog did not show that client regaining that profile"));
             }
         }
@@ -556,7 +556,7 @@ namespace KeePassGate.Tests
                 StoreSeeds.Admit(store, holder, _now, "fresh");
                 StoreSeeds.Unname(store, "fresh");
 
-                var why = WhyStale(store, held);
+                var why = StaleReason(store, held);
 
                 Assert.That(why, Is.EqualTo(
                     "a profile the approval rests on is off the list, and the dialog showed that profile on the list; "
@@ -627,7 +627,7 @@ namespace KeePassGate.Tests
             }
         }
 
-        private static string WhyStale(MemoryStore store, HeldApproval held)
+        private static string StaleReason(MemoryStore store, HeldApproval held)
         {
             using (var reading = store.Read())
             {

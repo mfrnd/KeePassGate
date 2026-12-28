@@ -48,7 +48,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_it_writes_does_not_depend_on_the_thread_it_runs_on()
+        public void The_written_forms_do_not_depend_on_the_culture_of_the_thread()
         {
             // The other half: that the helpers keep passing a fixed culture rather than picking up
             // whichever one the user interface thread happens to be in.

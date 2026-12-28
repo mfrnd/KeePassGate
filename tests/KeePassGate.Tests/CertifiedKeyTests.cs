@@ -68,7 +68,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_is_read_stays_whole_when_the_bytes_it_was_read_from_are_overwritten()
+        public void A_certified_key_stays_whole_when_the_bytes_it_was_read_from_are_overwritten()
         {
             // Every reader overwrites a stored PKCS#12 once Bouncy Castle has read it, `CA.md`
             // §208, which is safe only because nothing read keeps a reference into those bytes.

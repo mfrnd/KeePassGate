@@ -42,7 +42,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_written_form_is_the_length_the_client_documentation_will_say()
+        public void The_written_form_of_a_token_has_the_declared_length()
         {
             Assert.That(PairingToken.Encode(PairingToken.New()).Length, Is.EqualTo(PairingToken.TextLength));
         }

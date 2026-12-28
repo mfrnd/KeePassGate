@@ -231,7 +231,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_lock_under_the_dialog_leaves_its_connection_to_say_the_database_is_locked()
+        public void A_lock_under_the_dialog_closes_every_connection_but_the_dialog_s_which_answers_locked()
         {
             // `PAIRING.md` §308. The lock closes every other connection and takes the question
             // away; this one used to be closed with the rest, and the client was told nothing.

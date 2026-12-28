@@ -463,7 +463,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_OK_would_cut_a_version_a_record_counts_by_the_note_states_that_OK_stops_the_store()
+        public void The_note_states_that_OK_stops_the_store_when_OK_would_cut_a_version_a_record_counts_by()
         {
             // `STORE.md` §622 and §636: a revocation whose content was edited counts by the third
             // item of its history; OK trims every entry at once, so a limit below 3 items, or a size
@@ -492,7 +492,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_OK_would_cut_the_version_that_gives_the_store_key_the_note_states_that_OK_loses_the_key()
+        public void The_note_states_that_OK_loses_the_key_when_OK_would_cut_the_version_that_gives_the_store_key()
         {
             var revoked = StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c'))));
             ComposeCountingByHistory(revoked, StoreRecords.Authority(One, 'a'), 1000);

@@ -129,7 +129,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_the_operator_set_beside_the_switch_stays()
+        public void The_sequence_and_windows_the_operator_set_beside_the_switch_stay()
         {
             _entry.AutoType.DefaultSequence = "{PASSWORD}";
             _entry.AutoType.Add(new AutoTypeAssociation("an invented window*", "{USERNAME}"));
@@ -165,7 +165,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void What_KeePass_does_not_pick_a_window_by_leaves_the_switch_alone()
+        public void A_change_to_anything_KeePass_picks_no_window_by_leaves_the_switch_alone()
         {
             // A program that rotates a password is the ordinary case, and one that cost the operator
             // the switch each time would have it switched on again unread.

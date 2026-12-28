@@ -67,7 +67,7 @@ namespace KeePassGate.Tests
         [TestCase("https://service.invalid/%C3%A9lan_(b)%20x")]
         [TestCase("https://service.invalid/%f0%90%8c%b0abc%20x")]
         [TestCase("50%\u306ECPU\u306860%")]
-        public void What_is_stored_as_ordinary_text(string text)
+        public void No_placeholder_is_found_in_ordinary_text(string text)
         {
             Assert.That(In(text), Is.False);
         }
@@ -116,7 +116,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_KeePass_hands_out_is_searched_for_as_far_as_its_end_or_its_parameters()
+        public void An_announced_placeholder_is_searched_for_as_far_as_its_end_or_its_parameters()
         {
             // Placeholders of other plugins, and what a plugin could put into that list by mistake,
             // which refuses nothing.

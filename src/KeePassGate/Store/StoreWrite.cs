@@ -291,7 +291,7 @@ namespace KeePassGate.Store
                     : act.Keeps && !ReferenceEquals(act, acts[0]) ? "a store kept is written first, before every other act"
                     : compactsLate ? "a compaction is written first, before every other act"
                     : act.Compacts && starts ? "no store key stands, so there is no store to compact"
-                    : !act.Seals ? act.Why(ground)
+                    : !act.Seals ? act.RefusalOn(ground)
                     : starts ? "the store is started again, which sets the store sealed aside"
                     : !ReferenceEquals(act, acts[0]) ? "a seal is written first, before every other act"
                     : !seals ? "the store is not stopped, so there is nothing to seal"

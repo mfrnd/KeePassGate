@@ -31,7 +31,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(0)]
         [TestCase(10)]
-        public void What_the_question_of_which_store_to_keep_holds_the_thread_for_over_32_keys(int history)
+        public void The_time_the_question_of_which_store_to_keep_holds_the_thread_over_32_keys(int history)
         {
             // Thirty-two copies of one database, each with a first authority made apart, a client
             // and a name, synchronized into a database of 10,000 entries: every key stands. The
@@ -94,7 +94,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(3)]
         [TestCase(8)]
         [TestCase(SplitKeys)]
-        public void Where_the_question_of_which_store_to_keep_and_the_keep_spend_the_thread(int keys)
+        public void The_time_each_part_of_the_question_of_which_store_to_keep_and_of_the_keep_holds_the_thread(int keys)
         {
             // As many copies of one database as keys, made as above and synchronized into a
             // database of 10,000 entries without history: every key stands. The question timed

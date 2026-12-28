@@ -94,7 +94,7 @@ def test_a_format_nobody_offers_is_refused_as_an_argument(kept: Path, gate: Fake
     assert gate.requests == []
 
 
-def test_a_listing_is_one_array_of_what_the_gate_said(
+def test_a_listing_is_one_array_of_the_objects_the_gate_sent(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(
@@ -241,7 +241,7 @@ def test_access_prints_the_grants_by_profile_and_the_seal(
     assert found["sealed"] is sealed, "a JSON boolean, and not a number or a word"
 
 
-def test_status_prints_what_the_gate_said_and_keeps_its_exit_code(
+def test_status_prints_the_answer_of_a_gate_not_serving_and_exits_with_1(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     gate.version = None
@@ -262,7 +262,7 @@ def admission_key(issued: Issued) -> str:
     return hashlib.sha256(der).hexdigest()
 
 
-def test_identity_says_what_is_stored_and_nothing_it_holds(
+def test_identity_prints_the_details_of_the_stored_identity_and_nothing_else(
     kept: Path,
     bundle: dict[str, Any],
     client_certificate: Issued,
@@ -315,7 +315,7 @@ def test_identity_reads_the_expiry_off_the_certificate_whatever_client_json_stor
     assert (shown["expires"], shown["expired"]) == (f"{expires:%Y-%m-%dT%H:%M:%SZ}", False)
 
 
-def test_pairing_says_what_was_approved_and_where_it_was_stored(
+def test_pairing_prints_the_approved_identity_its_directory_and_no_invitation(
     tmp_path: Path,
     gate: FakeGate,
     bundle: dict[str, Any],
@@ -378,7 +378,7 @@ def test_pairing_names_the_certificate_of_the_identity_it_replaced(
     assert printed(capsys)["replaced"] == credentials_module.load(kept).admission_key
 
 
-def test_revoke_says_what_it_gave_up(
+def test_revoke_names_the_subject_and_removed_directory(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answering(gate, {"ok": True})
@@ -392,7 +392,7 @@ def test_revoke_says_what_it_gave_up(
     assert not kept.exists()
 
 
-def test_revoke_says_when_the_gate_refused_the_certificate_already(
+def test_revoke_reports_a_certificate_the_gate_already_refused(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     gate.handler = lambda path, sent, client: (401, json.dumps({"error": "unpaired"}))
@@ -736,7 +736,7 @@ def test_attachments_are_listed_by_name_and_size(
     assert printed(capsys) == [{"name": "key.pem", "size": 451}]
 
 
-def test_fetch_says_where_it_wrote_and_never_what(
+def test_fetch_prints_the_path_and_the_size_and_never_the_content(
     gate: FakeGate, kept: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     content = b"not a real key"

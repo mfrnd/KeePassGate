@@ -42,7 +42,7 @@ namespace KeePassGate.Tests
         private static readonly DateTime Today = new DateTime(2026, 10, 3);
 
         [Test]
-        public void It_says_who_is_asking_and_when_what_it_holds_now_ends()
+        public void The_facts_name_database_client_and_peer_and_give_every_moment_in_UTC()
         {
             var facts = RenewalApprovalForm.Facts(Request(new[] { "reader" }, 40));
             var said = facts.ToDictionary(fact => fact.Name, fact => fact.Value);
@@ -85,7 +85,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Which_answers_save_is_a_line_of_its_own_under_what_Approve_gives()
+        public void The_answers_that_save_are_named_on_a_line_of_their_own_under_what_Approve_gives()
         {
             // Visible, and not in a tooltip of the Refuse menu: a standing answer is saved as
             // Approve's record is, and the operator reads that before choosing.
@@ -186,7 +186,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_countdown_says_that_nothing_gets_issued()
+        public void The_countdown_states_when_it_ends_and_that_nothing_is_issued()
         {
             using (var dialog = New(Request(new[] { "reader" }, 40)))
             {
@@ -1237,7 +1237,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_plugin_with_no_screen_renews_nothing_and_says_why()
+        public void A_plugin_with_no_screen_renews_nothing_and_gives_a_reason()
         {
             var answer = NoRenewalApproval.Instance.Ask(Request(new[] { "reader" }, 40), Timeout, Timeout);
 

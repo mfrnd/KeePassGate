@@ -243,11 +243,11 @@ namespace KeePassGate.Ui
         {
             _database = database;
             Clipboard = SystemClipboard.Instance;
-            AskWhichToKeep = ShowChooser;
-            AskWhichStoreToKeep = ShowStoreChooser;
+            AskToKeepAuthority = ShowChooser;
+            AskToKeepStore = ShowStoreChooser;
             AskToSeal = ShowSealForm;
             AskToCompact = ShowCompactForm;
-            AskWhichBinsToRelease = ShowReleaseBinsForm;
+            AskToReleaseBins = ShowReleaseBinsForm;
             _prompt = prompt ?? new MessageBoxPrompt();
             _log = log ?? NullGateLog.Instance;
             _invitations = invitations;
@@ -657,7 +657,7 @@ namespace KeePassGate.Ui
                         _log);
                 }
 
-                var chosen = AskWhichToKeep(choice, _database.Name);
+                var chosen = AskToKeepAuthority(choice, _database.Name);
                 return chosen == null ? null : _service.Keep(chosen, choice.Offered);
             });
         }
@@ -666,7 +666,7 @@ namespace KeePassGate.Ui
         /// Shows the chooser and answers with the digest kept, or null. Settable for the reason
         /// <see cref="Clipboard"/> is: a test that put a modal dialog up would wait for somebody.
         /// </summary>
-        internal Func<AuthorityChoice, string, string> AskWhichToKeep { get; set; }
+        internal Func<AuthorityChoice, string, string> AskToKeepAuthority { get; set; }
 
         /// <summary>
         /// Choose store on the Store page, `STORE.md` §649: over a whole store whose reading finds
@@ -702,7 +702,7 @@ namespace KeePassGate.Ui
                     return AuthorityChange.Refused("This database holds a single store key, so there is no other store to keep.");
                 }
 
-                var chosen = AskWhichStoreToKeep(choice, _database.Name);
+                var chosen = AskToKeepStore(choice, _database.Name);
                 return chosen == null ? null : _service.KeepStore(chosen, choice.Listed, choice.Split);
             });
         }
@@ -719,9 +719,9 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Shows the store chooser and answers with the name of the key kept, or null. Settable for
-        /// the reason <see cref="AskWhichToKeep"/> is.
+        /// the reason <see cref="AskToKeepAuthority"/> is.
         /// </summary>
-        internal Func<StoreChoice, string, string> AskWhichStoreToKeep { get; set; }
+        internal Func<StoreChoice, string, string> AskToKeepStore { get; set; }
 
         /// <summary>
         /// Former bins on the Store page, `STORE.md` §619 and §636: every group the store holds out
@@ -756,7 +756,7 @@ namespace KeePassGate.Ui
                     return AuthorityChange.Refused("This database's store holds no former recycle bin to release.");
                 }
 
-                var chosen = AskWhichBinsToRelease(rows);
+                var chosen = AskToReleaseBins(rows);
                 if (chosen == null || chosen.Count == 0)
                 {
                     return null;
@@ -777,9 +777,9 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Shows the former recycle bins and answers with the groups the operator chose to
-        /// release, none for Cancel. Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// release, none for Cancel. Settable for the reason <see cref="AskToKeepAuthority"/> is.
         /// </summary>
-        internal Func<IReadOnlyList<ReleaseBinRow>, IReadOnlyList<string>> AskWhichBinsToRelease { get; set; }
+        internal Func<IReadOnlyList<ReleaseBinRow>, IReadOnlyList<string>> AskToReleaseBins { get; set; }
 
         private IReadOnlyList<string> ShowReleaseBinsForm(IReadOnlyList<ReleaseBinRow> rows)
         {
@@ -801,7 +801,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Shows what a stopped store lost and what the seal keeps, and returns whether the
-        /// operator pressed Seal again. Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// operator pressed Seal again. Settable for the reason
+        /// <see cref="AskToKeepAuthority"/> is.
         /// </summary>
         internal Func<SealSummary, bool> AskToSeal { get; set; }
 
@@ -1029,7 +1030,7 @@ namespace KeePassGate.Ui
         /// takes the room before and after the compaction, then three counts: the replaced summary
         /// entries and the replaced versions whose names the compaction moves, and the statements
         /// of certificates taken away that it moves out of the summary entry. Settable for the
-        /// reason <see cref="AskWhichToKeep"/> is.
+        /// reason <see cref="AskToKeepAuthority"/> is.
         /// </summary>
         internal Func<int, int, int, int, int, bool> AskToCompact { get; set; }
 
@@ -1159,7 +1160,7 @@ namespace KeePassGate.Ui
             // it would be dropped without an answer.
             if (AuthorityIsWaiting)
             {
-                Said(InvitationText.AuthorityWaiting);
+                ShowResult(InvitationText.AuthorityWaiting);
                 return;
             }
 
@@ -1169,7 +1170,7 @@ namespace KeePassGate.Ui
             // list that is about to change under whoever is approved next.
             if (ProfilesAreWaiting)
             {
-                Said(InvitationText.ProfilesWaiting);
+                ShowResult(InvitationText.ProfilesWaiting);
                 return;
             }
 
@@ -1177,7 +1178,7 @@ namespace KeePassGate.Ui
             // reaches it before KeePass starts again, and the code does not live that long.
             if (Listening != null && !Listening())
             {
-                Said(InvitationText.NotListening);
+                ShowResult(InvitationText.NotListening);
                 return;
             }
 
@@ -1194,13 +1195,13 @@ namespace KeePassGate.Ui
                 {
                     if (!reading.IsPresent)
                     {
-                        Said(InvitationText.NoAuthority);
+                        ShowResult(InvitationText.NoAuthority);
                         return;
                     }
 
                     if (CompactActs.Frozen(stored))
                     {
-                        Said(InvitationText.StoreFull);
+                        ShowResult(InvitationText.StoreFull);
                         return;
                     }
 
@@ -1215,12 +1216,12 @@ namespace KeePassGate.Ui
                     // invitations, which cannot happen: a new invitation replaces whatever that
                     // database had, so the count never reaches a ceiling, and the sentence named a
                     // state nobody could ever be in or do anything about.
-                    Said("The plugin is shutting down, so no code was made.");
+                    ShowResult("The plugin is shutting down, so no code was made.");
                     return;
                 }
 
                 _token.Text = invitation.Text;
-                Said(string.Empty);
+                ShowResult(string.Empty);
             }
             catch (Exception error) when (Expected.OfCustomData(error)
                                           || Expected.OfCryptography(error)
@@ -1230,7 +1231,7 @@ namespace KeePassGate.Ui
 
                 // Cut by the band itself, like everything else it is given. Nothing here scrolls,
                 // so an untrimmed message pushes the buttons off the tab.
-                Said("That did not work: " + error.Message);
+                ShowResult("That did not work: " + error.Message);
             }
 
             Describe();
@@ -1271,19 +1272,19 @@ namespace KeePassGate.Ui
             if (!outstanding.Any)
             {
                 ShowOutstanding(outstanding);
-                Said(InvitationText.NotCopied);
+                ShowResult(InvitationText.NotCopied);
                 return;
             }
 
             try
             {
                 Clipboard.Set(_token.Text);
-                Said(InvitationText.Copied);
+                ShowResult(InvitationText.Copied);
             }
             catch (Exception error) when (Expected.OfClipboard(error))
             {
                 _log.Warn("the invitation could not be put on the clipboard: " + error.Message);
-                Said(InvitationText.ClipboardBusy);
+                ShowResult(InvitationText.ClipboardBusy);
             }
         }
 
@@ -3133,7 +3134,7 @@ namespace KeePassGate.Ui
 
             if (InASave())
             {
-                Said(SavingLine);
+                ShowResult(SavingLine);
                 return;
             }
 
@@ -3147,7 +3148,7 @@ namespace KeePassGate.Ui
                                           || Expected.OfUserInterface(error))
             {
                 _log.Error("an authority action failed", error);
-                Said("That did not work: " + error.Message);
+                ShowResult("That did not work: " + error.Message);
                 Describe();
                 return;
             }
@@ -3177,11 +3178,11 @@ namespace KeePassGate.Ui
                 // them.
                 //
                 // A failure is still reported, because nothing else on the page would show it.
-                Said(string.Empty);
+                ShowResult(string.Empty);
             }
             else
             {
-                Said(change.Message);
+                ShowResult(change.Message);
             }
 
             Describe();
@@ -3199,7 +3200,7 @@ namespace KeePassGate.Ui
         /// One setter, one bound, and <see cref="LongestResult"/> is that bound written down for
         /// the test that measures the band.
         /// </remarks>
-        private void Said(string line)
+        private void ShowResult(string line)
         {
             _result.Text = Clipped.Message(line);
         }
@@ -3219,7 +3220,7 @@ namespace KeePassGate.Ui
         /// nowhere to break does not wrap at all.
         ///
         /// It is the longest there is only while it is long enough to be cut, which is why a test
-        /// holds it to the length <see cref="Said"/> cuts at rather than trusting the words.
+        /// holds it to the length <see cref="ShowResult"/> cuts at rather than trusting the words.
         /// </remarks>
         public static string LongestResult()
         {

@@ -156,7 +156,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_no_key_is_found_every_entry_is_passed_over_and_where_several_stand_none_is()
+        public void Every_entry_is_passed_over_when_no_key_is_found_and_none_when_several_keys_stand()
         {
             var none = new MemoryStore();
             none.Put(Identifier(0xee), Strings(("KPG.Kind", "note")));

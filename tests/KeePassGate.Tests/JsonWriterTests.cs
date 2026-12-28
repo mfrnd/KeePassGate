@@ -14,7 +14,7 @@ namespace KeePassGate.Tests
     public sealed class JsonWriterTests
     {
         [Test]
-        public void What_a_handler_closes_itself_is_written_as_it_closed_it()
+        public void Objects_and_arrays_a_handler_closes_itself_are_written_as_closed()
         {
             var written = new JsonWriter()
                 .Text("a", "b")

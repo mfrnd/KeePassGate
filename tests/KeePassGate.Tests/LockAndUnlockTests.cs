@@ -122,7 +122,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_says_it_is_locked()
+        public void It_is_a_locked_target()
         {
             Assert.That(_locked, Is.InstanceOf<LockedTarget>());
         }

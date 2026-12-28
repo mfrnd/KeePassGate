@@ -62,7 +62,7 @@ def test_it_imports_no_test_framework() -> None:
     assert ended.stdout.strip() == "False"
 
 
-def test_what_the_documentation_shows_is_enough_to_point_a_client_at_it(tmp_path: Path) -> None:
+def test_the_documented_example_points_a_client_at_the_stand_in(tmp_path: Path) -> None:
     # The example in `docs/pykeepassgate.md`, run: an authority, a host and a client under it,
     # a gate key, and credentials naming the gate's port.
     authority = Authority(tmp_path)
@@ -109,7 +109,7 @@ def test_a_write_is_answered_with_its_tag_in_the_body_as_the_plugin_answers_it()
     assert written(uuid="7b1c") == (201, '{"uuid":"7b1c"}')
 
 
-def test_what_a_client_may_do_is_answered_as_the_plugin_answers_it() -> None:
+def test_an_access_is_answered_as_the_plugin_answers_it() -> None:
     # `AccessOperation.Handle`, byte for byte as `AccessOperationTests` holds the plugin to it:
     # the masks by profile, then whether the node refuses what its rules do not name, which is
     # not sealed unless a test asks for it.
@@ -267,7 +267,7 @@ def test_a_gate_used_as_a_block_stops_listening_when_the_block_ends(
         socket.create_connection(("127.0.0.1", port), timeout=5).close()
 
 
-def test_a_connection_that_named_nothing_is_said_to_have_named_nothing(gate: FakeGate) -> None:
+def test_named_with_no_name_received_is_an_assertion_error(gate: FakeGate) -> None:
     with pytest.raises(AssertionError, match="carried no name"):
         gate.named()
 
@@ -724,7 +724,7 @@ def test_a_head_request_the_plugin_refuses_is_answered_without_content(
     ],
     ids=["traversal", "long target", "long body"],
 )
-def test_what_the_library_sends_and_the_plugin_refuses_is_refused_here_too(
+def test_a_library_call_the_plugin_refuses_is_refused_here_too(
     gate: FakeGate,
     tmp_path: Path,
     bundle: dict[str, object],
@@ -746,7 +746,7 @@ def test_what_the_library_sends_and_the_plugin_refuses_is_refused_here_too(
 
 
 @pytest.mark.parametrize("tag", NO_TAGS)
-def test_what_is_no_tag_is_answered_as_a_defect(
+def test_an_invalid_tag_is_recorded_and_answered_with_500(
     gate: FakeGate, authority: Authority, tag: str
 ) -> None:
     # The error is raised inside the handler. It used to end the thread answering it, so the client

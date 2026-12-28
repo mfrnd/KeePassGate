@@ -146,7 +146,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Every_shared_response_says_what_its_body_is()
+        public void Every_shared_response_declares_a_body()
         {
             // A client generated from the document reads a response without content as one with
             // no body. Every answer given under these carries one, and `Internal` was the one that
@@ -448,7 +448,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_operation_needs_a_certificate_unless_it_says_otherwise()
+        public void An_operation_that_declares_no_security_needs_a_certificate()
         {
             // Default deny, in the document as well as in the router: an operation that declares
             // nothing needs a certificate, so a route added later is guarded by not having been
@@ -473,7 +473,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void An_operation_says_separately_whether_it_reaches_attachments()
+        public void An_operation_declares_separately_whether_it_reaches_attachments()
         {
             var fields = SpecDocument.Parse(Document(
                 "\"/a\":{\"get\":{\"operationId\":\"readA\",\"x-kpg-verb\":\"read\"," +
@@ -766,7 +766,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_it_hands_back_cannot_be_emptied_by_whoever_reads_it()
+        public void The_operations_it_hands_back_cannot_be_emptied_by_a_reader()
         {
             // Read on every connection. `IReadOnlyList` only promises a caller will not write.
             var operations = SpecDocument.Embedded().Operations;

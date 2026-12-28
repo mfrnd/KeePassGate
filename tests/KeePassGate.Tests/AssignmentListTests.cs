@@ -259,7 +259,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void What_the_line_under_the_list_states_follows_what_was_read()
+        public void An_empty_and_an_unread_listing_each_have_their_own_line_and_a_filled_listing_none()
         {
             using (var list = new AssignmentList())
             {
@@ -338,7 +338,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Each_heading_says_how_to_group_and_the_grid_is_named_for_a_screen_reader()
+        public void Each_heading_s_tooltip_explains_grouping_and_the_grid_is_named_for_a_screen_reader()
         {
             using (var list = new AssignmentList())
             {

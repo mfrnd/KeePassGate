@@ -168,7 +168,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_copy_KeePass_opened_was_served_before_the_synchronize()
         {
-            Assert.That(_beforeSynchronizing.Status, Is.EqualTo(200), Said(_beforeSynchronizing));
+            Assert.That(_beforeSynchronizing.Status, Is.EqualTo(200),
+                FailureOrBody(_beforeSynchronizing));
         }
 
         [Test]
@@ -183,7 +184,7 @@ namespace KeePassGate.Host.Tests.Live
         {
             foreach (var reply in new[] { _oursWhileChoosing, _theirsWhileChoosing })
             {
-                Assert.That(reply.Status, Is.EqualTo(503), Said(reply));
+                Assert.That(reply.Status, Is.EqualTo(503), FailureOrBody(reply));
                 Assert.That(reply.Body, Does.Contain(StoreWords.Split));
             }
         }
@@ -198,7 +199,8 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Keeping_this_copy_s_store_serves_it_at_once()
         {
-            Assert.That(_oursAfterKeeping.Status, Is.EqualTo(200), Said(_oursAfterKeeping));
+            Assert.That(_oursAfterKeeping.Status, Is.EqualTo(200),
+                FailureOrBody(_oursAfterKeeping));
         }
 
         [Test]
@@ -206,8 +208,9 @@ namespace KeePassGate.Host.Tests.Live
         {
             // On its own name nothing answers for an authority no store serves; on ours, the
             // store kept admits no client of the store set aside.
-            Assert.That(_theirsOnTheirOwnName.Answered, Is.False, Said(_theirsOnTheirOwnName));
-            Assert.That(_theirsOnOurName.Status, Is.EqualTo(401), Said(_theirsOnOurName));
+            Assert.That(_theirsOnTheirOwnName.Answered, Is.False,
+                FailureOrBody(_theirsOnTheirOwnName));
+            Assert.That(_theirsOnOurName.Status, Is.EqualTo(401), FailureOrBody(_theirsOnOurName));
         }
 
         [Test]
@@ -279,7 +282,7 @@ namespace KeePassGate.Host.Tests.Live
             return LiveGateClient.Get(keePass.Port, SniName.For(gateKey), certificate, GateOperations.StatusPath);
         }
 
-        private static string Said(LiveReply reply)
+        private static string FailureOrBody(LiveReply reply)
         {
             return reply.Failure ?? reply.Body;
         }

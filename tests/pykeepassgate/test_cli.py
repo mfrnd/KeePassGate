@@ -256,7 +256,7 @@ def test_the_default_port_is_the_plugin_s_own() -> None:
     assert int(declared.group(1)) == cli.DEFAULT_PORT
 
 
-def test_identity_says_what_this_client_is_without_connecting(
+def test_identity_prints_the_stored_identity_without_connecting(
     tmp_path: Path, bundle: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
     credentials_module.save(tmp_path / "kept", 45678, bundle)
@@ -349,7 +349,7 @@ def test_identity_judges_the_expiry_by_the_certificate(
     [(None, "key:           not encrypted"), ("not-a-real-one", "key:           encrypted")],
     ids=["none", "a password"],
 )
-def test_identity_says_whether_the_key_is_under_a_password_and_asks_for_none(
+def test_identity_prints_whether_the_key_is_encrypted_and_asks_for_no_password(
     tmp_path: Path,
     bundle: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
@@ -435,7 +435,7 @@ def test_identity_prints_what_the_credentials_are_and_nothing_they_hold(
     _shows_no_credential(captured.out + captured.err, bundle)
 
 
-def test_identity_says_where_it_looked_when_there_is_nothing_there(
+def test_identity_names_the_directory_that_holds_no_paired_client(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # Reported the way every other refusal is, under its class's name, which is what a script
@@ -447,7 +447,7 @@ def test_identity_says_where_it_looked_when_there_is_nothing_there(
     assert str(tmp_path / "nothing") in printed
 
 
-def test_a_command_that_dials_with_nothing_paired_says_so_before_dialing(
+def test_a_command_that_dials_with_nothing_paired_is_refused_before_dialing(
     tmp_path: Path, gate: FakeGate, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert cli.main(["status", "--directory", str(tmp_path / "nothing")]) == 1
@@ -456,7 +456,7 @@ def test_a_command_that_dials_with_nothing_paired_says_so_before_dialing(
     assert gate.names == []
 
 
-def test_status_prints_what_the_gate_said(
+def test_status_prints_the_database_the_gate_serves(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, capsys: pytest.CaptureFixture[str]
 ) -> None:
     credentials_module.save(tmp_path / "kept", gate.port, bundle)
@@ -472,7 +472,7 @@ def test_status_prints_what_the_gate_said(
     assert "abcdef01" in capsys.readouterr().out
 
 
-def test_a_gate_that_says_it_is_not_ok_exits_with_the_number_a_script_reads(
+def test_status_of_a_gate_that_is_not_serving_is_a_sentence_and_exit_1(
     tmp_path: Path, bundle: dict[str, Any], gate: FakeGate, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # The number rather than `cli.FAILED`, which every other failure here is compared with: a

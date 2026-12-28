@@ -133,7 +133,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void It_says_what_the_record_holds_and_nothing_else()
+        public void The_answer_has_exactly_the_members_the_document_requires()
         {
             // The answer holds nothing about a group, an entry or a rule, because what a rule
             // grants at a node is a question about the node. Its members are exactly the ones the

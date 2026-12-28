@@ -344,7 +344,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void KeePass_saying_it_has_no_unsaved_changes_is_what_written_is_made_of()
+        public void KeePass_s_save_clears_the_unsaved_mark_the_writer_reads()
         {
             // Measured rather than assumed. KeePass's save tells its caller nothing, so the writer
             // reads this instead, and it would be reading a lie if this ever stopped being true.
@@ -2395,7 +2395,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_record_whose_save_failed_over_a_file_that_cannot_be_read_back_says_so_and_stays_unsaved()
+        public void A_record_s_failed_save_over_a_file_that_cannot_be_read_back_is_logged_and_the_database_stays_unsaved()
         {
             // Something holding the file open is all it takes: the file is intact, only
             // unreadable, and the undo leaves the database marked unsaved since nothing shows the

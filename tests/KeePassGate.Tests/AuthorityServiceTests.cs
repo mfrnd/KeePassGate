@@ -112,7 +112,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Creating_over_damage_is_refused_and_says_what_to_do_instead()
+        public void Creating_over_damage_is_refused_and_points_to_Recreate()
         {
             StoreSeeds.Damaged(_records);
 
@@ -266,7 +266,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Creating_over_several_authorities_is_refused_and_says_what_to_do_instead()
+        public void Creating_over_several_authorities_is_refused_as_there_is_more_than_one()
         {
             Undecided();
 

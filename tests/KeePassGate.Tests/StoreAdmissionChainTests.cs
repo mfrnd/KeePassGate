@@ -189,7 +189,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Where_several_statements_took_a_certificate_away_a_renewal_each_names_counts_and_a_renewal_any_does_not_name_does_not_in_every_order()
+        public void In_every_order_a_renewal_from_a_certificate_several_statements_took_away_counts_only_where_each_names_it()
         {
             var records = new List<StoreComposer.Composed>
             {

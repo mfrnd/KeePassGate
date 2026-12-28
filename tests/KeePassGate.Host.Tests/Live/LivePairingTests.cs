@@ -131,7 +131,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void The_tab_says_the_invitation_is_outstanding()
+        public void The_tab_shows_when_the_invitation_expires()
         {
             Assert.That(_outstanding, Does.StartWith("Expires in "));
         }
