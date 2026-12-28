@@ -73,7 +73,7 @@ namespace KeePassGate.Transport
     }
 
     /// <summary>
-    /// What came of trying to read a request: a head, or the status to answer with instead.
+    /// The result of trying to read a request: a head, or the status to answer with instead.
     /// </summary>
     public sealed class HttpReadResult
     {
@@ -104,13 +104,13 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// How many bytes of body the peer is sending without waiting to be asked again.
+        /// The number of bytes of body the peer is sending without waiting to be asked again.
         /// </summary>
         /// <remarks>
-        /// What an answer has to take off the wire before the connection is closed. Closing a
-        /// socket while the peer's bytes are still unread is answered by the stack with a reset,
-        /// and a reset discards what it has already delivered, so the answer is thrown away and
-        /// the caller is left unable to tell a refusal from a gate that is not running.
+        /// These bytes have to be taken off the wire before an answered connection is closed.
+        /// Closing a socket while the peer's bytes are still unread is answered by the stack with a
+        /// reset, and a reset discards what it has already delivered, so the answer is thrown away
+        /// and the caller is left unable to tell a refusal from a gate that is not running.
         ///
         /// Zero when the head named no body, and zero when it carried an `Expect`, because such a
         /// client has sent nothing and is waiting: reading would leave both sides waiting for the
@@ -168,8 +168,8 @@ namespace KeePassGate.Transport
         /// content, and a refusal is a response. It is null for the refusals that happen before a
         /// request line has been read, where there is no method to have identified.
         ///
-        /// So is <see cref="Announced"/>, and for the same kind of reason: what the head said it
-        /// was about to send outlives the decision not to serve it.
+        /// <see cref="Announced"/> is carried too, for the same kind of reason: the body the head
+        /// announced outlives the decision not to serve it.
         /// </remarks>
         public static HttpReadResult Refused(int status, string reason, string method = null, long announced = 0)
         {

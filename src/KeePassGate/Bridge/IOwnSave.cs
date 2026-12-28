@@ -1,6 +1,6 @@
 namespace KeePassGate.Bridge
 {
-    /// <summary>What is known of the save the plugin made last, <see cref="OwnSave"/>.</summary>
+    /// <summary>The result of the plugin's most recent save, <see cref="OwnSave"/>.</summary>
     public interface IOwnSave
     {
         /// <summary>

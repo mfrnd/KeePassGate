@@ -26,9 +26,7 @@ namespace KeePassGate.Gate
         /// </summary>
         string DatabaseId { get; }
 
-        /// <summary>
-        /// What KeePass calls this database, or empty when it has nothing to be called.
-        /// </summary>
+        /// <summary>The name KeePass uses for this database, or empty when it has none.</summary>
         /// <remarks>
         /// For the two approval dialogs and nothing else. A dialog that identifies the database only
         /// by <see cref="DatabaseId"/> asks the operator to recognize sixteen hexadecimal characters
@@ -82,7 +80,7 @@ namespace KeePassGate.Gate
         Admitted Admission(string admissionKey);
 
         /// <summary>
-        /// Why a record cannot be written right now, or null when one can. Checked before an
+        /// The reason a record cannot be written right now, or null when it can. Checked before an
         /// invitation is spent and before the operator is asked, so that a TAN wizard or an XML
         /// Replace dialog left open on this database costs a pairing attempt rather than the
         /// invitation behind it.
@@ -90,9 +88,9 @@ namespace KeePassGate.Gate
         string AdmissionBlocked { get; }
 
         /// <summary>
-        /// What the store holds now of the profiles a pairing asks for, from a single reading made
-        /// afresh with the store key: the names on the list, and of each of these profiles off it,
-        /// the admitted clients whose admissions hold it and the removals of it.
+        /// Reads what the store holds now of the profiles a pairing asks for, in a single reading
+        /// made afresh with the store key: the names on the list, and for each of these profiles
+        /// off it, the admitted clients whose admissions hold it and the removals of it.
         /// </summary>
         /// <remarks>
         /// For the pairing dialog, read on KeePass's thread as it comes up and on each tick while it
@@ -133,12 +131,11 @@ namespace KeePassGate.Gate
         /// that opens nothing.
         /// </remarks>
         /// <param name="condition">
-        /// Why the admission may not be written, or null when it may, asked of the store as
-        /// it stands in the write's own turn on KeePass's thread, under the
-        /// writer's lock, once the database is known to be writable and before anything is
-        /// changed. Where an approval is held, spent and compared with what it was given against.
-        /// A refusal is answered as a failure, the caller knowing which part refused. Null for
-        /// none.
+        /// Answers the reason the admission may not be written, or null when it may. Asked of the
+        /// store as it stands in the write's own turn on KeePass's thread, under the writer's lock,
+        /// once the database is known to be writable and before anything is changed. This is where
+        /// an approval is held, spent and compared with what it was given against. A refusal is
+        /// answered as a failure, and the caller knows which part refused. Null for none.
         /// </param>
         /// <param name="audit">
         /// The audit line for the admission, which the write itself writes once it has landed and
@@ -189,7 +186,7 @@ namespace KeePassGate.Gate
         VaultWrite AnswerRenewal(string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action audit);
 
         /// <summary>
-        /// What the API reads and changes, or null when there is nothing to reach.
+        /// The vault the API reads and changes, or null when there is nothing to reach.
         /// </summary>
         /// <remarks>
         /// The transport still has no business with entries: it carries this to the handlers and
@@ -207,7 +204,7 @@ namespace KeePassGate.Gate
         /// while the operator has not chosen between them, this target's among them, and a word
         /// of <c>StoreWords</c> for a database whose store holds the gate back, `STORE.md` §656.
         /// Each is answered before a request is judged at all, because each has the same answer
-        /// for every path, method and body. Where several authorities stand and this target's is
+        /// for every path, method and body. If several authorities stand and this target's is
         /// not among them, no decision can serve its clients: a target that serves an authority
         /// has no word then, and a request is answered as under an authority that went, while a
         /// target held back answers `busy`.

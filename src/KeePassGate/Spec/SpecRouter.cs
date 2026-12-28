@@ -10,7 +10,7 @@ using KeePassGate.Vault;
 
 namespace KeePassGate.Spec
 {
-    /// <summary>What an operation does, once the router has decided it is the one.</summary>
+    /// <summary>Runs an operation, once the router has decided it is the one asked for.</summary>
     public delegate void OperationHandler(IGateContext context);
 
     /// <summary>
@@ -28,7 +28,7 @@ namespace KeePassGate.Spec
     public delegate bool OperationGuard(IGateContext context);
 
     /// <summary>
-    /// Which group or entry a request is about, or null when it is about nothing that exists.
+    /// Returns the group or entry a request is about, or null when it is about nothing that exists.
     /// </summary>
     /// <remarks>
     /// **The router authorizes, not the handler.** An operation that touches the database declares
@@ -37,8 +37,8 @@ namespace KeePassGate.Spec
     /// admission record with the rules, write the decision down, and refuse if it went against.
     ///
     /// A handler that asked the question itself would be a handler that could forget to, and a
-    /// route added later would then be a route with no rules on it and nothing to say so. This way
-    /// an operation with a verb and no selector stops the plugin loading.
+    /// route added later would then have no rules on it, and nothing would show that. This way an
+    /// operation with a verb and no selector stops the plugin loading.
     ///
     /// It runs on the connection's thread, reading the database through the vault, like everything
     /// else that only reads, with KeePass's thread held still for the read. So it meets a thread
@@ -82,56 +82,63 @@ namespace KeePassGate.Spec
     public sealed class SpecRouter : IGateHandler
     {
         /// <summary>
-        /// What a caller is told about a node it may not reach, and about one that is not there.
+        /// The error a caller gets for a node it may not reach, and for a node that is not there.
         /// </summary>
         /// <remarks>
         /// **The same thing, deliberately.** Telling them apart would let a client that may reach
         /// nothing map the database by asking, one identifier at a time, which is exactly what
         /// `list` exists to be able to withhold. The operator is told the difference, in the audit,
-        /// where a decision says which it was and why.
+        /// where a decision records which it was and why.
         /// </remarks>
         public const string UnreachableError = "no such route";
 
-        /// <summary>Where the router leaves what a path template captured.</summary>
+        /// <summary>
+        /// The key under which the router leaves the values a path template captured.
+        /// </summary>
         public const string ParametersItem = "kpg.parameters";
 
-        /// <summary>Where the router leaves the protected-scope question, ready to be recorded.</summary>
+        /// <summary>
+        /// The key under which the router leaves the protected-scope question, ready to be
+        /// recorded.
+        /// </summary>
         public const string ReachItem = "kpg.reach";
 
         /// <summary>
-        /// Where the router leaves what records a protected value a read's view withheld.
+        /// The key under which the router leaves the recorder of a protected value a read's view
+        /// withheld.
         /// </summary>
         public const string WithheldItem = "kpg.withheld";
 
         /// <summary>
-        /// Where the router leaves a <see cref="ServedAfter"/> for a request it decides inside
-        /// a hold: what takes the part of an entry's answer that is made of the entry's values,
-        /// to be run once the hold has ended.
+        /// The key under which the router leaves a <see cref="ServedAfter"/> for a request it
+        /// decides inside a hold. The handler gives it the part of an entry's answer that is made
+        /// of the entry's values, to be run once the hold has ended.
         /// </summary>
         public const string AfterItem = "kpg.after";
 
         /// <summary>
-        /// Where the router leaves what `If-Match` asks, for an operation that declares it and a
-        /// request that carried one: a <see cref="VaultPrecondition"/>, absent otherwise.
+        /// The key under which the router leaves the condition in `If-Match`, a
+        /// <see cref="VaultPrecondition"/>, for an operation that declares the header and a request
+        /// that carried one. Absent otherwise.
         /// </summary>
         public const string PreconditionItem = "kpg.precondition";
 
         /// <summary>
-        /// Where the router leaves what each profile is granted at the node, for an operation
-        /// declaring `any`, which is decided in the same walk.
+        /// The key under which the router leaves what each profile is granted at the node, for an
+        /// operation declaring `any`. The walk that decides the operation finds it.
         /// </summary>
         public const string GrantsItem = "kpg.grants";
 
         /// <summary>
-        /// Where the router leaves whether the node's own rules seal it, a `bool`, beside
-        /// <see cref="GrantsItem"/> and from the same decision.
+        /// The key under which the router leaves whether the node's own rules seal it, a `bool`,
+        /// beside <see cref="GrantsItem"/> and from the same decision.
         /// </summary>
         public const string SealedItem = "kpg.sealed";
 
         /// <summary>
-        /// Where the router leaves a <see cref="DecidedInside"/> for an operation whose verb
-        /// changes the database and whose request it did not refuse: the question the change
-        /// asks again from inside its own turn, which is the answer acted on.
+        /// The key under which the router leaves a <see cref="DecidedInside"/> for an operation
+        /// whose verb changes the database and whose request it did not refuse. The change calls it
+        /// to ask the question again from inside its own turn, and that answer is the one acted on.
         /// </summary>
         public const string InsideItem = "kpg.inside";
 
@@ -159,7 +166,7 @@ namespace KeePassGate.Spec
         /// does not fit the document, which is as the plugin loads.
         /// </summary>
         /// <param name="nodes">
-        /// Which node each operation is about, for the operations that touch the database. One is
+        /// The node each operation is about, for the operations that touch the database. One is
         /// required for every operation declaring a grantable verb, and refused for one declaring
         /// `none`, both asserted here as the plugin loads.
         /// </param>
@@ -325,10 +332,10 @@ namespace KeePassGate.Spec
         /// <summary>Holds every `head` to the handler its own `get` reaches, and to its guard.</summary>
         /// <remarks>
         /// The document requires the two to declare the same thing; this requires them to be
-        /// the same thing. RFC 9110 section 9.3.2 says a `head` is identical to its `get`
-        /// except that no content is sent, and one handler is how that is true by
-        /// construction rather than by two implementations agreeing. That is only worth
-        /// anything if nobody can bind the two apart.
+        /// the same thing. RFC 9110 section 9.3.2 defines a `head` as identical to its `get` except
+        /// that no content is sent, and one handler makes that true by construction rather than by
+        /// two implementations agreeing. That is only worth anything if nobody can bind the two
+        /// apart.
         ///
         /// **The guard as well, because it is bound by name too.** It is looked up under the
         /// operation that matched, so a guard on a `get` and none on its `head` let the `head`
@@ -474,7 +481,7 @@ namespace KeePassGate.Spec
             var wanted = context.Method;
 
             // **A connection that arrived on an invitation reaches the pairing routes and nothing
-            // else**, which is what `PAIRING.md` §302 says the pairing path is. Nothing enforced
+            // else**, which is the pairing path as `PAIRING.md` §302 describes it. Nothing enforced
             // it: a client the database already admits can compute the name from an invitation it
             // also holds, and its certificate is judged the same way there as anywhere, so every
             // ordinary route answered on a connection whose deadline is the pairing budget. It
@@ -483,11 +490,11 @@ namespace KeePassGate.Spec
             // gives ninety seconds, and the pairing budget is that long only because a person is
             // being waited for.
             //
-            // Asked here rather than by a guard, because a guard says what one operation needs and
-            // this says what a whole connection may ask for. It is the mirror of the identity rule
-            // below and is written beside it for that reason: an operation that needs a certificate
-            // is not reachable by a caller without one, nor by a caller that named a token instead
-            // of a database.
+            // Asked here rather than by a guard, because a guard is about what one operation needs
+            // and this is about what a whole connection may ask for. It is the mirror of the
+            // identity rule below and is written beside it for that reason: an operation that needs
+            // a certificate is not reachable by a caller without one, nor by a caller that named a
+            // token instead of a database.
             var admitted = context.Client.IsPaired && PairingConnection.Of(context) == null;
 
             SpecOperation operation = null;
@@ -495,9 +502,9 @@ namespace KeePassGate.Spec
             var pathExists = false;
             var pathIsPublic = false;
 
-            // What the path does serve, gathered while looking for what was asked for. The loop
-            // below stops at a match, so this is only ever complete when there was none. That is
-            // the one case that has to say what the methods are, and the query names any of them
+            // The methods the path does serve, gathered while looking for what was asked for. The
+            // loop below stops at a match, so this is only ever complete when there was none. That
+            // is the one case whose answer has to list the methods. The query names any of them
             // declares, and whether any of them takes a body, are gathered for the same case.
             var served = new List<string>();
             var named = new HashSet<string>(StringComparer.Ordinal);
@@ -569,7 +576,7 @@ namespace KeePassGate.Spec
                 }
 
                 // RFC 9110 section 15.5.6: a 405 lists the methods the target does serve. Read
-                // off the document rather than assembled by a handler, so it says what this
+                // off the document rather than assembled by a handler, so it lists what this
                 // server actually routes and cannot fall out of step with it. In the document's
                 // own order, which is the order a reader of it meets them in.
                 //
@@ -703,12 +710,12 @@ namespace KeePassGate.Spec
         /// moment, which is what a change's first answer is and why a change asks again.
         ///
         /// **An entry's values are read once the hold has ended, and are still of that
-        /// moment.** What the handler takes of an entry inside the hold is the caller's view,
-        /// which keeps the objects the entry's values were held in and reads none of them. The
-        /// handler leaves the rest with <see cref="AfterItem"/>: taking the tag, asking the
-        /// condition of it, and handing over what writes the values as the answer is sent.
-        /// That part grows with the entry and no write is refused for an entry's size, so it
-        /// runs on the connection's thread with KeePass's own free, <see cref="ServedAfter"/>.
+        /// moment.** Inside the hold, the handler takes the caller's view of an entry, which keeps
+        /// the objects the entry's values were held in and reads none of them. The handler leaves
+        /// the rest with <see cref="AfterItem"/>: taking the tag, asking the condition of it, and
+        /// handing over what writes the values as the answer is sent. That part grows with the
+        /// entry and no write is refused for an entry's size, so it runs on the connection's thread
+        /// with KeePass's own free, <see cref="ServedAfter"/>.
         ///
         /// **The answer is handed over once the hold has ended**, for the reason
         /// <see cref="DecidedContext"/> gives, and a hold that could not be taken or did not
@@ -861,11 +868,11 @@ namespace KeePassGate.Spec
         /// declares no body, and the transport reads one whole before routing whatever the method,
         /// so a body sent with one was read and then ignored: `GET /entries` with `{"group":"x"}`
         /// in it answered every entry, and `DELETE` of a group with `{"recursive":"true"}` was a
-        /// plain delete, with nothing to say the words went unread. That is what `Asked` refuses a
-        /// query for, and this is refused the same way, as the undeclared target the request is,
-        /// so no new status arrives with it and nothing has to be declared per operation to say
-        /// so. Asked where the query is, before the guard and the rules, because what a caller is
-        /// told here is what it is told about any path it may not have.
+        /// plain delete, with nothing to show that the words went unread. `Asked` refuses a query
+        /// for the same reason, and this is refused the same way, as the undeclared target the
+        /// request is, so no new status arrives with it and nothing has to be declared per
+        /// operation for it. Asked where the query is, before the guard and the rules, because what
+        /// a caller is told here is what it is told about any path it may not have.
         /// </remarks>
         private static bool Bodied(IGateContext context, SpecOperation operation)
         {
@@ -942,11 +949,11 @@ namespace KeePassGate.Spec
         /// KeePass's thread is held still once.
         /// </summary>
         /// <remarks>
-        /// **This can refuse a change and cannot permit it.** What it permits is a place in the
-        /// queue for KeePass's thread, and the change asks again from inside its turn, through
-        /// the <see cref="DecidedInside"/> left for it here, which is the answer acted on. Asked
-        /// here all the same, so that a request the rules refuse is turned away before its body
-        /// is checked and before it costs KeePass's thread a turn.
+        /// **This can refuse a change and cannot permit it.** A request it lets through gains only
+        /// a place in the queue for KeePass's thread, and the change asks again from inside its
+        /// turn, through the <see cref="DecidedInside"/> left for it here, which is the answer
+        /// acted on. Asked here all the same, so that a request the rules refuse is turned away
+        /// before its body is checked and before it costs KeePass's thread a turn.
         ///
         /// **A single hold, as a read is decided in.** The node's lookup and each walk up the
         /// rules take a hold of their own wherever nothing holds KeePass's thread already, and a
@@ -960,7 +967,7 @@ namespace KeePassGate.Spec
         /// came to written all the same. The client asked about is the connection's, which the
         /// change's turn reads again.
         /// </remarks>
-        /// <param name="lines">Where the request's decisions are kept until they are written.</param>
+        /// <param name="lines">Keeps the request's decisions until they are written.</param>
         private bool Queued(IGateContext context, SpecOperation operation, DecisionLines lines)
         {
             // With no vault on the request there is no thread to hold, and nothing of a database
@@ -994,7 +1001,7 @@ namespace KeePassGate.Spec
         /// runs it inside the hold the answer is read in. For a change it is the asking before the
         /// turn, which <see cref="Queued"/> runs inside a hold of its own.
         /// </remarks>
-        /// <param name="lines">Where the request's decisions are kept until they are written.</param>
+        /// <param name="lines">Keeps the request's decisions until they are written.</param>
         private bool Authorized(IGateContext context, SpecOperation operation, DecisionLines lines)
         {
             var node = _nodes[operation.OperationId](context);
@@ -1003,8 +1010,8 @@ namespace KeePassGate.Spec
             {
                 // The database locked or closed after the gate reached it and before this lookup,
                 // so there was nothing to decide about rather than a node that is not there. A
-                // refusal written down here would say the rules turned away a request that a lock
-                // turned away, which the audit does not record before routing either.
+                // refusal written down here would blame the rules for a request a lock turned away,
+                // which the audit does not record before routing either.
                 return false;
             }
 
@@ -1046,9 +1053,9 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// What records, for one client, a protected value a read's view withheld: the line is
-        /// composed when this is asked, and kept with the request's other lines by what comes
-        /// back.
+        /// Makes the recorder of a protected value a read's view withheld, for one client. The
+        /// recorder composes the line when it is asked, and the action it hands back keeps the line
+        /// with the request's others.
         /// </summary>
         /// <remarks>
         /// Composed and added apart, for the reason <see cref="ProtectedWithheld"/> gives: the

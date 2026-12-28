@@ -22,9 +22,9 @@ namespace KeePassGate.Pipeline
     internal static class Placeholders
     {
         /// <summary>
-        /// What KeePass searches a text for, ignoring case, but for what it hands out itself. `{S:`
-        /// is a field by its name, `{C:` a comment, and a reference stands here in each of its
-        /// forms, as far as `{REF:P@I:`.
+        /// The strings KeePass searches a text for, ignoring case, except those it hands out
+        /// itself. `{S:` is a field by its name, `{C:` a comment, and a reference stands here in
+        /// each of its forms, as far as `{REF:P@I:`.
         /// </summary>
         /// <remarks>
         /// A placeholder that takes parameters stands here without the brace that closes it. Some
@@ -84,11 +84,13 @@ namespace KeePassGate.Pipeline
                    || Variable.IsMatch(Encoded.Replace(text, "% "));
         }
 
-        /// <summary>What is searched for of the placeholders KeePass hands out.</summary>
+        /// <summary>
+        /// The strings to search a text for, taken from the placeholders KeePass hands out.
+        /// </summary>
         /// <remarks>
-        /// What does not begin with a brace and a letter is left out, because other plugins write
-        /// into that list and KeePass holds them to nothing: a colon alone, put there by mistake,
-        /// would refuse all JSON.
+        /// A placeholder that does not begin with a brace and a letter is left out, because other
+        /// plugins write into that list and KeePass holds them to nothing: a colon alone, put there
+        /// by mistake, would refuse all JSON.
         /// </remarks>
         private static IEnumerable<string> Searched(IReadOnlyCollection<string> announced)
         {

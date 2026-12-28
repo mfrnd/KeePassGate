@@ -19,7 +19,7 @@ namespace KeePassGate.Transport
     /// on the wire an unauthenticated caller reaches first. `DESIGN.md` §118 records why
     /// Json.NET rather than one of the alternatives, which is one assembly against nine.
     ///
-    /// What the policy refuses: nesting beyond a map its caller allows, numbers, booleans, null,
+    /// The policy refuses nesting beyond a map its caller allows, numbers, booleans, null,
     /// duplicate names, anything after the closing brace, more members, items or characters than
     /// the limits below, and any character or string a `.kdbx` could not hold, which
     /// <see cref="IsUsable"/> describes. A body that is not exactly one of these objects is not
@@ -40,7 +40,7 @@ namespace KeePassGate.Transport
     /// strings; a list, a number or an object inside a map's member is refused, and so is anything
     /// deeper.
     ///
-    /// **What it does not refuse is a trailing comma, a comment inside the object, a string or a
+    /// **The policy does not refuse a trailing comma, a comment inside the object, a string or a
     /// name in single quotes, a name in no quotes at all, `\'` inside a string, a tab, line feed
     /// or carriage return written raw inside a string, or whitespace beyond JSON's four between
     /// the tokens and around the object, such as U+00A0, U+2028 and U+3000**, because Json.NET
@@ -96,9 +96,9 @@ namespace KeePassGate.Transport
         ///
         /// So it is the same megabyte the transport allows a whole body, which means it can never
         /// be the thing that refuses a request: a string cannot be longer than the body holding it.
-        /// **What actually limits a string is the `maxLength` its route declares**, which
+        /// **In practice a string is limited by the `maxLength` its route declares**, which
         /// `BodyCheck` enforces per operation, so pairing's proof is still refused over 64
-        /// characters because its own schema says so.
+        /// characters because its own schema sets that limit.
         /// </remarks>
         public const int MaxStringLength = 1024 * 1024;
 
@@ -265,9 +265,8 @@ namespace KeePassGate.Transport
                     var settings = new JsonLoadSettings
                     {
                         // Discarded rather than carried. A comment holds no member and reaches
-                        // nothing, so a body with one says exactly what the same body without one
-                        // says, and refusing it would mean scanning for something that changes
-                        // nothing.
+                        // nothing, so a body holds exactly the same with a comment as without it,
+                        // and refusing one would mean scanning for something that changes nothing.
                         CommentHandling = CommentHandling.Ignore,
                         DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error,
                         LineInfoHandling = LineInfoHandling.Ignore,
@@ -288,7 +287,9 @@ namespace KeePassGate.Transport
             }
         }
 
-        /// <summary>What this wire is allowed to carry, which is the part worth writing here.</summary>
+        /// <summary>
+        /// Applies the policy on what this wire may carry, which is the part worth writing here.
+        /// </summary>
         /// <param name="allowed">The only names a map is read under.</param>
         private static JsonBody Check(JObject parsed, int maxMembers, IReadOnlyCollection<string> allowed)
         {
@@ -440,11 +441,11 @@ namespace KeePassGate.Transport
         /// </summary>
         /// <remarks>
         /// **A value may hold a line break**, and has to: an entry's notes are a field like any
-        /// other and people write paragraphs in them. What keeps a line break out of a log is
+        /// other and people write paragraphs in them. A line break is kept out of a log by
         /// escaping on the way out, which every answer and every audit line goes through, rather
-        /// than refusing it on the way in.
+        /// than by refusing it on the way in.
         ///
-        /// **What it may not hold is a character the database would drop**, which is the other
+        /// **A value may not hold a character the database would drop**, which is the other
         /// half of the same question and the half this used to get wrong. A `.kdbx` is XML, and
         /// KeePass writes every unprotected string through `StrUtil.SafeXmlString`, which removes
         /// what XML 1.0 cannot represent: `\b` and `\f` and the rest of the characters below U+0020
@@ -465,7 +466,7 @@ namespace KeePassGate.Transport
         /// KeePass's behavior and it is left as KeePass's, rather than refused or normalized here:
         /// refusing it would turn away every note pasted from a Windows editor, and normalizing it
         /// would make this wire change a value KeePass itself would have kept until the next open.
-        /// The routing document's own description says so to the caller.
+        /// The description in the routing document states this for the caller.
         ///
         /// **Nor may a string be whitespace and nothing else.** KeePass writes an unprotected
         /// string as the text of an element, and its reader drops text that is only whitespace,

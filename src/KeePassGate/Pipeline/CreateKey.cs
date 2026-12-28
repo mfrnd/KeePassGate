@@ -41,7 +41,7 @@ namespace KeePassGate.Pipeline
     public static class CreateKey
     {
         /// <summary>
-        /// What the digest's input begins with, ahead of the client key: ASCII, with no
+        /// The label that opens the digest's input, ahead of the client key: ASCII, with no
         /// terminator, since it never varies.
         /// </summary>
         public const string Label = "kpg-entry-uuid";

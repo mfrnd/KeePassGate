@@ -39,12 +39,12 @@ namespace KeePassGate.Diagnostics
         /// </summary>
         public const string LogFileVariable = "KEEPASSGATE_LOG_FILE";
 
-        /// <summary>What the file is called when nothing names one.</summary>
+        /// <summary>The name of the log file when the environment names no file.</summary>
         public const string DefaultFileName = "plugin.log";
 
         /// <summary>
-        /// How large the file grows before the last one is set aside: the audit's bound, which a
-        /// text editor still opens.
+        /// The size at which the file is set aside: the same bound as the audit's, which a text
+        /// editor still opens.
         /// </summary>
         /// <remarks>
         /// Checked before each pass of the writer, which appends every line waiting at once, as
@@ -54,8 +54,8 @@ namespace KeePassGate.Diagnostics
         public const long RollAt = 8 * 1024 * 1024;
 
         /// <summary>
-        /// How many lines may wait for the log's writer, the lines it is writing among them, before
-        /// a line is dropped: 4096.
+        /// The number of lines that may wait for the log's writer, the lines it is writing among
+        /// them, before a line is dropped: 4096.
         /// </summary>
         /// <remarks>
         /// **A line past it is dropped and counted rather than waited for**, the operator's ruling
@@ -87,7 +87,7 @@ namespace KeePassGate.Diagnostics
         /// </remarks>
         public const int QueueBound = 4096;
 
-        // What the file is written in: UTF-8, with no byte order mark.
+        // The file's encoding: UTF-8, with no byte order mark.
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
         private readonly string _filePath;
@@ -174,8 +174,8 @@ namespace KeePassGate.Diagnostics
         /// log. Anything added there has to keep that true.
         /// </remarks>
         /// <param name="refused">
-        /// What <see cref="LogFileVariable"/> held when it named no path, which the first line
-        /// names beside where the log is kept instead, or null when nothing was refused.
+        /// The value <see cref="LogFileVariable"/> held when it named no path, or null when nothing
+        /// was refused. The first line of the log names it, beside where the log is kept instead.
         /// </param>
         internal TraceGateLog(string filePath, string refused, Func<DateTime> clock)
         {
@@ -215,8 +215,8 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// Ends the log's writer once it has written every line handed over, without waiting for
-        /// it: <see cref="Drain"/> is the wait.
+        /// Closes the log's writer without waiting for it. The writer ends once it has written
+        /// every line handed over, and <see cref="Drain"/> waits for that.
         /// </summary>
         /// <remarks>
         /// Only a test disposes a log, so that no writer it made outlives it: the plugin's own log
@@ -332,7 +332,7 @@ namespace KeePassGate.Diagnostics
         /// they came after.** The count comes with the line queued last before the drops, and is
         /// written straight after it, in the same append, stamped with when the last line dropped
         /// was logged, so the file reads in the order the lines were handed over, and setting the
-        /// file aside never parts a count from its line. **Where that line is not written, its
+        /// file aside never parts a count from its line. **If that line is not written, its
         /// count is carried** to the next pass the file takes, and written first, ahead of the line
         /// naming how many went unwritten and of the lines themselves, since every line it counts
         /// was handed over before them. A count is no line the trace had, so it is never counted
@@ -424,15 +424,15 @@ namespace KeePassGate.Diagnostics
         /// <remarks>
         /// **The whole text in a single write.** Written line by line, a long line, such as a stack
         /// trace, on a disk that filled could leave the carried count in the file and fail on the
-        /// rest, and the next pass the file took wrote the count again. What remains is what
-        /// Windows does with a single write that fails part way, which a share can do: the part it
-        /// wrote stays in the file, the lines it held are counted among those not written, and the
-        /// counts it held are written again with the next pass, which begins with a line break
-        /// where the file ends partway through a line, or cannot be read to find out,
-        /// `PluginFiles.EndsInsideLine`, so that its first line is never joined onto what was left.
-        /// So does the first pass since the log opened, where the file can be read and ends partway
-        /// through a line, which a KeePass that ended in the middle of a write leaves. The stream
-        /// the text goes through keeps none of it back, `PluginFiles.Append`.
+        /// rest, and the next pass the file took wrote the count again. A single write can still
+        /// fail part way, as it can on a share, and Windows then leaves in the file the part it
+        /// wrote. The lines in that part are counted among those not written, and the counts in it
+        /// are written again with the next pass, which begins with a line break where the file ends
+        /// partway through a line, or cannot be read to find out, `PluginFiles.EndsInsideLine`, so
+        /// that its first line is never joined onto what was left. So does the first pass since the
+        /// log opened, where the file can be read and ends partway through a line, which a KeePass
+        /// that ended in the middle of a write leaves. The stream the text goes through keeps none
+        /// of it back, `PluginFiles.Append`.
         /// </remarks>
         private void Append(IReadOnlyList<LogLine> lines)
         {

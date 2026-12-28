@@ -12,13 +12,12 @@ namespace KeePassGate.Audit
     /// One decision, as it is written down: the rules', or the operator's about an admission.
     /// </summary>
     /// <remarks>
-    /// **What is not in here is the design.** No entry title, no field name, no value, no group
-    /// path, no profile a client asked about that it does not hold. A log of titles is an inventory
-    /// of the database sitting beside the database, readable by anybody who can read a file, and it
-    /// would be the easiest way to lose everything this plugin is for. What identifies a node is
-    /// its UUID, what identifies a certificate is its admission key and what identifies a client
-    /// is its client key, all of which mean something to somebody holding the database and nothing
-    /// to anybody else.
+    /// **The omissions are the design.** No entry title, no field name, no value, no group path, no
+    /// profile a client asked about that it does not hold. A log of titles is an inventory of the
+    /// database sitting beside the database, readable by anybody who can read a file, and it would
+    /// be the easiest way to lose everything this plugin is for. A node is identified by its UUID,
+    /// a certificate by its admission key and a client by its client key, all of which mean
+    /// something to somebody holding the database and nothing to anybody else.
     ///
     /// **Both keys, under the names `/gate/whoami` answers them by**, so that one word means one
     /// thing wherever it is read. `admissionKey` is the certificate on the connection, or a
@@ -68,34 +67,34 @@ namespace KeePassGate.Audit
     /// </remarks>
     public sealed class AuditEntry
     {
-        /// <summary>What a permitted decision says.</summary>
+        /// <summary>Marks the line of a request the rules permitted.</summary>
         public const string Granted = "permitted";
 
-        /// <summary>What a refused one says, the rules' or the operator's.</summary>
+        /// <summary>Marks the line of a refusal, the rules' or the operator's.</summary>
         public const string Refused = "refused";
 
-        /// <summary>What a pairing or a renewal the operator approved says.</summary>
+        /// <summary>Marks the line of a pairing or a renewal the operator approved.</summary>
         public const string Approved = "approved";
 
-        /// <summary>What a pairing or a renewal nobody answered says.</summary>
+        /// <summary>Marks the line of a pairing or a renewal nobody answered.</summary>
         public const string Unanswered = "unanswered";
 
-        /// <summary>What a revocation says, the operator's or a client's own.</summary>
+        /// <summary>Marks the line of a revocation, the operator's or a client's own.</summary>
         public const string Revoked = "revoked";
 
-        /// <summary>The decision of the line of the operator's seal of a stopped store, `STORE.md` §625.</summary>
+        /// <summary>Marks the line of the operator's seal of a stopped store, `STORE.md` §625.</summary>
         public const string Sealed = "sealed";
 
-        /// <summary>The decision of the line of the operator's store started again, `STORE.md` §632.</summary>
+        /// <summary>Marks the line of the operator's store started again, `STORE.md` §632.</summary>
         public const string Started = "started";
 
-        /// <summary>The decision of the line of the operator's compaction of the store, `STORE.md` §643.</summary>
+        /// <summary>Marks the line of the operator's compaction of the store, `STORE.md` §643.</summary>
         public const string Compacted = "compacted";
 
-        /// <summary>The decision of the line of a store the operator kept among several, `STORE.md` §649.</summary>
+        /// <summary>Marks the line of a store the operator kept among several, `STORE.md` §649.</summary>
         public const string Kept = "kept";
 
-        /// <summary>The decision of the line of an authority the operator kept among several, `STORE.md` §614.</summary>
+        /// <summary>Marks the line of an authority the operator kept among several, `STORE.md` §614.</summary>
         public const string AuthorityKept = "authority kept";
 
         public AuditEntry(
@@ -173,7 +172,8 @@ namespace KeePassGate.Audit
         /// approved, which admitted nobody.
         /// </param>
         /// <param name="operationId">
-        /// What was asked for, or null for the operator's revocation, which no route asked for.
+        /// The operation requested, or null for the operator's revocation, which no route asked
+        /// for.
         /// </param>
         /// <param name="invitation">The invitation a pairing arrived on, or null on anything else.</param>
         /// <param name="issued">The admission key an approval admitted, or null on anything else.</param>
@@ -206,13 +206,13 @@ namespace KeePassGate.Audit
         public DateTimeOffset At { get; private set; }
 
         /// <summary>
-        /// Which database answered, by its authority's whole digest, of which the status route
-        /// shows the first characters: never its path.
+        /// The database that answered, as the whole digest of its authority, of which the status
+        /// route shows the first characters. Never its path.
         /// </summary>
         public string DatabaseId { get; private set; }
 
         /// <summary>
-        /// Which certificate the line is about, by admission key, so a certificate refused since
+        /// The certificate the line is about, by admission key, so a certificate refused since
         /// stays identifiable: the certificate that asked, a certificate the operator's revocation
         /// ended, or a certificate the operator took away. Null on a pairing, and on the
         /// operator's revocation of a client of which the copy admitted no certificate, or whose
@@ -221,7 +221,7 @@ namespace KeePassGate.Audit
         public string AdmissionKey { get; private set; }
 
         /// <summary>
-        /// Which client the line is about, by the client key its admission carries and a renewal
+        /// The client the line is about, by the client key its admission carries and a renewal
         /// keeps, which a pairing makes as a digest of the certificate it issues under a label of
         /// its own. Written as `clientKey`.
         /// </summary>
@@ -239,18 +239,19 @@ namespace KeePassGate.Audit
         public string ClientKey { get; private set; }
 
         /// <summary>
-        /// What it asked for, by the name the routing table gives it, or null for the operator's
+        /// The operation requested, by its name in the routing table, or null for the operator's
         /// revocation, which no route asked for.
         /// </summary>
         public string OperationId { get; private set; }
 
         /// <summary>
-        /// Which group or entry it was about, by UUID, or null when the request never reached one.
+        /// The UUID of the group or entry the request was about, or null when it never reached a
+        /// node.
         /// </summary>
         public string Node { get; private set; }
 
         /// <summary>
-        /// Which node's rule answered, by UUID, or null when no rule did.
+        /// The UUID of the node whose rule answered, or null when no rule did.
         /// </summary>
         /// <remarks>
         /// Not the same as <see cref="Node"/>, and the difference is the whole reason this is
@@ -258,7 +259,7 @@ namespace KeePassGate.Audit
         /// asked about: without this, an operator reading "a rule here refuses anything it does not
         /// name" against an entry opens that entry, finds no rule on it, and concludes the audit is
         /// wrong. A removal is worse. It is decided on two nodes, the container it leaves and the
-        /// node itself, and the line could not say which of them said no.
+        /// node itself, and without this the line could not show which of them refused.
         /// </remarks>
         public string DecidedAt { get; private set; }
 
@@ -268,13 +269,15 @@ namespace KeePassGate.Audit
         /// </summary>
         public string Decision { get; private set; }
 
-        /// <summary>Whether the rules permitted it, which no line about an admission says.</summary>
+        /// <summary>
+        /// True when the rules permitted the request, so never on a line about an admission.
+        /// </summary>
         public bool Permitted
         {
             get { return string.Equals(Decision, Granted, StringComparison.Ordinal); }
         }
 
-        /// <summary>Why, in this plugin's own words. Never anything a caller sent.</summary>
+        /// <summary>The reason, in this plugin's own words. Never anything a caller sent.</summary>
         public string Reason { get; private set; }
 
         /// <summary>
@@ -284,10 +287,10 @@ namespace KeePassGate.Audit
         /// <remarks>
         /// **The one place a profile name reaches this file, and only a name that grants nothing.**
         /// A client's profiles are its record's less every name the database no longer lists, so a
-        /// refusal because the operator took a name away read exactly like a rule saying no. When
-        /// the record's whole list would have been permitted, the reason is
+        /// refusal caused by a name the operator had removed used to read exactly like a refusal by
+        /// a rule. When the record's whole list would have been permitted, the reason is
         /// `AccessCheck.ProfileRemoved`, and this names the removed profiles that would have done
-        /// it. What the client still holds is never written, which is the rule the line keeps.
+        /// it. A profile the client still holds is never written, which is the rule the line keeps.
         /// </remarks>
         public IReadOnlyList<string> RemovedProfiles { get; private set; }
 
@@ -316,17 +319,17 @@ namespace KeePassGate.Audit
         /// </summary>
         /// <remarks>
         /// A request for an entry that is not there, or is in the recycle bin, reaches no node, so
-        /// `node` is null and the line said nothing about which one was asked for, which is the
-        /// question an operator following a failed reference opens the file with. Only an
-        /// identifier as the routes write one, 32 hexadecimal characters or `root`, so the member
-        /// holds nothing a caller could spell freely; anything else is left out. Telling the
+        /// `node` is null, and without this nothing on the line would show which entry was asked
+        /// for. An operator following a failed reference opens the file to find out exactly that.
+        /// Only an identifier as the routes write one, 32 hexadecimal characters or `root`, so the
+        /// member holds nothing a caller could spell freely; anything else is left out. Telling the
         /// operator the identifier tells the caller nothing, since the caller sent it.
         /// </remarks>
         public string Requested { get; private set; }
 
         /// <summary>
-        /// Why the store was stopped, as the reading had it, on the line of the operator's seal,
-        /// or null on every other line, which then leaves the member out.
+        /// The reason the store was stopped, as the reading gave it, on the line of the operator's
+        /// seal, or null on every other line, which then leaves the member out.
         /// </summary>
         public string Stopped { get; private set; }
 
@@ -361,27 +364,27 @@ namespace KeePassGate.Audit
         public IReadOnlyList<string> SetAside { get; private set; }
 
         /// <summary>
-        /// How many clients the store admitted before the operator's start, none of whom it admits
-        /// after, or null on every other line, which then leaves the member out.
+        /// The number of clients the store admitted before the operator's start, none of whom it
+        /// admits after, or null on every other line, which then leaves the member out.
         /// </summary>
         public int? Clients { get; private set; }
 
         /// <summary>
-        /// How many identifiers the ledger of the operator's compaction names, or null on every
-        /// other line, which then leaves the member out.
+        /// The number of identifiers the ledger of the operator's compaction names, or null on
+        /// every other line, which then leaves the member out.
         /// </summary>
         public int? Named { get; private set; }
 
         /// <summary>
-        /// How many statements of certificates taken away the ledger of a compaction carries, or
-        /// null on every other line, which then leaves the member out.
+        /// The number of statements of certificates taken away that the ledger of a compaction
+        /// carries, or null on every other line, which then leaves the member out.
         /// </summary>
         public int? Carried { get; private set; }
 
         /// <summary>
-        /// How many of the statements a compaction's ledger carries it took out of the summary
-        /// entry, no ledger in force carrying them before, or null on every other line, which then
-        /// leaves the member out.
+        /// The number of statements in a compaction's ledger that the compaction took out of the
+        /// summary entry, since no ledger in force carried them before, or null on every other
+        /// line, which then leaves the member out.
         /// </summary>
         public int? Moved { get; private set; }
 

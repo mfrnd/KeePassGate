@@ -18,10 +18,9 @@ namespace KeePassGate.Pipeline
     /// request's own: the method, the path and the body are the ones of the context this wraps,
     /// so there is still one request and one answer.
     ///
-    /// **The items are a copy.** What the router leaves for a handler about the caller, the
-    /// <see cref="ProtectedReach"/> above all, is left here about the client this carries, and
-    /// the request's own items go on holding what was decided before, for whoever still asks
-    /// there.
+    /// **The items are a copy.** The router leaves its items about the caller here, the
+    /// <see cref="ProtectedReach"/> above all, made for the client this carries, and the request's
+    /// own items go on holding what was decided before, for whoever still asks there.
     ///
     /// **An answer given inside a hold is kept here until the hold has ended**, a read's and
     /// that of a change's asking before its turn alike, and handed on by <see cref="Deliver"/>.
@@ -34,7 +33,7 @@ namespace KeePassGate.Pipeline
     /// nothing to wait for, whether the handler answers on the connection's thread once the
     /// turn is over or a client is turned away inside the turn.
     ///
-    /// **What a read leaves for after its hold runs here too**, <see cref="After"/>: the tag,
+    /// **The work a read leaves for after its hold runs here too**, <see cref="After"/>: the tag,
     /// the condition asked of it and the handing over of what writes the answer, which is run
     /// by <see cref="Deliver"/> on the connection's own thread, before the answer is handed on.
     /// The values themselves are read as the answer is written, once it has been handed on. A
@@ -156,8 +155,8 @@ namespace KeePassGate.Pipeline
         /// over whole is.
         /// </summary>
         /// <remarks>
-        /// What is kept is what writes the content, and nothing is written until the request
-        /// itself is answered, so an answer dropped with this context has made nothing.
+        /// Only the function that writes the content is kept, and nothing is written until the
+        /// request itself is answered, so an answer dropped with this context has made nothing.
         /// </remarks>
         public void Respond(int status, Action<TextWriter> content, WebHeaderCollection headers)
         {
@@ -187,11 +186,11 @@ namespace KeePassGate.Pipeline
         /// Leaves the rest of a read to be run once its hold has ended, by <see cref="Deliver"/>.
         /// </summary>
         /// <remarks>
-        /// <see cref="ServedAfter"/> has what may be left. Only a read decided inside a hold
-        /// is handed this, on a context that keeps its answer. A context that answers on the
-        /// request at once, as a change's does inside its turn, has no <see cref="Deliver"/> to
-        /// run anything later, so work left on it would never run, and is refused as the defect
-        /// it would be.
+        /// <see cref="ServedAfter"/> states what may be left. Only a read decided inside a hold is
+        /// handed this, on a context that keeps its answer. A context that answers on the request
+        /// at once, as a change's does inside its turn, has no <see cref="Deliver"/> to run
+        /// anything later, so work left on it would never run, and is refused as the defect it
+        /// would be.
         /// </remarks>
         public void After(Action serve)
         {
@@ -209,7 +208,7 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Runs what the read left for after its hold, and hands the answer kept here to the
+        /// Runs the work the read left for after its hold, and hands the answer kept here to the
         /// request, when there is an answer.
         /// </summary>
         public void Deliver()

@@ -19,10 +19,10 @@ namespace KeePassGate.Bridge
     /// checks every version again, which costs the first reading's price, `STORE.md` §620; the
     /// gate's own readings, which keep the checked forms, are `StoreReadings`.
     ///
-    /// **What it keeps is the last reading made for a write**, with the entries the walk of that
-    /// reading passed, and only until a write is staged against it: a write finds its entries
-    /// there, `TreeEntries`, and a reading staged against once stages nothing more, nor does a
-    /// reading that a later reading for a write replaced.
+    /// **The only reading it keeps is the last reading made for a write**, with the entries the
+    /// walk of that reading passed, and only until a write is staged against it: a write finds its
+    /// entries there, `TreeEntries`, and a reading staged against once stages nothing more, nor
+    /// does a reading that a later reading for a write replaced.
     ///
     /// **Every reading carries the database's recycle bin**, `RecycleBins.Of`, so that every write
     /// planned over it records the bin, and a start makes it, `STORE.md` §619.
@@ -57,8 +57,9 @@ namespace KeePassGate.Bridge
 
         /// <summary>The same, asking of every entry a write touches whether a window holds it.</summary>
         /// <param name="holding">
-        /// Why an entry cannot be written now, a window holding a copy of it, or null where it can:
-        /// the writer's question, `STORE.md` §626; null asks nothing, which is a reading alone.
+        /// Answers the reason an entry cannot be written while a window holds a copy of it, or null
+        /// where it can: the writer's question, `STORE.md` §626. Null asks nothing, which is a
+        /// reading alone.
         /// </param>
         public KdbxStore(PwDatabase database, string plugin, IGateLog log, Func<PwEntry, string> holding)
         {
@@ -268,16 +269,16 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What the last write this store made compacted first at the store's line, `STORE.md`
-        /// §643, or null where it compacted nothing of its own accord: what the writer writes to
-        /// the audit for a write whose answer tells it nothing of that.
+        /// The compaction that the last write made here did first, at the store's line, `STORE.md`
+        /// §643, or null where it compacted nothing of its own accord. The writer records it in the
+        /// audit when the write's answer does not report it.
         /// </summary>
         public StoreCompacted Automatic { get; private set; }
 
         /// <summary>
-        /// What the last write this store made set aside where it kept a store among several,
-        /// `STORE.md` §649, or null for any other write: what the writer writes to the audit for a
-        /// keep whose answer tells it nothing of that.
+        /// The store that the last write made here kept among several, and what it set aside,
+        /// `STORE.md` §649, or null for any other write. The writer records it in the audit when
+        /// the keep's answer does not report what was set aside.
         /// </summary>
         public StoreKeptStore Kept { get; private set; }
 
@@ -310,14 +311,15 @@ namespace KeePassGate.Bridge
         /// <summary>The plan.</summary>
         public StoreWrite Write { get; private set; }
 
-        /// <summary>Why the plan refuses the write, or null where it does not.</summary>
+        /// <summary>The reason the plan refuses the write, or null where it does not.</summary>
         public string Refused
         {
             get { return Write.Refused; }
         }
 
         /// <summary>
-        /// Why a window holds an entry the write touches, or null where none does.
+        /// The reason an entry the write touches cannot be written while a window holds a copy of
+        /// it, or null where no window does.
         /// </summary>
         public string Held { get; private set; }
 

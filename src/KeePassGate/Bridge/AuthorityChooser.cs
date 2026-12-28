@@ -71,29 +71,29 @@ namespace KeePassGate.Bridge
     /// </remarks>
     public sealed class AuthorityChooser : IDisposable, IApprovalScreen
     {
-        /// <summary>How long to wait before asking again while KeePass is busy with something.</summary>
+        /// <summary>The wait before asking again while KeePass is busy with something.</summary>
         public static readonly TimeSpan Retry = TimeSpan.FromSeconds(1);
 
         /// <summary>
-        /// How long a choice the writer refused for a reason that does not end by itself is tried
-        /// again before the operator is told to choose again.
+        /// The time limit for retrying a choice the writer refused for a reason that does not end
+        /// by itself, before the operator is told to choose again.
         /// </summary>
         /// <remarks>
         /// The operator's rulings of 2026-10-14 and 2026-11-08. **Another write holding the writer
         /// is waited out, however long it takes**, since it lets go once its save ends and a save is
         /// a whole-database write: eight seconds and more were measured for one, and 80.6 for a
         /// database of 201 MiB of attachments, so a few seconds told the operator their answer was
-        /// not kept for a wait that would have ended by itself a moment later. **What this bounds is
-        /// a refusal that does not end by itself**, an entry dialog left open on an entry the
+        /// not kept for a wait that would have ended by itself a moment later. **The bound applies
+        /// to a refusal that does not end by itself**, an entry dialog left open on an entry the
         /// choice deletes, sets back or protects, the summary entry among them, or KeePass busy
-        /// with an operation of its own, counted from the last time another write held the
-        /// writer, and told once it has passed. **Told, though, only once KeePass is no longer
-        /// part way through something**, <see cref="NotKept"/>: the answer is given up when the
-        /// bound passes, as the rulings have it, and the message about it waits.
+        /// with an operation of its own, counted from the last time another write held the writer,
+        /// and told once it has passed. **Told, though, only once KeePass is no longer part way
+        /// through something**, <see cref="NotKept"/>: the answer is given up when the bound
+        /// passes, as the rulings have it, and the message about it waits.
         /// </remarks>
         public static readonly TimeSpan KeepTrying = TimeSpan.FromSeconds(3);
 
-        /// <summary>How long between two tries at keeping a choice.</summary>
+        /// <summary>The interval between two tries at keeping a choice.</summary>
         public static readonly TimeSpan KeepEvery = TimeSpan.FromMilliseconds(250);
 
         private readonly IDatabaseEvents _events;
@@ -304,7 +304,7 @@ namespace KeePassGate.Bridge
         /// <summary>
         /// Asks about one database, and writes the answer through the writer.
         /// </summary>
-        /// <returns>What happened, or null when nothing was chosen or nothing was asked.</returns>
+        /// <returns>The outcome, or null when nothing was chosen or nothing was asked.</returns>
         public AuthorityChange Ask(PwDatabase database)
         {
             if (database == null || !database.IsOpen || _asking > 0)
@@ -450,7 +450,7 @@ namespace KeePassGate.Bridge
             return store ? _writer.KeepStore(database, chosen, offered) : _writer.Keep(database, chosen, offered);
         }
 
-        /// <summary>What a question is about, as the log names it.</summary>
+        /// <summary>The subject of a question, as the log names it.</summary>
         private static string Subject(bool store)
         {
             return store ? "store" : "authority";

@@ -6,7 +6,9 @@ using KeePassGate.Pairing;
 
 namespace KeePassGate.Gate
 {
-    /// <summary>Why a connection was or was not matched to a database.</summary>
+    /// <summary>
+    /// Whether a connection was matched to a database, and the reason when it was not.
+    /// </summary>
     public enum GateOutcome
     {
         /// <summary>The ClientHello carried no server name at all.</summary>
@@ -41,7 +43,7 @@ namespace KeePassGate.Gate
         /// <summary>Gives back the target this resolution is holding.</summary>
         /// <remarks>
         /// A resolved target arrives with a reference taken for the connection that asked, so the
-        /// connection says when it has finished. Nothing else here is owned.
+        /// connection disposes of the resolution when it has finished. Nothing else here is owned.
         /// </remarks>
         public void Dispose()
         {
@@ -137,7 +139,7 @@ namespace KeePassGate.Gate
     /// set before anything is compared. That is what makes an invitation that has run out
     /// indistinguishable from one that never existed, and it is also why an invitation lost to a
     /// restart looks exactly like an attack: the connection is dropped either way, and nothing on
-    /// the wire says which it was.
+    /// the wire shows which it was.
     /// </remarks>
     public sealed class GateResolver
     {
@@ -278,7 +280,8 @@ namespace KeePassGate.Gate
                     if (!held)
                     {
                         // The invitation outlived the database being open. There is nothing to serve
-                        // and nothing to say: it is dropped like any other name that resolves nowhere.
+                        // and nothing to answer: it is dropped like any other name that resolves
+                        // nowhere.
                         _log.Info("invitation " + invitation.Id + " named a database that is not open");
                     }
                 }

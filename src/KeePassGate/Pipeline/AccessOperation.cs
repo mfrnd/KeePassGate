@@ -13,8 +13,9 @@ namespace KeePassGate.Pipeline
     /// **The router has already answered, which is what declaring `any` buys.** It found the node,
     /// asked the rules about every verb and switch for each profile the caller holds, wrote the
     /// decision down, and refused with the `404` an absent node gets unless some profile is granted
-    /// some verb there. What is left is saying what it found, which it left on the request from the
-    /// same walk as the decision, so the answer and the line in the audit cannot disagree.
+    /// some verb there. All that remains here is to report what the router found. The router left
+    /// it on the request, from the same walk as the decision, so the answer and the line in the
+    /// audit cannot disagree.
     ///
     /// **One mask per profile, because a switch belongs to its rule.** One profile's `R` and
     /// another's `P` do not add up to reading a protected value, and a single mask made of both

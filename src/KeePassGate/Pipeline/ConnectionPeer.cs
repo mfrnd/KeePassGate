@@ -1,15 +1,15 @@
 namespace KeePassGate.Pipeline
 {
     /// <summary>
-    /// Where this request's connection came from, for the renewal dialog, which shows it to a
+    /// The address this request's connection came from, for the renewal dialog, which shows it to a
     /// person. The pairing dialog takes its own copy from the pairing connection.
     /// </summary>
     /// <remarks>
-    /// The approval dialog for a renewal says where the request came from, as the pairing one does,
-    /// and only the transport knows. It travels in <see cref="IGateContext.Items"/> beside the
-    /// database, for the reason <see cref="ServedDatabase"/> gives, rather than becoming part of who
-    /// the caller is: an address is a fact about a connection, and the gate listens on loopback, so
-    /// it says which local port rather than which machine.
+    /// The approval dialog for a renewal shows where the request came from, as the pairing one
+    /// does, and only the transport knows. It travels in <see cref="IGateContext.Items"/> beside
+    /// the database, for the reason <see cref="ServedDatabase"/> gives, rather than becoming part
+    /// of who the caller is: an address is a fact about a connection, and the gate listens on
+    /// loopback, so it identifies a local port rather than a machine.
     /// </remarks>
     public static class ConnectionPeer
     {
@@ -23,7 +23,7 @@ namespace KeePassGate.Pipeline
             }
         }
 
-        /// <summary>The address, or empty when nobody said.</summary>
+        /// <summary>The address, or empty when none was given.</summary>
         public static string Of(IGateContext context)
         {
             object found;

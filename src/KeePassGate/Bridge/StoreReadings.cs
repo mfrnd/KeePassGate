@@ -36,15 +36,15 @@ namespace KeePassGate.Bridge
     /// pairing can for its whole budget: that connection reads afresh from then on and keeps
     /// nothing but the rules a hold worked out, for that hold alone.
     ///
-    /// **Who reads and who writes, and no thread of KeePass's waits on a reading.** Two locks.
-    /// `_gate` guards the fields that say what was read for which hold, and is never held while
-    /// anything is read. `_work` is held by the one reading that uses the kept forms and puts the
-    /// next in their place, and is only ever tried, never waited for: a reading that finds it
-    /// taken, which is one beside a hold that lapsed with its reading still going, reads with
+    /// **Two locks order the readers and the writers, and no thread of KeePass's waits on a
+    /// reading.** `_gate` guards the fields that record what was read for which hold, and is never
+    /// held while anything is read. `_work` is held by the one reading that uses the kept forms and
+    /// puts the next in their place, and is only ever tried, never waited for: a reading that finds
+    /// it taken, which is one beside a hold that lapsed with its reading still going, reads with
     /// nothing kept and keeps nothing. So two readings never share a form they could change, a
     /// reading in progress keeps no other waiting, and <see cref="Dispose"/>, called on KeePass's
-    /// thread at a lock and on whichever thread finds a database no longer open, marks what is
-    /// kept to go and returns, leaving the reading in progress to let go of it when it ends.
+    /// thread at a lock and on whichever thread finds a database no longer open, marks what is kept
+    /// to go and returns, leaving the reading in progress to let go of it when it ends.
     /// </remarks>
     internal sealed class StoreReadings : IDisposable
     {
@@ -144,7 +144,7 @@ namespace KeePassGate.Bridge
         /// keeps an authority.
         /// </summary>
         /// <remarks>
-        /// **`undecided` promises a decision that can still serve the request.** Where several
+        /// **`undecided` promises a decision that can still serve the request.** If several
         /// authorities stand and the request's own authority is not among them, retired or gone,
         /// no decision can, so there is no word: the request is answered as a request whose
         /// authority went is, an admission no longer found or an invitation gone.
@@ -215,10 +215,10 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What a pairing's dialog is built from in this reading, judged by <see cref="WriteWordOf"/>
-        /// and <see cref="Serves"/> as the write judges the same store: the profiles asked for,
-        /// `AskedProfiles.Of`, where the reading serves this authority, and otherwise the word the
-        /// write answers with, `AskedProfiles.Unserved`.
+        /// The answer a pairing's dialog is built from, taken from this reading and judged by
+        /// <see cref="WriteWordOf"/> and <see cref="Serves"/> as the write judges the same store:
+        /// the profiles asked for, `AskedProfiles.Of`, where the reading serves this authority, and
+        /// otherwise the word the write answers with, `AskedProfiles.Unserved`.
         /// </summary>
         /// <param name="reading">A reading made afresh in this turn, let go by its caller.</param>
         /// <param name="authority">The `id` of the authority the pairing arrived under.</param>
@@ -243,9 +243,9 @@ namespace KeePassGate.Bridge
             var word = StoreWords.Answered(reading.State);
             var answer = WordOf(reading, authority);
 
-            // Whether the reading serves an authority: the store holds nothing back and several
-            // authorities do not stand. What is logged is about the database and not about the
-            // request asking, since several authorities standing serve nothing whoever asks.
+            // Whether the reading serves an authority: the store holds nothing back and no more
+            // than a single authority stands. The lines logged here concern the database and not
+            // the request asking, since several authorities standing serve nothing whoever asks.
             var serves = word == null && reading.Answering.Count < 2;
 
             // A store served past the share at which it compacts itself: the operator is told from
@@ -281,8 +281,8 @@ namespace KeePassGate.Bridge
                           + StoreWords.Frozen + " where a compaction gives it none: " + reading.Room.Grown);
             }
 
-            // Logged inside the hold, where the log waits for nothing, `TraceGateLog`. What
-            // the reading counted beside its state is what tells an operator where to look.
+            // Logged inside the hold, where the log waits for nothing, `TraceGateLog`. The numbers
+            // the reading counted beside its state tell an operator where to look.
             var counted = !reading.Judged ? string.Empty : string.Format(
                 CultureInfo.InvariantCulture,
                 " ({0} damaged, {1} passed over, {2} counting by their history)",
@@ -308,10 +308,11 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What the log tells of a store served past the share at which it compacts itself, true
-        /// of the store as the Store page's headline is, `STORE.md` §643: where the items are the
-        /// fuller, that a compaction leaves them past that share, and otherwise that its next write
-        /// compacts it first, since its names have reached the line; with how far it has grown.
+        /// The log's line about a store served past the share at which it compacts itself, true of
+        /// the store as the Store page's headline is, `STORE.md` §643. If the items are the fuller,
+        /// it reports that a compaction leaves them past that share. Otherwise it reports that the
+        /// store's next write compacts it first, since its names have reached that share. It ends
+        /// with how far the store has grown.
         /// </summary>
         internal static string HalfLine(StoreRoom room)
         {

@@ -4,17 +4,18 @@ using System.Security.Cryptography;
 namespace KeePassGate.Gate
 {
     /// <summary>
-    /// The name a client puts in its ClientHello, which is how a connection says which database it
+    /// The name a client puts in its ClientHello, which tells the gate which database a connection
     /// is for without naming it.
     /// </summary>
     /// <remarks>
     /// <c>hex(nonce) "." hex(HMAC-SHA256(gate key, nonce)[0..16]) ".kpg"</c>, rebuilt for every
     /// connection. Two labels because 64 hex characters exceed the 63-octet limit on one.
     ///
-    /// What this buys, from `CA.md` §216: a passive observer sees a different name every time,
-    /// and under TLS 1.3 the certificate messages are encrypted, so the only cleartext identifier
-    /// on the wire now carries nothing. And a name that does not verify is dropped before any TLS
-    /// work, so an attacker who cannot compute a tag never reaches the handshake or a dialog.
+    /// This buys two things, from `CA.md` §216. A passive observer sees a different name every
+    /// time, and under TLS 1.3 the certificate messages are encrypted, so the only cleartext
+    /// identifier on the wire now carries nothing. And a name that does not verify is dropped
+    /// before any TLS work, so an attacker who cannot compute a tag never reaches the handshake or
+    /// a dialog.
     ///
     /// Two honest limits, also from there. The tag is replayable, because the nonce is the client's
     /// and the server keeps no record of which have been used, so this stops blind probing rather
@@ -25,8 +26,8 @@ namespace KeePassGate.Gate
     {
         /// <summary>
         /// The last label. Not a real top level domain and never resolved: nothing looks this name
-        /// up, because the client is told where to connect and the name only says which database
-        /// it means once it is there.
+        /// up, because the client is told where to connect and, once it is there, the name only
+        /// tells the gate which database it means.
         /// </summary>
         public const string Suffix = "kpg";
 

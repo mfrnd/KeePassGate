@@ -20,10 +20,9 @@ namespace KeePassGate.Transport
     /// who escapes: <see cref="Base64"/> writes that string itself, a piece at a time, between
     /// quotes of its own, and base64 holds nothing JSON escapes. A value handed over in pieces
     /// is written between quotes of this writer's own as well, each piece escaped by Json.NET,
-    /// <see cref="TextInPieces"/>. What this adds is the shape a
-    /// handler wants to write in: a fluent call per member, with the punctuation and the closing
-    /// of whatever is still open left to the writer rather than to whoever is describing an
-    /// entry.
+    /// <see cref="TextInPieces"/>. This class adds the shape a handler wants to write in: a fluent
+    /// call per member, with the punctuation and the closing of whatever is still open left to the
+    /// writer rather than to whoever is describing an entry.
     ///
     /// **A document is kept here whole, or written into a writer that is somebody else's.**
     /// Kept, it is handed back by <see cref="Done"/> as text. Written by <see cref="Into"/>,
@@ -34,23 +33,22 @@ namespace KeePassGate.Transport
     internal sealed class JsonWriter : IDisposable
     {
         /// <summary>
-        /// How many bytes are made into base64 at a time: a multiple of three, so that each
-        /// step's text ends where a step of base64 does.
+        /// The most bytes encoded as base64 at a time: a multiple of three, so that each step's
+        /// text ends where a step of base64 does.
         /// </summary>
         private const int Base64Step = 12 * 1024;
 
         /// <summary>
-        /// How many characters of a piece of text are escaped at a time. A piece no longer
-        /// than this is escaped as it is, with nothing cut out of it, which is every piece a
-        /// value read from its bytes comes in; a step and what it is escaped to are each
-        /// under the size the runtime keeps apart for large objects, for text that is not
-        /// mostly characters JSON escapes.
+        /// The most characters of a piece of text escaped at a time. A piece no longer than this is
+        /// escaped as it is, with nothing cut out of it, and every piece of a value read from its
+        /// bytes is that short. A step and the text it is escaped to are each under the size the
+        /// runtime keeps apart for large objects, for text that is not mostly characters JSON
+        /// escapes.
         /// </summary>
         private const int TextStep = 20 * 1024;
 
         /// <summary>
-        /// How many characters of an escaped step are handed to the writer underneath at a
-        /// time.
+        /// The most characters of an escaped step handed to the writer underneath at a time.
         /// </summary>
         private const int EscapedStep = 8 * 1024;
 
@@ -188,9 +186,9 @@ namespace KeePassGate.Transport
         /// bytes are.
         /// </remarks>
         /// <param name="read">
-        /// What hands the bytes over in order, each piece an array, an offset and a count. A
-        /// piece that is not a whole number of threes ends the bytes: base64 pads there, so
-        /// nothing may follow it.
+        /// Hands the bytes over in order, each piece as an array, an offset and a count. A piece
+        /// that is not a whole number of threes ends the bytes: base64 pads there, so nothing may
+        /// follow it.
         /// </param>
         public JsonWriter Base64(string name, Action<Action<byte[], int, int>> read)
         {
@@ -227,9 +225,9 @@ namespace KeePassGate.Transport
             }
             finally
             {
-                // What the bytes were made into is the bytes, to whoever reads memory that
-                // left the process, and this is the only copy of that text here that can be
-                // overwritten: the writer underneath keeps its own for as long as it lives.
+                // The base64 is as good as the bytes to whoever reads memory that left the process,
+                // and this is the only copy of that text here that can be overwritten: the writer
+                // underneath keeps its own for as long as it lives.
                 System.Array.Clear(text, 0, text.Length);
             }
 
@@ -259,7 +257,7 @@ namespace KeePassGate.Transport
         /// step of it and what that step was escaped to, whether it came in pieces or whole.
         /// </remarks>
         /// <param name="read">
-        /// What hands the text over in order, and nothing for a string of no characters.
+        /// Hands the text over in order, and hands over nothing for a string of no characters.
         /// </param>
         public JsonWriter TextInPieces(string name, Action<Action<string>> read)
         {
@@ -367,8 +365,8 @@ namespace KeePassGate.Transport
         /// Closes whatever was opened last, with the bracket it was opened with.
         /// </summary>
         /// <remarks>
-        /// Which one that is, is the writer's own business rather than something a caller has to
-        /// keep track of and could get wrong.
+        /// The writer knows which bracket that is, so a caller does not have to keep track of it
+        /// and cannot get it wrong.
         /// </remarks>
         public JsonWriter End()
         {

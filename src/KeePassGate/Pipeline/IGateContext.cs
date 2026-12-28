@@ -80,12 +80,12 @@ namespace KeePassGate.Pipeline
         /// answered this way would name no word in `KPG-Unavailable`, which is read out of a
         /// body. It is not run for a HEAD, and not at all where the answer is dropped.
         ///
-        /// **What it writes is the whole document and nothing else, and it reads no
+        /// **The content writes the whole document and nothing else, and it reads no
         /// database.** It runs on the connection's thread once the router is done with the
         /// request, after any hold and outside any turn, so it is handed what was taken
         /// inside them, as <see cref="ServedAfter"/> holds of the work a read leaves.
         /// </remarks>
-        /// <param name="content">What writes the answer's JSON, as text.</param>
+        /// <param name="content">Writes the answer's JSON, as text.</param>
         /// <param name="headers">Fields the writer has no way to know, or null.</param>
         void Respond(int status, Action<TextWriter> content, WebHeaderCollection headers);
 

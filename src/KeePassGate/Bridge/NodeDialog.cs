@@ -13,9 +13,9 @@ namespace KeePassGate.Bridge
     /// keeps the tab from writing.
     /// </summary>
     /// <remarks>
-    /// **What the dialog holds and nothing of the rules.** A node's rules are records of the
-    /// plugin's store, `STORE.md` §617, which the tab reads and an OK writes as the dialog closes;
-    /// the dialog's own copy of the node is never read for a rule and never written.
+    /// **It holds what the dialog holds and nothing of the rules.** A node's rules are records of
+    /// the plugin's store, `STORE.md` §617, which the tab reads and an OK writes as the dialog
+    /// closes; the dialog's own copy of the node is never read for a rule and never written.
     ///
     /// Everything here is read on the UI thread while a dialog is being built, so nothing throws
     /// and every failure is a reason in words.
@@ -42,7 +42,9 @@ namespace KeePassGate.Bridge
         /// <summary>The database behind it, or null when the dialog does not tell.</summary>
         public PwDatabase Database { get; private set; }
 
-        /// <summary>Why the dialog itself keeps the tab from writing, or null where it does not.</summary>
+        /// <summary>
+        /// The reason the dialog itself keeps the tab from writing, or null where it does not.
+        /// </summary>
         public string ReadOnlyReason { get; private set; }
 
         /// <summary>Whether this dialog is about a node at all.</summary>
@@ -71,7 +73,7 @@ namespace KeePassGate.Bridge
             get { return Entry != null ? Entry.ParentGroup : Group == null ? null : Group.ParentGroup; }
         }
 
-        /// <summary>What the editor's first line reads, which differs by dialog.</summary>
+        /// <summary>The text of the editor's first line, which differs by dialog.</summary>
         /// <remarks>
         /// By the kind of dialog rather than by the node found in it, so that a dialog that does
         /// not name its node is still headed as the group or entry dialog it is; the dialog of the
@@ -256,7 +258,10 @@ namespace KeePassGate.Bridge
             }
         }
 
-        /// <summary>What a dialog's field holds, or null when it has none or will not tell.</summary>
+        /// <summary>
+        /// The value of a dialog's field, or null when the dialog has no such field or will not
+        /// tell.
+        /// </summary>
         /// <remarks>
         /// Finding the field is <see cref="FieldOf"/>'s job rather than a second copy of it
         /// here: two lookups of the same shape are two places for the binding flags to drift,
@@ -268,7 +273,7 @@ namespace KeePassGate.Bridge
             return field == null ? null : ValueOf(field, dialog, log) as T;
         }
 
-        /// <summary>What a field the dialog has holds, or null when it will not tell.</summary>
+        /// <summary>The value of a field the dialog has, or null when it will not tell.</summary>
         private static object ValueOf(FieldInfo field, Form dialog, IGateLog log)
         {
             try

@@ -13,22 +13,22 @@ using Microsoft.OpenApi.Models;
 namespace KeePassGate.Pipeline
 {
     /// <summary>
-    /// What every route that touches the database does, once the router has authorized it.
+    /// Serves every route that touches the database, once the router has authorized it.
     /// </summary>
     /// <remarks>
     /// **A handler never asks whether it may.** By the time one of these runs, the router has taken
-    /// the node it named, intersected the admission record with the rules, and kept the decision
-    /// to write down. What is left is doing the thing and reporting what happened, which is why
-    /// these are short.
+    /// the node it named, intersected the admission record with the rules, and kept the decision to
+    /// write down. A handler does the thing and reports what happened, which is why these are
+    /// short.
     ///
-    /// **A read runs inside the hold it was decided in.** The router holds KeePass's thread
-    /// around the decision and the handler both, so what a handler here looks up is the database
-    /// the router asked the rules about: the node is the node the router found, and a tag and
-    /// the content it is served with are of one moment whichever is taken first. A read's
-    /// handler therefore looks each thing up once and takes no hold of its own. What it can
-    /// still find missing is a name inside the node, a field or an attachment the entry does
-    /// not hold. Anything else missing is a hold that did not last, and the router answers that
-    /// `503 busy` whatever was made of it here.
+    /// **A read runs inside the hold it was decided in.** The router holds KeePass's thread around
+    /// the decision and the handler both, so what a handler here looks up is the database the
+    /// router asked the rules about: the node is the node the router found, and a tag and the
+    /// content it is served with are of one moment whichever is taken first. A read's handler
+    /// therefore looks each thing up once and takes no hold of its own. The one thing it can still
+    /// find missing is a name inside the node: a field or an attachment the entry does not hold.
+    /// Anything else missing is a hold that did not last, and the router answers that `503 busy`
+    /// whatever was made of it here.
     ///
     /// **A read of an entry leaves the hold with the caller's view and makes its answer after
     /// it**, <see cref="Later"/>. The view keeps the objects the entry's values were held in
@@ -65,12 +65,12 @@ namespace KeePassGate.Pipeline
     /// routes do not show it already.
     ///
     /// Inside an answer they are told apart on purpose. A route that is allowed and a value that is
-    /// not gives `null` beside a `protected` member saying which could have been withheld, because
-    /// the caller reached the node and only the value was refused.
+    /// not gives `null` beside a `protected` member that names the values that could have been
+    /// withheld, because the caller reached the node and only the value was refused.
     /// </remarks>
     public static class VaultHandlers
     {
-        /// <summary>What a create answers with.</summary>
+        /// <summary>The status a create answers with.</summary>
         public const int Created = 201;
 
         /// <summary>
@@ -94,7 +94,9 @@ namespace KeePassGate.Pipeline
         /// </summary>
         private const string ExpiresMember = "expires";
 
-        /// <summary>What a create's `expires` says to ask for KeePass's own expiry for new entries.</summary>
+        /// <summary>
+        /// The value of a create's `expires` that asks for KeePass's own expiry for new entries.
+        /// </summary>
         private const string AutoExpiry = "auto";
 
         /// <summary>The query parameter that leaves expired entries out of a listing when it is `false`.</summary>
@@ -122,9 +124,9 @@ namespace KeePassGate.Pipeline
         public const string AlreadyCreatedError = "already created";
 
         /// <summary>
-        /// What the name of a custom field a create makes is held to, which is what `createField`
-        /// holds its `name` to: at least one character and at most 512, counted as the document
-        /// counts them.
+        /// The bounds on the name of a custom field a create makes, the same as `createField` sets
+        /// on its `name`: at least one character and at most 512, counted as the document counts
+        /// them.
         /// </summary>
         /// <remarks>
         /// **Here rather than in the document**, because a name is the key of a map and OpenAPI
@@ -297,7 +299,7 @@ namespace KeePassGate.Pipeline
 
             // The view decides what is served: a value is in the answer exactly when the view
             // holds it, and the view holds what any route shows this caller, a protected title
-            // a listing shows it among them. Where the view withholds a value the refusal is
+            // a listing shows it among them. If the view withholds a value, the refusal is
             // composed here, once, however many it withholds, from the walk the view's sight was
             // decided by, with nothing asked of the rules again, and written down where the
             // entry is served.
@@ -522,7 +524,7 @@ namespace KeePassGate.Pipeline
                    && Storable(context, value, WrittenText.KindOf(name));
         }
 
-        /// <summary>What no name of a custom field holds.</summary>
+        /// <summary>The characters no name of a custom field holds.</summary>
         private static readonly char[] Braces = { '{', '}' };
 
         /// <summary>
@@ -803,7 +805,7 @@ namespace KeePassGate.Pipeline
             }
 
             // A removal asks no switch, and this is not the removal being asked about: it is the
-            // pair. Taking a protected string off an entry destroys the only mark that says the
+            // pair. Taking a protected string off an entry destroys the only mark showing that the
             // name was a secret, so a caller that may then put a name back in its place writes an
             // unprotected value where the credential was, and every rule holding `read` without
             // `protected` is handed it from then on. That pair is an overwrite, which is what
@@ -812,10 +814,10 @@ namespace KeePassGate.Pipeline
             //
             // Asked of `create` rather than of `strip`, which is what keeps `...S....` exactly as
             // `DESIGN.md` §114 spells it out: a rule that may strip and may not create takes a
-            // protected field off as before, because it has nowhere to put anything back. What is
-            // refused is a rule that could create in its place and could not have created the
-            // protected value it is taking away: any rule the client holds, each asked on its own.
-            // Refused as the field not being there, as `UpdateField` refuses.
+            // protected field off as before, because it has nowhere to put anything back. The strip
+            // is refused where any rule the client holds, each asked on its own, could create in
+            // the field's place and could not have created the protected value being taken away. It
+            // is refused as the field not being there, as `UpdateField` refuses.
             Answer(context, vault.DeleteField(
                 Captured(context, "uuid"),
                 Captured(context, "name"),
@@ -910,12 +912,11 @@ namespace KeePassGate.Pipeline
         /// size.
         /// </summary>
         /// <remarks>
-        /// **What a write is held to, by what a request carries.** An attachment arrives as
-        /// base64 inside a body, and a body is held to `GateOptions.MaxBodyBytes`, so half a
-        /// megabyte of bytes is what fits with room for the rest of the request. The routing
-        /// document names it as a length of base64, and it cannot name it exactly, since a
-        /// base64 length names two sizes at this size, so `Decoded` asks it of what it decoded
-        /// as well.
+        /// **A write is held to the size a request can carry.** An attachment arrives as base64
+        /// inside a body, and a body is held to `GateOptions.MaxBodyBytes`, so half a megabyte of
+        /// bytes is what fits with room for the rest of the request. The routing document names it
+        /// as a length of base64, and it cannot name it exactly, since a base64 length names two
+        /// sizes at this size, so `Decoded` asks it of what it decoded as well.
         ///
         /// **A read is held to no size.** It was held to this number, and answered `413` past
         /// it, so that what the gate handed out it could also be given back, and because an
@@ -1049,7 +1050,7 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Which node an operation about a group is about, for the router to ask the rules about.
+        /// The node of the group an operation is about, for the router to ask the rules about.
         /// </summary>
         public static IAclNode GroupNode(IGateContext context)
         {
@@ -1063,7 +1064,7 @@ namespace KeePassGate.Pipeline
             return group == null ? null : group.Node;
         }
 
-        /// <summary>Which node an operation about an entry is about.</summary>
+        /// <summary>The node of the entry an operation is about, for the same question.</summary>
         public static IAclNode EntryNode(IGateContext context)
         {
             var vault = ServedDatabase.Of(context);
@@ -1127,8 +1128,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What a route naming a part of an entry answers when the caller reached the entry and
-        /// the entry carries no such part for it.
+        /// Answers a route naming a part of an entry when the caller reached the entry and the
+        /// entry carries no such part for it.
         /// </summary>
         private static void Lacking(IGateContext context, VaultPart part)
         {
@@ -1194,12 +1195,12 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What a create or an update body asks of the entry's expiry, and false when it asks in a
-        /// way this gate does not read.
+        /// Reads the expiry a create or an update body asks for. False when the body asks in a way
+        /// this gate does not read.
         /// </summary>
         /// <remarks>
-        /// **One member, and four things it can say.** Absent asks nothing: a create then makes an
-        /// entry that does not expire, and an update leaves the expiry as it is. Empty asks for no
+        /// **One member with four meanings.** Absent asks nothing: a create then makes an entry
+        /// that does not expire, and an update leaves the expiry as it is. Empty asks for no
         /// expiry, which takes one off. A moment asks for that moment, written the one way
         /// `Moments.WireFormat` writes every moment this gate answers with, so the `expires` a read
         /// answers goes back as it came. And `auto` asks a create for whatever KeePass's options
@@ -1207,9 +1208,9 @@ namespace KeePassGate.Pipeline
         /// already decided on. Anything else is refused rather than guessed at, as an unreadable
         /// `protected` marker is.
         ///
-        /// Checked here because the document cannot say it: the member is a string with a length,
-        /// and `BodyCheck` implements neither `format` nor `enum`, so it refuses at startup a
-        /// schema declaring either.
+        /// Checked here because the document cannot express it: the member is a string with a
+        /// length, and `BodyCheck` implements neither `format` nor `enum`, so it refuses at startup
+        /// a schema declaring either.
         /// </remarks>
         private static bool Expiring(JsonBody body, bool creating, out VaultExpiry expiry)
         {
@@ -1250,13 +1251,13 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Whether a listing keeps the entries that have expired, and false when the query says so
+        /// Reads whether a listing keeps the entries that have expired. False when the query asks
         /// in a way this gate does not read.
         /// </summary>
         /// <remarks>
-        /// **Kept unless the query says `false`**, because a listing is of what is there and KeePass
-        /// lists an expired entry too, struck through. The two words are compared exactly and
-        /// anything else is refused rather than read as either, for the reason
+        /// **Kept unless the parameter is `false`**, because a listing is of what is there and
+        /// KeePass lists an expired entry too, struck through. The two words are compared exactly
+        /// and anything else is refused rather than read as either, for the reason
         /// <see cref="Marked"/> gives: a caller that meant to leave expired entries out and spelled
         /// it some other way would be handed them and told nothing. The document declares the name
         /// and cannot enumerate the words, because `BodyCheck` holds a query parameter to a bare
@@ -1292,10 +1293,10 @@ namespace KeePassGate.Pipeline
         /// <remarks>
         /// Absent is a marker too, and means the database decides: `IVault.Protects` answers for
         /// the names it protects by setting, and nothing else is a secret until somebody says so.
-        /// The two words are compared exactly. The document says which two and bounds their
+        /// The two words are compared exactly. The document states which two and bounds their
         /// length, and it cannot enumerate them, because `BodyCheck` implements no `enum` and
         /// refuses at startup a schema declaring one, so the last word on the pair is here.
-        /// `openapi.yaml` §505 says why a boolean is spelled out rather than sent as one.
+        /// `openapi.yaml` §505 explains why a boolean is spelled out rather than sent as one.
         /// </remarks>
         private static bool Marked(string marker, out bool guarded)
         {
@@ -1357,7 +1358,7 @@ namespace KeePassGate.Pipeline
         internal static readonly int AttachmentRouteCharacters = "/entries/".Length + 32 + "/attachments/".Length;
 
         /// <summary>
-        /// How many characters a name takes in a path, percent-encoded as the reference client
+        /// The number of characters a name takes in a path, percent-encoded as the reference client
         /// writes it: every byte of its UTF-8 but an unreserved character as three.
         /// </summary>
         /// <remarks>
@@ -1384,15 +1385,15 @@ namespace KeePassGate.Pipeline
         /// a default ignorable code point.
         /// </summary>
         /// <remarks>
-        /// **Refused in a name, because KeePass acts on what a name says.** It lists an attachment
-        /// under its name and opens one it cannot show itself with whatever Windows starts for its
-        /// real suffix, a program included, on the operator's double click. So a name ending in the
-        /// right to left override and then `fdp.exe` is listed as ending in `.pdf` and started as a
-        /// program, and a client allowed to create attachments could offer the operator a program
-        /// dressed as a document. A field name is refused the same way, since the same dialog
-        /// shows those. Every bidirectional control Unicode has, the Arabic letter mark, the two
-        /// directional marks, the five embeddings and overrides and the four isolates, is a format
-        /// character.
+        /// **Refused in a name, because KeePass acts on a name as it is spelled.** It lists an
+        /// attachment under its name and opens one it cannot show itself with whatever Windows
+        /// starts for its real suffix, a program included, on the operator's double click. So a
+        /// name ending in the right to left override and then `fdp.exe` is listed as ending in
+        /// `.pdf` and started as a program, and a client allowed to create attachments could offer
+        /// the operator a program dressed as a document. A field name is refused the same way,
+        /// since the same dialog shows those. Every bidirectional control Unicode has, the Arabic
+        /// letter mark, the two directional marks, the five embeddings and overrides and the four
+        /// isolates, is a format character.
         ///
         /// **The rest of the category is drawn as nothing at all**: the zero-width space, the
         /// joiners, the soft hyphen, the byte order mark, the tag characters. A name holding any of
@@ -1507,8 +1508,8 @@ namespace KeePassGate.Pipeline
             }
             catch (FormatException)
             {
-                // The schema says a string and this says which string. A body that declares base64
-                // and is not is malformed in the same way a missing member is.
+                // The schema only declares a string, so base64 is checked here. A body that
+                // declares base64 and is not is malformed in the same way a missing member is.
                 return false;
             }
 
@@ -1533,12 +1534,12 @@ namespace KeePassGate.Pipeline
         /// <remarks>
         /// **A listing is judged against the tree it was taken from.** The sweep and the rules
         /// asked of everything in it run inside the hold the router decided the request in, which
-        /// is one turn on KeePass's thread rather than one an entry. **What it is written from
-        /// is decided there, and it is written once that hold is let go**, `Later`: which
-        /// groups and entries the caller is shown, and which titles and addresses of them, are
-        /// rules asked inside the hold, and writing them out, megabytes of it for a large
-        /// database, with a copy of every protected title it shows decrypted, needs nothing of
-        /// the database but the descriptions already taken.
+        /// is one turn on KeePass's thread rather than one an entry. **Its content is decided there
+        /// and written once that hold is let go**, `Later`: which groups and entries the caller is
+        /// shown, and which titles and addresses of them, are rules asked inside the hold, and
+        /// writing them out, megabytes of it for a large database, with a copy of every protected
+        /// title it shows decrypted, needs nothing of the database but the descriptions already
+        /// taken.
         ///
         /// **Written as it is sent**, `IGateContext.Respond`, since a listing grows with the
         /// database. Handed over whole it was a document, the text of that document and the
@@ -1561,8 +1562,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What writes the listing of these groups the client may see, or null when there are
-        /// none to list.
+        /// Returns the action that writes the listing of the groups among these that the client may
+        /// see, or null when there are none to list.
         /// </summary>
         private static Action<JsonWriter> Groups(IGateContext context, IReadOnlyList<VaultGroup> groups)
         {
@@ -1590,8 +1591,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What writes the listing of these entries the client may see, or null when there are
-        /// none to list.
+        /// Returns the action that writes the listing of the entries among these that the client
+        /// may see, or null when there are none to list.
         /// </summary>
         private static Action<JsonWriter> Entries(
             IGateContext context, IReadOnlyList<VaultEntry> entries, bool withExpired)
@@ -1709,10 +1710,9 @@ namespace KeePassGate.Pipeline
         /// caller and the entry and nothing else. So every route answering about an entry hands
         /// its caller the same tag, and a change is asked against that tag and answers with it.
         ///
-        /// **What the caller may read is asked of the resolver without a line**, of the entry the
+        /// **The resolver decides, without a line, what the caller may read** of the entry the
         /// vault found. A view leaving a value out is the decision, and the routes that serve
-        /// values write its refusal down from the walk that made it,
-        /// <see cref="Withholding"/>.
+        /// values write its refusal down from the walk that made it, <see cref="Withholding"/>.
         /// </remarks>
         private static VaultEntryView View(IGateContext context, IVault vault, string uuid)
         {
@@ -1741,8 +1741,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// How far a caller may read into what was found, with the walk that decided whether
-        /// protected values are in sight.
+        /// A caller's sight of what was found, with the walk that decided whether protected values
+        /// are in sight.
         /// </summary>
         /// <remarks>
         /// The walk is kept so that a value a view withholds is written down as the decision that
@@ -1759,15 +1759,14 @@ namespace KeePassGate.Pipeline
             public VaultSight Sight { get; private set; }
 
             /// <summary>
-            /// What the rules answered about `read` reaching protected values, or null where
-            /// that was not asked: a group, and a caller with no client behind it.
+            /// The rules' decision on `read` reaching protected values, or null where that was not
+            /// asked: a group, and a caller with no client behind it.
             /// </summary>
             public AclDecision ProtectedValues { get; private set; }
         }
 
         /// <summary>
-        /// How far into what a read or a change found this caller may read, through any profile
-        /// it holds.
+        /// This caller's sight of what a read or a change found, through any profile it holds.
         /// </summary>
         /// <remarks>
         /// **About the caller and the node, never about the route**, so a caller has the same
@@ -1851,10 +1850,10 @@ namespace KeePassGate.Pipeline
         /// asks them of the node it finds: <see cref="VaultAsking"/> has the argument.
         ///
         /// **The router's question first, and every other question of the request it answers
-        /// with.** The <see cref="DecidedInside"/> the router left reads the client's record
-        /// again and asks the rules about the node the change found. What a handler asks beside
-        /// it, and how far the caller may read, are asked of that request and not of the
-        /// request that queued, so every answer is about one client and one node at one moment.
+        /// with.** The <see cref="DecidedInside"/> the router left reads the client's record again
+        /// and asks the rules about the node the change found. The handler's own questions, and how
+        /// far the caller may read, are asked of that request and not of the request that queued,
+        /// so every answer is about one client and one node at one moment.
         ///
         /// **The caller's sight is the same question a read asks**, <see cref="Sight"/>, so the
         /// tag a change is asked against and the tag it answers with are the tag every read
@@ -1866,13 +1865,13 @@ namespace KeePassGate.Pipeline
         /// </remarks>
         /// <param name="answers">Whether the answer carries the tag the change leaves.</param>
         /// <param name="also">
-        /// What this change asks beside the router's question, of the request as it is decided
-        /// inside the turn, or null when the router's question is all there is. Its refusal is
-        /// the node's.
+        /// The question this change asks beside the router's, of the request as it is decided
+        /// inside the turn, or null when the router's question is all there is. Its refusal is the
+        /// node's.
         /// </param>
         /// <param name="field">
-        /// What a change on a route naming a string asks about that string, of the same request,
-        /// once the router's question has let it through, or null for a change that asks
+        /// The question a change on a route naming a string asks about that string, of the same
+        /// request, once the router's question has let it through, or null for a change that asks
         /// nothing of the kind. Its refusal is the string's, <see cref="VaultAsking.AllowsField"/>.
         /// </param>
         private static VaultAsking Asking(
@@ -1901,8 +1900,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What a change that sets a string asks beside the router's question: whether this
-        /// caller may set a protected value, where the change would set one.
+        /// The question a change that sets a string asks beside the router's: whether this caller
+        /// may set a protected value, where the change would set one.
         /// </summary>
         /// <remarks>
         /// **Whether it would is the vault's to find**, <see cref="VaultFound.Guarded"/>, and both
@@ -1936,9 +1935,9 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// What a strip asks beside the router's question: whether it may take away the string it
-        /// names, which it may not where the string is protected and a profile the client holds
-        /// could put an unprotected value back in its place.
+        /// The question a strip asks beside the router's: whether it may take away the string it
+        /// names. It may not where the string is protected and a profile the client holds could put
+        /// an unprotected value back in its place.
         /// </summary>
         /// <remarks>
         /// <see cref="CouldPutBackUnprotected"/> has the question. A string the entry does not
@@ -1970,8 +1969,8 @@ namespace KeePassGate.Pipeline
         /// strings and attachments only here, so no such read does work on KeePass's thread
         /// that grows with how long the entry's values are or with how many it holds, beyond
         /// the copy of its lists the view is taken with. An entry's values are read later
-        /// still, as the answer is written, `IGateContext.Respond`. What writes a listing is
-        /// handed over here too, and the listing is written later still, the same way.
+        /// still, as the answer is written, `IGateContext.Respond`. The function that writes a
+        /// listing is handed over here too, and the listing is written later still, the same way.
         /// </remarks>
         private static void Later(IGateContext context, Action serve)
         {
@@ -1987,9 +1986,9 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Composes the line for a value withheld from an answer, and hands back what answers,
-        /// for the strings a read goes on to serve, with what writes the line down where the
-        /// view withholds the value of any of them.
+        /// Composes the line for a value withheld from an answer. The function handed back takes
+        /// the strings a read goes on to serve, and returns the action that writes the line down
+        /// where the view withholds the value of any of them.
         /// </summary>
         /// <remarks>
         /// **The view decides what a read serves, and this records what it left out.** A value
@@ -2005,14 +2004,14 @@ namespace KeePassGate.Pipeline
         /// that, and a request the router left no recorder for writes nothing and still serves
         /// nothing withheld.
         ///
-        /// **Composed here, inside the hold, and written by what comes back**, which the read
-        /// runs where it serves the answer, after the hold: the line names the node and asks
-        /// the rules what a removed profile would have allowed, which reads the database, and
-        /// a read refused by its condition serves nothing and writes no line,
-        /// <see cref="ProtectedWithheld"/>. **Composed before it is known that anything is
-        /// withheld**, for any sight that could withhold a value: which strings a view
-        /// withholds is known once its strings are made, and those are made after the hold,
-        /// `VaultEntryView`. What comes back is never null, and neither is what that answers.
+        /// **Composed here, inside the hold, and written by what comes back**, which the read runs
+        /// where it serves the answer, after the hold: the line names the node and asks the rules
+        /// what a removed profile would have allowed, which reads the database, and a read refused
+        /// by its condition serves nothing and writes no line, <see cref="ProtectedWithheld"/>.
+        /// **Composed before it is known that anything is withheld**, for any sight that could
+        /// withhold a value: which strings a view withholds is known once its strings are made, and
+        /// those are made after the hold, `VaultEntryView`. Neither the function handed back nor
+        /// the action it returns is ever null.
         ///
         /// Not written where the view serves every value, so a caller shown a protected title
         /// through the listing's reach, reading an entry with nothing else protected on it,
@@ -2063,7 +2062,7 @@ namespace KeePassGate.Pipeline
             };
         }
 
-        /// <summary>What writes nothing down, for a read that withheld nothing.</summary>
+        /// <summary>Writes nothing down, for a read that withheld nothing.</summary>
         private static void Nothing()
         {
         }
@@ -2083,12 +2082,11 @@ namespace KeePassGate.Pipeline
         /// handler holds the values, `DESIGN.md` §137. A change added later that takes field
         /// values has to ask it as well.
         ///
-        /// **A read asks nothing here.** How far a caller may read is asked silently by
-        /// <see cref="Sight"/>, for every view, the vault leaves out of the view what that
-        /// answer does not open, and a route serving values serves what the view holds and
-        /// writes a withheld value down from the walk the sight was decided by,
-        /// <see cref="Withholding"/>. A read route added later takes its values from the view
-        /// and records through that, and never asks this.
+        /// **A read asks nothing here.** <see cref="Sight"/> asks silently, for every view, how far
+        /// the caller may read. The vault leaves out of the view what that answer does not open,
+        /// and a route serving values serves what the view holds and writes a withheld value down
+        /// from the walk the sight was decided by, <see cref="Withholding"/>. A read route added
+        /// later takes its values from the view and records through that, and never asks this.
         ///
         /// **Asked through the router's <see cref="ProtectedReach"/>, which decides and records in
         /// one walk.** The router keeps a line for the verb it granted, and that
@@ -2126,13 +2124,12 @@ namespace KeePassGate.Pipeline
         /// deliberately not recorded.
         /// </summary>
         /// <remarks>
-        /// **The one place the condition is, for a listing and for a read alike.** A listing
-        /// asks it of each entry whose title or URL is protected, and <see cref="Read"/> asks it
-        /// for the view every read of an entry is served from, so what a listing shows a caller
-        /// of the title and the URL is what that caller's view holds of them, in both
-        /// directions: a title a listing shows is served by a read, and a title a read serves is
-        /// shown by a listing. Which route a caller may ask at all stays the router's decision,
-        /// on that route's own verb.
+        /// **The one place the condition is, for a listing and for a read alike.** A listing asks
+        /// it of each entry whose title or URL is protected, and <see cref="Read"/> asks it for the
+        /// view every read of an entry is served from, so what a listing shows a caller of the
+        /// title and the URL is what that caller's view holds of them, in both directions: a title
+        /// a listing shows is served by a read, and a title a read serves is shown by a listing.
+        /// The router still decides which route a caller may ask at all, on that route's own verb.
         ///
         /// **Each question once.** The view has already asked `read` with `protected` to decide
         /// its sight, so it hands that answer in and `list` with `protected` is asked only where
@@ -2163,14 +2160,18 @@ namespace KeePassGate.Pipeline
                    || AclResolver.Permits(node, context.Client.Profiles, AclVerb.List, AclReach.Protected);
         }
 
-        /// <summary>What `read` says about a group: what a listing says, and its notes.</summary>
+        /// <summary>
+        /// Writes the parts of a group that `read` shows: those a listing shows, and its notes.
+        /// </summary>
         private static void Describe(JsonWriter json, VaultGroup group)
         {
             Summarize(json, group);
             json.Text("notes", group.Notes);
         }
 
-        /// <summary>What `list` says about a group, which is where it is and what it is called.</summary>
+        /// <summary>
+        /// Writes the parts of a group that `list` shows: where it is and what it is called.
+        /// </summary>
         /// <remarks>
         /// Never the notes. They are free text an operator wrote, which is what `read` is for, and a
         /// listing that carried them would hand a client holding `list` alone what the same client
@@ -2185,10 +2186,12 @@ namespace KeePassGate.Pipeline
             json.Text("modified", Moments.Wire(group.Modified));
         }
 
-        /// <summary>What the request's `If-Match` asks, or null when it carried none.</summary>
+        /// <summary>
+        /// The condition the request's `If-Match` sets, or null when the request carried none.
+        /// </summary>
         /// <remarks>
         /// Left by the router, and only for an operation the document declares `If-Match` on, so a
-        /// handler cannot ask a condition of a route the document says takes none.
+        /// handler cannot ask a condition of a route the document declares without one.
         /// </remarks>
         private static VaultPrecondition Precondition(IGateContext context)
         {
@@ -2215,8 +2218,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Whether a read is refused because the node no longer holds what `If-Match` said,
-        /// answered here when it is.
+        /// Whether a read is refused because its `If-Match` no longer matches the node, answered
+        /// here when it is.
         /// </summary>
         /// <remarks>
         /// **A read on a route declaring `If-Match` asks too**, and a client naming a tag on a read
@@ -2252,7 +2255,7 @@ namespace KeePassGate.Pipeline
             return true;
         }
 
-        /// <summary>What a request whose condition does not hold is answered with.</summary>
+        /// <summary>Answers a request whose condition does not hold.</summary>
         private static void PreconditionFailed(IGateContext context)
         {
             context.Respond(412, HttpResponse.ErrorBody(PreconditionFailedError));
@@ -2286,16 +2289,14 @@ namespace KeePassGate.Pipeline
             return new WebHeaderCollection { { "ETag", Quoted(tag) } };
         }
 
-        /// <summary>
-        /// What a change answers with.
-        /// </summary>
+        /// <summary>Answers a change with the result of its write.</summary>
         /// <remarks>
-        /// A refusal that says nothing is there is the same 404 as a node the rules refuse, so a
+        /// A refusal because nothing is there is the same 404 as a node the rules refuse, so a
         /// client cannot tell a name it may not use from one that is not taken. **A change the
-        /// rules refuse inside its own turn is that 404 too**, a protected value its caller may
-        /// not set among them: a client that may reach nothing must not be able to map the
-        /// database by noticing which refusals differ. It costs an honest caller a clearer
-        /// message, and the message it would have wanted is on the tab of whoever wrote the rule.
+        /// rules refuse inside its own turn is that 404 too**, a protected value its caller may not
+        /// set among them: a client that may reach nothing must not be able to map the database by
+        /// noticing which refusals differ. It costs an honest caller a clearer message, and the
+        /// message it would have wanted is on the tab of whoever wrote the rule.
         ///
         /// **A part the entry does not carry is answered as that part**, `no field` or
         /// `no attachment`, since the caller reached the entry, and on the routes naming a string
@@ -2324,7 +2325,7 @@ namespace KeePassGate.Pipeline
             {
                 // A broken `IVault` rather than a route outcome: nothing here returns null from a
                 // write, and a client cannot provoke it. It shares the status a write route
-                // declares and not its meaning, which is why the body says `internal error`
+                // declares and not its meaning, which is why the body reads `internal error`
                 // rather than `not saved`. Answering rather than throwing keeps the connection
                 // thread's own catch-all for what it is for, which is an exception nobody
                 // predicted.
@@ -2364,7 +2365,7 @@ namespace KeePassGate.Pipeline
             if (write.IsPreconditionFailed)
             {
                 // Not retried and not a conflict: the node is there and holds something other
-                // than what the request was written against, and only reading it again says what.
+                // than what the request was written against, and only reading it again shows what.
                 PreconditionFailed(context);
                 return;
             }
@@ -2398,7 +2399,7 @@ namespace KeePassGate.Pipeline
             if (write.IsUnverified)
             {
                 // The change was made and saved, and the file KeePass hashed back afterwards is
-                // not the one it wrote. Told apart from `not saved` because the two say opposite
+                // not the one it wrote. Told apart from `not saved` because the two mean opposite
                 // things about what is left behind: that one has been taken back out, and this
                 // one has not, because nothing knows whether the file holds it. A client that
                 // treated them alike would retry over a write that may already be there.

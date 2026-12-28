@@ -7,10 +7,10 @@ using KeePassGate.Ui;
 namespace KeePassGate.Diagnostics
 {
     /// <summary>
-    /// Where the plugin keeps a file it writes for itself: the one the environment names, or one
-    /// in a directory of its own under this account's application data. And how such a file is
-    /// set aside once it has grown, whether it ends partway through a line after a write that
-    /// failed, and how long an exit waits for what is queued for it.
+    /// Locates a file the plugin writes for itself: the one the environment names, or one in a
+    /// directory of its own under this account's application data. Also sets such a file aside once
+    /// it has grown, checks whether it ends partway through a line after a write that failed, and
+    /// bounds how long an exit waits for what is queued for it.
     /// </summary>
     /// <remarks>
     /// **One answer for every such file**, so that whoever has found one has found them all, and
@@ -30,8 +30,8 @@ namespace KeePassGate.Diagnostics
         /// **A name that is not a full path is made into one here, once.** Left as it was set, it
         /// was resolved on every write against whatever KeePass's working directory was at that
         /// moment, which is wherever it was started from and can change while it runs, so a file
-        /// could be split across two with nothing lost and nothing said. And the one line written
-        /// to tell the operator where the file is named a bare file name.
+        /// could be split across two with nothing lost and nothing reported. And the one line
+        /// written to tell the operator where the file is named a bare file name.
         /// </remarks>
         public static string Resolve(string variable, string fileName)
         {
@@ -139,7 +139,7 @@ namespace KeePassGate.Diagnostics
         /// below its bound the open for the right to delete, which an append-only file refuses. A
         /// file that is gone by then was set aside by another process.
         ///
-        /// **What the access control lists allow is what happens, whatever privileges the account
+        /// **The access control lists decide what happens, whatever privileges the account
         /// holds.** `File.Delete` and `File.Move`, which did this, open what they change for backup,
         /// so in a process with the backup and restore privileges enabled they pass any ACL, and
         /// Git Bash, run elevated, enables both in every process it starts. In a directory sealed for an
@@ -225,18 +225,17 @@ namespace KeePassGate.Diagnostics
         /// next after a failure, with a line break where this holds. A file that is not there, is
         /// empty or ends with a line break ends no line partway.
         ///
-        /// **What a file that cannot be read is answered as is the caller's**, which is what an
-        /// append-only file answers. After an append that failed it is answered as a file that
-        /// does end partway, since a line break written where none was needed leaves an empty
-        /// line, and a line break left out where it was needed leaves a line nobody can read. As a
-        /// writer opens, nothing points to anything having been left, and an append-only file
-        /// would gain an empty line every time KeePass starts, so it is answered as a file that
-        /// does not. Shared for reading, writing and removal, so that it holds nothing off, and
-        /// total, since each writer's thread is a root: what it calls is filtered by
-        /// `Expected.OfStorage`.
+        /// **The caller decides the answer for a file that cannot be read**, such as an append-only
+        /// file. After an append that failed, the answer is that the file does end partway, since a
+        /// line break written where none was needed leaves an empty line, and a line break left out
+        /// where it was needed leaves a line nobody can read. As a writer opens, nothing points to
+        /// anything having been left, and an append-only file would gain an empty line every time
+        /// KeePass starts, so the answer is that the file does not. Shared for reading, writing and
+        /// removal, so that it holds nothing off, and total, since each writer's thread is a root:
+        /// what it calls is filtered by `Expected.OfStorage`.
         /// </remarks>
         /// <param name="path">The file the writer appends to.</param>
-        /// <param name="unread">What a file that cannot be read is answered as.</param>
+        /// <param name="unread">The answer for a file that cannot be read.</param>
         public static bool EndsInsideLine(string path, bool unread)
         {
             try
@@ -271,15 +270,15 @@ namespace KeePassGate.Diagnostics
         }
 
         /// <summary>
-        /// How long KeePass's exit waits, at most, for what the audit and the log still have
-        /// queued, both together: two seconds. A load the plugin refused unloads it as well, and
-        /// waits the same.
+        /// The longest that KeePass's exit waits for what the audit and the log still have queued,
+        /// both together: two seconds. A load the plugin refused unloads it as well, and waits the
+        /// same.
         /// </summary>
         /// <remarks>
-        /// **Long enough for the normal case to lose nothing.** What KeePass records and logs as it
-        /// closes, the gate stopping among it, reaches a local disk or a share that answers in
-        /// milliseconds, and the writers are background threads that the process would otherwise
-        /// end wherever they had got to.
+        /// **Long enough for the normal case to lose nothing.** The lines recorded and logged as
+        /// KeePass closes, those about the gate stopping among them, reach a local disk or a share
+        /// that answers in milliseconds, and the writers are background threads that the process
+        /// would otherwise end wherever they had got to.
         ///
         /// **Short enough that a share that does not answer costs no more than a pause.** Waited
         /// out, storage that never answers would keep KeePass's process alive with its window gone,

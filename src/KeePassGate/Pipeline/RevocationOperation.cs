@@ -47,7 +47,9 @@ namespace KeePassGate.Pipeline
         /// One for every database the gate serves, since the one a revocation is about arrives with
         /// its request.
         /// </summary>
-        /// <param name="audit">Where a revocation that took is written down, or null for nowhere.</param>
+        /// <param name="audit">
+        /// The audit that records a revocation that took, or null to record it nowhere.
+        /// </param>
         public RevocationOperation(AdmissionAudit audit)
         {
             _audit = audit ?? new AdmissionAudit(NullGateAudit.Instance);
@@ -135,7 +137,7 @@ namespace KeePassGate.Pipeline
             context.Respond(401, HttpResponse.ErrorBody(Unpaired));
         }
 
-        /// <summary>What every caller with no admission is told, on every path there is.</summary>
+        /// <summary>The answer to every caller with no admission, on every path there is.</summary>
         private const string Unpaired = "unpaired";
 
         private const string InternalError = "internal error";

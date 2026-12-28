@@ -13,15 +13,15 @@ using System.Threading;
 namespace KeePassGate.Diagnostics
 {
     /// <summary>
-    /// What each kind of call is allowed to fail with, in one place, so that a handler catches the
-    /// failures it thought about and lets every other one travel.
+    /// Names, in one place, the exceptions each kind of call may fail with, so that a handler
+    /// catches the failures it was written for and lets every other one travel.
     /// </summary>
     /// <remarks>
     /// Used as an exception filter: `catch (Exception error) when (Expected.OfCryptography(error))`.
     /// A filter is not a catch-all. It is evaluated before any handler runs, and an exception it
     /// does not match carries on unwound, which is the whole point: a `NullReferenceException` from
     /// a defect here, an `OutOfMemoryException`, or a `TypeLoadException` from a KeePass upgrade
-    /// must reach somebody rather than become a log line saying something else failed.
+    /// must reach somebody rather than become a log line reporting that something else failed.
     ///
     /// The lists live here rather than at each site because they are worth reviewing together, and
     /// because a list repeated at every call site is a list that drifts.
@@ -105,9 +105,9 @@ namespace KeePassGate.Diagnostics
         /// by policy, full, or not a path at all. The same list the log uses, named once here now
         /// that a second writer needs it.
         ///
-        /// What lands here is never allowed to fail a request. A gate that stopped answering
-        /// because it could not write a line would be a denial of service anybody with a full disk
-        /// could arrange.
+        /// A failure named here may never fail a request. A gate that stopped answering because it
+        /// could not write a line would be a denial of service anybody with a full disk could
+        /// arrange.
         /// </remarks>
         public static bool OfStorage(Exception error)
         {
@@ -122,12 +122,12 @@ namespace KeePassGate.Diagnostics
         /// KeePass saving a database, and everything that runs with the save.
         /// </summary>
         /// <remarks>
-        /// **Not `PwDatabase.Save`**, which `MainForm.SaveDatabase` catches itself and answers
-        /// with a warning of its own. What reaches its caller is what runs outside that catch: the
-        /// `FileSavingPre`, `FileSaving` and `FileSaved` handlers of every other plugin loaded,
-        /// and the window KeePass blocks and redraws on either side. So the list is a file's, a
-        /// window's and the database's at once, because a handler refused access to a path, or one
-        /// whose window has gone, throws here exactly as a full disk does.
+        /// **Not `PwDatabase.Save`**, which `MainForm.SaveDatabase` catches itself and answers with
+        /// a warning of its own. Its caller sees the failures of the code outside that catch: the
+        /// `FileSavingPre`, `FileSaving` and `FileSaved` handlers of every other plugin loaded, and
+        /// the window KeePass blocks and redraws on either side. So the list covers files, windows
+        /// and the database at once, because a handler refused access to a path, or one whose
+        /// window has gone, throws here exactly as a full disk does.
         ///
         /// **Nothing is decided by which of them it was.** Whether the file was written is the
         /// database's answer, `PwDatabase.Modified` read afterwards, since a handler can fail
@@ -186,8 +186,8 @@ namespace KeePassGate.Diagnostics
                    // GDI+ raises it for a picture it cannot decode as well as for real exhaustion,
                    // and this filter is shared by every user interface call site, so naming it here
                    // would swallow the real one too. The attach path tolerates it structurally
-                   // instead, by recording the tab before anything draws. What would close it is a
-                   // filter narrow enough to cover the drawing calls alone.
+                   // instead, by recording the tab before anything draws. Closing the gap would
+                   // take a filter narrow enough to cover the drawing calls alone.
                    || error is ExternalException
                    || error is GateFailure;
         }
@@ -260,7 +260,7 @@ namespace KeePassGate.Diagnostics
         /// order, such as reading before its handshake has finished; `TcpClient.GetStream` raises
         /// it for a socket that is not connected, and an accepted one is. Named here, it turned a
         /// defect on the connection thread, a collection that moved while a name was resolved,
-        /// into a line saying a connection ended early, and nothing was counted.
+        /// into a line reporting that a connection ended early, and nothing was counted.
         ///
         /// **Nor are `FileNotFoundException` and `FileLoadException`, although both are
         /// `IOException`s.** Nothing a connection does opens a file, so on a connection either one
@@ -269,13 +269,13 @@ namespace KeePassGate.Diagnostics
         /// client that hung up, it would fail every connection with a line nobody reads as a
         /// failure.
         ///
-        /// **What a connection does between its socket's reads has to throw nothing named here.**
+        /// **The work a connection does between its socket's reads must throw nothing named here.**
         /// Resolving the name a client asked for reads no stream, only what the open databases
         /// hold, so `GateListener` counts an `IOException` out of it as a defect rather than let it
         /// reach this and be taken for a peer that left. Bouncy Castle reports bytes that will not
-        /// parse as one, which is why each place stored bytes reach it answers for its own, as
-        /// `OfCryptography` sets out: the issuer's reading of a stored authority's key identifier
-        /// was one that did not, and every connection to every open database ended as a client
+        /// parse as an `IOException`, so each place where stored bytes reach it answers for its
+        /// own, as `OfCryptography` sets out. The issuer's reading of a stored authority's key
+        /// identifier once did not, and every connection to every open database ended as a client
         /// leaving, with nothing counted.
         /// </remarks>
         public static bool OfConnection(Exception error)

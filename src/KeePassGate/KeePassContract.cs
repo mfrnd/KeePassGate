@@ -98,7 +98,7 @@ namespace KeePassGate
         /// </remarks>
         public const string EntryFormMultipleField = "m_mvec";
 
-        /// <summary>Which of the four things the entry dialog is doing, `PwEditMode`.</summary>
+        /// <summary>The mode of the entry dialog, one of the four values of `PwEditMode`.</summary>
         /// <remarks>
         /// `ViewReadOnlyEntry` is a history revision opened for reading. `SaveEntry` returns on
         /// its first instruction in that mode, so nothing typed anywhere on the dialog is kept,
@@ -110,9 +110,9 @@ namespace KeePassGate
         public const string EntryFormReadOnlyMode = "ViewReadOnlyEntry";
 
         /// <summary>
-        /// How many days KeePass's options give every new entry before it expires, negative when
-        /// they give none: "By default, new entries expire in the following number of days", on the
-        /// Security page of Tools then Options. What a create asking for `auto` applies.
+        /// The number of days KeePass's options give every new entry before it expires, negative
+        /// when they give none: "By default, new entries expire in the following number of days",
+        /// on the Security page of Tools then Options. A create asking for `auto` applies it.
         /// </summary>
         /// <remarks>
         /// Read directly rather than found by name, so the compiler already pins that it exists, and
@@ -186,8 +186,9 @@ namespace KeePassGate
         public const string NodeFormDatabaseField = "m_pwDatabase";
 
         /// <summary>
-        /// How a named database is saved. Not `UIFileSave`, which saves whichever document is
-        /// active: pairing names the database it is writing to and must not save a different one.
+        /// The method that saves a named database. Not `UIFileSave`, which saves whichever document
+        /// is active: pairing names the database it is writing to and must not save a different
+        /// one.
         /// </summary>
         public const string MainFormSaveDatabaseMethod = "SaveDatabase";
 
@@ -211,8 +212,8 @@ namespace KeePassGate
         public static readonly string[] MainFormLockDeadlineFields = { "m_dtLock", "m_dtLockGlobal" };
 
         /// <summary>
-        /// How many message boxes KeePass is waiting on, and whether an export is running. The other
-        /// thing a write asks.
+        /// KeePass's count of the message boxes it is waiting on, which is also raised while an
+        /// export runs. The other thing a write asks.
         /// </summary>
         /// <remarks>
         /// Called directly, for the reason <see cref="MainFormInteractionBlockedMethod"/> is. An
@@ -238,7 +239,7 @@ namespace KeePassGate
 
         /// <summary>
         /// The method every merge runs inside: a synchronize, an import, XML Replace and a merge
-        /// another plugin asks for. What a read looks for on KeePass's thread before it starts.
+        /// another plugin asks for. A read looks for it on KeePass's thread before it starts.
         /// </summary>
         /// <remarks>
         /// Never called by the plugin, which merges nothing: `MergeWatch` looks for it by name on

@@ -30,8 +30,8 @@ namespace KeePassGate.Bridge
     /// one KeePass's thread filled them in can miss a name that is there.
     ///
     /// **Writes go through the plugin's single writer**, which marshals them to the thread that
-    /// owns the database, saves, and does not return until KeePass says there is nothing unsaved.
-    /// A caller told that something was written can believe it.
+    /// owns the database, saves, and does not return until KeePass reports that there is nothing
+    /// unsaved. A caller told that something was written can believe it.
     ///
     /// **A dialog open on what is being written refuses the write**, and only on what is being
     /// written. The entry dialog holds a copy of an entry's strings and the group dialog holds a
@@ -52,10 +52,12 @@ namespace KeePassGate.Bridge
     /// </remarks>
     public sealed class KdbxVault : IVault
     {
-        /// <summary>What a group identifier may say instead of a UUID.</summary>
+        /// <summary>
+        /// The alias of the root group, accepted as a group identifier instead of a UUID.
+        /// </summary>
         public const string Root = "root";
 
-        /// <summary>What every entry has, named the way KeePass names them.</summary>
+        /// <summary>The fields every entry has, named the way KeePass names them.</summary>
         private static readonly string[] Standard =
         {
             PwDefs.TitleField,
@@ -76,7 +78,9 @@ namespace KeePassGate.Bridge
         /// Over one open database, changed through the plugin's single writer, or only read when
         /// there is none, and read where it is asked, with no other thread to hold still.
         /// </summary>
-        /// <param name="tags">This database's tags, keyed as <see cref="NodeTags.KeyFrom"/> says.</param>
+        /// <param name="tags">
+        /// This database's tags, keyed as <see cref="NodeTags.KeyFrom"/> describes.
+        /// </param>
         public KdbxVault(PwDatabase database, DatabaseWriter writer, NodeTags tags, IGateLog log)
             : this(database, writer, tags, CurrentThread.Instance, log)
         {
@@ -131,8 +135,8 @@ namespace KeePassGate.Bridge
         /// <summary>Whether KeePass has this database open, by both of its own answers.</summary>
         /// <remarks>
         /// Both, because they part company for a moment either way: a lock clears the root group
-        /// before it clears the flag saying the database is open, and an unlock sets the root
-        /// before the flag. Open is when both say so.
+        /// before it clears the flag that marks the database as open, and an unlock sets the root
+        /// before the flag. The database counts as open when both report it.
         /// </remarks>
         public bool IsOpen
         {
@@ -244,7 +248,7 @@ namespace KeePassGate.Bridge
         /// </summary>
         /// <remarks>
         /// **Nothing is read here, and no value is handed anywhere until the view is asked
-        /// for it.** Which strings are protected is read from their flags and the database's
+        /// for it.** The protection of a string is read from its flag and the database's
         /// setting, and an attachment's size from the length KeePass keeps beside its
         /// encrypted bytes. The view is handed what reads a string, keeps that only for a
         /// string in sight, and reads when it is asked, so a withheld value is never read.
@@ -255,23 +259,23 @@ namespace KeePassGate.Bridge
         /// view without its title and its URL, <see cref="Placed"/>.
         /// </remarks>
         /// <param name="asked">
-        /// What the caller may read, asked of the entry as described here. Null is answered as
-        /// <see cref="VaultSight.Least"/>.
+        /// Answers how much of the entry the caller may read, given the entry as described here. A
+        /// null answer counts as <see cref="VaultSight.Least"/>.
         /// </param>
         private VaultEntryView Seen(PwEntry entry, Func<VaultEntry, VaultSight> asked)
         {
             var described = Placed(entry);
             var sight = asked(described) ?? VaultSight.Least;
 
-            // **What is taken here is a copy of the entry's own lists and of the database's
-            // settings, and nothing is made of them yet.** Whether each string is protected and
-            // whether a listing shows it are comparisons of its name by the culture's collation,
-            // several for each string, and no write is refused for how many strings an entry
-            // holds. Made here, with KeePass's thread held still, that work grew with whatever
-            // a client had written. The lists KeePass keeps are copied, since KeePass changes
-            // those in place, and the strings and attachments in them are kept as they are,
-            // since KeePass replaces those and changes none. The settings are copied too: the
-            // operator can change them between this and the moment the view is asked.
+            // **Only the entry's own lists and the database's settings are copied here, and nothing
+            // is made of them yet.** Whether each string is protected and whether a listing shows
+            // it are comparisons of its name by the culture's collation, several for each string,
+            // and no write is refused for how many strings an entry holds. Made here, with
+            // KeePass's thread held still, that work grew with whatever a client had written. The
+            // lists KeePass keeps are copied, since KeePass changes those in place, and the strings
+            // and attachments in them are kept as they are, since KeePass replaces those and
+            // changes none. The settings are copied too: the operator can change them between this
+            // and the moment the view is asked.
             var strings = entry.Strings.ToList();
             var protection = new Protection(_database.MemoryProtection);
 
@@ -686,9 +690,9 @@ namespace KeePassGate.Bridge
                 // entry KeePass made has them: an entry with no `Password` string at all reads
                 // oddly in the user interface and would make an update of one a create. KeePass's
                 // own Add Entry also gives a new entry the database's default user name, a generated
-                // password and its group's icon, and none of those is applied here. The fourth thing
-                // it gives one, the expiry KeePass's options set for new entries, is applied when the
-                // caller asks for it, which `ExpireAsAsked` says more about.
+                // password and its group's icon, and none of those is applied here. The fourth
+                // thing it gives a new entry, the expiry KeePass's options set for new entries, is
+                // applied when the caller asks for it, as `ExpireAsAsked` explains.
                 foreach (var name in Standard)
                 {
                     entry.Strings.Set(name, Protect(name, string.Empty));
@@ -966,11 +970,11 @@ namespace KeePassGate.Bridge
                     return Gone(asking);
                 }
 
-                // What the rules are asked about is what is stored: protected because the caller
-                // marked it or because the database protects the name, as the database decides
-                // that now. Asked on one and stored on the other, a caller could add a standard
-                // field the entry lacks unprotected, and every later client with `read`
-                // and no `protected` was handed it in clear until KeePass next normalized the file.
+                // The rules are asked about the field as it is stored: protected because the caller
+                // marked it or because the database protects the name, as the database decides that
+                // now. Asked on one and stored on the other, a caller could add a standard field
+                // the entry lacks unprotected, and every later client with `read` and no
+                // `protected` was handed it in clear until KeePass next normalized the file.
                 var guarded = isProtected || Protects(name);
                 VaultTagging tagging;
                 var refusal = Refusal(asking, new VaultFound(Describe(entry), guarded), out tagging);
@@ -1117,7 +1121,7 @@ namespace KeePassGate.Bridge
                 var was = entry.Strings.Get(name);
 
                 // The entry's tag, since the entry is still there, and a client that removes one
-                // field and then changes another needs it to say which entry it is changing.
+                // field and then changes another needs it to identify the entry it is changing.
                 return Altered(
                     entry,
                     () => entry.Strings.Remove(name),
@@ -1422,10 +1426,10 @@ namespace KeePassGate.Bridge
         /// the audit records no field name and no value on purpose, so the entry's history is the
         /// only place the old value survives.
         ///
-        /// **How much history is kept is the database's own setting.** `CreateBackup` applies
+        /// **The database's own setting decides how much history is kept.** `CreateBackup` applies
         /// `HistoryMaxItems` and `HistoryMaxSize` on the way out, so an operator who keeps none has
-        /// already said so in Database Settings, for KeePass's edits and for these alike. A switch
-        /// of this plugin's own would be a second answer to a question the database already
+        /// already chosen that in Database Settings, for KeePass's edits and for these alike. A
+        /// switch of this plugin's own would be a second answer to a question the database already
         /// answers.
         ///
         /// **The undo puts the whole list back** rather than removing the revision it added,
@@ -1553,7 +1557,7 @@ namespace KeePassGate.Bridge
         ///
         /// Not an absence, which every route answers alike and whose node the audit names, and not
         /// a change that was made and could not be saved, which the writer logs itself with the
-        /// exception, and that says more than its message does.
+        /// exception, and the exception tells more than its message does.
         /// </remarks>
         private VaultWrite Logged(VaultWrite write)
         {
@@ -1705,7 +1709,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What a change's caller is refused before the change is made, or null when the rules
+        /// The refusal a change's caller gets before the change is made, or null when the rules
         /// allow it.
         /// </summary>
         /// <remarks>
@@ -1725,7 +1729,9 @@ namespace KeePassGate.Bridge
         /// for them, and records that will not list throw <see cref="VaultUnsettled"/>, which is
         /// a database to ask again and neither a refusal nor a defect.
         /// </remarks>
-        /// <param name="tagging">What the change does about the tag of the node as it found it.</param>
+        /// <param name="tagging">
+        /// The change's <see cref="VaultTagging"/> for the node as the change found it.
+        /// </param>
         private static VaultWrite Refusal(VaultAsking asking, VaultFound found, out VaultTagging tagging)
         {
             tagging = null;
@@ -1797,8 +1803,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What a change does about the tag of the node it left, or null when that cannot be
-        /// answered.
+        /// A change's <see cref="VaultTagging"/> for the node as the change left it, or null when
+        /// that cannot be answered.
         /// </summary>
         /// <remarks>
         /// A question that cannot be answered leaves the tag out and the change in: the change
@@ -1843,7 +1849,7 @@ namespace KeePassGate.Bridge
             return true;
         }
 
-        /// <summary>Whether the entry's expiry already says what an update asks of it.</summary>
+        /// <summary>Whether the entry already has the expiry an update asks for.</summary>
         /// <remarks>
         /// Null asks nothing. No expiry is held when the entry does not expire, whatever moment it
         /// keeps, since taking one off leaves the moment where it is. A moment is held when the
@@ -1991,7 +1997,7 @@ namespace KeePassGate.Bridge
             return false;
         }
 
-        /// <summary>What a caller is told about a name the database cannot keep apart from another.</summary>
+        /// <summary>The answer to a name the database cannot keep apart from another.</summary>
         /// <remarks>
         /// A conflict, which is what a name the entry already carries is answered with, because
         /// that is what this is: the database holds that name already, under a spelling of its
@@ -2005,8 +2011,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why a removal cannot happen right now because it would have to make the first recycle
-        /// bin, or null when it can.
+        /// The reason a removal that would have to make the first recycle bin cannot happen right
+        /// now, or null when the removal can.
         /// </summary>
         /// <remarks>
         /// **Only the branch that makes one.** KeePass's database settings dialog fills its recycle
@@ -2041,9 +2047,9 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// KeePass keeps a per database setting for each of the standard fields, and honoring it is
         /// what keeps a value written through the gate as protected as one typed in would be.
-        /// A custom field is not protected unless somebody says so when they create it.
+        /// A custom field is not protected unless somebody marks it so when they create it.
         ///
-        /// **Which name is a standard one is the database's answer, not a byte comparison.** This
+        /// **The database, not a byte comparison, decides which name is a standard name.** This
         /// asked byte for byte, and the store does not: a file whose password string is keyed with a
         /// spelling the collation cannot tell from `Password` is one KeePass reads the password
         /// out of, shows in the password box and saves back under that key, while this reported a
@@ -2097,7 +2103,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Which of the five strings every entry has the database protects, as its settings
+        /// The strings the database protects among the five every entry has, as its settings
         /// stood when this was made.
         /// </summary>
         /// <remarks>
@@ -2182,7 +2188,7 @@ namespace KeePassGate.Bridge
         /// and it sets nothing in the entry templates group or under it, where KeePass applies
         /// none of its new-entry defaults, because a template's expiry would be copied into every
         /// entry made from it. **It is asked for and never assumed.** A create naming no expiry
-        /// makes an entry that does not expire, whatever the options say, so what a program gets
+        /// makes an entry that does not expire, whatever the options set, so what a program gets
         /// is what it asked for.
         ///
         /// A number of days past the last date a `DateTime` holds throws out of `AddDays` here as
@@ -2333,8 +2339,8 @@ namespace KeePassGate.Bridge
 
         /// <summary>The recycle bin, made if this database wants one and has not got one yet.</summary>
         /// <param name="unmake">
-        /// How to take back a bin this call had to make, or null when it found one already there.
-        /// A removal whose save never lands has to leave the database as it was, and on the first
+        /// Takes back the bin this call had to make, or null when it found a bin already there. A
+        /// removal whose save never lands has to leave the database as it was, and on the first
         /// removal into a fresh bin that includes the bin and the `RecycleBinUuid` pointing at it.
         /// </param>
         private PwGroup RecycleBin(out Action unmake)
@@ -2422,8 +2428,8 @@ namespace KeePassGate.Bridge
         /// choice of bin and leaves a group that was a bin, in either copy, as an ordinary group,
         /// and the store remembers it: every write of the plugin's own records the bin it finds,
         /// and a group recorded stays out of reach until the operator releases it on the Store
-        /// page. What a write never saw, a bin made and merged away before the plugin wrote, is
-        /// reached under the rules where it sits, which `DESIGN.md` §138 names.
+        /// page. A bin that no write saw, because it was made and merged away before the plugin
+        /// wrote, is reached under the rules where it sits, which `DESIGN.md` §138 names.
         /// </remarks>
         private Discards OutOfReach(PwGroup root)
         {
@@ -2546,9 +2552,9 @@ namespace KeePassGate.Bridge
         /// A UUID from what a caller sent, or null for anything that is not one.
         /// </summary>
         /// <remarks>
-        /// Refused rather than repaired, like every other read of something a caller sent. What
-        /// comes back from refusing is "there is nothing there", which is the same answer a
-        /// perfectly formed identifier for something that does not exist gets.
+        /// Refused rather than repaired, like every other read of something a caller sent. The
+        /// refusal comes back as "there is nothing there", the same answer that a perfectly formed
+        /// identifier gets for something that does not exist.
         /// </remarks>
         private PwUuid Identifier(string uuid)
         {
@@ -2682,17 +2688,17 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// **Both halves, which is what the write side has always asked.** A string is protected
         /// either because of what it is called, which `Protects` answers off the database's
-        /// `MemoryProtection`, or because the flag on that one string says so. Asking only the
+        /// `MemoryProtection`, or because the flag on that one string is set. Asking only the
         /// flag read a standard string that some other producer stored unflagged as an ordinary
         /// value: `PUT` refused to write it and `GET` handed it over in clear, reporting it as
         /// never having been a secret. `DECISIONS.md` and `openapi.yaml` §508 both have the database's
         /// own setting decide, and now both directions ask it.
         ///
         /// The flag term stays, because a custom field's protection is only ever the flag: the
-        /// database says nothing about a name it does not know, and `UpdateField` keeps whatever
-        /// the operator marked. It is asked first, being one field read where the database's
-        /// answer is a comparison by the current culture for each name it protects, and a tag
-        /// asks this of every string.
+        /// database has no setting for a name it does not know, and `UpdateField` keeps whatever
+        /// the operator marked. It is asked first, being one field read where the database's answer
+        /// is a comparison by the current culture for each name it protects, and a tag asks this of
+        /// every string.
         /// </remarks>
         private bool Guards(string field, ProtectedString value)
         {
@@ -2700,8 +2706,9 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// KeePass keeps its times as UTC and says so with the kind, except where it does not, so
-        /// this says so for it rather than letting a local time be read as a universal one.
+        /// KeePass keeps its times as UTC and marks them so with the kind, except where it does
+        /// not. This marks the rest for it, rather than letting a local time be read as a universal
+        /// one.
         /// </summary>
         /// <remarks>Shared with <see cref="NodeTags"/>, so that a tag reads a moment as a route serves it.</remarks>
         internal static DateTimeOffset When(DateTime time)

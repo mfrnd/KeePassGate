@@ -13,11 +13,11 @@ namespace KeePassGate.Bridge
     /// configuration.
     /// </summary>
     /// <remarks>
-    /// **Which setting answers for which reason is `MainForm.OnSessionLock`'s**, read off KeePass
-    /// 2.61.1: a change of remote control asks `LockOnRemoteControlChange`; a Windows lock, a
-    /// session ending and a user switch ask `LockOnSessionSwitch`; a suspend asks `LockOnSuspend`.
-    /// `KeePassContractTests` pins that it still reads those three and still locks through
-    /// `LockAllDocuments`, which still refuses while interaction is blocked.
+    /// **`MainForm.OnSessionLock` decides which setting answers for which reason**, read off
+    /// KeePass 2.61.1: a change of remote control asks `LockOnRemoteControlChange`; a Windows lock,
+    /// a session ending and a user switch ask `LockOnSessionSwitch`; a suspend asks
+    /// `LockOnSuspend`. `KeePassContractTests` pins that it still reads those three and still locks
+    /// through `LockAllDocuments`, which still refuses while interaction is blocked.
     ///
     /// **The deadlines are private fields of the main window**, read by name as `GroupDialogs`
     /// reads the fields of KeePass's dialogs: after KeePass inactivity, and after global user

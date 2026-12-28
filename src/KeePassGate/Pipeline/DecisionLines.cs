@@ -20,9 +20,10 @@ namespace KeePassGate.Pipeline
     /// twice: by the router before anything is queued, which can only refuse, and again inside its
     /// turn, which is the answer acted on. The second replaces the first here, so a request is
     /// still one decision line. A write that never reached its turn keeps the first, which is then
-    /// the only answer the rules gave it. What a handler asks beside the decision, the protected
-    /// values inside an answer already allowed, is kept after it, in the order asked, and so is
-    /// the wait of a refusal paced and not written, which is paid where its line would be.
+    /// the only answer the rules gave it. A handler's questions beside the decision, about the
+    /// protected values inside an answer already allowed, are kept after it, in the order asked,
+    /// and so is the wait of a refusal paced and not written, which is paid where its line would
+    /// be.
     ///
     /// Filled on KeePass's thread and written from the connection's, one after the other and
     /// never at once: `IUiThread.Run` returns only when the work it was given has finished or
@@ -113,7 +114,9 @@ namespace KeePassGate.Pipeline
                 Allowance = allowance;
             }
 
-            /// <summary>What is written, or null for a wait charged with nothing written.</summary>
+            /// <summary>
+            /// The entry to write, or null for a wait charged with nothing written.
+            /// </summary>
             public AuditEntry Entry { get; private set; }
 
             public string Allowance { get; private set; }

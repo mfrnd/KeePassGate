@@ -8,10 +8,10 @@ namespace KeePassGate.Pipeline
     /// <remarks>
     /// **Everything here was settled before the route was chosen.** The connection proved the
     /// certificate, found its admission record and read the database's list of profiles, and this
-    /// says what that came to, which is why it declares `x-kpg-verb: none` as the status route
-    /// does: it reads nothing a rule is about. It is not written down either, as the status route
-    /// is not: no rule was asked, and unlike a pairing, a renewal or a client's revocation of
-    /// itself, which declare `none` too and are written as admissions, it changes no admission.
+    /// reports the result, which is why it declares `x-kpg-verb: none` as the status route does: it
+    /// reads nothing a rule is about. It is not written down either, as the status route is not: no
+    /// rule was asked, and unlike a pairing, a renewal or a client's revocation of itself, which
+    /// declare `none` too and are written as admissions, it changes no admission.
     ///
     /// **The keys are the ones the operator sees**, so a program and the person running KeePass can
     /// name the same client in the same words. `clientKey` is the key the operator knows the client
@@ -27,8 +27,9 @@ namespace KeePassGate.Pipeline
     /// the database still names, which is all the rules are ever asked about for this client, and
     /// `removedProfiles` is the rest, which grants nothing until the operator names it again. Both
     /// are this client's own record, approved for it when it was admitted, at pairing or at a
-    /// renewal, so neither tells it anything about anybody else. What a rule grants at a node is
-    /// not here: that is a question about a node, and the record says nothing about one.
+    /// renewal, so neither tells it anything about anybody else. Nothing here shows what a rule
+    /// grants at a node: that is a question about the node, and the record holds nothing about
+    /// nodes.
     /// </remarks>
     public static class IdentityOperation
     {

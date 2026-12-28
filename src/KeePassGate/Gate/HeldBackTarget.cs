@@ -38,28 +38,33 @@ namespace KeePassGate.Gate
     /// host certificate is stored beside the authority that issued it, or was kept from the last
     /// target served, so the handshake completes with bytes that exist whatever comes next.
     ///
-    /// What it cannot do is what `LockedTarget` cannot do, for the same reason by construction:
-    /// <see cref="Authority"/> is null, so no client certificate is validated and every caller
-    /// is answered alike, and there are no records to find and nothing may be written.
+    /// This target is limited as `LockedTarget` is, and by the same construction:
+    /// <see cref="Authority"/> is null, so no client certificate is validated and every caller is
+    /// answered alike, and there are no records to find and nothing may be written.
     /// </remarks>
     public sealed class HeldBackTarget : IGateTarget
     {
-        /// <summary>What a candidate among several authorities is answered with, under `503`.</summary>
+        /// <summary>
+        /// The word that answers a connection to a candidate among several authorities, under
+        /// `503`.
+        /// </summary>
         public const string Undecided = "undecided";
 
         /// <summary>
-        /// What a target held back is answered with where its store holds nothing back and its
-        /// own authority does not stand among several by the time a connection asks: a single
-        /// authority stands, or none, or several without it. A connection made now is answered by
-        /// what the store holds then: served where the authority standing alone is its own, and
-        /// given no target where another stands alone, none stands, or several stand without it.
+        /// The word that answers a connection to a target held back when the store holds nothing
+        /// back and the target's own authority does not stand among several by the time the
+        /// connection asks: a single authority stands, or none, or several without it. A connection
+        /// made now is answered by what the store holds then: served where the authority standing
+        /// alone is its own, and given no target where another stands alone, none stands, or
+        /// several stand without it.
         /// </summary>
         public const string Busy = "busy";
 
         /// <summary>
-        /// Why a database is answered this word under `503`, for the log: several authorities
-        /// standing for <see cref="Undecided"/>, a store with no room for its next write that a
-        /// compaction would give it for `frozen`, and the plugin's store holding the gate back for the store's other words.
+        /// The reason behind a word answered under `503`, for the log. For <see cref="Undecided"/>,
+        /// several authorities stand. For `frozen`, the store has no room for its next write, and a
+        /// compaction would give it none. For the store's other words, the plugin's store holds the
+        /// gate back.
         /// </summary>
         public static string Why(string word)
         {
@@ -114,8 +119,8 @@ namespace KeePassGate.Gate
         }
 
         /// <summary>
-        /// Why this target refuses a write, true of every target of the kind: the word a
-        /// connection is answered with tells why the database is held back.
+        /// The reason this target refuses a write, the same for every target held back. The word a
+        /// connection is answered with gives the reason the database is held back.
         /// </summary>
         private static string Reason
         {

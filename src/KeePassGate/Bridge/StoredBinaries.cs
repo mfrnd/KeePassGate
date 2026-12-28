@@ -23,8 +23,8 @@ namespace KeePassGate.Bridge
     ///
     /// **An attachment held in the open is its buffer.** KeePass keeps the bytes as they are,
     /// padded to its block size, and never changes them: a `ProtectedBinary` is replaced and
-    /// not written to. A piece is that buffer at an offset, with nothing copied. What a file
-    /// attached in KeePass's own dialog is held as, `FINDINGS.md`.
+    /// not written to. A piece is that buffer at an offset, with nothing copied. A file attached in
+    /// KeePass's own dialog is held this way, `FINDINGS.md`.
     ///
     /// **A protected attachment is decrypted a piece at a time, from a copy of the piece.**
     /// KeePass keeps it encrypted in place with Windows' protection of process memory,
@@ -37,32 +37,30 @@ namespace KeePassGate.Bridge
     /// copied, the copy is decrypted, handed out and overwritten, and the attachment itself
     /// never stands decrypted for a read made in place.
     ///
-    /// **Where that cannot be done, KeePass reads.** The operator's ruling of 2026-11-14,
-    /// which reversed a ruling of the same day that nothing be read there: an attachment
-    /// KeePass can read is an attachment a client is handed. Every attachment on a KeePass
-    /// that keeps its buffer otherwise, <see cref="WhyNothingInPlace"/>; a protected
-    /// attachment on a KeePass that keeps its lock or its kind otherwise and on a Windows
-    /// that no longer protects memory the way a piece is read by,
-    /// <see cref="WhyNoProtectedInPlace"/>, each checked once and logged as the plugin loads;
-    /// a protected attachment kept any other way, by KeePass's own cipher where
-    /// `ProtectedMemory` is not supported or by the cipher another plugin gave KeePass
-    /// through `ProtectedBinary.ExtCrypt`; and a buffer that is not the shape a piece is read
-    /// from: each is read through `ReadData`, a single copy of the whole attachment, handed
-    /// out in the same pieces and overwritten once the read is over. That copy lives for as
-    /// long as the read does, at whatever size the attachment is. An attachment held in the
-    /// open rests on nothing of Windows, so it is read in place wherever its buffer is
-    /// found. `KeePassContractTests` pins what the read in place rests on in KeePass and in
-    /// Windows.
+    /// **If that cannot be done, KeePass reads.** The operator's ruling of 2026-11-14, which
+    /// reversed a ruling of the same day that nothing be read there: an attachment KeePass can read
+    /// is an attachment a client is handed. Every attachment on a KeePass that keeps its buffer
+    /// otherwise, <see cref="WhyNothingInPlace"/>; a protected attachment on a KeePass that keeps
+    /// its lock or its kind otherwise and on a Windows that no longer protects memory the way a
+    /// piece is read by, <see cref="WhyNoProtectedInPlace"/>, each checked once and logged as the
+    /// plugin loads; a protected attachment kept any other way, by KeePass's own cipher where
+    /// `ProtectedMemory` is not supported or by the cipher another plugin gave KeePass through
+    /// `ProtectedBinary.ExtCrypt`; and a buffer that is not the shape a piece is read from: each is
+    /// read through `ReadData`, a single copy of the whole attachment, handed out in the same
+    /// pieces and overwritten once the read is over. That copy lives for as long as the read does,
+    /// at whatever size the attachment is. An attachment held in the open rests on nothing of
+    /// Windows, so it is read in place wherever its buffer is found. `KeePassContractTests` pins
+    /// what the read in place rests on in KeePass and in Windows.
     ///
-    /// **How an attachment is kept is of the moment, and is asked at every piece.** `ReadData`
-    /// encrypts the buffer again through whatever cipher stands when it runs, and KeePass's
-    /// save reads every attachment, so an attachment made under Windows' protection is kept
-    /// through another plugin's cipher once KeePass has read it while that cipher stood, and
-    /// under Windows' protection again once KeePass has read it with the cipher gone, the
-    /// read made here among those reads. Which it is, is read under KeePass's lock for every
-    /// piece, and a read that finds it changed between two pieces goes on from where it
-    /// stands through `ReadData`: what an attachment holds never changes, so the pieces
-    /// still to come are the same bytes either way.
+    /// **An attachment may be kept differently from one moment to the next, so this is asked at
+    /// every piece.** `ReadData` encrypts the buffer again through whatever cipher stands when it
+    /// runs, and KeePass's save reads every attachment, so an attachment made under Windows'
+    /// protection is kept through another plugin's cipher once KeePass has read it while that
+    /// cipher stood, and under Windows' protection again once KeePass has read it with the cipher
+    /// gone, the read made here among those reads. The kind of protection is read under KeePass's
+    /// lock for every piece, and a read that finds it changed between two pieces goes on from where
+    /// it stands through `ReadData`: what an attachment holds never changes, so the pieces still to
+    /// come are the same bytes either way.
     ///
     /// **The bytes of a protected string are read the same way.** KeePass keeps the value of
     /// a protected string a file was loaded with as UTF-8 in a `ProtectedBinary` of the
@@ -76,15 +74,15 @@ namespace KeePassGate.Bridge
     /// reads both whole: bounded by the 512 KiB a write takes, since the lengths have to
     /// match first.
     ///
-    /// **What this keeps and what it does not.** KeePass's protection of an attachment is of
-    /// memory that leaves the process, and what is kept is that a read made in place leaves
-    /// KeePass's buffer encrypted and that every copy the gate itself makes of an
-    /// attachment's bytes is overwritten: the decrypted piece and the whole copy here, the
-    /// block a hasher keeps, <see cref="Digest"/>, and the base64 made of a piece,
-    /// `JsonWriter.Base64`. What was written into an answer stays in the buffers of the text
-    /// writer and of the TLS under it, which cannot be overwritten, until the runtime reuses
-    /// that memory, as a served string does, `StoredStrings`. Nothing here is a control
-    /// against code running as the user, which `AGENTS.md` concedes.
+    /// **This keeps a part of KeePass's protection.** KeePass's protection of an attachment is of
+    /// memory that leaves the process. The gate keeps two parts of it. A read made in place leaves
+    /// KeePass's buffer encrypted, and every copy the gate itself makes of an attachment's bytes is
+    /// overwritten: the decrypted piece and the whole copy here, the block a hasher keeps,
+    /// <see cref="Digest"/>, and the base64 made of a piece, `JsonWriter.Base64`. The content
+    /// written into an answer is not covered: it stays in the buffers of the text writer and of the
+    /// TLS under it, which cannot be overwritten, until the runtime reuses that memory, as a served
+    /// string does, `StoredStrings`. Nothing here is a control against code running as the user,
+    /// which `AGENTS.md` concedes.
     /// </remarks>
     internal static class StoredBinaries
     {
@@ -300,8 +298,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why nothing is read where KeePass keeps it, an attachment held in the open
-        /// included, or null where KeePass keeps a buffer as it was measured.
+        /// The reason nothing is read in place, an attachment held in the open included, or null
+        /// where KeePass keeps a buffer as it was measured.
         /// </summary>
         /// <remarks>
         /// Asked as the plugin loads, `KeePassGateExt`, which logs what it is answered, so
@@ -314,9 +312,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why no protected attachment is read where KeePass keeps it, or null where
-        /// everything the read in place rests on in KeePass and in Windows is as it was
-        /// measured.
+        /// The reason no protected attachment is read in place, or null where everything such a
+        /// read rests on in KeePass and in Windows is as it was measured.
         /// </summary>
         /// <remarks>
         /// The bytes of a protected value are read through here as well, `StoredStrings`, so
@@ -329,8 +326,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What this reads of a `ProtectedBinary`, found once, with what is missing where an
-        /// attachment cannot be read in place.
+        /// The fields of a `ProtectedBinary` that are read here, found once, with what is missing
+        /// where an attachment cannot be read in place.
         /// </summary>
         private sealed class Layout
         {
@@ -349,8 +346,9 @@ namespace KeePassGate.Bridge
             }
 
             /// <summary>
-            /// Why no protected attachment is read in place, or null where every part of that
-            /// was found. Where <see cref="Data"/> is null as well, nothing is.
+            /// The reason no protected attachment is read in place, or null where everything such a
+            /// read needs was found. If <see cref="Data"/> is null as well, no attachment is read
+            /// in place.
             /// </summary>
             public string NoProtected { get; private set; }
 
@@ -360,7 +358,9 @@ namespace KeePassGate.Bridge
             /// <summary>The lock `ReadData` decrypts the buffer under, `m_objSync`.</summary>
             public FieldInfo Sync { get; private set; }
 
-            /// <summary>How the buffer is kept at this moment, `m_mp`.</summary>
+            /// <summary>
+            /// The kind of protection the buffer is under at this moment, `m_mp`.
+            /// </summary>
             public FieldInfo Kind { get; private set; }
 
             /// <summary>The kind that is Windows' protection of process memory.</summary>

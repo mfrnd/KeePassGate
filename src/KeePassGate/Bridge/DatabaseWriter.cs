@@ -63,21 +63,23 @@ namespace KeePassGate.Bridge
     ///   hashes the file back: when that disagrees it warns the operator and changes nothing, so
     ///   the file is asked about as well. Pairing asks for more again, and reads its record back,
     ///   because a lost admission record is a client told it is paired and refused from then on.
-    /// - **A change that landed says so to the window as well as to the client.** KeePass's save
-    ///   ends in `UpdateUIState`, which redraws the title bar and the menus and rebuilds neither
-    ///   the group tree nor the entry list, so without this an operator watching the window sees
-    ///   the database as it was before the request. `DESIGN.md` §119 has the argument and the
-    ///   seven arguments the redraw is made with. **And so does a change taken back out**, whose
+    /// - **A change that landed is announced to the window as well as to the client.** KeePass's
+    ///   save ends in `UpdateUIState`, which redraws the title bar and the menus and rebuilds
+    ///   neither the group tree nor the entry list, so without this an operator watching the window
+    ///   sees the database as it was before the request. `DESIGN.md` §119 has the argument and the
+    ///   seven arguments the redraw is made with. **And so is a change taken back out**, whose
     ///   failed save either redrew the title bar while the change was still there or, abandoned
     ///   before writing, drew nothing: either way the window does not show the flag the put back
     ///   leaves, cleared or left up.
     /// </remarks>
     public sealed class DatabaseWriter : IWriterState
     {
-        /// <summary>How long one write waits for another to finish before giving up.</summary>
+        /// <summary>The time one write waits for another to finish before giving up.</summary>
         public static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(20);
 
-        /// <summary>How long it waits for the user interface thread to run the write.</summary>
+        /// <summary>
+        /// The time the writer waits for the user interface thread to run the write.
+        /// </summary>
         public static readonly TimeSpan WriteTimeout = TimeSpan.FromSeconds(30);
 
         private readonly IUiThread _ui;
@@ -91,13 +93,14 @@ namespace KeePassGate.Bridge
         private readonly object _writing = new object();
 
         /// <summary>
-        /// How many times this writer's own save has begun or ended, so odd while one is running.
+        /// The number of starts and ends of this writer's own saves so far, odd while a save is
+        /// running.
         /// </summary>
         /// <remarks>
         /// Changed only on the user interface thread, around <c>_save</c>, and read from any
         /// thread. A count rather than a flag so that a question asked from a connection thread
         /// can tell that a save began and ended between two of its reads, which a flag read twice
-        /// as false cannot: <see cref="Blocked"/> says why that matters.
+        /// as false cannot: <see cref="Blocked"/> explains why that matters.
         /// </remarks>
         private int _saves;
 
@@ -106,13 +109,13 @@ namespace KeePassGate.Bridge
         /// interface thread.
         /// </summary>
         /// <param name="redraw">
-        /// What tells KeePass that its window is out of date about a database, run on the user
-        /// interface thread. It is handed the database, and whether the tree and the list are out of
-        /// date as well as the title bar and the menus: they are after a change that was made and
-        /// saved, and they are not after one that was taken back out, where the one thing wrong is
-        /// the mark saying there is something to save. Which database the window is showing is its
-        /// own business. Null where there is no window to tell, which is every test that is not
-        /// about this and a host with no main window.
+        /// Tells KeePass that its window is out of date about a database, run on the user interface
+        /// thread. It is handed the database, and whether the tree and the list are out of date as
+        /// well as the title bar and the menus: they are after a change that was made and saved,
+        /// and they are not after one that was taken back out, where the one thing wrong is the
+        /// mark for unsaved changes. The action itself finds out which database the window is
+        /// showing. Null where there is no window to tell, which is every test that is not about
+        /// this and a host with no main window.
         /// </param>
         public DatabaseWriter(
             IUiThread ui,
@@ -124,9 +127,7 @@ namespace KeePassGate.Bridge
         {
         }
 
-        /// <summary>
-        /// The same, and told what to say when a record lands.
-        /// </summary>
+        /// <summary>The same, with an action to run when a record lands.</summary>
         /// <remarks>
         /// An action rather than an event, on the same terms as `redraw` beside it: what this
         /// class needs to know about anything drawn from the database is that something wants
@@ -147,13 +148,14 @@ namespace KeePassGate.Bridge
         /// The same, and able to ask whether KeePass is part way through something of its own.
         /// </summary>
         /// <param name="busy">
-        /// Why writing now would land inside an operation KeePass is already running, or null
-        /// when it would not. Asked inside the marshaled call, where it is the truth about the
-        /// thread the write is about to run on, and again from <see cref="Blocked"/> before an
-        /// invitation is spent, where it is a guess worth making for the same reason the dialogs
-        /// are asked about there. Null where there is nothing to ask, which is a test or a host
-        /// with no main window: **null is not "nothing is running"**, it is "nobody can say", and
-        /// it allows, because outside KeePass there is no operation of KeePass's to land in.
+        /// Answers the reason writing now would land inside an operation KeePass is already
+        /// running, or null when it would not. Asked inside the marshaled call, where it is the
+        /// truth about the thread the write is about to run on, and again from
+        /// <see cref="Blocked"/> before an invitation is spent, where it is a guess worth making
+        /// for the same reason the dialogs are asked about there. Null where there is nothing to
+        /// ask, which is a test or a host with no main window: **null is not "nothing is
+        /// running"**, it is "nobody can tell", and it allows, because outside KeePass there is no
+        /// operation of KeePass's to land in.
         /// </param>
         public DatabaseWriter(
             IUiThread ui,
@@ -184,26 +186,26 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why a record cannot be written to this database right now, or null when one can. Asked
-        /// before an invitation is spent, so that a dialog left open costs an attempt rather than
-        /// the invitation behind it.
+        /// The reason a record cannot be written to this database right now, or null when it can.
+        /// Asked before an invitation is spent, so that a dialog left open costs an attempt rather
+        /// than the invitation behind it.
         /// </summary>
         /// <remarks>
         /// **This writer's own save is not KeePass being busy**, and this is the one place that has
-        /// to say so. The save goes through `MainForm.SaveDatabase`, which blocks KeePass's
-        /// interaction for as long as it runs, and this is asked from connection threads, outside
-        /// the writer's lock, while another client's write may be saving. Read as KeePass's own
-        /// work, that save turned every pairing and renewal arriving during it away with `503
+        /// to tell the two apart. The save goes through `MainForm.SaveDatabase`, which blocks
+        /// KeePass's interaction for as long as it runs, and this is asked from connection threads,
+        /// outside the writer's lock, while another client's write may be saving. Read as KeePass's
+        /// own work, that save turned every pairing and renewal arriving during it away with `503
         /// busy`, before the dialog at the cost of a hello and after it at the cost of the
         /// operator's approval, for a write that would simply have waited its turn. So a block
         /// this writer raised is waited for instead: by the write, which waits for the lock, and
         /// by the approval prompt, which waits for the save before it puts a dialog up.
         ///
         /// Told apart by <see cref="_saves"/>, read either side of the question: a block seen
-        /// while a save of this writer's was running, or began or ended, is that save's. What is
-        /// left unasked then is the file, which that save is in the middle of writing, so a
-        /// comparison now could only find the two halves of it; the write asks again inside its
-        /// own marshaled call, where nothing of this writer's is running.
+        /// while a save of this writer's was running, or began or ended, is that save's. The file
+        /// is not asked about then: that save is in the middle of writing it, so a comparison now
+        /// could only find the two halves of it. The write asks again inside its own marshaled
+        /// call, where nothing of this writer's is running.
         /// </remarks>
         public string Blocked(PwDatabase database)
         {
@@ -227,7 +229,7 @@ namespace KeePassGate.Bridge
                 // First of the three, because it is the cheapest and because it is the one that
                 // makes the other two unsafe to trust: `Asking` reads the file, and KeePass part
                 // way through writing that file has not put it back yet, so the comparison passes
-                // and says nothing about whether writing now is a good idea.
+                // without proving that it is safe to write now.
                 return interrupting;
             }
 
@@ -265,7 +267,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why KeePass is part way through something of its own, asked on its thread, or null.
+        /// The reason to wait when KeePass is part way through something of its own, asked on its
+        /// thread, or null.
         /// </summary>
         /// <remarks>
         /// The question every write asks inside its marshaled call, for the approval prompt to ask
@@ -279,9 +282,9 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Waits for the write in flight, if there is one, to end, and says whether it did within
-        /// the wait. Asked on a connection thread, never on KeePass's, where the write being waited
-        /// for is waiting for that very thread.
+        /// Waits for the write in flight, if there is one, to end, and returns whether it did
+        /// within the wait. Asked on a connection thread, never on KeePass's, where the write being
+        /// waited for is waiting for that very thread.
         /// </summary>
         public bool Quiet(TimeSpan wait)
         {
@@ -320,39 +323,46 @@ namespace KeePassGate.Bridge
             get { return Own != null && Own.Changed; }
         }
 
-        /// <summary>Why this group cannot be changed right now, or null when it can.</summary>
+        /// <summary>
+        /// The reason this group cannot be changed right now, or null when it can.
+        /// </summary>
         public string Blocking(PwGroup group)
         {
             return _dialogs == null ? null : _dialogs.Blocking(group);
         }
 
         /// <summary>
-        /// Why this group cannot be taken out of the tree right now, beyond what
-        /// <see cref="Blocking(PwGroup)"/> says, or null when it can.
+        /// The reason this group cannot be taken out of the tree right now, beyond those
+        /// <see cref="Blocking(PwGroup)"/> gives, or null when it can.
         /// </summary>
         public string BlockingRemoval(PwGroup group)
         {
             return _dialogs == null ? null : _dialogs.BlockingRemoval(group);
         }
 
-        /// <summary>Why nothing may be put into this group right now, or null when something may.</summary>
+        /// <summary>
+        /// The reason nothing may be put into this group right now, or null when something may.
+        /// </summary>
         public string BlockingAdditions(PwGroup group)
         {
             return _dialogs == null ? null : _dialogs.BlockingAdditions(group);
         }
 
-        /// <summary>Why this entry cannot be changed right now, or null when it can.</summary>
+        /// <summary>
+        /// The reason this entry cannot be changed right now, or null when it can.
+        /// </summary>
         public string Blocking(PwEntry entry)
         {
             return _dialogs == null ? null : _dialogs.Blocking(entry);
         }
 
         /// <summary>
-        /// Why this database cannot be given its first recycle bin right now, or null when it can.
+        /// The reason this database cannot be given its first recycle bin right now, or null when
+        /// it can.
         /// </summary>
         /// <remarks>
         /// The one thing KeePass's database settings dialog holds a copy of that a write here can
-        /// change. `GroupDialogs.BlockingRecycleBin` says what its OK does with it.
+        /// change. `GroupDialogs.BlockingRecycleBin` describes what its OK does with it.
         /// </remarks>
         public string BlockingRecycleBin(PwDatabase database)
         {
@@ -360,8 +370,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why writing now would land inside an operation KeePass is already running, or null when
-        /// it would not.
+        /// The reason writing now would land inside an operation KeePass is already running, or
+        /// null when it would not.
         /// </summary>
         /// <remarks>
         /// **A posted call is a message, and a message is delivered by whatever is pumping.** The
@@ -382,7 +392,7 @@ namespace KeePassGate.Bridge
         ///   change, over the top of a save the client was told had landed.
         /// - **An import or a synchronize.** The merge's status logger pumps, and the nested save
         ///   writes a half-merged database and clears `Modified`, so what is left of the import
-        ///   lives only in memory with nothing to say it is unsaved: lock, close and exit throw it
+        ///   lives only in memory with nothing to show it is unsaved: lock, close and exit throw it
         ///   away without asking.
         /// - **An export.** The exporter walks the live tree and its logger pumps, so a write that
         ///   adds to or removes from the list it is enumerating makes it throw, leaving a warning
@@ -393,7 +403,7 @@ namespace KeePassGate.Bridge
         ///   under one; the write asks `IUiThread.Stalled` before it is queued and is refused at
         ///   once rather than at the end of `WriteTimeout`.
         ///
-        /// **What can be asked is not one question**, which is why this is a seam rather than a
+        /// **There is more than one question to ask**, which is why this is a seam rather than a
         /// call. KeePass blocks its own interaction for the save and for the merges, and does not
         /// for an export: that one raises the message count instead. The wiring in
         /// `KeePassGateExt` asks both, and here it is one string.
@@ -444,16 +454,17 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why saving this database would put a question of KeePass's own on the operator's screen,
-        /// or run a merge of KeePass's own inside the request, or null when it would do neither.
+        /// The reason saving this database would put a question of KeePass's own on the operator's
+        /// screen, or run a merge of KeePass's own inside the request, or null when it would do
+        /// neither.
         /// </summary>
         /// <remarks>
         /// `MainForm.SaveDatabase` answers several conditions by asking somebody, and a request
         /// arriving over the wire is the one caller that must never make it do that: `DESIGN.md`
-        /// §119 says an unattended agent may not prompt somebody's screen, and a modal box also
-        /// holds this thread, the writer's lock and the connection until a person answers it, which
-        /// is a wait no timeout here bounds. Three of its questions can be seen coming, and these
-        /// are those three, in the order that call reaches them.
+        /// §119 states that an unattended agent may not prompt somebody's screen, and a modal box
+        /// also holds this thread, the writer's lock and the connection until a person answers it,
+        /// which is a wait no timeout here bounds. Three of its questions can be seen coming, and
+        /// these are those three, in the order that call reaches them.
         ///
         /// - **Saving is disallowed by policy.** `AppPolicy.Try` shows a warning and answers false,
         ///   so nothing would have been written either way.
@@ -594,16 +605,16 @@ namespace KeePassGate.Bridge
         /// answering that it landed.
         /// </summary>
         /// <param name="audit">
-        /// The audit line for the record, written here once it has landed. <see cref="Landed"/>
-        /// says when and why here. Null for no line.
+        /// The audit line for the record, written here once it has landed; <see cref="Landed"/>
+        /// explains when, and why here. Null for no line.
         /// </param>
         /// <param name="condition">
-        /// Why the record may no longer be written, or null when it may, asked on KeePass's thread
-        /// under the writer's lock, once the database is known to be writable and before anything
-        /// is touched. Whatever it answers is the last word on the approval the record is for: an
-        /// approval held while KeePass was busy, a record a renewal renews that went in the
-        /// meantime, an invitation already spent. A refusal comes back withdrawn, with nothing
-        /// changed. Null for none.
+        /// Answers the reason the record may no longer be written, or null when it may. Asked on
+        /// KeePass's thread under the writer's lock, once the database is known to be writable and
+        /// before anything is touched. Whatever it answers is the last word on the approval the
+        /// record is for: an approval held while KeePass was busy, a record a renewal renews that
+        /// went in the meantime, an invitation already spent. A refusal comes back withdrawn, with
+        /// nothing changed. Null for none.
         /// </param>
         public AdmissionWrite WriteAdmission(
             PwDatabase database,
@@ -634,7 +645,7 @@ namespace KeePassGate.Bridge
 
         /// <summary>
         /// Makes a change on the thread that owns the database, saves, and does not come back until
-        /// the database says it has nothing unsaved.
+        /// the database reports that it has nothing unsaved.
         /// </summary>
         /// <param name="change">
         /// Runs on the user interface thread, under the writer's lock. It returns what it decided:
@@ -653,7 +664,7 @@ namespace KeePassGate.Bridge
         /// holds out of reach, `STORE.md` §619.
         /// </summary>
         /// <remarks>
-        /// **A change is never made without the bin it leaves recorded.** Where the store refuses
+        /// **A change is never made without the bin it leaves recorded.** If the store refuses
         /// the version, the change is taken back and refused as a write into the store is: with the
         /// store's word where it holds the gate back, `503 frozen` where the store has no room for
         /// the version, `503 busy` where an entry dialog holds an entry the write touches. A
@@ -781,7 +792,7 @@ namespace KeePassGate.Bridge
         /// the record by an item of its own. A second certificate of the same client keeps
         /// working, and so does the certificate a renewal issued, since the record names it.
         ///
-        /// **What is taken back out is everything it touched**: the entries and their deletion
+        /// **The undo takes back everything the write touched**: the entries and their deletion
         /// records.
         ///
         /// A certificate given up that lands is written to the audit, tells the Clients page, and
@@ -794,8 +805,8 @@ namespace KeePassGate.Bridge
         /// </param>
         /// <param name="audit">
         /// The audit line for the certificate given up, written here once it stands, and told
-        /// whether the file was verified to hold it. <see cref="Landed"/> gives when and why here.
-        /// Null for no line.
+        /// whether the file was verified to hold it. <see cref="Landed"/> explains when, and why
+        /// here. Null for no line.
         /// </param>
         public VaultWrite GiveUp(PwDatabase database, string admissionKey, string authority, Action<bool> audit = null)
         {
@@ -1074,7 +1085,7 @@ namespace KeePassGate.Bridge
         /// own, and the operator is told why. It saves nothing, so neither the TAN wizard
         /// nor XML Replace refuses it, `STORE.md` §626.
         ///
-        /// **Not saved, which is operator answer 5**: the database is marked, the window says so,
+        /// **Not saved, which is operator answer 5**: the database is marked, the window shows it,
         /// and the operator saves as they would any other change. Serving starts at once all the
         /// same, because the gate reads the database in memory.
         ///
@@ -1136,9 +1147,9 @@ namespace KeePassGate.Bridge
             }
 
             // No window is asked about the database as a whole: a keep saves nothing, so no save
-            // the TAN wizard or XML Replace is inside is met. What a window can take back is an
-            // entry the keep deletes, sets back or protects, asked of each once the plan exists,
-            // `STORE.md` §626.
+            // the TAN wizard or XML Replace is inside is met. A window can take back only an entry
+            // the keep deletes, sets back or protects, so each of those is asked about once the
+            // plan exists, `STORE.md` §626.
             var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
             var kept = new AuthorityService(store, _log).Keep(fingerprint, offered);
             if (kept.Succeeded)
@@ -1250,15 +1261,15 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Where the line of a store kept is written once its write stands, `STORE.md` §649: the
-        /// authority the store kept serves, or null, and what the write set aside. Null where no
-        /// audit was given, which is a test.
+        /// Records in the audit that a store was kept, once the write stands, `STORE.md` §649. It
+        /// is handed the authority the store kept serves, or null, and what the write set aside.
+        /// Null where no audit was given, which is a test.
         /// </summary>
         public Action<string, StoreKeptStore> KeptAudit { get; set; }
 
         /// <summary>
-        /// Where the line of an authority kept at KeePass's main window is written once its write
-        /// stands, `STORE.md` §614: the authority kept. Null where no audit was given.
+        /// Records in the audit that an authority was kept at KeePass's main window, once the write
+        /// stands, `STORE.md` §614. It is handed the authority kept. Null where no audit was given.
         /// </summary>
         public Action<string> AuthorityKeptAudit { get; set; }
 
@@ -1345,10 +1356,10 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What writes the audit's line of a compaction a write of the plugin's own made first at
-        /// the store's line, `STORE.md` §643, handed the authority the store serves once the write
-        /// stands, or null where it serves none or the store could not be read, and what the write
-        /// compacted. Null writes no line, which is a test.
+        /// Records in the audit a compaction that a write of the plugin's own made first, at the
+        /// store's line, `STORE.md` §643. It is handed the authority the store serves once the
+        /// write stands, or null where it serves none or the store could not be read, and what the
+        /// write compacted. Null records nothing, which is a test.
         /// </summary>
         public Action<string, StoreCompacted> CompactionAudit { get; set; }
 
@@ -1396,9 +1407,10 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why an entry cannot be written now, a window holding a copy of it, or null, `STORE.md`
-        /// §626: what every write into the store asks of each entry it deletes, sets back or
-        /// protects. Where no watch was given, which is a test, nothing holds.
+        /// The reason an entry cannot be written while a window holds a copy of it, or null when
+        /// none does, `STORE.md` §626. Every write into the store asks this of each entry it
+        /// deletes, sets back or protects. Without a watch, which is a test, no entry counts as
+        /// held.
         /// </summary>
         internal string Holding(PwEntry entry)
         {
@@ -1406,8 +1418,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why every write of the operator's into a store is refused in this session, or null:
-        /// the dialogs that would take a write back were not watched from the plugin's load.
+        /// The reason every write of the operator's into a store is refused in this session, or
+        /// null: the dialogs that would take a write back were not watched from the plugin's load.
         /// </summary>
         /// <remarks>
         /// Asked by the KPG tab before it offers a command, so that a press is never taken that
@@ -1490,7 +1502,7 @@ namespace KeePassGate.Bridge
                 // The node already held every value the request named, which the change found out
                 // here, on this thread and under this lock, where the answer cannot move before it
                 // is acted on. Nothing was touched, so nothing is saved and nothing on screen is out
-                // of date: `openapi.yaml` §504 says why writing anyway was the defect.
+                // of date: `openapi.yaml` §504 explains why writing anyway was the defect.
                 return decided.Outcome;
             }
 
@@ -1516,11 +1528,11 @@ namespace KeePassGate.Bridge
             }
             catch (Exception error) when (Expected.OfSaving(error))
             {
-                // Kept rather than answered, because an exception does not say whether the file
-                // was written. The modified flag below is what says that, and it is asked of
-                // everything a save and the handlers around it can throw: a filter naming the
-                // file's exceptions alone let another plugin's refused access through with the
-                // change still made, answered `500` as though nothing had been left behind.
+                // Kept rather than answered, because an exception does not tell whether the file
+                // was written. The modified flag below does, and it is asked of everything a save
+                // and the handlers around it can throw: a filter naming the file's exceptions alone
+                // let another plugin's refused access through with the change still made, answered
+                // `500` as though nothing had been left behind.
                 failed = error;
                 escaped = false;
             }
@@ -1549,7 +1561,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What a change comes to once its save has ended: taken back out when nothing reached the
+        /// Settles a change once its save has ended: it is taken back out when nothing reached the
         /// disk, and otherwise left in force, written down and drawn.
         /// </summary>
         /// <remarks>
@@ -1727,8 +1739,8 @@ namespace KeePassGate.Bridge
         /// clients page that never existed, admitted by a certificate nobody holds.
         ///
         /// **A failed undo is reported and not thrown.** By this point the request is already being
-        /// answered as unsaved, and the honest thing left to say is that the database is holding a
-        /// change nobody can now take out. That belongs in the log rather than in a second
+        /// answered as unsaved, and the honest thing left to report is that the database is holding
+        /// a change nobody can now take out. That belongs in the log rather than in a second
         /// failure on top of the first.
         ///
         /// **And the modified flag goes back only over a file the save left alone**, which
@@ -1743,8 +1755,8 @@ namespace KeePassGate.Bridge
         {
             if (change.Undo == null)
             {
-                // A change that did not say how to undo it. Nothing to take back is not the same as
-                // nothing to say, so the caller is still told the write did not land.
+                // A change that gave no undo. Nothing to take back is not the same as nothing to
+                // report, so the caller is still told the write did not land.
                 _log.Error("a change was made and could not be saved, and it carries no way back, " +
                            "so the database has an unsaved change the operator has to decide about", cause);
                 return answer;
@@ -1809,7 +1821,9 @@ namespace KeePassGate.Bridge
             return LockDue() ? LockedTarget.Error : StoreReadings.WriteWordOf(reading, authority);
         }
 
-        /// <summary>What an admission's write is held to, read in its own turn.</summary>
+        /// <summary>
+        /// The store data an admission's write is checked against, read in its own turn.
+        /// </summary>
         private sealed class Ground : IWriteGround
         {
             private readonly StoreReading _reading;
@@ -1865,9 +1879,9 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why a write meets this word, for the log: several authorities standing, or the store
-        /// holding the gate back with the reading's own reason, which a store that is whole has
-        /// none of.
+        /// The reason a write is answered with this word, for the log: several authorities stand,
+        /// or the store holds the gate back. The reading's own reason follows where it has one; a
+        /// store that is whole has none.
         /// </summary>
         private static string HeldBack(string word, StoreReading reading)
         {
@@ -2005,9 +2019,9 @@ namespace KeePassGate.Bridge
         ///
         /// **And never waiting**, because this is KeePass's own thread inside the writer's lock.
         /// The line is written without waiting for the client's turn, and the operation takes that
-        /// turn once the write returns, on the client's own connection, as `AdmissionAudit` says.
-        /// Nor for the file: the audit hands every line to a writer of its own, and queues a line
-        /// recorded on this thread past its bound rather than waiting for room,
+        /// turn once the write returns, on the client's own connection, as `AdmissionAudit`
+        /// describes. Nor for the file: the audit hands every line to a writer of its own, and
+        /// queues a line recorded on this thread past its bound rather than waiting for room,
         /// `JsonLinesAudit.Record`. An audit swallows what it cannot write, so a full disk fails
         /// nothing here either.
         /// </remarks>
@@ -2036,16 +2050,16 @@ namespace KeePassGate.Bridge
         /// **A page that fails to redraw never fails the write.** By the time this runs the
         /// admission is on the disk and the client is about to be handed its certificate, so a page
         /// that failed to redraw is a page an operator can bring forward again; failing the pairing
-        /// over it would spend the invitation and give nothing back. What is caught is what drawing
-        /// can throw, the list `Expected.OfUserInterface` keeps. Anything else is a defect in the
-        /// listener and is not caught here, because this is no kind of catch-all `DESIGN.md` §141
-        /// lists: it reaches the connection thread's, which counts it, and the pairing ends with
-        /// its admission saved and no certificate handed over. A renewal ends the same way, and a
-        /// certificate given up or a standing answer ends in force and answered `500`. The audit
-        /// line is already written, by <see cref="Landed"/> before this ran, so the change on the
-        /// disk is in the audit as well, and the incident the catch-all counts records why its
-        /// answer was a failure. The tab listens only once it is whole, so its listener cannot be
-        /// told about a page half built.
+        /// over it would spend the invitation and give nothing back. The exceptions caught are the
+        /// ones that drawing can throw, the list `Expected.OfUserInterface` keeps. Anything else is
+        /// a defect in the listener and is not caught here, because this is no kind of catch-all
+        /// `DESIGN.md` §141 lists: it reaches the connection thread's, which counts it, and the
+        /// pairing ends with its admission saved and no certificate handed over. A renewal ends the
+        /// same way, and a certificate given up or a standing answer ends in force and answered
+        /// `500`. The audit line is already written, by <see cref="Landed"/> before this ran, so
+        /// the change on the disk is in the audit as well, and the incident the catch-all counts
+        /// records why its answer was a failure. The tab listens only once it is whole, so its
+        /// listener cannot be told about a page half built.
         /// </remarks>
         private void Admitted()
         {

@@ -6,8 +6,8 @@ using KeePassGate.Authority;
 namespace KeePassGate.Pipeline
 {
     /// <summary>
-    /// Who is asking, and the ceiling they carry. Small on purpose: a certificate proves identity
-    /// and grants nothing, so there is very little here.
+    /// The caller's identity and the ceiling it carries. Small on purpose: a certificate proves
+    /// identity and grants nothing, so there is very little here.
     /// </summary>
     /// <remarks>
     /// <see cref="IsPaired"/> means all four of: a certificate this database's own authority
@@ -17,8 +17,9 @@ namespace KeePassGate.Pipeline
     /// nobody from its next connection on, which is all a revocation has to do.
     ///
     /// <see cref="Profiles"/> comes from that record and never from the certificate's claims, less
-    /// every name the database's list no longer holds. Those names are <see cref="Removed"/>,
-    /// which grants nothing and is kept only so a refusal they would have permitted can say so.
+    /// every name the database's list no longer holds. Those names are <see cref="Removed"/>, which
+    /// grants nothing and is kept only so that a refusal they would have permitted can be recorded
+    /// as such.
     ///
     /// **A refused certificate this authority issued is not anonymous**, and is kept apart from
     /// one that proved nothing. It admits nobody, exactly as a stranger does, but it carries its
@@ -97,9 +98,9 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Which client this is: the client key its admission record carries, which a pairing makes
-        /// as a digest of the certificate it issues, under a label of its own, and which a renewal
-        /// keeps. Null for anybody who is not paired.
+        /// The client key that identifies this client, from its admission record. A pairing makes
+        /// it as a digest of the certificate it issues, under a label of its own, and a renewal
+        /// keeps it. Null for anybody who is not paired.
         /// </summary>
         /// <remarks>
         /// The key the operator knows a client by, `CA.md` §217, since every count and naming of
@@ -114,7 +115,7 @@ namespace KeePassGate.Pipeline
             get { return _clientKey; }
         }
 
-        /// <summary>Which database the name resolved to.</summary>
+        /// <summary>The database the name resolved to.</summary>
         public string DatabaseId
         {
             get { return _databaseId; }
@@ -134,10 +135,10 @@ namespace KeePassGate.Pipeline
         /// record's order. Empty for anybody who is not paired.
         /// </summary>
         /// <remarks>
-        /// **Never handed to the rules as a grant.** It is here for one question only, asked
-        /// after a refusal: whether the record's whole list would have been permitted, which is
-        /// what lets the audit say a refusal was the operator removing a profile rather than a
-        /// rule saying no. See `AccessCheck.Decide`.
+        /// **Never handed to the rules as a grant.** It is here for one question only, asked after
+        /// a refusal: whether the record's whole list would have been permitted, which lets the
+        /// audit record whether the refusal came from a profile the operator removed or from a
+        /// rule. See `AccessCheck.Decide`.
         /// </remarks>
         public IReadOnlyList<string> Removed
         {
@@ -145,8 +146,8 @@ namespace KeePassGate.Pipeline
         }
 
         /// <summary>
-        /// Why a certificate this authority issued admits nobody, in the plugin's own words, or
-        /// null for anybody else.
+        /// The reason a certificate this authority issued admits nobody, in the plugin's own words,
+        /// or null for anybody else.
         /// </summary>
         public string Refusal
         {

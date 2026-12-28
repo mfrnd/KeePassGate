@@ -2,8 +2,8 @@ namespace KeePassGate
 {
     // Deliberately in the root namespace and not in `Ui`, for the reason `IGateStatus` gives
     // beside it: this is implemented by the bridge to KeePass's configuration and read by a
-    // window, and putting it under `Ui` made `Bridge/KeePassSettings.cs` take a `using` on the
-    // user interface in order to say what it is.
+    // window, and putting it under `Ui` made `Bridge/KeePassSettings.cs` take a `using` on the user
+    // interface in order to declare what it is.
     /// <summary>
     /// The one thing about the gate an operator can change: which port it listens on.
     /// </summary>
@@ -30,7 +30,7 @@ namespace KeePassGate
         string Save(int port);
     }
 
-    /// <summary>What a port has to be before anything tries to listen on it.</summary>
+    /// <summary>The range a port has to be in before anything tries to listen on it.</summary>
     public static class GatePort
     {
         /// <summary>The lowest a person may choose. Below this is where the system's own live.</summary>
@@ -42,7 +42,7 @@ namespace KeePassGate
         /// Whether a number is a port this may use, and why not when it is not.
         /// </summary>
         /// <remarks>
-        /// Checked before the socket rather than by it, because a socket that refuses says so in
+        /// Checked before the socket rather than by it, because a socket that refuses does so in
         /// terms of the socket, and the operator typing a number wants to be told about the number.
         /// The floor is a convention rather than a rule on loopback, and it is the one that keeps
         /// somebody from typing 80 and wondering why their web server stopped working.

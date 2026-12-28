@@ -18,28 +18,29 @@ namespace KeePassGate.Pipeline
     /// and nowhere else. Same file and form as the rules' decisions, with the operator's or the
     /// act's own word as the decision and a phrase from the fixed set below as the reason.
     ///
-    /// **What a line names.** A pairing names the invitation it arrived on, and an approved pairing
-    /// names the admission key of the certificate it issued and the client key made from that
-    /// certificate; its asker holds no certificate yet, so it names no certificate that asked, and
-    /// a pairing nobody approved names no client either. A renewal names the certificate that asked
-    /// and, approved, the certificate issued in its place. A certificate taken away, by its client
-    /// or by the operator, is named by its line. The operator's revocation names the client, on a
-    /// line for each certificate it ended, or on a single line naming no certificate. A line naming
-    /// a client names it by the client key its record carries, which a renewal copies, so it is the
-    /// same before and after, and which a pairing makes under a label as no certificate's admission
-    /// key. **Never a profile**: none of these lines names what a client asked for, was approved
-    /// for or kept, because which profiles a client holds is in its record, and a second copy of
-    /// that is the thing worth stealing. The one place the file names profiles is a refusal of the
-    /// rules that a removed profile would have permitted, `AccessCheck.Decide`, and a removed name
-    /// grants nothing.
+    /// **The identifiers each line carries.** A pairing names the invitation it arrived on, and an
+    /// approved pairing names the admission key of the certificate it issued and the client key
+    /// made from that certificate; its asker holds no certificate yet, so it names no certificate
+    /// that asked, and a pairing nobody approved names no client either. A renewal names the
+    /// certificate that asked and, approved, the certificate issued in its place. A certificate
+    /// taken away, by its client or by the operator, is named by its line. The operator's
+    /// revocation names the client, on a line for each certificate it ended, or on a single line
+    /// naming no certificate. A line naming a client names it by the client key its record carries,
+    /// which a renewal copies, so it is the same before and after, and which a pairing makes under
+    /// a label as no certificate's admission key. **Never a profile**: none of these lines names
+    /// what a client asked for, was approved for or kept, because which profiles a client holds is
+    /// in its record, and a second copy of that is the thing worth stealing. The one place the file
+    /// names profiles is a refusal of the rules that a removed profile would have permitted,
+    /// `AccessCheck.Decide`, and a removed name grants nothing.
     ///
-    /// **An approval is written once its record is in the database**, so `approved` always names
-    /// a key that was admitted. One that admitted nobody, because the record did not land, the
-    /// invitation was spent elsewhere or no certificate could be issued, was answered as a failure
-    /// and said so in the plugin's log, and gets no line. **The write itself writes it**, which is
-    /// `DatabaseWriter`, on its own path for a change that landed and before anything drawn from
-    /// the records is told, and so does a client's revocation of itself: written there, nothing
-    /// that runs after the write can lose the line about a change that is on the disk.
+    /// **An approval is written once its record is in the database**, so `approved` always names a
+    /// key that was admitted. An approval that admitted nobody, because the record did not land,
+    /// the invitation was spent elsewhere or no certificate could be issued, was answered as a
+    /// failure, which the plugin's log records, and gets no line. **The write itself writes the
+    /// line**: `DatabaseWriter` does, on its own path for a change that landed and before anything
+    /// drawn from the records is told. It writes the line of a client's revocation of itself there
+    /// too, so nothing that runs after the write can lose the line about a change that is on the
+    /// disk.
     ///
     /// **Paced where a client could set the pace.** A renewal's and a self-revocation's lines are
     /// counted against the same allowance as the client's decisions, kept by client key, because a
@@ -62,13 +63,13 @@ namespace KeePassGate.Pipeline
     /// </remarks>
     public sealed class AdmissionAudit
     {
-        /// <summary>Why an approved pairing or renewal was written down.</summary>
+        /// <summary>The reason on the line of an approved pairing or renewal.</summary>
         public const string ApprovedReason = "the operator approved it";
 
-        /// <summary>Why a refused pairing was.</summary>
+        /// <summary>The reason on the line of a refused pairing.</summary>
         public const string RefusedReason = "the operator refused it";
 
-        /// <summary>Why a pairing or a renewal nobody answered was.</summary>
+        /// <summary>The reason on the line of a pairing or a renewal nobody answered.</summary>
         public const string UnansweredReason = "nobody answered";
 
         /// <summary>A renewal the operator refused once, which asks again next time.</summary>
@@ -193,7 +194,9 @@ namespace KeePassGate.Pipeline
         /// thread. The renewal takes the client's turn for it with <see cref="TakeTurn"/> once the
         /// refusal is done.
         /// </remarks>
-        /// <param name="standing">What they said about later renewals too, or null for once only.</param>
+        /// <param name="standing">
+        /// The operator's answer for later renewals too, or null when they refused this one alone.
+        /// </param>
         public void RenewalRefused(string databaseId, string client, string clientKey, RenewalRefusal standing)
         {
             var reason = standing == null ? RefusedOnceReason
@@ -331,10 +334,11 @@ namespace KeePassGate.Pipeline
         /// <summary>
         /// A compaction of the store, `STORE.md` §643: the operator's, once the settings dialog's
         /// OK has written it, or a compaction a write of the plugin's own made first at the line,
-        /// once that write stands. How many identifiers its ledger of replaced entries names, how
-        /// many statements of certificates taken away it carries and how many of those it took out
-        /// of the summary entry, and which of the two it was. Never paced, as the operator's revocation is not: a client's
-        /// write makes a compaction at most once in as many writes as the line names.
+        /// once that write stands. The line records how many identifiers the compaction's ledger of
+        /// replaced entries names, how many statements of certificates taken away it carries, how
+        /// many of those it took out of the summary entry, and which of the two compactions it was.
+        /// Never paced, as the operator's revocation is not: a client's write makes a compaction at
+        /// most once in as many writes as the line names.
         /// </summary>
         public void StoreCompacted(string databaseId, int named, int carried, int moved, bool automatic)
         {

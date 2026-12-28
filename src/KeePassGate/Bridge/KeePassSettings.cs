@@ -38,7 +38,7 @@ namespace KeePassGate.Bridge
     /// </remarks>
     public sealed class KeePassSettings : IGateSettings
     {
-        /// <summary>Where the chosen port is written, in KeePass's own configuration.</summary>
+        /// <summary>The key in KeePass's own configuration that holds the chosen port.</summary>
         public const string PortKey = "KPG.Port";
 
         private readonly IGateLog _log;
@@ -50,7 +50,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>The same, writing the configuration another way, for a test.</summary>
-        /// <param name="log">Where a port that was set is recorded.</param>
+        /// <param name="log">Records a port that was set.</param>
         /// <param name="write">
         /// Writes KeePass's configuration to its file and answers whether it did. KeePass's own
         /// serializer everywhere but in a test, which must not rewrite the configuration of the
@@ -103,7 +103,7 @@ namespace KeePassGate.Bridge
             if (!_write())
             {
                 // Taken back out, so that an exit that does manage to write the file does not keep
-                // a port the operator was told was not kept. KeePass has already said why.
+                // a port the operator was told was not kept. KeePass has already told them why.
                 Program.Config.CustomConfig.SetString(PortKey, before);
                 return "KeePass could not write its configuration file.";
             }

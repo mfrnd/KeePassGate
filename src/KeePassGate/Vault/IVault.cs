@@ -14,11 +14,11 @@ namespace KeePassGate.Vault
     /// never find out.
     ///
     /// **Reads happen on the connection's thread**, like every other read here, because KeePass's
-    /// object model answers from one and `DESIGN.md` §119 measured that rather than assuming
-    /// it. **Writes marshal and save**, and do not return until the database says it has no unsaved
-    /// changes, so a client told that something was written can believe it. An update naming only
-    /// what the node already holds is marshaled and checked like any write and then saves nothing,
-    /// since it writes nothing: `openapi.yaml` §504 says why.
+    /// object model answers from one and `DESIGN.md` §119 measured that rather than assuming it.
+    /// **Writes marshal and save**, and do not return until the database reports that it has no
+    /// unsaved changes, so a client told that something was written can believe it. An update
+    /// naming only what the node already holds is marshaled and checked like any write and then
+    /// saves nothing, since it writes nothing, as `openapi.yaml` §504 explains.
     ///
     /// **`root` is a group identifier.** Every method taking a group takes it, so a client holding
     /// `create` and nothing else can put an entry somewhere without first being granted `list` to
@@ -53,11 +53,11 @@ namespace KeePassGate.Vault
         /// Whether the database is still open, with a tree to read.
         /// </summary>
         /// <remarks>
-        /// Asked once a lookup has found nothing, to say why. A lock or a close leaves every lookup
-        /// finding nothing, and a node in a database that has locked has not gone: the request is
-        /// answered as one meeting the locked database before routing is. Asked after the lookup
-        /// rather than before it, so that a lock landing between the two is answered as the lock it
-        /// is by then.
+        /// Asked once a lookup has found nothing, to find out why. A lock or a close leaves every
+        /// lookup finding nothing, and a node in a database that has locked has not gone: the
+        /// request is answered as one meeting the locked database before routing is. Asked after
+        /// the lookup rather than before it, so that a lock landing between the two is answered as
+        /// the lock it is by then.
         /// </remarks>
         bool IsOpen { get; }
 
@@ -96,7 +96,8 @@ namespace KeePassGate.Vault
         IReadOnlyCollection<string> AnnouncedPlaceholders { get; }
 
         /// <summary>
-        /// What <paramref name="read"/> returned, with the database held still for the whole of it.
+        /// Runs <paramref name="read"/> with the database held still for the whole of it, and
+        /// returns its result.
         /// </summary>
         /// <remarks>
         /// **A request that changes nothing is one of these**, taken by the router around the
@@ -147,8 +148,8 @@ namespace KeePassGate.Vault
         /// and the entry's tag are made from, or null when there is none.
         /// </summary>
         /// <param name="sight">
-        /// What the caller may read of the entry, asked once, of the entry the read found. A
-        /// view handed no question, or a question answered with null, is taken with
+        /// Answers how much of the entry the caller may read, asked once, of the entry the read
+        /// found. A view handed no question, or a question answered with null, is taken with
         /// <see cref="VaultSight.Least"/>, which has no tag and holds no value.
         /// </param>
         /// <remarks>
@@ -175,9 +176,7 @@ namespace KeePassGate.Vault
         /// tree order, or null when the database has no tree to read.</summary>
         IReadOnlyList<VaultEntry> Entries();
 
-        /// <summary>
-        /// Why a change cannot be made right now, or null when one can.
-        /// </summary>
+        /// <summary>The reason a change cannot be made right now, or null when it can.</summary>
         /// <remarks>
         /// Whether this database can be written to at all: open, with a root group, and with a
         /// writer behind it. Asked once, before the change is attempted.

@@ -49,7 +49,7 @@ namespace KeePassGate.Spec
 
         private readonly ISet<string> _query;
 
-        /// <summary>What a handler binds to. Never a path.</summary>
+        /// <summary>The name a handler binds to. Never a path.</summary>
         public string OperationId { get; private set; }
 
         /// <summary>Upper case, as the wire sends it.</summary>
@@ -70,8 +70,8 @@ namespace KeePassGate.Spec
         /// **A segment the schema refuses is a path the document does not declare.** Its lengths
         /// were stated and nothing held a request to them: a uuid of three characters, or a field
         /// name longer than any a body may create, matched its route and was left for a lookup to
-        /// answer, and a document that says a parameter is 32 characters was saying something the
-        /// plugin did not keep.
+        /// answer, and a document declaring a parameter of 32 characters made a promise the plugin
+        /// did not keep.
         /// </remarks>
         internal bool Admits(IReadOnlyDictionary<string, string> captured)
         {
@@ -89,22 +89,23 @@ namespace KeePassGate.Spec
 
         /// <summary>
         /// False only for the two routes an invitee may reach before it has a certificate. Default
-        /// deny: an operation that says nothing needs one.
+        /// deny: an operation that does not declare otherwise needs a certificate.
         /// </summary>
         public bool NeedsIdentity { get; private set; }
 
         /// <summary>
-        /// What this operation does to the database, which is what the access control layer asks a
-        /// grant about. Declared in the document so that the document stays the single account of
-        /// what this API permits, and never absent, because an operation that declares no verb
-        /// stops the plugin loading.
+        /// The verb for what this operation does to the database, which the access control layer
+        /// asks a grant about. Declared in the document so that the document stays the single
+        /// account of what this API permits, and never absent, because an operation that declares
+        /// no verb stops the plugin loading.
         /// </summary>
         public AclVerb Verb { get; private set; }
 
         /// <summary>
-        /// How far into an entry this reaches. `Fields` unless the operation says otherwise, which
-        /// is the same default deny as everything else in here: an operation that opens an
-        /// attachment has to say so, and one that forgot to reaches no further than the fields.
+        /// The part of an entry this operation reaches. `Fields` unless the operation declares
+        /// otherwise, which is the same default deny as everything else in here: an operation that
+        /// opens an attachment has to declare it, and without that declaration it reaches no
+        /// further than the fields.
         /// </summary>
         public AclReach Reach { get; private set; }
 
@@ -138,12 +139,12 @@ namespace KeePassGate.Spec
         /// two entry listings and on the heads beside them.
         /// </summary>
         /// <remarks>
-        /// Read off the document rather than assumed empty, because `API.md` §407 says filtering
-        /// and paging arrive here as query parameters on the list routes, and that one filter has.
-        /// What the router does with this is refuse a name that is not in it: the transport parses
-        /// a query and nothing consulted the answer, so a request scoping itself with one got the
-        /// whole collection back and was told nothing. What a declared name's value says is the
-        /// handler's to read, since the router holds a value to nothing.
+        /// Read off the document rather than assumed empty, because `API.md` §407 expects filtering
+        /// and paging to arrive here as query parameters on the list routes, and one filter has.
+        /// The router refuses a name that is not in this list: the transport parses a query and
+        /// nothing consulted the answer, so a request scoping itself with one got the whole
+        /// collection back and was told nothing. The handler reads the value of a declared name,
+        /// since the router holds a value to nothing.
         ///
         /// **Read only, as the operations around it are.** This is read on every connection, and a
         /// set handed out as `ISet` needed no cast to be written to: anything holding the document
@@ -162,11 +163,11 @@ namespace KeePassGate.Spec
         /// `ETag`: one group, one entry, and an entry's fields and attachments.
         /// </summary>
         /// <remarks>
-        /// **Read off the document, so that the document says which requests a condition can stop.**
-        /// The router hands the condition on only for these, and a handler only ever asks it of the
-        /// node it answers about. Anywhere else the header is not read, which is what an operation
-        /// whose target has no tag can do with one: a listing answers about a collection, and a
-        /// collection here has nothing to match.
+        /// **Read off the document, so that the document decides which requests a condition can
+        /// stop.** The router hands the condition on only for these, and a handler only ever asks
+        /// it of the node it answers about. Anywhere else the header is not read, which is what an
+        /// operation whose target has no tag can do with one: a listing answers about a collection,
+        /// and a collection here has nothing to match.
         /// </remarks>
         public bool TakesIfMatch { get; private set; }
     }
@@ -186,22 +187,24 @@ namespace KeePassGate.Spec
     ///
     /// **It is YAML because one of those three assemblies is a YAML reader.** `SharpYaml` arrives
     /// with `Microsoft.OpenApi.Readers` whether anything reads YAML or not, so writing the document
-    /// in JSON would have shipped it unused and spent the readability for nothing. What is bought
-    /// is block scalars: the reasons in here are paragraphs, and in JSON they were one long line
-    /// each with the newlines escaped.
+    /// in JSON would have shipped it unused and spent the readability for nothing. YAML brings
+    /// block scalars: the reasons in here are paragraphs, and in JSON they were one long line each
+    /// with the newlines escaped.
     /// </remarks>
     public sealed class SpecDocument
     {
         /// <summary>Marks the routes an invitee reaches before it has a certificate.</summary>
         public const string UnauthenticatedExtension = "x-kpg-unauthenticated";
 
-        /// <summary>What an operation does to the database, which every one of them declares.</summary>
+        /// <summary>
+        /// Names what an operation does to the database, which every operation declares.
+        /// </summary>
         public const string VerbExtension = "x-kpg-verb";
 
         /// <summary>Marks an operation that reaches the attachments inside an entry.</summary>
         public const string AttachmentsExtension = "x-kpg-attachments";
 
-        /// <summary>What every extension this document gives a meaning to begins with.</summary>
+        /// <summary>The prefix of every extension this document gives a meaning to.</summary>
         private const string ExtensionPrefix = "x-kpg-";
 
         /// <summary>Every extension this document reads, each on an operation alone.</summary>
@@ -213,16 +216,18 @@ namespace KeePassGate.Spec
         /// <summary>The only body this API speaks.</summary>
         public const string MediaType = "application/json";
 
-        /// <summary>What the router answers a body sent under any other media type with.</summary>
+        /// <summary>
+        /// The status the router answers for a body sent under any other media type.
+        /// </summary>
         public const string UnsupportedMediaTypeStatus = "415";
 
-        /// <summary>What a change that was made and not saved is answered with.</summary>
+        /// <summary>The status answered for a change that was made and not saved.</summary>
         public const string NotSavedStatus = "500";
 
         /// <summary>The header a request names the tag it expects in, RFC 9110 section 13.1.1.</summary>
         public const string IfMatchHeader = "If-Match";
 
-        /// <summary>What a request whose `If-Match` does not hold is answered with.</summary>
+        /// <summary>The status answered for a request whose `If-Match` does not hold.</summary>
         public const string PreconditionFailedStatus = "412";
 
         private const string ResourceName = "KeePassGate.Spec.openapi.yaml";
@@ -329,7 +334,7 @@ namespace KeePassGate.Spec
                         // one of them would be unreachable, and which one would depend on
                         // the order the document happened to be in. Matching stops at the
                         // first template that fits, so `/entries/search` declared after
-                        // `/entries/{uuid}` is a route nothing can reach and nothing says so.
+                        // `/entries/{uuid}` is a route nothing can reach, and nothing reports it.
                         throw new InvalidOperationException(
                             path.Key + " and " + earlier +
                             " can both match one request, so one of them is unreachable.");
@@ -418,8 +423,9 @@ namespace KeePassGate.Spec
 
                     if (reach == AclReach.Attachments && !AclVerbs.IsGrantable(verb.Value))
                     {
-                        // An operation that touches no data cannot reach into an entry, and one
-                        // saying both is one whose author meant something this cannot express.
+                        // An operation that touches no data cannot reach into an entry, and the
+                        // author of an operation declaring both meant something this cannot
+                        // express.
                         throw new InvalidOperationException(
                             operation.OperationId + " declares " + AttachmentsExtension +
                             " with a verb of " + written + ", which touches no data at all.");
@@ -500,7 +506,7 @@ namespace KeePassGate.Spec
                         {
                             // The router refuses a body sent under any other media type, and it
                             // decides that from `MediaType` rather than from anything an
-                            // operation says. An operation declaring a body and not declaring
+                            // operation declares. An operation declaring a body and not declaring
                             // that refusal is therefore a document that has stopped being the
                             // whole account of what this API answers, which is the one thing the
                             // document is for.
@@ -516,9 +522,9 @@ namespace KeePassGate.Spec
                     {
                         // The other direction, and the one that matters: a method that carries
                         // a body, declared with none, is a body nothing checks. The startup
-                        // assertion holds the document and the handlers to each other; without
-                        // this it would say nothing about a `requestBody` block somebody
-                        // forgot or mis-indented on a route that writes to the database.
+                        // assertion holds the document and the handlers to each other; without this
+                        // it would miss a `requestBody` block somebody forgot or mis-indented on a
+                        // route that writes to the database.
                         throw new InvalidOperationException(
                             operation.OperationId + " is a " + method +
                             " and declares no requestBody, so nothing would check one.");
@@ -544,10 +550,10 @@ namespace KeePassGate.Spec
                         var declared = Declared(path.Value.Parameters, operation.Parameters, name);
                         if (declared == null)
                         {
-                            // The document says what this API is, so a route whose parameter
-                            // it never declares is a route it does not describe. Checked here
-                            // because a client is generated from this and would have no way
-                            // to know the segment is a value.
+                            // The document defines what this API is, so a route whose parameter it
+                            // never declares is a route it does not describe. Checked here because
+                            // a client is generated from this and would have no way to know the
+                            // segment is a value.
                             throw new InvalidOperationException(
                                 path.Key + " captures " + name + " and " +
                                 operation.OperationId +
@@ -557,8 +563,8 @@ namespace KeePassGate.Spec
                         var unsupported = Unkept(declared) ?? BodyCheck.SupportsParameter(declared.Schema);
                         if (unsupported != null)
                         {
-                            // What a body schema that cannot be enforced is refused for: a
-                            // constraint the document states and nothing checks.
+                            // Refused for the same reason as a body schema that cannot be
+                            // enforced: a constraint the document states and nothing checks.
                             throw new InvalidOperationException(
                                 operation.OperationId + " declares a path parameter " + name +
                                 " this cannot check: " + unsupported);
@@ -571,9 +577,9 @@ namespace KeePassGate.Spec
                         .FirstOrDefault();
                     if (cookie != null)
                     {
-                        // What `TakesIfMatch` refuses any other header for, in the one location
-                        // nothing reads at all: a cookie declared required, or held to a pattern,
-                        // loaded and was kept by nobody.
+                        // Refused for the reason `TakesIfMatch` refuses any other header. This is
+                        // the one location nothing reads at all: a cookie declared required, or
+                        // held to a pattern, loaded and nothing enforced it.
                         throw new InvalidOperationException(
                             operation.OperationId + " declares a cookie parameter " + cookie.Name +
                             ", and nothing reads a cookie, so what it declares would be kept by nobody.");
@@ -582,9 +588,9 @@ namespace KeePassGate.Spec
                     var takesIfMatch = TakesIfMatch(path.Value.Parameters, operation.Parameters, operation.OperationId);
                     if (takesIfMatch && !Answers(operation, PreconditionFailedStatus))
                     {
-                        // What a condition that does not hold is answered with. Declaring the
-                        // header and not the answer is a document a client is generated from
-                        // that cannot say what its own condition does.
+                        // `412` answers a condition that does not hold. A client is generated from
+                        // this document, and a document declaring the header without that answer
+                        // leaves out what its own condition does.
                         throw new InvalidOperationException(
                             operation.OperationId + " declares " + IfMatchHeader + " and no " +
                             PreconditionFailedStatus + ", so the document does not say what a" +
@@ -764,8 +770,8 @@ namespace KeePassGate.Spec
 
                 // The query is part of the request the pair is one of. A name one of them
                 // declares and the other does not is a target the router serves at one method and
-                // refuses as undeclared at the other, so a head would say nothing is there where
-                // its own get answers.
+                // refuses as undeclared at the other, so a head would report that nothing is there
+                // where its own get answers.
                 if (!new HashSet<string>(head.Query, StringComparer.Ordinal).SetEquals(operation.Query))
                 {
                     throw new InvalidOperationException(
@@ -774,8 +780,8 @@ namespace KeePassGate.Spec
                         " request with the content left off.");
                 }
 
-                // A condition is part of what is asked, so a head that ignored one its get honors
-                // would say the node is there and unchanged where the get answers `412`.
+                // A condition is part of what is asked, so a head that ignored a condition its get
+                // honors would report the node as there and unchanged where the get answers `412`.
                 if (head.TakesIfMatch != operation.TakesIfMatch)
                 {
                     throw new InvalidOperationException(
@@ -802,7 +808,7 @@ namespace KeePassGate.Spec
                 if (unsupported != null)
                 {
                     // The router asks whether a name is declared and never looks at its
-                    // value, so anything this says about one is something nothing keeps.
+                    // value, so nothing would enforce what this declares about the value.
                     throw new InvalidOperationException(
                         "The routing table declares a query parameter " + parameter.Name +
                         " this cannot check: " + unsupported);
@@ -826,10 +832,10 @@ namespace KeePassGate.Spec
         /// is about too.
         ///
         /// **And it is declared as the router treats it**: not required, since a request without
-        /// one is served unconditionally, and a bare string, since what it says is read by
+        /// one is served unconditionally, and a bare string, since its value is read by
         /// `VaultPrecondition` rather than checked against a schema. A document declaring it
-        /// `required` would be one a client is generated from that says a request without it is
-        /// refused, while the router serves it.
+        /// `required` would have every client generated from it expect a refusal for a request
+        /// without the header, while the router serves such a request.
         /// </remarks>
         private static bool TakesIfMatch(
             IList<OpenApiParameter> onThePath, IList<OpenApiParameter> onTheOperation, string operationId)
@@ -868,8 +874,8 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// What a parameter declares about itself, beside its schema, that the router does not
-        /// keep, or null when it declares nothing of the kind.
+        /// The promise a parameter makes in its own fields, beside its schema, that the router does
+        /// not keep, or null when there is none.
         /// </summary>
         /// <remarks>
         /// **A parameter's own fields are promises as much as its schema's keywords are.**

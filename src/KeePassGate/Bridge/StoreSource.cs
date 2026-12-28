@@ -9,9 +9,9 @@ using KeePassLib.Security;
 namespace KeePassGate.Bridge
 {
     /// <summary>
-    /// What the store's reading is handed of a database: every entry that carries a string of the
-    /// store, with its versions, and the identifiers its deletion records name, `STORE.md` §621;
-    /// and the identifier of every group and entry, where the reading asks for them, §620.
+    /// The part of a database the store's reading is handed: every entry that carries a string of
+    /// the store, with its versions, and the identifiers its deletion records name, `STORE.md`
+    /// §621; and the identifier of every group and entry, where the reading asks for them, §620.
     /// </summary>
     /// <remarks>
     /// **Every entry of the whole tree, once**, the recycle bin and every group inside it
@@ -108,10 +108,11 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What a version of the entry weighs against `HistoryMaxSize`, by its place as the reading
-        /// walks the versions: an item of its history, from 1 for the newest, by its own `GetSize`,
-        /// and the current version, 0, as an item made of it when asked would weigh, KeePass's own
-        /// `GetSize` of the entry less what it counts for each item of its history.
+        /// The size at which a version of the entry counts against `HistoryMaxSize`, by the
+        /// version's place as the reading walks the versions. An item of the history, from 1 for
+        /// the newest, counts at its own `GetSize`. The current version, 0, counts as an item made
+        /// of it when asked would: at KeePass's own `GetSize` of the entry less what that counts
+        /// for each item of its history.
         /// </summary>
         /// <remarks>
         /// **The measure `PwEntry.MaintainBackups` compares**: it adds up `GetSize` over the
@@ -141,8 +142,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What KeePass 2.62's `PwEntry.GetSize` adds for each item of an entry's history beyond
-        /// the item's own `GetSize`, in bytes: measured over entries of one to four items.
+        /// The number of bytes KeePass 2.62's `PwEntry.GetSize` adds for each item of an entry's
+        /// history beyond the item's own `GetSize`: measured over entries of one to four items.
         /// </summary>
         private const int HistoryItemOverhead = 8;
 

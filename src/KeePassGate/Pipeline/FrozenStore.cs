@@ -7,9 +7,9 @@ using KeePassGate.Transport;
 namespace KeePassGate.Pipeline
 {
     /// <summary>
-    /// What a request through which a client writes into the plugin's store is answered while the
-    /// store is frozen, `STORE.md` §643 and §656: `503 frozen`, before its body is checked, before
-    /// the operator is asked and before anything is spent.
+    /// Refuses a request through which a client writes into the plugin's store while the store is
+    /// frozen, `STORE.md` §643 and §656: `503 frozen`, before its body is checked, before the
+    /// operator is asked and before anything is spent.
     /// </summary>
     /// <remarks>
     /// **Frozen is a store a compaction gives no room**, `IGateTarget.IsFrozen`: a store full for

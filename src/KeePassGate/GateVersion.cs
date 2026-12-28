@@ -33,11 +33,11 @@ namespace KeePassGate
         /// The commit this build was made from, or empty when it carries none.
         /// </summary>
         /// <remarks>
-        /// What tells two builds of one version apart, which a version alone cannot, since every
-        /// commit between two releases carries the same one. Empty rather than null, because it
-        /// goes on the wire: a build from a tree that is not a repository carries none, and saying
-        /// so is an answer. A build made with uncommitted changes carries the commit they were made
-        /// on, because that is all the build can know.
+        /// The commit tells two builds of one version apart. The version alone cannot, since every
+        /// commit between two releases carries the same version. Empty rather than null, because it
+        /// goes on the wire: a build from a tree that is not a repository carries no commit, and
+        /// the empty text reports that. A build made with uncommitted changes carries the commit
+        /// they were made on, because that is all the build can know.
         /// </remarks>
         public static string Revision
         {
@@ -77,7 +77,8 @@ namespace KeePassGate
             }
             catch (Exception error) when (Expected.OfReflection(error))
             {
-                // No version attribute, or an assembly that will not say. The fallback stands.
+                // No version attribute, or an assembly that does not give its version. The fallback
+                // stands.
             }
 
             return "unknown";

@@ -22,7 +22,7 @@ namespace KeePassGate.Transport
     /// parser that puts a line break into a log, and this plugin's audit is a file of one record per
     /// line.
     ///
-    /// **A character the grammar says to escape is refused when it arrives bare**, which is
+    /// **A character the grammar requires to be escaped is refused when it arrives bare**, which is
     /// <see cref="StandsForItself"/>: the target is RFC 3986's, and one it does not allow is not a
     /// target to guess the meaning of.
     ///
@@ -185,12 +185,13 @@ namespace KeePassGate.Transport
         /// the escape itself, and in a query the `/` and `?` it allows besides.
         /// </summary>
         /// <remarks>
-        /// What is left out has to be escaped by the grammar: `"`, `#`, `&lt;`, `&gt;`, `\`, `^`,
-        /// the grave accent, `{`, `|`, `}`, the brackets, the space and every control. A target
-        /// carrying one bare is not a request line, and RFC 9112 section 3 says to answer one with
-        /// `400` rather than process it. Taken as itself, a field named `a|b` was served here and
-        /// refused by any server that follows the grammar, so a client that forgot to escape
-        /// worked against this gate alone. https://www.rfc-editor.org/rfc/rfc3986#section-3.3
+        /// The grammar requires the characters left out to be escaped: `"`, `#`, `&lt;`, `&gt;`,
+        /// `\`, `^`, the grave accent, `{`, `|`, `}`, the brackets, the space and every control. A
+        /// target carrying one of them bare is not a request line, and RFC 9112 section 3 calls for
+        /// answering it with `400` rather than processing it. Taken as itself, a field named `a|b`
+        /// was served here and refused by any server that follows the grammar, so a client that
+        /// forgot to escape worked against this gate alone.
+        /// https://www.rfc-editor.org/rfc/rfc3986#section-3.3
         /// </remarks>
         private static bool StandsForItself(char c, bool inQuery)
         {
