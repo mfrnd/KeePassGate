@@ -3,7 +3,7 @@
 Four tiers, and the split is deliberate: each one buys something the others cannot, and each one
 fails in a way that names its own cause.
 
-| | Project | Needs | Runs in | What it proves |
+| | Project | Needs | Runs in | Proves |
 | --- | --- | --- | --- | --- |
 | **Unit** | `tests/KeePassGate.Tests` | a compiler, a loopback socket, and a composited desktop session for the fixtures that show a form or hide a window from captures | a few minutes | the logic, and the whole transport, against stand-ins shaped like KeePass |
 | **Host** | `tests/KeePassGate.Host.Tests` | a KeePass to reference, and a desktop session for the fixtures that show a form | about ten minutes | the same code against real KeePass types, dialogs and events |
@@ -118,7 +118,7 @@ a save and a reopen, and an operator's edit landing on KeePass's thread just bef
 which has to be refused.
 
 The access control rules are split the same way, and the split is worth reading as an example of the
-whole arrangement. What a grant **means** is decided against `IAclNode`, a node's rules and a
+whole arrangement. The **meaning** of a grant is decided against `IAclNode`, a node's rules and a
 parent, so `AclResolverTests` builds the interesting trees in three lines each and runs in the
 unit tier. `AclInRealDatabaseTests` asks the questions KeePass alone can answer, which are that
 the parent chain really reaches the root from an entry three groups down, that a group KeePass
@@ -132,7 +132,7 @@ KeePass moves the tree.
 **Every press the grant editor offers is played through the real acts**, in the unit tier, by
 `GrantSheetWritesTests`: from each of its starting stores, every sequence of up to two presses,
 each a press the tab offers where the press before left it, is handed to `RuleActs` over a
-store the tests compose and written. What holds each is a property and no list of cases: the
+store the tests compose and written. Each is held by a property and no list of cases: the
 table after OK is the table the tab showed before OK, no press offered comes to nothing, and
 what each node below holds afterwards is what a write above has to leave there, worked out in
 the test by letters from the texts the store holds and from nothing the product resolves. So a
@@ -291,7 +291,7 @@ steps find them. **The sequences that hold Seal again are printed with the seal 
 ledger**, as the product's seal writes it, `measured-compaction.md` section 13: R1 to R21 and R3s
 in the seal's family, every sequence of what the seal restates, and T13 to T15 of a store started
 again, each step holding the ledgers the model read, and `StoreWriteShapeTests` holds every step of
-them to those. Where a renewal's origin was deleted by a revocation's write, the model, which holds
+them to those. When a renewal's origin was deleted by a revocation's write, the model, which holds
 no origin of a renewal, admits the renewal and the product refuses it, which is narrower and held
 as such where the fifth rule of `STORE.md` §648 alone refuses it: the renewal's own admission
 counting, and its origin neither admitted nor taken away. A renewal the product refuses for any
@@ -305,7 +305,7 @@ own line, `autoLine`, a count of the summary entries the next summary entry name
 store holds as `MemoryStore.Line`, `IGateStore.Line`, as a database's store holds `StoreRoom.Line`,
 and which the tab's buffer and the authority over it plan their writes at; before each step the
 summary entries a write would name are held to `namedBefore`, and after it whether its write
-compacted first to `compactedFirst`. Where a write before it compacted already, U6 holds Compact
+compacted first to `compactedFirst`. When a write before it compacted already, U6 holds Compact
 store beside a name with nothing left to compact; the Store page offers no press there, so the name
 is pressed alone and written alone, as the model writes it. Every other sequence is played at the
 plugin's own line, which none of them reaches.
@@ -343,8 +343,8 @@ brought together with a copy from before by KeePass's five methods both ways, an
 cell grants what the store with no compaction denies; `StoreTrimmedListsTests` holds the shapes
 `StoreReadingCostTests` times to read alike trimmed and untrimmed.
 
-**Where the product is stricter than the measured code on purpose, no vector is changed to
-agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the
+**No vector is changed to agree where the product is stricter than the measured code on purpose.** A
+write above renews, where nothing arrived, only a version that recorded nothing; the
 remark at the place states the difference, `STORE.md` §644 records it as owed to the model, and
 no sequence of the vectors holds that state, so the product still reads and writes every vector
 as printed.
@@ -411,9 +411,9 @@ hold beside a ledger of 30,000 and of 300,000 names, the compaction's write at t
 summary entry holds, and the guard of a client's write over a store frozen for want of an item and
 over a store frozen for want of names.
 
-**Who a store admits is held in both tiers.** In the unit tier `StoreAdmissionsTests` reads stores
-the test composes, each rule of `STORE.md` §615 on its own, and `AdmissionActsTests` holds what
-an admission, a revocation and a certificate taken away are composed of. In this tier
+**The clients a store admits are held in both tiers.** In the unit tier `StoreAdmissionsTests` reads
+stores the test composes, each rule of `STORE.md` §615 on its own, and `AdmissionActsTests` holds
+what an admission, a revocation and a certificate taken away are composed of. In this tier
 `AdmissionInRealDatabaseTests` holds the entry an admission is in a real database, saved and
 opened again, `PairingInRealDatabaseTests` and `RenewalInRealDatabaseTests` the write that is
 saved before a certificate is handed over, the second also a standing answer's write, saved the
@@ -434,7 +434,7 @@ state is held. The edits of a record past the history limit are run a second apa
 the second the record was written, since KeePass compares modification times to the second and
 the two merge otherwise, `STORE.md` §622.
 
-**Which names a store lists is held as who it admits is**, `STORE.md` §616. In the unit tier
+**The names a store lists are held as the clients it admits are**, `STORE.md` §616. In the unit tier
 `ProfileNamesTests` reads stores the test composes, each rule of that section on its own,
 `ProfileActsTests` holds what an addition and a removal are composed of and what each comes to
 composed again at OK, and `PendingRecordsTests` what the tab's buffer keeps of the presses about
@@ -460,13 +460,13 @@ allocations are counted for the whole application domain. `StoreReadingBoundTest
 explicit test beside its gated ones: it times a second reading of 20,000 entries that each bring a
 store key against 20,000 that bring none, for the figures `STORE.md` §649 quotes.
 
-**What a write above costs is timed there as well**, in
+**The cost of a write above is timed there as well**, in
 `What_an_OK_above_versions_that_follow_holds_the_thread_for`: an OK at the root group above
 versions that follow it, with the reading in the writer's turn, the composition, the plan and
 the application each timed apart, the opening of that group's tab, and a hold of the gate
 before and after the OKs. `STORE.md` §643 has the figures.
 
-**And what every renewal costs for good**, in
+**And the cost every renewal leaves for good**, in
 `What_a_hold_and_an_OK_cost_after_this_many_renewals`: a store composed as writes above leave
 a store, each renewal an identifier in the list of its version with a deletion record at that
 version's place, in the order the writes leave them, then a hold reading an entry and an OK
@@ -488,10 +488,10 @@ dotnet test tests\KeePassGate.Host.Tests --filter "FullyQualifiedName~ReferenceV
 **And it holds KeePass to leaving alone what a client may write**, `DESIGN.md` §146.
 `PlaceholdersAgainstKeePassTests` makes texts at random out of KeePass's placeholders and pieces of
 them and has KeePass evaluate those the plugin lets through, on their own, joined as KeePass joins
-them and as its pane under the entry list shows them. Each has to come back as it went in. What the
-plugin refuses is not evaluated, since it can start a program or replace a password.
+them and as its pane under the entry list shows them. Each has to come back as it went in. A text
+the plugin refuses is not evaluated, since it can start a program or replace a password.
 
-**What it cannot do is show those dialogs.** `Show` throws inside the message pump outside a running
+**This tier cannot show those dialogs.** `Show` throws inside the message pump outside a running
 KeePass, and WinForms answers with its unhandled-exception dialog, which blocks the run until
 something kills it. So `SnapshotHazardTests` measures the group dialog's custom data snapshot in two
 halves: the mechanism by reflection over the real types, and the behavior by reproducing it with
@@ -524,11 +524,11 @@ plugin writes what it means to write; only this proves KeePass keeps it.
 over mutual TLS 1.3 and is answered, and a second certificate from the same authority is refused
 because the database holds no record for it. It issues itself both certificates from the authority
 inside the database file, because it holds the file and its password, which is exactly what the
-design holds possession of the file to mean. Nothing about this one drives the desktop: KeePass's
-window is on the screen, and the fixture types nothing into it, clicks nothing and reads nothing
-through it, and ends KeePass by closing that window.
+design holds possession of the file to mean. Nothing about this fixture drives the desktop:
+KeePass's window is on the screen, and the fixture types nothing into it, clicks nothing and reads
+nothing through it, and ends KeePass by closing that window.
 
-Note what it does **not** do: write a record while KeePass is running. A running KeePass serves the
+It does **not** write a record while KeePass is running. A running KeePass serves the
 database it holds in memory, so a record written to the file underneath it is invisible and would be
 overwritten. Pairing writes through the plugin for that reason, which is what `LivePairingTests`
 covers.
@@ -700,13 +700,13 @@ gone. Delete under entry history is given a number of days that takes a band of 
 its own off every entry, Delete under deleted objects clears whatever the writes before it left,
 and a key deleted on the Plugin Data page makes Close the press. Every renewal lands and is
 answered as landed; the file the save left and the file the operator's next save left hold it,
-with the store whole; what a press took away reaches the file by a save or by the mark KeePass
+with the store whole; anything a press took away reaches the file by a save or by the mark KeePass
 sets as the window closes; a Delete pressed inside the save is in the file that save left; a Close
 pressed inside the save closes the window once the save has returned; an admitted reader is served
 throughout, and KeePass exits cleanly. `MaintenancePressInsideASaveTests` holds the same presses
 at every point the save pumps, in the host tier, for a pairing, a certificate given up and a
-standing answer to a renewal as well: what differs between the writes is the writer's, and what
-KeePass's pointer and pump do with a press inside a save is the same whichever write it is for.
+standing answer to a renewal as well: the differences between the writes are the writer's, and
+KeePass's pointer and pump do the same with a press inside a save whichever write it is for.
 
 **The rows of a seeded store**, in `LiveRuleSeededStatesTests`: copies of the file each change a
 rule and are merged before KeePass starts, so that a group's rule for a profile stands in several
@@ -891,8 +891,8 @@ dialog is accepted, so `LiveAuthorityTests` has to press OK or it would measure 
 dialog's OK makes is exactly what they are asserting about; `LivePairingTests` and
 `LiveReferenceClientTests` accept the settings dialog because any other close withdraws the
 invitation made on it, which the rest of the fixture needs; and `LiveRenewalTests` accepts it to
-apply Allow renewal. What the snapshot hazard still requires is measured directly in the host tier,
-against the group dialog that does carry one.
+apply Allow renewal. Everything the snapshot hazard still requires is measured directly in the host
+tier, against the group dialog that does carry one.
 
 **It types on the real desktop**, so leave the machine alone while it runs. It is excluded from the
 default run for that reason, not because it is optional. [`FINDINGS.md`](FINDINGS.md), under
@@ -934,7 +934,7 @@ release without it, and each session copies and starts the KeePass `-RunInKeePas
 directory reaches the fixtures in `KPG_RUN_IN_KEEPASS_DIR`, as the directory of the pictures
 reaches the screenshot run, and with it set no release is compared with any other: the fixtures
 write which release was built against and which is run in, and fail, where otherwise they would
-ignore themselves, over a directory with no KeePass in it. What such a run is:
+ignore themselves, over a directory with no KeePass in it. Such a run has these properties:
 
 - **The plugin installed is the build beside the tests**, so it names the KeePass it was compiled
   against, by version. It loads in the later KeePass because that KeePass's own
@@ -986,7 +986,7 @@ each test. The package ships it, so that a program built on the client can be te
 and that is why it imports no test framework. That covers everything a client has to get right
 about the protocol, including the parts `ssl` decides: that the rotating name arrives as SNI, that
 the server's certificate is readable before a body is written, and that loading one authority
-really is a pin. One thing it does differently from the plugin, and says so: a client certificate
+really is a pin. One thing it does differently from the plugin, and states so: a client certificate
 that is offered is verified in the handshake, since `ssl` cannot ask for one without, so an expired,
 not yet valid or foreign one ends the handshake with an alert where the plugin completes it and
 answers `401`.
@@ -1000,11 +1000,11 @@ over the same inputs, so a change to either half fails in that half's own tier r
 first real pairing.
 
 **Against KeePass's own compiler.** `tests/pykeepassgate/test_refs.py` holds `pykeepassgate.refs`
-to `tests/Shared/ReferenceVectors.json`, which the host tier made with KeePass's `SprEngine`: what
-the resolver follows has to come to what KeePass makes of the same value, what it refuses has to
-raise, and the one thing it keeps that KeePass changes, an environment variable, has to stay as it
-was. Without that file the resolver would be a reading of KeePass's documentation checked against
-itself.
+to `tests/Shared/ReferenceVectors.json`, which the host tier made with KeePass's `SprEngine`: a
+value the resolver follows has to come to what KeePass makes of the same value, a value it refuses
+has to raise, and the one thing it keeps that KeePass changes, an environment variable, has to stay
+as it was. Without that file the resolver would be a reading of KeePass's documentation checked
+against itself.
 
 **Against the document the plugin embeds.** `tests/pykeepassgate/test_reference.py` reads the
 same `openapi.yaml` the plugin ships and holds the client to it: a route the document declares
@@ -1060,12 +1060,12 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
 - Failure messages carry what was actually there: the tabs on the dialog, the windows on screen, the
   text that was read.
 - A unit test that touches anything the whole process shares carries `[NonParallelizable]`, on the
-  test or on its fixture, with the reason beside it. The next section says what counts.
+  test or on its fixture, with the reason beside it. The next section lists what counts.
 - **A near copy is a row of its neighbor's table.** A case that differs from the tests beside it
   only in its input and its answer is a row of their `TestCase` table, or of the `parametrize`
   beside it, under a `TestName` or an `id` that keeps its own sentence. A merge drops nothing:
   every row keeps its input, its answer and its name.
-- **What is costly to build is built once a fixture.** An authority, a key, a database or an
+- **Anything costly to build is built once a fixture.** An authority, a key, a database or an
   application domain that a fixture's tests only read is made in `OneTimeSetUp`, or by a fixture
   scoped to the module, and a test that changes what it was given takes a copy of its own, as
   `TestAuthority.Afresh` hands out.
@@ -1077,13 +1077,13 @@ uv run pytest --cov        # the client, with the coverage floor the gate enforc
   inconclusive, and the gate refuses a tier in which NUnit left any test inconclusive, by `Assume`
   or by `Assert.Inconclusive`, in the test or in its fixture's setup or teardown. So a precondition
   the test sets up itself is asserted, and so is how fast the machine was, in a test that goes on
-  until it has measured enough. An older test keeps the `Assume` it has. What the machine may lack
-  is answered by `Assert.Ignore`, which the gate lists with its reason and passes. A `[Theory]` is
-  refused for a value its `Assume` leaves out, so its values are written out as cases instead.
+  until it has measured enough. An older test keeps the `Assume` it has. Anything the machine may
+  lack is answered by `Assert.Ignore`, which the gate lists with its reason and passes. A `[Theory]`
+  is refused for a value its `Assume` leaves out, so its values are written out as cases instead.
 - **A guard runs on the test's own thread.** NUnit records nothing of an `Assume` that fails on
   another thread, or whose exception the test catches, nor of an assertion on a thread started
-  without the test's execution context, and the test passes. What
-  another thread found is handed back and asserted by the test.
+  without the test's execution context, and the test passes. Anything another thread found is handed
+  back and asserted by the test.
 - **A failure after the tests have their results fails the gate too.** NUnit records a failure in
   `OneTimeTearDown`, or on a thread that outlives its test, on the fixture or the test, and
   `dotnet test` reports a run that passed, so the gate reads NUnit's own result and refuses the
@@ -1164,7 +1164,7 @@ stand-in's own end waits for the stand-in's default, which is what a program's t
 `.\build.ps1 -Task Coverage` runs the unit and host tiers and measures what they reach in the
 plugin, failing under `-CoverageFloor`, which defaults to 80. Both tiers rather than either,
 because neither answers on its own: a line the host tests reach and the unit tests do not is
-covered, and read apart the two say far less than they say together. Only the `KeePassGate`
+covered, and read apart the two show far less than they show together. Only the `KeePassGate`
 package is counted, since that is the code that ships, and counting the test assemblies would
 mostly be the unit tests covering themselves.
 
@@ -1224,7 +1224,7 @@ There is CI, and `master` requires its `gate passed` check before a pull request
 their reports, so the default `.\build.ps1` is what each commit is held to and not the whole gate.
 The default runs the prose checks, the client's checks beside the rest, the build, and both test
 tiers with the coverage floor, which is `-Task Coverage` on its own; `-Task All` adds the end to end
-tier. Nothing stops a push to a branch that skipped any of them: what is stopped is the merge.
+tier. Nothing stops a push to a branch that skipped any of them: only the merge is stopped.
 
 **Every commit of a branch can be held to the gate in CI as well**, each on its own tree and all at
 once, by `.github/workflows/per-commit.yml`, which runs the default `.\build.ps1` at every commit
@@ -1341,8 +1341,8 @@ shipped, whether it loads and serves there as it was built, which no tier that b
 against the same KeePass answers. The plugin's DLL names the KeePass it was compiled against by
 version and loads in a later KeePass because that KeePass redirects every earlier version to
 itself; the reverse does not load. The directory reaches the fixtures in
-`KPG_RUN_IN_KEEPASS_DIR`, and `build.ps1` refuses the parameter with any other task.
-"The KeePass under the end to end tier" has the rest.
+`KPG_RUN_IN_KEEPASS_DIR`, and `build.ps1` refuses the parameter with any other task. "The KeePass
+under the end to end tier" has the rest.
 
 **The plugin's `ProductName` must be exactly `KeePass Plugin`**, which `src/KeePassGate/KeePassGate.csproj`
 sets with `<Product>`. KeePass reads it from the file before it opens the assembly and **silently

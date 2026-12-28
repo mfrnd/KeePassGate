@@ -56,7 +56,7 @@ tag publishes the two, the plugin's zip as a GitHub release and the client on Py
 
 **The secrecy rule is in [`CONVENTIONS.md`](CONVENTIONS.md)** and holds on every branch: write every
 file as if it were already public, and nothing about the author's actual database reaches any of
-them. That holds whatever the repository's setting says on a given day: it is written to be
+them. That holds whatever the repository's setting is on a given day: it is written to be
 published, and a file pushed while it was private is in the history on the day it is not, where
 only a rewrite takes it back out.
 
@@ -93,15 +93,15 @@ defects".
   and not what was already renewed from it**: where a certificate may have been taken and
   renewed from, the act is the revocation of the client. **This reverses three rules.** A
   revocation was `KPG.Revoked.<key>` in the custom data beside an emptied record, never
-  changed, on the measured fact in `FINDINGS.md` that a KeePass merge never removes a key and never reads
-  a value. Two measurements reversed it: a KeePassXC merge replaces that whole dictionary, and
+  changed, on the measured fact in `FINDINGS.md` that a KeePass merge never removes a key and never
+  reads a value. Two measurements reversed it: a KeePassXC merge replaces that whole dictionary, and
   a revocation that named a single certificate let a renewal made at a gate not yet told of it
   escape. That key had itself reversed a revocation written empty rather than removed, resting
   on a merge carrying the newer value, which a dropped time, a slow clock or an import defeats.
   And the record of an expired certificate went with the plugin's next write of its own, with a
   revocation whose certificate had expired: **nothing is removed for its age now**, so an expired
   admission stays, listed as expired, until its certificate is taken away, its client revoked or
-  its authority retired, STORE.md §643. What a write deletes is what a decision refuses, each with
+  its authority retired, STORE.md §643. A write deletes what a decision refuses, each with
   a deletion record: the admissions of a revoked client, of a certificate taken away and of a
   retired authority. So recreating or deleting the authority deletes every admission it issued,
   and no revocation. See CA.md §204.
@@ -215,8 +215,8 @@ defects".
 - **Everything on the KPG settings tab waits for that dialog's OK**, and this reverses an
   earlier decision rather than refining it. The tab used to write the moment a button was pressed,
   which was safe, because KeePass's database settings dialog holds no copy of anything the tab wrote
-  and so never undid any of it. It was still wrong: a dialog offering OK and Cancel
-  says nothing has happened yet, and a tab inside one that has already happened is a tab lying about
+  and so never undid any of it. It was still wrong: a dialog offering OK and Cancel implies that
+  nothing has happened yet, and a tab inside one that has already happened is a tab lying about
   the buttons around it. `PendingDatabase` wraps `IGateDatabase` for the tab and nothing above it
   knows; `AuthorityPanelFactory` applies on `FormClosed` with `DialogResult.OK` and discards
   otherwise. KeePass's own `FormClosed` handler, subscribed when the dialog was made, has taken the
@@ -224,13 +224,12 @@ defects".
   which outlives it, and not the panel. **And that close never comes inside a save of the
   plugin's own**, a pairing's for example, pumping under the dialog: the dialog's own loop raises
   it once the save has returned, so the writer's guard against a write inside a save does not
-  refuse the tab's OK there. The measured fact is in `FINDINGS.md`, and
-  `STORE.md` §627.
+  refuse the tab's OK there. The measured fact is in `FINDINGS.md`, and `STORE.md` §627.
 
   **Composed again at OK, never written back wholesale**, because a snapshot written back would be
   this plugin doing to itself exactly what `GroupForm` does to it: a renewal dialog that answers
-  while the settings dialog is open writes a standing answer to the live database. **What the
-  tab holds for the plugin's store is acts**, `PendingRecords`: each composed at its press and
+  while the settings dialog is open writes a standing answer to the live database. **For the
+  plugin's store, the tab holds only acts**, `PendingRecords`: each composed at its press and
   all composed again and planned at OK against the store as it stands then, so an admission that
   landed meanwhile, a certificate a client gave up, or an answer the renewal dialog gave, is in
   what they are planned against.
@@ -241,8 +240,8 @@ defects".
   again at OK is what keeps both: an Add over a name a pairing added meanwhile writes nothing more,
   and a Remove deletes that addition. An Add composed again over a removal of the name the press
   never saw is not written, since the removal is a later word than the press, and the log names it.
-  What no composing can decide is left where it is: a client approved for a profile the operator
-  is part way through removing is admitted to a name OK takes off the list, where it grants
+  A case that no composing can decide is left where it is: a client approved for a profile the
+  operator is part way through removing is admitted to a name OK takes off the list, where it grants
   nothing, which is why a buffered profile edit kills the invite button and withdraws the code
   made on the dialog, as Cancel does.
   **This reverses `KPG.Profiles` replayed as a difference**, a key of the custom data merged at OK
@@ -261,7 +260,7 @@ defects".
   `PendingSessionRefusals` holds the lift beside the buffer, by client key, and the factory
   applies it to the plugin's one `SessionRefusals` on OK and drops it otherwise.
 
-  **What a Recreate or a Delete takes away is deleted by the write that takes the act.** Every
+  **Everything a Recreate or a Delete takes away is deleted by the write that takes the act.** Every
   admission the retired authority issued names it as its issuer, and the write that retires the
   authority deletes those admissions, as the store stands at OK: an admission a pairing landed
   while the dialog was open goes with them. An act refused or left out at OK deletes nothing.
@@ -272,7 +271,7 @@ defects".
 
   **Revocation waits too, and that is a cost that was argued and accepted.** Immediacy is something
   a revocation would rather have, and an operator who revokes and leaves the dialog open has revoked
-  nothing. What it buys is one model for the whole tab, because whichever model somebody assumes on
+  nothing. The wait buys one model for the whole tab, because whichever model somebody assumes on
   the page they are not looking at is the one that costs them. **A revocation is of a client**:
   a client's certificates are a group of rows, and the X on the first of them revokes the client
   with every certificate it holds, by its client key. That reverses a row's X taking that row's
@@ -290,7 +289,7 @@ defects".
   still admits, as after a revocation of its client or a record deleted by hand, is refused at
   the press with nothing held, and at OK writes nothing, which the log names. The log tells
   what the store's write came to as soon as that is known, then the audit's lines are written,
-  and the buffer is let go last. **Where the store takes no write in the session**, no row
+  and the buffer is let go last. **In a session in which the store takes no write**, no row
   carries the X and a client's own row offers Allow renewal alone, which lifts an answer for this
   session and refuses a stored answer with the reason, STORE.md §636.
   **A revocation or a certificate taken away that waits leaves inviting as it was**: only an
@@ -300,7 +299,7 @@ defects".
   that. **Allow renewal waits the same way**: the row's name stops being red at once, as a
   revoked client's rows go at once, and the answer is lifted, from the database and from the
   session alike, when the dialog is accepted.
-- **The tabs say `KPG` and the menu item says `KeePassGate (KPG)`**, and which form goes where is
+- **The tabs read `KPG` and the menu item reads `KeePassGate (KPG)`**, and which form goes where is
   about space rather than style. A tab strip is not ours: KeePass puts four or five of its own tabs
   on those dialogs and any other plugin may add one, so every character spent there is width taken
   from everybody, and the icon does the work a long caption was doing. A menu item is a line of its
@@ -321,7 +320,7 @@ defects".
   pins both the icon's identity and the fact that KeePass brings no list of its own, because a
   KeePass that started putting icons on its own tabs would have us appending to somebody else's
   list.
-- **What is about the plugin is not on the KPG tab.** The listening socket and the port live
+- **Nothing about the plugin itself is on the KPG tab.** The listening socket and the port live
   on the window `Plugin.GetMenuItem` puts under Tools, because that answer is the same whichever
   database is open and is wanted when none is. The tab carries what is about the database it is on,
   and nothing else. **The version is not shown on either**, which is a deletion rather than an
@@ -338,10 +337,10 @@ defects".
   nothing to show which day that was. It is in the `Live` category so ordinary runs exclude it, and
   in a `Screenshots` category so the end to end run excludes it too, because it writes into the
   working tree. The output directory arrives in an environment variable, so a fixture nobody asked
-  to run rewrites nothing. **What is captured is the whole window**, frame, banner and buttons,
+  to run rewrites nothing. **The whole window is captured**, frame, banner and buttons,
   because a tab strip cut out of a dialog is a picture of a page with no edges: a reader cannot see
-  what it sits in, where the room runs out or which button ends it. What makes that publishable is
-  the session, not the crop: the database settings dialog carries the open database's path in its
+  what it sits in, where the room runs out or which button ends it. The session makes that
+  publishable, not the crop: the database settings dialog carries the open database's path in its
   banner, so `LiveSession` builds the session where that path names nobody. `build.ps1 -Task Lint`
   refuses a picture no page refers to and a reference to a picture that is not there; that a picture
   is named in `DocumentationImages` is checked by the fixture that takes it, which is in the
@@ -362,8 +361,8 @@ defects".
   where the presses go, and the keys pressed drawn on caps. `AnimatedGif` writes them with nothing
   random in it, so the same frames make the same file, and the same machine and account make the
   same frames, but for the menu of the client's row, whose first line names the certificate of that
-  run: the scaling, the font smoothing and the fonts installed all reach the pictures. What is new
-  every run, the client key and the admission key the client is
+  run: the scaling, the font smoothing and the fonts installed all reach the pictures. The content
+  that is new every run, the client key and the admission key the client is
   given with its certificate, that certificate's expiry and the directory the client stored them
   in, is shown in the terminal as written down values, and the moments on its row of the clients
   page are covered, as is the main window's entry view, whose times are in the account's zone.
@@ -375,11 +374,11 @@ defects".
   `GateTabFitsTests` measures it against the real dialog, including the longest text every label
   can hold at once. **The KPG tab has five pages of its own**, "Certificate Authority",
   "Profiles", "Clients", "Assignments" and "Store", because subjects competing for one page is
-  what makes a tab that has to be shortened rather than read. Each page is measured in the room that page is
-  given, not all of them in the sum, which is the whole point of there being several. A
+  what makes a tab that has to be shortened rather than read. Each page is measured in the room that
+  page is given, not all of them in the sum, which is the whole point of there being several. A
   `TabControl` with no window handle never sizes its pages, so the measurement creates one and
-  brings each page to the front before believing what it is told. **What does not fit a page is a
-  dialog of its own**, sized by what is in it and held to the smallest screen at every scaling:
+  brings each page to the front before believing what it is told. **Content that does not fit a page
+  is a dialog of its own**, sized by what is in it and held to the smallest screen at every scaling:
   the authority chooser, the store chooser beside it, `StoreChooserTests`, the window **Seal
   store again** opens over a stopped store, which
   lists what was lost and scrolls only downward, `SealFormTests`, the window **Compact store**
@@ -416,27 +415,26 @@ defects".
   enterprise number.
 - **We own the transport.** Accept loop, ClientHello peek, TLS termination, request parser, body
   read, response write. Selecting a host certificate by SNI makes this unavoidable, because
-  .NET Framework exposes no server-side SNI hook. Which TLS stack terminates it is the bullet
-  below.
+  .NET Framework exposes no server-side SNI hook. The bullet below names the TLS stack that
+  terminates it.
 - **Handlers catch what they named.** `Diagnostics/Expected` holds the lists, used as exception
   filters. A few kinds of place catch everything instead, each because of what an escape would do
   there, and `DESIGN.md` §141 is the only account of them: the kinds and why each, the roots kept
   safe another way, and the places that catch everything without being a kind. Nothing else
   counts them, and each CodeQL suppression at a place of a listed kind names its kind and that
-  section, so adding a kind is an edit there and at its places. What they catch is recorded, and a
-  debugger attached stops there. Letting WinForms' own dialog ask the operator instead was tried
-  and taken back, for the cost §141 sets out.
-  **A line that has to outlive a defect is written before it rather than caught around it**: the
-  audit line for a pairing, a renewal or a client's own revocation that landed is queued by
-  `DatabaseWriter` on its own landed path, before any listener runs and before KeePass's window is
-  redrawn, so no listener's defect can lose it and the operation writes none of its own. **Queued
-  for a writer of the audit's own**, as every line the audit is given is, a connection's decisions
-  as well as the operator's revocation at the settings dialog's OK, the operator's ruling of
-  2026-12-19, so that neither KeePass's thread nor an answer waits on the file. A thread holding
-  KeePass's thread still for a read may wait for a file no more than that thread may, so the router
-  keeps the lines of a request decided inside a hold and hands them over once it has ended; every
-  line keeps its place, an answer can reach its client a few milliseconds, or a few tens on a busy
-  computer, before its line is in the
+  section, so adding a kind is an edit there and at its places. Everything they catch is recorded,
+  and a debugger attached stops there. Letting WinForms' own dialog ask the operator instead was
+  tried and taken back, for the cost §141 sets out. **A line that has to outlive a defect is written
+  before it rather than caught around it**: the audit line for a pairing, a renewal or a client's
+  own revocation that landed is queued by `DatabaseWriter` on its own landed path, before any
+  listener runs and before KeePass's window is redrawn, so no listener's defect can lose it and the
+  operation writes none of its own. **Queued for a writer of the audit's own**, as every line the
+  audit is given is, a connection's decisions as well as the operator's revocation at the settings
+  dialog's OK, the operator's ruling of 2026-12-19, so that neither KeePass's thread nor an answer
+  waits on the file. A thread holding KeePass's thread still for a read may wait for a file no more
+  than that thread may, so the router keeps the lines of a request decided inside a hold and hands
+  them over once it has ended; every line keeps its place, an answer can reach its client a few
+  milliseconds, or a few tens on a busy computer, before its line is in the
   file, KeePass's exit waits for both writers for two seconds at most, `PluginFiles.ExitWait`, and
   a line still queued when the process ends is lost. **The audit's queue is bounded at a thousand
   lines**, the operator's ruling of 2026-12-20, because locking clients out is better than losing
@@ -478,10 +476,9 @@ defects".
 - **No schema library checks request bodies**, and that is a count rather than a preference:
   fourteen assemblies against three for reading the document. `BodyCheck` covers the subset this
   wire carries and **refuses at startup any schema it does not implement**, a path or query
-  parameter's as well as a body's, holding every keyword to a list of what its type may say, and a
-  parameter's own fields to what OpenAPI has where it sits, which is what stops a subset becoming
-  a gap. Re-proposing one means arguing with the counts on
-  `spikes/json-reading`.
+  parameter's as well as a body's, holding every keyword to a list of what its type may declare, and
+  a parameter's own fields to what OpenAPI has where it sits, which is what stops a subset becoming
+  a gap. Re-proposing a schema library means arguing with the counts on `spikes/json-reading`.
 - **The JSON grammar is `Newtonsoft.Json`'s and the policy is ours**, which is the split worth
   keeping. `JsonBody` decides what this wire may carry, which is one object of strings and arrays of
   strings, with a map where an operation's schema declares a map and nowhere else, no NUL anywhere
@@ -571,12 +568,11 @@ defects".
   rule without `protected` with no tag at all on an entry holding a password. The attack stays
   closed because a tag holds nothing its holder may not read, so a guess written blind moves the
   tag the same whether the guess was right, through `modified` and through nothing of the value.
-  What it costs: a client writing a value blind is told the
-  value changed in between only as far as `modified` tells it, and a rule widened or narrowed
-  over what a client sees fails its next `If-Match` once.
-  **A caller's view of an entry holds everything any route shows that caller of the entry**: a
-  protected title or URL is shown to a caller, by a listing and by a read alike, when it holds
-  `protected` beside `list` or beside `read` in one rule on that entry, on whichever route its
+  Cost: a client writing a value blind is told the value changed in between only as far as
+  `modified` tells it, and a rule widened or narrowed over what a client sees fails its next
+  `If-Match` once. **A caller's view of an entry holds everything any route shows that caller of the
+  entry**: a protected title or URL is shown to a caller, by a listing and by a read alike, when it
+  holds `protected` beside `list` or beside `read` in one rule on that entry, on whichever route its
   rules let it ask. The condition is in one place, `VaultHandlers.ShowsListedProtected`, asked
   by the listing and by `Sight` for `VaultSight.ListedInSight`, so the listing's answer and the
   view's cannot come apart in either direction. `readEntry` and `readField` serve exactly what
@@ -584,8 +580,7 @@ defects".
   decided the view, through `AccessCheck.Withheld`, with no second asking of the rules. This
   reverses a view that read protected values under `read` with `protected` alone, where such a
   caller was shown a title by a listing, refused it by a read, and held a tag the title was not
-  in.
-  **That in turn reversed handing every
+  in. **That in turn reversed handing every
   caller the tag of the whole node**, which a review measured as a way to recover a password a
   client may update and not read, by writing guesses and comparing the tags that came back,
   `API.md` §410. A key stops a tag being computed; only keeping a value out of the tag stops it
@@ -602,12 +597,12 @@ defects".
   for everybody. The vault decides it inside the change's turn, of the strings as it finds them.
 
   **`If-Match` is optional, at the operator's word**, so a request without one is served as it
-  always was, and one whose node no longer holds what the tag says is `412`, `API.md` §410. It is
-  declared on exactly the operations whose target has a tag, reads among them, and the router hands
-  it on only for those; `ApiTests` sweeps every one of them by `operationId` against the document,
-  so a document declaring it somewhere a handler does not ask fails. A write's is asked inside the
-  change, under the writer's lock, after every refusal that does not depend on it, as RFC 9110
-  section 13.2.1 orders them, and one that cannot be read matches nothing, because every way of
+  always was, and one whose node no longer holds what the tag was made of is `412`, `API.md` §410.
+  It is declared on exactly the operations whose target has a tag, reads among them, and the router
+  hands it on only for those; `ApiTests` sweeps every one of them by `operationId` against the
+  document, so a document declaring it somewhere a handler does not ask fails. A write's is asked
+  inside the change, under the writer's lock, after every refusal that does not depend on it, as RFC
+  9110 section 13.2.1 orders them, and one that cannot be read matches nothing, because every way of
   ignoring it ends with the write going ahead. A write answers with its tag in the body, as
   `etag`, since RFC 9110 section 9.3.4 gives an `ETag` header on a `PUT` another meaning.
 - **A read of an entry or of a field is written as it is sent and held to no size, and no write is
@@ -636,8 +631,8 @@ defects".
   `413`, the ruling of 2026-11-10, **which had reversed a ceiling held on writes as well**, "what
   the gate lets a client write it also hands back whole": the write's refusal named the entry's
   whole count, so a client that may write and not read padded an entry to the ceiling and read
-  off how long the values it was withheld were, `NoSizeToldToAWriterTests`.
-  What it costs, `DESIGN.md` §142: nothing bounds what a client holding `update` or `create` adds to
+  off how long the values it was withheld were, `NoSizeToldToAWriterTests`. The cost, `DESIGN.md`
+  §142: nothing bounds what a client holding `update` or `create` adds to
   an entry beyond a request's own limits, a read of such an entry costs its size in time on its own
   connection, and a tag is still taken over a caller's whole view however large, by a read with
   KeePass's thread free. **Do not re-propose** a floor or rounding for each string, a ceiling for
@@ -654,7 +649,7 @@ defects".
   protected attachment, as the gate's own are, is kept encrypted in place by Windows'
   protection of process memory, which chains its blocks: a piece is copied with the block
   ahead of it under KeePass's own lock, `m_objSync`, held for the copy alone, then decrypted,
-  handed out and overwritten. **Where that cannot be done, KeePass reads**: for every
+  handed out and overwritten. **If that cannot be done, KeePass reads**: for every
   attachment on a KeePass that keeps the buffer otherwise, `StoredBinaries.WhyNothingInPlace`,
   for a protected attachment on a KeePass or a Windows the read in place no longer fits,
   `StoredBinaries.WhyNoProtectedInPlace`, each checked as the plugin loads and logged as a
@@ -665,14 +660,14 @@ defects".
   re-propose refusing such an attachment**: `500 unreadable` was ruled and reversed on
   2026-11-14, so that a field and an attachment are read alike. `KeePassContractTests` pins
   the fields and the chaining. A tag covers every attachment its caller may read at any size,
-  its digest taken the same way. What makes no copy of the whole, where an attachment is read
-  in place, is a read and a digest: `updateAttachment` still compares a replacement of
+  its digest taken the same way. Only a read and a digest make no copy of the whole, where an
+  attachment is read in place: `updateAttachment` still compares a replacement of
   the stored length through KeePass's own `ProtectedBinary.Equals`, which reads both whole,
   within the 512 KiB a write takes. `MaxAttachmentBytes` is what a write takes and nothing
   else. `JsonWriter.Base64` writes the base64 itself, between quotes, which is no second way of
   escaping: base64 holds nothing JSON escapes. **This reverses "what the gate hands out
-  it can also be given back"**: what others have written is readable, and what cannot be
-  written through the gate is written in KeePass. `DESIGN.md` §144.
+  it can also be given back"**: anything others have written is readable, and anything that cannot
+  be written through the gate is written in KeePass. `DESIGN.md` §144.
 - **A field's value is read as an attachment is, and the two differ in nothing but being
   protected or not**, the operator's ruling of 2026-11-14. KeePass keeps a value as a string,
   `m_strPlainText`, or as UTF-8 in a `ProtectedBinary` of the string's own, `m_pbUtf8`: a
@@ -689,7 +684,7 @@ defects".
   writer copies each run of a string between two characters it escapes into a buffer as long
   as the run. The answer and every tag are byte for byte what they were, stored bytes that
   are not UTF-8 included. The bytes are asked for ahead of the string, since KeePass's own
-  `ReadString` sets the string before it lets the bytes go. **Where that cannot be done,
+  `ReadString` sets the string before it lets the bytes go. **If that cannot be done,
   KeePass reads**, as for an attachment: `ReadUtf8`, a copy of the whole value, on a KeePass
   that keeps a value otherwise, `StoredStrings.WhyNotInPlace`, and `ReadData` for the bytes of
   a value wherever a protected attachment is read through it, each logged as a warning as the
@@ -702,10 +697,10 @@ defects".
   parsing, no special case for a text the list lets through, no exception for a value that is there
   already, no switch for a client and no search for values stored before.
   `PlaceholdersAgainstKeePassTests` holds what is let through to KeePass, and
-  `EveryWrittenTextTests` fails for a string of the routing document no handler asks about. What the
-  operator builds on a client's values is documented in `docs/access-control.md` and not prevented.
-  §146 has what was weighed and not taken. The text is searched as KeePass's entry view may show it,
-  `FINDINGS.md` section 27, and `TESTING.md` has what to compare when KeePass moves.
+  `EveryWrittenTextTests` fails for a string of the routing document no handler asks about. Anything
+  the operator builds on a client's values is documented in `docs/access-control.md` and not
+  prevented. §146 has what was weighed and not taken. The text is searched as KeePass's entry view
+  may show it, `FINDINGS.md` section 27, and `TESTING.md` has what to compare when KeePass moves.
 - **A client's write that decides which window KeePass types an entry into switches auto-type off for
   the entry**, the operator's ruling of 2026-12-23 and `DESIGN.md` §147: a create, and a title or a
   URL that changes, since KeePass's global auto-type picks an entry by its title and, where it is
@@ -811,8 +806,8 @@ defects".
   **The resolver is pinned against KeePass's own compiler the same way**:
   `tests/Shared/ReferenceVectors.json` is what `SprEngine` makes of every case, written by
   `ReferenceVectorsTests` in the host tier and read by `test_refs.py`, and it is regenerated from
-  KeePass, never from the client. **What it follows is KeePass's order, and what it cannot be sure
-  of it refuses**: a search other than by identifier, every placeholder beyond the entry's own
+  KeePass, never from the client. **The resolver follows KeePass's order, and it refuses anything it
+  cannot be sure of**: a search other than by identifier, every placeholder beyond the entry's own
   strings, and a placeholder that matches a name only once letters beyond ASCII lose their case.
 - **The client cannot be a `pykeepass` backend, and the reason is the design.** A `PyKeePass` is a
   decrypted `.kdbx`, and this side of the API has neither the file nor the master password on
@@ -839,7 +834,7 @@ defects".
 ## Conventions of the code
 
 **The rules that hold on every branch are in [`CONVENTIONS.md`](CONVENTIONS.md)**: secrecy, branch
-layout, prose and commits. What follows depends on the tools and the code of `master`.
+layout, prose and commits. The rules below depend on the tools and the code of `master`.
 
 - **Python is checked the way the C# is.** `ruff`, `mypy --strict` and `pytest` with a coverage
   floor, all configured in the root `pyproject.toml`, all run by `build.ps1 -Task Client`, which
@@ -855,9 +850,9 @@ layout, prose and commits. What follows depends on the tools and the code of `ma
 
   **`ruff check` is the gate and `ruff format` is not**, which is a decision rather than an
   omission: most of the Python files have never been through the formatter, and running it would
-  rewrite them. What is enforced is what a formatter cannot decide, and `pycodestyle` is in the
-  selected rules, so a line too long or a trailing space still fails. What is left to the
-  author is where a line breaks, which is a judgment this project spends deliberately, including
+  rewrite them. The gate enforces what a formatter cannot decide, and `pycodestyle` is in the
+  selected rules, so a line too long or a trailing space still fails. Only the choice of where a
+  line breaks is left to the author, which is a judgment this project spends deliberately, including
   inside the fenced examples in `docs/`, where the formatter would take the alignment out of a block
   written to be read. Adopting it means reformatting everything in one commit that changes nothing
   else, not letting it arrive a file at a time under other work.
@@ -912,8 +907,8 @@ layout, prose and commits. What follows depends on the tools and the code of `ma
   `src/KeePassGate`, so that every patch released the plugin. Moving the version is that one
   line; `CONVENTIONS.md` has when, and `CHANGELOG.md` what moved.
   A minor version releases both halves and a patch only the half it fixes, so a patch number may
-  exist on one side only. Which number a change moves, and which client works with which gate,
-  is the API's contract, `API.md` §411, and the client refuses a gate it does not work with.
+  exist on one side only. The API's contract, `API.md` §411, settles which number a change moves and
+  which client works with which gate, and the client refuses a gate it does not work with.
 
 ## Decisions by component
 
@@ -956,8 +951,8 @@ will not read stops the store as any record of it does, and every client is answ
 This reverses an unreadable list read as an empty list, which left every client admitted and
 reaching nothing, with the Profiles page showing it as damaged and writing over it only when the
 operator replaced it there. A name needs the authority first, since its record is written under
-the store key, and the list keeps no ceiling. Where nothing is written into the store in the
-session, the Profiles page offers neither the row that adds a name nor an X, as the clients page
+the store key, and the list keeps no ceiling. In a session in which nothing is written into the
+store, the Profiles page offers neither the row that adds a name nor an X, as the clients page
 offers no X, and neither under a store that is split or outdated, where the clients page lists
 nobody, STORE.md §636.
 
@@ -998,11 +993,11 @@ differ in the place the eye is already looking. Inherited rules are shown among 
 gray, because a table listing only what this node grants reports nothing for
 an entry that a group above already opens wide. **A third state was missing and is now drawn**: a
 seal does not take away what a group above grants, it stops it arriving, so an inherited row the
-seal refuses keeps its place and carries a line through the mask. Gray was already spent saying the
-rule comes from elsewhere, which stays true either way, and the mask is where the eye already is.
-Its tooltip is replaced rather than extended, because the inherited one offers to replace a rule
-that arrives, and on that row nothing arrives: naming the profile is what lets the grant through
-again.
+seal refuses keeps its place and carries a line through the mask. Gray was already spent on showing
+that the rule comes from elsewhere, which stays true either way, and the mask is where the eye
+already is. Its tooltip is replaced rather than extended, because the inherited one offers to
+replace a rule that arrives, and on that row nothing arrives: naming the profile is what lets the
+grant through again.
 
 **A state has a column of its own, and a tooltip for each word.** The table is Profile,
 Permissions, State and the X. A State cell holds a word and never a name, the first that holds of
@@ -1071,7 +1066,7 @@ database stopped admitting while its request waited is answered there as its nex
 `401 unpaired` with the refused certificate's line, or the `503` of a database that locked or came
 to hold two authorities. `DESIGN.md` §119 has the argument and what a hold costs.
 
-**What is made of an entry's values is made after the hold.** No write is refused for an entry's
+**Everything made of an entry's values is made after the hold.** No write is refused for an entry's
 size, so reading an entry's values and digesting them into its tag grow with whatever a client
 wrote. A read of an entry takes the caller's `VaultEntryView` inside the hold, which keeps the
 `ProtectedString` and `ProtectedBinary` objects the entry held and reads none, and leaves the
@@ -1139,7 +1134,7 @@ those too", for whichever verbs the same rule grants. `.R...LA.` is read and lis
 over the attachments inside them, and `.R...L.P` is read and list with the protected values in them.
 A rule holding switches and no verb grants nothing. **Neither switch is asked about for a removal**,
 because removing shows nobody anything and a rule that may remove an entry already takes everything
-in it, so `...S....` strips an attachment and a protected field alike. The routing table says
+in it, so `...S....` strips an attachment and a protected field alike. The routing table states
 separately, as `x-kpg-attachments`, whether an operation reaches that far, and declaring the switch
 as a verb stops the plugin loading, because no operation does attachments.
 
@@ -1164,20 +1159,20 @@ refuses.
 certificate is refused the same way everywhere, so an undeclared path and one it may not use answer
 alike and only an admitted client is told which it was. That is about the *refusal*, not about
 whether a route exists: the routes are declared in a document that ships inside the plugin, so a
-`405` for a declared path asked for with the wrong method says no more than reading that document
-says, and `GET /pair/hello` answers exactly that. A `405` is about the path and never the query:
+`405` for a declared path asked for with the wrong method reveals no more than reading that document
+reveals, and `GET /pair/hello` answers exactly that. A `405` is about the path and never the query:
 a query name nothing on the path declares makes an undeclared target, answered as one whichever
 method asked, and so does a body sent where none is declared. An operation may carry a guard for a
 precondition the document cannot state, which is how pairing keeps its routes to connections that
 arrived on an invitation, and a guard runs **before** the body is checked so that nothing is
 reported about a body on a route the caller may not reach. **And the reverse of that guard is the
 router's**: a connection that arrived on an invitation reaches the pairing routes and nothing else,
-which `PAIRING.md` §302 has always said and nothing enforced. A client the database already admits
+which `PAIRING.md` §302 has always stated and nothing enforced. A client the database already admits
 can hold an invitation too, and its certificate was judged on the pairing path the way it is judged
 anywhere, so it reached every ordinary route there. That grants it nothing extra, since the same
 certificate reaches the same routes on its own name, and it did buy the pairing budget on a
 connection with no person in it. And `PairingHandler` is two operations now rather than one
-dispatcher: which path is which is the document's answer.
+dispatcher: the document decides which path is which.
 
 ### The writer, the dialog watch and the lock
 
@@ -1235,16 +1230,17 @@ read and never a change, `DESIGN.md` §143.
 and it was wrong: `WriteTimeout` bounds the wait for the marshaled call to *start*, and a call that
 has started is waited out with no clock on it. No sum of this plugin's timeouts bounds a save, which
 is a whole-database write of whatever size the database is on whatever storage it sits on: 201 MiB
-of attachments measured 80.6 seconds here, and a heavy KDF adds eight seconds a save. What the
-deadline destroyed was never the peer's grip on the thread but the answer to a write that landed
+of attachments measured 80.6 seconds here, and a heavy KDF adds eight seconds a save. The
+deadline never destroyed the peer's grip on the thread, only the answer to a write that landed
 anyway, leaving an agent to retry and make a second entry under an identifier it never saw. The test
 that pinned the floor is gone rather than rewritten, because what it asserted was a relation between
-two constants that bounded nothing; `GateListenerTests.A_write_that_outlasts_the_budget_is_still_answered`
-replaced it, over a real socket. See DESIGN.md §119.
+two constants that bounded nothing;
+`GateListenerTests.A_write_that_outlasts_the_budget_is_still_answered` replaced it, over a real
+socket. See DESIGN.md §119.
 
 ### Admission records
 
-**What about records cost time to learn.** They are read from the live database on every
+**Some facts about records cost time to learn.** Records are read from the live database on every
 connection, and again inside the hold a request is read in or the turn it changes in, and never
 cached, so a record that lands takes effect with nothing having to be reloaded or told: the KPG
 tab's clients page lists every admitted client with the certificates it holds as a group of rows,
@@ -1262,7 +1258,7 @@ pairing writes through the plugin rather than through the file. **And no record 
 age.** The admission of an expired certificate admits nobody and stays, listed
 as expired, until its certificate is taken away, its client revoked or its authority retired,
 STORE.md §643, which reverses the records of expired certificates going with the plugin's next
-write of its own. What a write deletes is the admissions a decision refuses, STORE.md §627.
+write of its own. The admissions a write deletes are those a decision refuses, STORE.md §627.
 
 ### The transport
 
@@ -1296,6 +1292,6 @@ compares the file version of the Bouncy Castle it was given with the one beside 
 start, naming both, when the one it was given is older.
 **The whole closure, not the direct references**: copying what the plugin names was enough while its
 one dependency had none of its own, and stopped being enough the moment one did. A plugin missing a
-transitive dependency failed to load with nothing in the log to say why, which is what 34 of the 35
-end to end tests said the first time. It still fails to load, and now names what is missing in its
-log, which has a file by default, and in KeePass's warning that the plugin cannot be loaded.
+transitive dependency failed to load with nothing in the log to explain why, which is what 34 of the
+35 end to end tests reported the first time. It still fails to load, and now names what is missing
+in its log, which has a file by default, and in KeePass's warning that the plugin cannot be loaded.

@@ -1,7 +1,7 @@
 # Pairing
 
-How a stranger becomes a client, and, in §312, how a client already admitted is given a new
-certificate. [`CA.md`](CA.md) covers the authority this flow issues from,
+This document describes how a stranger becomes a client, and, in §312, how a client already admitted
+is given a new certificate. [`CA.md`](CA.md) covers the authority this flow issues from,
 [`DESIGN.md`](DESIGN.md) covers the transport it runs over, and
 [`docs/pairing.md`](docs/pairing.md) is the same flow described to the person answering the dialog,
 with the screens.
@@ -17,7 +17,7 @@ the thing it is asking actually us?
 The reason pairing needs a credential of its own. Collapsing any two of these ties a routine act to
 an expensive recovery.
 
-| Secret | Who holds it | If it leaks |
+| Secret | Holder | If it leaks |
 | --- | --- | --- |
 | Authority private key | nobody outside the host, protected by the kdbx encryption | mint any certificate for that database. Recovery is recreating the authority, which revokes every client at once |
 | The gate key | every paired client, indefinitely, shipped in the trust bundle | an outsider reaches the TLS layer. Recovery is a rotation that re-keys the whole fleet |
@@ -128,19 +128,19 @@ other connection is given two spans to deliver its request in, which is what sto
 thread by feeding it a byte at a time: from accept until its name resolves, as long as one read may
 take or the ordinary budget if that is shorter, since all it owes there is a ClientHello; then the
 whole ordinary budget, `GateOptions.Budget`, counted from the name resolving to the end of its
-request. After that it has no deadline at all: what is left there is a write and a save that no
-number bounds, so a deadline could only ever close the socket while a write that is still going to
-land is landing. The ordinary budget is given again, counted afresh, once its answer is being
-written, since how fast that is read is the peer's doing.
+request. After that it has no deadline at all: only a write and a save that no
+number bounds are left there, so a deadline could only ever close the socket while a write that is
+still going to land is landing. The ordinary budget is given again, counted afresh, once its answer
+is being written, since how fast that is read is the peer's doing.
 
 Phase 4 blows through it on purpose, and by more than one wait. The operator is given two minutes to
 read the dialog; a second pairing waits that long again just to get in front of them, since only one
 is put to the operator at a time; the prompt waits a little longer than the dialog does; and a busy
 KeePass is given a moment to settle once the operator has approved. So the moment the request is off
 the wire, the connection's deadline is set again to `GateOptions.PairingBudget`, which outlasts all
-of them together: where every other connection's deadline is dropped at that point, a pairing's, and
-a renewal's, is raised. **That is the whole of the difference**: what they wait for ahead of their
-write is a list of waits somebody wrote down, so a number for it means something.
+of them together: every other connection's deadline is dropped at that point, while a pairing's, and
+a renewal's, is raised. **That is the whole of the difference**: their waits ahead of their
+write are a list somebody wrote down, so a number for it means something.
 
 **And it is dropped where the record is handed to the writer**, as every other connection's is at
 the end of its request, because from there a pairing's remaining work is what an ordinary write's
@@ -171,7 +171,7 @@ silent connections six minutes of the gate each, which is the harm the locked ca
 against, reachable all along against a database that was open.
 
 Closing the socket underneath phase 4 does not stop the pairing, which is what makes this worth
-saying. Everything after the dialog still happens: the certificate is issued, the invitation is
+stating. Everything after the dialog still happens: the certificate is issued, the invitation is
 burned, and the record is written and saved. All that is lost is the answer, leaving a record on
 disk for a certificate the client never received and cannot ask for again. That is the peer hanging
 up, or its deadline running out before the write. A lock is the other thing that closes
@@ -353,10 +353,10 @@ or the cell answers of itself.
 **The table is a row of headings that stays where it is above rows that scroll by pixels**,
 `ProfileTable`, each row a box and a cell of text for each column, since neither stock table holds
 a row taller than a line to its last line: every row of a list view is a single line tall, and a
-grid scrolls by whole rows. Every cell keeps to the top of its row, the box level with the first line.
-**A thin line parts each row from the next**, in the system's color for a control's light edge and
-in the theme's text color under a high contrast setting, so that a row of several lines reads as a
-single row and two highlighted rows as two; none under the last row. **A tall row scrolls as the
+grid scrolls by whole rows. Every cell keeps to the top of its row, the box level with the first
+line. **A thin line parts each row from the next**, in the system's color for a control's light edge
+and in the theme's text color under a high contrast setting, so that a row of several lines reads as
+a single row and two highlighted rows as two; none under the last row. **A tall row scrolls as the
 rest of the rows do**: its box, name and state leave the view with its first line, and its client
 lines go on scrolling with no profile in sight, the line under the row telling where the next row
 begins. **A scroll reaches the screen whole**: the view the rows scroll in is painted, with every
@@ -367,54 +367,52 @@ scroll keeps by copying it, and each row painted what the scroll uncovered after
 in between, the screen showed the strip the scroll uncovered holding the lines it held before the
 scroll, a line standing twice or a row missing, for a picture of the screen at a time; a view
 painted into a single buffer shows of a copy only what a later paint covers, so the whole view is
-painted. **The rows end on the edge of a line**: the view scrolls as far as the first edge of a line at or past the place
-where the last row's end meets the view's bottom, a row's top or the top of a client line of a row
-past its first, so that once the view is scrolled to the end, as a row brought into view there by
-Tab or by a Refresh leaves it, its top cuts no line and no box, and less than a row of the view
-stays empty below the last row.
-The boxes' column is as wide as the box with its margins or its heading, the state's as wide as its
-longest text, and the other two share what is left once a vertical scroll bar is taken out, so the
-table scrolls down and never sideways; a row reaches the scroll bar, or the table's edge where no
-scroll bar is shown, so that a highlight does too. A line its column cuts ends in an ellipsis, and
-the cell's tooltip shows the cell whole. **The dialog is sized as it comes up, from what it shows
-then, and grows with its table while it stands**; a dialog shown again is a new dialog, sized
-afresh. The view is as tall as the rows, between two rows of a single line and ten. **Rows taller
-than ten rows of a single line end on a line cut in half**: the view holds as many whole lines as
-the room of ten such rows holds from the top of the rows, and half the line after them, whatever
-that line is, a row of a single line, a client line, or the first or last line of a taller row,
-which carries the row's room above or below its text, so that the line the view's bottom meets is
-neither a sliver nor nearly whole. That holds for the view at the top of its rows; scrolled, its
-bottom cuts whatever line it meets wherever rows go on below it. That cut, where the eye reaches
-the end of the table, is what shows that the table scrolls, and no line under the table states it
-in words. At the normal font
-a row of a single line is 18 pixels and a client line 14, so that the cut leaves 9 pixels of a row
-and 7 of a client line in sight, and a view of single rows is 189 pixels; at twice the font, 29 and
-25, and 14 and 12. Scrolled to the end, the last row is whole and nothing is cut, since nothing
-follows. **Where a Refresh makes the rows taller than the view, the view grows**, to the rows'
-height or to its most, whichever is less, and the dialog grows downward by as much: its top edge
-stays where it stood, and the lifetime, the countdown and the answers move down by the growth.
-Where the grown dialog would reach below the working area of its screen, it moves up by what is
-missing, never above the working area's top. A view kept taller than its most cut, whose rows
-still scroll, grows on to the next height that cuts a line in half, at most a row past ten, so that
-a grown view ends on a cut line too. **The view never shrinks**: rows a Refresh makes shorter leave
-the view's height, with empty room under the last row, and nothing on the dialog moves back up. A
-press aimed at Approve where it stood before a growth lands on what stands there now, the empty
-room beside the lifetime or a client line of the table, and approves nothing: Approve takes no
-press for a second after the Refresh, and stands lower afterwards. The heights are worked out where
-the rows change, never in answer to a size or a layout. The wheel scrolls by
-lines, the small turns of a precision touchpad added up, the arrows by a line, Page Up and Page
-Down by the view less a line, and Home and End to either end, while a box or the view the rows
-scroll in has the focus; the view is a stop of its own before the boxes, Tab moves from box to box,
-and a box out of sight that the focus moves to brings its row's top to the top of the view. **With
-a box focused, the view stays where a key puts it**: the box keeps the focus, as the focused item
-of any list that scrolls does, and nothing brings it back into view until the focus moves to it or
-a Refresh brings its row into view. A layout of the dialog brought the focused box back into view,
-and the dialog was laid out every second as the words of its countdown changed, so that the view
-went back to where a key found it within a second and a row taller than the view was never read to
-its last line by the keys with a box focused. **The countdown keeps the size of its widest words
-while the dialog stands**, so that its words changing lay nothing out: a layout of the dialog also
-has WinForms set the view's scroll bar again round a focused box, which drew the view again every
-second with nothing changed. **The focus is drawn wherever it is in sight, whatever
+painted. **The rows end on the edge of a line**: the view scrolls as far as the first edge of a line
+at or past the place where the last row's end meets the view's bottom, a row's top or the top of a
+client line of a row past its first, so that once the view is scrolled to the end, as a row brought
+into view there by Tab or by a Refresh leaves it, its top cuts no line and no box, and less than a
+row of the view stays empty below the last row. The boxes' column is as wide as the box with its
+margins or its heading, the state's as wide as its longest text, and the other two share what is
+left once a vertical scroll bar is taken out, so the table scrolls down and never sideways; a row
+reaches the scroll bar, or the table's edge where no scroll bar is shown, so that a highlight does
+too. A line its column cuts ends in an ellipsis, and the cell's tooltip shows the cell whole. **The
+dialog is sized as it comes up, from what it shows then, and grows with its table while it stands**;
+a dialog shown again is a new dialog, sized afresh. The view is as tall as the rows, between two
+rows of a single line and ten. **Rows taller than ten rows of a single line end on a line cut in
+half**: the view holds as many whole lines as the room of ten such rows holds from the top of the
+rows, and half the line after them, whatever that line is, a row of a single line, a client line, or
+the first or last line of a taller row, which carries the row's room above or below its text, so
+that the line the view's bottom meets is neither a sliver nor nearly whole. That holds for the view
+at the top of its rows; scrolled, its bottom cuts whatever line it meets wherever rows go on below
+it. That cut, where the eye reaches the end of the table, is what shows that the table scrolls, and
+no line under the table states it in words. At the normal font a row of a single line is 18 pixels
+and a client line 14, so that the cut leaves 9 pixels of a row and 7 of a client line in sight, and
+a view of single rows is 189 pixels; at twice the font, 29 and 25, and 14 and 12. Scrolled to the
+end, the last row is whole and nothing is cut, since nothing follows. **When a Refresh makes the
+rows taller than the view, the view grows**, to the rows' height or to its most, whichever is less,
+and the dialog grows downward by as much: its top edge stays where it stood, and the lifetime, the
+countdown and the answers move down by the growth. If the grown dialog would reach below the working
+area of its screen, it moves up by what is missing, never above the working area's top. A view kept
+taller than its most cut, whose rows still scroll, grows on to the next height that cuts a line in
+half, at most a row past ten, so that a grown view ends on a cut line too. **The view never
+shrinks**: rows a Refresh makes shorter leave the view's height, with empty room under the last row,
+and nothing on the dialog moves back up. A press aimed at Approve where it stood before a growth
+lands on what stands there now, the empty room beside the lifetime or a client line of the table,
+and approves nothing: Approve takes no press for a second after the Refresh, and stands lower
+afterwards. The heights are worked out where the rows change, never in answer to a size or a layout.
+The wheel scrolls by lines, the small turns of a precision touchpad added up, the arrows by a line,
+Page Up and Page Down by the view less a line, and Home and End to either end, while a box or the
+view the rows scroll in has the focus; the view is a stop of its own before the boxes, Tab moves
+from box to box, and a box out of sight that the focus moves to brings its row's top to the top of
+the view. **With a box focused, the view stays where a key puts it**: the box keeps the focus, as
+the focused item of any list that scrolls does, and nothing brings it back into view until the focus
+moves to it or a Refresh brings its row into view. A layout of the dialog brought the focused box
+back into view, and the dialog was laid out every second as the words of its countdown changed, so
+that the view went back to where a key found it within a second and a row taller than the view was
+never read to its last line by the keys with a box focused. **The countdown keeps the size of its
+widest words while the dialog stands**, so that its words changing lay nothing out: a layout of the
+dialog also has WinForms set the view's scroll bar again round a focused box, which drew the view
+again every second with nothing changed. **The focus is drawn wherever it is in sight, whatever
 turned the focus cues on**: round a box on its row, clear of the box, a pixel inside the row and
 the view and in the row's own colors, so that the dots never stand on the blue of a checked box,
 the line between two rows or the table's frame, and round the view on a frame of the table's own;
@@ -423,20 +421,21 @@ the box focused and in sight: Space on a box out of sight brings its row into vi
 check, and the press after it changes the check in sight, so that no check changes unseen. A
 letter typed on a box or on the view does nothing, where it would otherwise reach the dialog's
 mnemonics as it does on a button, and a double click is the single click it begins with.
-The states are held
-by `AskedProfilesTests`,
+The states are held by `AskedProfilesTests`,
 `PairingHandlerTests.A_first_dialog_marks_a_name_removed_here_that_nobody_holds_as_removed`,
 `PairingHandlerTests.A_first_dialog_marks_a_name_another_copy_removed_as_removed_and_its_approval_is_written`,
 `PairingHandlerTests.A_first_dialog_marks_each_name_by_what_the_reading_holds_of_it`,
 `PairingHandlerTests.A_first_dialog_shows_a_name_removed_and_added_back_without_a_mark`,
 `PairingHandlerTests.A_first_dialog_over_a_removal_only_a_deletion_record_tells_of_marks_the_name_removed_and_its_approval_is_written`,
 `PairingHandlerTests.The_dialog_is_read_as_it_comes_up_and_not_before_the_wait_for_the_screen`
-and `PairingApprovalFormTests.Each_profile_is_a_row_of_its_name_its_state_and_the_clients_still_holding_it`,
+and
+`PairingApprovalFormTests.Each_profile_is_a_row_of_its_name_its_state_and_the_clients_still_holding_it`,
 and through the real target and the real dialog by
 `PairingInRealDatabaseTests.A_first_dialog_shows_each_profile_with_its_state_and_the_clients_still_holding_it`
 and, over a database synchronized by KeePass,
 `PairingInRealDatabaseTests.A_removal_synchronized_in_before_the_dialog_is_built_is_a_removal_the_approval_puts_the_name_back_over`
-and `PairingInRealDatabaseTests.A_name_the_file_does_not_know_whose_removal_a_deletion_record_alone_tells_of_is_removed_on_the_first_dialog`;
+and
+`PairingInRealDatabaseTests.A_name_the_file_does_not_know_whose_removal_a_deletion_record_alone_tells_of_is_removed_on_the_first_dialog`;
 the table by the rest of `PairingApprovalFormTests`. Refresh is held by the tests of
 `PairingApprovalFormTests` from
 `A_change_landing_under_the_open_dialog_enables_Refresh_and_disables_Approve_without_touching_a_row`
@@ -496,15 +495,15 @@ dialog a store no longer served ended gets none either.
 
 **The client proposes how long its certificate lasts, and the operator picks.** A request may ask
 for anything from a day to a year, and the dialog offers 1, 7, 30, 90 and 365 days under the
-profiles, with the one asked for chosen already and marked "(asked)". One that is none of those is
-offered as a choice of its own, in its place by length, rather than rounded to the nearest, because
-the nearest is a certificate nobody asked for. A request asking for nothing is offered a year, which
-is what every client was given before any could ask, so asking can shorten a certificate and never
-lengthen one. The list drops down rather than standing open, and a closed list takes neither Enter
-nor Escape, so both still refuse as they do everywhere else on the dialog, nor any letter, digit or
-arrow, so no stray key changes the lifetime unless the list is opened. The table of profiles takes
-no letter or digit either, so its checks change only by a click on a box or by Space. `CA.md` §207
-holds the bounds.
+profiles, with the lifetime asked for chosen already and marked "(asked)". A lifetime that is none
+of those is offered as a choice of its own, in its place by length, rather than rounded to the
+nearest, because the nearest is a certificate nobody asked for. A request asking for nothing is
+offered a year, which is what every client was given before any could ask, so asking can shorten a
+certificate and never lengthen one. The list drops down rather than standing open, and a closed list
+takes neither Enter nor Escape, so both still refuse as they do everywhere else on the dialog, nor
+any letter, digit or arrow, so no stray key changes the lifetime unless the list is opened. The
+table of profiles takes no letter or digit either, so its checks change only by a click on a box or
+by Space. `CA.md` §207 holds the bounds.
 
 Both proofs are bound to the RFC 5929 `tls-server-end-point` channel binding, which both sides
 derive independently and which hashes the certificate actually in use. **It needs no interface from
@@ -593,10 +592,10 @@ invitee their invitation. A refusal does.
 challenge, and an approval held for a busy KeePass, §311, each end once that long has passed on a
 monotonic clock, which is the operator's ruling of 2026-11-08. So setting the system clock back or
 forward while one is outstanding neither lengthens nor shortens it, where measured against the
-system clock a step back kept a code and a held approval alive for the length of the step. What the
-tab shows and the client is told, `expires` and `heldUntil`, is the wall-clock time read when each
-was made, and so is the tab's countdown to an invitation's end, so after such a step those differ
-from when the thing really ends by as much as the clock moved.
+system clock a step back kept a code and a held approval alive for the length of the step. The time
+the tab shows and the client is told, `expires` and `heldUntil`, is the wall-clock time read when
+each was made, and so is the tab's countdown to an invitation's end, so after such a step those
+differ from when the thing really ends by as much as the clock moved.
 
 **Closing the dialog is a refusal, not a timeout**, whether by the close box, by Alt with F4, from
 the window menu or from the taskbar. An operator who dismisses the question has answered it, and the
@@ -625,7 +624,7 @@ That draft promised the admission record was *persisted before issuance* and tha
 database's own `CustomData` when it opens. While it sits there a client pairs: the admission record
 is written and the token removed. The dialog closes, the stale copy is written back over the
 database's, the record is gone and the single-use token is alive again. The client already holds a
-working certificate. Nothing on screen says anything happened.
+working certificate. Nothing on screen shows that anything happened.
 
 That was a defect in the store rather than in this flow.
 
@@ -651,18 +650,18 @@ any of them handled inside the pairing's save leaves the record landed and the s
 through the dialog's own handlers and in a real KeePass, `STORE.md` §626. **This reverses a
 refusal** of a pairing while that dialog stood open, kept for as long as a press inside the
 pairing's save was not measured. The profile names are records of the store, as the admission is.
-What can take the admission itself back is KeePass's entry dialog, which puts its copy of an entry
-back at its OK: the write is answered `503 busy`, with the approval held, while that dialog holds an
-entry the write deletes or sets back, the store's summary entry among them. KeePass's OTP Generator
-Settings dialog puts back a copy of an entry it does not name, so the write is answered the same
-while that dialog is open on the database. Nothing of the order changed. The admission and the
-summary entry written with it are saved, found in the database as they were written, and the file
-hashed back, before the certificate is handed over, and a write that does not land is taken back out
-whole, the entries it added and the entries it deleted alike, an addition of a name among each,
-`STORE.md` §627. A write whose plan adds no admission is refused before the approval is used up or
-the invitation spent, so no certificate is handed over on a save of nothing. A lost admission still
-makes its certificate inert. Held by `PairingInRealDatabaseTests`, whose save failures leave every
-entry and every deletion record of the store as before, among them
+The dialog that can take the admission itself back is KeePass's entry dialog, which puts its copy of
+an entry back at its OK: the write is answered `503 busy`, with the approval held, while that dialog
+holds an entry the write deletes or sets back, the store's summary entry among them. KeePass's OTP
+Generator Settings dialog puts back a copy of an entry it does not name, so the write is answered
+the same while that dialog is open on the database. Nothing of the order changed. The admission and
+the summary entry written with it are saved, found in the database as they were written, and the
+file hashed back, before the certificate is handed over, and a write that does not land is taken
+back out whole, the entries it added and the entries it deleted alike, an addition of a name among
+each, `STORE.md` §627. A write whose plan adds no admission is refused before the approval is used
+up or the invitation spent, so no certificate is handed over on a save of nothing. A lost admission
+still makes its certificate inert. Held by `PairingInRealDatabaseTests`, whose save failures leave
+every entry and every deletion record of the store as before, among them
 `A_pairing_that_does_not_land_puts_an_admission_that_came_back_back_as_well`,
 `A_pairing_whose_save_fails_puts_back_the_addition_its_write_deleted` and
 `A_write_whose_plan_leaves_the_admission_out_is_not_believed_and_spends_nothing`.
@@ -909,11 +908,11 @@ certificate, and a second hello takes the first one's challenge away rather than
 **So a request spends its challenge, whatever it is answered.** A request that names something
 that could be issued, on an invitation that is still there, takes the challenge its hello left, and
 every answer after that leaves nothing for a second request to follow: trying again means a new
-hello, which the invitation allows for as long as it is not spent. Where the table below says that
-nothing is spent, it means the invitation. A hello whose proof fails spends nothing at all, and
+hello, which the invitation allows for as long as it is not spent. A statement in the table below
+that nothing is spent means the invitation. A hello whose proof fails spends nothing at all, and
 nor does an answer given before a request is read.
 
-What a refusal says, and deliberately no more:
+A refusal states the following, and deliberately no more:
 
 | | |
 | --- | --- |
@@ -962,10 +961,10 @@ and
 a pairing on another database's code, which leaves the held approval to be written on its retry, by
 `PairingHandlerTests.A_pairing_on_another_database_beside_a_held_approval_is_put_to_the_operator_and_the_retry_is_written_without_it`.
 
-**What it was approved against is compared at the write, under the writer's lock**: the authority
-served, and for each approved profile whether the list holds it exactly as it did when the operator
-answered, since the write would otherwise put a name back that was taken off in between. **And
-for each approved profile off the list, the removals of it**: the write puts such a name back
+**The state it was approved against is compared at the write, under the writer's lock**: the
+authority served, and for each approved profile whether the list holds it exactly as it did when the
+operator answered, since the write would otherwise put a name back that was taken off in between.
+**And for each approved profile off the list, the removals of it**: the write puts such a name back
 over the removals of it that the dialog held, and a removal the write finds beyond those, by its
 record, by an item of a summary entry or by its deletion record, counted with the store key, is a
 removal the operator was not shown, however long ago it was made, as an Add on the Profiles page
@@ -975,9 +974,9 @@ holds it and whose certificate has not expired, read in the write's turn as the 
 `IWriteGround.Regaining`, and a client the write finds beyond those the dialog showed regaining
 it, by client key, is a client no table named, as a synchronize brings in from a copy that
 admitted it holding the name while the name was still on the list there. A client fewer is
-narrower than what the operator approved, and stands. **What the dialog held is what it last
-showed**: the dialog reads the store with the store key as it comes up and on each tick, §303, so
-the comparison at the write is the backstop for a removal or a client a synchronize brought in
+narrower than what the operator approved, and stands. **The state the dialog held is the state it
+last showed**: the dialog reads the store with the store key as it comes up and on each tick, §303,
+so the comparison at the write is the backstop for a removal or a client a synchronize brought in
 between the last reading and the write, a reading a tick skipped inside work of KeePass's own among
 them, or while the approval was held. **A reading that shows the table the dialog shows is taken
 without a word**: nothing on the screen changes, Approve stays enabled, and that reading is what
@@ -1001,7 +1000,7 @@ could rest on what the dialog before showed or what the operator chose there; an
 ask again that does not would leave the operator believing in a pairing that never landed. **The
 dialog shown again comes up only where a row differs from the dialog before**: a state changed, or
 a client regains a name that the dialog before did not show regaining it, so that its notice is
-true wherever it stands. Where every row reads as before, as a change that went back between the
+true wherever it stands. If every row reads as before, as a change that went back between the
 write and the next reading leaves it, or a further removal of a name the dialog before showed as
 restored, no dialog comes up: the approval given there is given again over that reading, asked of
 nobody, and written, and the plugin's log names it so. **The dialog shown again** states beside
@@ -1021,10 +1020,10 @@ its whole height, in a light yellow, `PairingApprovalForm.ChangedBackground`, wh
 holds, since the change it states is not undone by a check; the tooltip anywhere on the row a
 sentence stating what changed since the profile was first shown, true of a Refresh as well, under
 the whole text of a cell its column cuts; and the same sentence at the end of the row's text read
-out, which UI automation reads as the row's box. **Where the state changed, the sentence tells
+out, which UI automation reads as the row's box. **If the state changed, the sentence tells
 what the state cell reads now**: "The row changed after the profile was first shown: Approve now
 also adds the profile.", "... Approve now also restores the profile." or "... this database names
-the profile now.", the clients following from the state. **Where only the clients changed**:
+the profile now.", the clients following from the state. **If only the clients changed**:
 "... clients were added.", "... clients were removed." or "... clients were added and removed.".
 Each sentence is a single constant, `PairingApprovalForm.ChangeTip` chooses among them, and none
 names a profile or a client. **The meaning rests on no color alone**: under a high contrast
@@ -1050,8 +1049,7 @@ in its row, for each name off the list whose removal its own reading holds: that
 with the store key as the write does, so it holds every removal the dialog before held or a write
 of the request found for as long as the store holds it, and its approval is not stale over the
 same removals again, and no later write finds a removal the store no longer holds. A first
-dialog carries no such line and opens with every row checked.
-**What a request carries from
+dialog carries no such line and opens with every row checked. **Everything a request carries from
 one dialog to the next is its own**, in the plugin's memory for as long as the request runs and
 never written to the database or taken from anything a client sends, and it goes with the request:
 nothing of it reaches another request, a request on a new code for the same name among them, whose
@@ -1096,7 +1094,7 @@ record did not land has none; the plugin's log names it with each cause, and nam
 
 **A held approval is the only approval a later request can find stale.** KeePass too busy to write
 is answered `503 busy` with `heldUntil`, and the client sends the same request again, since a
-connection cannot wait out a dialog of KeePass's that may stand for minutes. Where that request's
+connection cannot wait out a dialog of KeePass's that may stand for minutes. When that request's
 write finds the held approval stale, that request puts the dialog to the operator with the notice
 beside Refresh, as the dialog after the dialog the approval was given on: opening with its
 profiles and lifetime and its rows checked as above, from its own reading of the store, and goes
@@ -1132,11 +1130,10 @@ The rows and the held-back Approve are held by
 `PairingHandlerTests.A_row_whose_mark_changed_opens_unchecked_on_the_dialog_shown_again`,
 `PairingHandlerTests.The_retry_of_a_held_approval_shows_the_removal_its_dialog_held_and_writes_over_it`,
 `PairingApprovalFormTests.A_first_dialog_carries_no_notice`,
-`ApprovalDialogTests.For_its_first_second_Approve_takes_no_press_and_its_caption_tells_so` and the tests
-beside it
-and, with the visual styles KeePass turns on, by `ThemedApprovalTests` and, through a real KeePass,
-`LivePairingTests.The_dialog_opened_with_every_profile_asked_for_checked`;
-what is asked before a dialog shown again by
+`ApprovalDialogTests.For_its_first_second_Approve_takes_no_press_and_its_caption_tells_so` and the
+tests beside it and, with the visual styles KeePass turns on, by `ThemedApprovalTests` and, through
+a real KeePass, `LivePairingTests.The_dialog_opened_with_every_profile_asked_for_checked`; the
+questions asked before a dialog shown again by
 `PairingHandlerTests.A_lock_or_a_close_between_two_dialogs_is_answered_locked`,
 `PairingHandlerTests.A_lock_or_a_close_while_a_later_write_waits_is_answered_locked`,
 `PairingHandlerTests.A_lock_or_a_close_that_takes_a_later_dialog_away_is_answered_locked`,
@@ -1157,8 +1154,7 @@ over a real socket,
 `PairingHandlerTests.A_dialog_shown_again_with_too_little_of_the_budget_left_is_not_shown`,
 `PairingHandlerTests.The_screen_stays_with_the_request_until_the_request_is_answered`,
 `PairingApprovalPromptTests.A_dialog_left_little_of_its_time_waits_for_its_turn_no_longer_than_it_could_still_be_shown`
-and
-`PairingApprovalPromptTests.A_dialog_left_little_of_its_time_gives_up_on_the_screen_by_then`.
+and `PairingApprovalPromptTests.A_dialog_left_little_of_its_time_gives_up_on_the_screen_by_then`.
 The comparison is held by
 `PairingHandlerTests.A_held_approval_of_a_name_off_the_list_is_stale_once_a_removal_the_dialog_did_not_hold_arrives`,
 `PairingHandlerTests.An_approval_of_a_name_off_the_list_is_stale_once_a_removal_arrives_while_the_dialog_stands`,
@@ -1183,7 +1179,7 @@ authority that is gone, recreated or deleted since the operator answered. An aut
 still stands, beside a second authority that a synchronize brought meanwhile, is answered `503
 undecided` before anything is planned, as a connection to such a database is: the approval is
 used up, the invitation stays good, and the operator keeps an authority first. **`undecided` is
-for an authority that still stands.** Where several authorities stand and the authority the
+for an authority that still stands.** If several authorities stand and the authority the
 invitation was made under is not among them, retired while the others came, the write is
 answered `409 no invitation` as for any authority that is gone, by the same refusal of the
 plan, with no window asked and nothing spent. A client of that authority cannot connect any
@@ -1216,8 +1212,7 @@ Held by
 `PairingInRealDatabaseTests.An_approval_held_across_a_store_started_again_is_answered_no_invitation_with_nothing_written`,
 `RenewalInRealDatabaseTests.A_renewal_approved_and_held_across_a_store_started_again_is_answered_unpaired_with_nothing_written`,
 `GateWiringTests.An_authority_set_aside_at_OK_lets_go_of_the_approvals_held_for_it` for each of
-those acts,
-`ApprovalBookTests.An_authority_set_aside_lets_go_of_its_own_approvals_and_no_others`,
+those acts, `ApprovalBookTests.An_authority_set_aside_lets_go_of_its_own_approvals_and_no_others`,
 `PairingHandlerTests.An_authority_set_aside_while_the_approval_settles_is_answered_no_invitation_with_nothing_spent`
 and
 `RenewalHandlerTests.An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing`.
@@ -1280,26 +1275,26 @@ POST /gate/renew
           with the "clientKey" of the record that asked }
 ```
 
-**What the operator is shown is read from the record, not from the request.** Who is asking is the
-name the record was issued under, with when it was admitted and when the certificate it holds now
-expires, where the request came from, and every profile its record holds, read with the record in a
-single hold, a row each in the pairing dialog's table, §303, under the line "Profiles the client
-holds:", which names the table to UI automation without its colon, and under **Grant** and
-**Profile**. A profile the database still names has a box, checked: the operator may uncheck any
-of them and can add none, so the new certificate is never wider than the record. Unchecking narrows
-the new certificate alone, since the old record is left valid with everything it held until the
-client gives that certificate up, which the dialog states: "Approve issues a new certificate. The
-current certificate keeps every profile until the client gives that certificate up." A second
-line under it states which answers save: "Approve, Refuse until a date and Refuse forever save
-this database." A profile the database no longer names has, under **Grant** in place of a box, a
-red X, and its name in the system's gray, so that the row reads as not to be granted, since a
-renewed record is written from the names on the list: the tooltip of the X and of the name reads
+**The details the operator is shown are read from the record, not from the request.** The client
+asking is shown by the name the record was issued under, with when it was admitted and when the
+certificate it holds now expires, where the request came from, and every profile its record holds,
+read with the record in a single hold, a row each in the pairing dialog's table, §303, under the
+line "Profiles the client holds:", which names the table to UI automation without its colon, and
+under **Grant** and **Profile**. A profile the database still names has a box, checked: the operator
+may uncheck any of them and can add none, so the new certificate is never wider than the record.
+Unchecking narrows the new certificate alone, since the old record is left valid with everything it
+held until the client gives that certificate up, which the dialog states: "Approve issues a new
+certificate. The current certificate keeps every profile until the client gives that certificate
+up." A second line under it states which answers save: "Approve, Refuse until a date and Refuse
+forever save this database." A profile the database no longer names has, under **Grant** in place of
+a box, a red X, and its name in the system's gray, so that the row reads as not to be granted, since
+a renewed record is written from the names on the list: the tooltip of the X and of the name reads
 "This database no longer names the profile, so the new certificate omits the profile. Approve
 restores no profile." **The X is a mark and not a control**, drawn on the row where a box sits, at
 the size of a box's check mark, in a red of its own, `ProfileTable.CrossRed`, 5.9 to 1 against the
 table and 5.3 to 1 against a highlight, and under a high contrast setting in the theme's text
 color, the name in the theme's gray, so that the shape carries the meaning: nothing frames the X,
-the X takes neither the focus nor a press, and Approve never counts its row. Where the record
+the X takes neither the focus nor a press, and Approve never counts its row. If the record
 holds no profile the database still names, a notice in bold above the line naming the table reads
 "The new certificate reaches no profile.", the line naming the table staying, and Approve issues
 the certificate the notice states. UI automation reads such
@@ -1344,7 +1339,7 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   stricter refuses. **Either is written and saved as Approve's record is**, before the client is
   answered `403 refused`: in a turn of the writer, saved through `MainForm.SaveDatabase`, and
   believed on the flag and the file, `DESIGN.md` §119, so the file holds the answer once the dialog
-  has closed. **Where the write cannot be made or its save does not land**, KeePass part way through
+  has closed. **If the write cannot be made or its save does not land**, KeePass part way through
   work of its own, the TAN wizard or XML Replace open on the database, the file replaced by another
   copy, an entry dialog holding an entry the write's plan touches, the summary entry among them, the
   OTP Generator Settings dialog open on the database, the store not whole, out of room or of a form
@@ -1358,7 +1353,7 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   The operator is told at once, by a message of the plugin's own under its name, shown once no
   dialog of a request stands and KeePass is not part way through work of its own: "The answer to the
   renewal was not written: " and the writer's reason, then "Renewal stays refused until KeePass
-  exits." **Where the save ran and the file does not hold what KeePass wrote**, the answer is not
+  exits." **If the save ran and the file does not hold what KeePass wrote**, the answer is not
   taken back out: it stays in the open database, in force, with the database marked, as a change
   made through the API stays, and the message reads "The save of the answer to the renewal could not
   be confirmed: " and the reason. The client is answered `403 refused` whatever came of the write,
@@ -1405,7 +1400,7 @@ than kept for a second dialog, so the two meet only when the file comes to hold 
 session's was not given over, by a merge, or by opening the file again or another copy of it. Then
 the stored one is what the client is told, since forever tells it
 that nothing short of the operator allowing renewal again, or pairing again, helps. A stored until
-a date says less there: once its day begins the session's answer is told in its place,
+a date states less there: once its day begins the session's answer is told in its place,
 `409 this session`, so its `notBefore` is the moment the session's refusal takes over rather than
 one from which the operator is asked again.
 
@@ -1445,22 +1440,22 @@ and
 `ApprovalBookTests.A_refusal_lets_go_of_its_client_s_renewals_in_its_database_and_of_nothing_else`.
 
 The state of a stored answer that will not read and is no answer is gone: a
-reading that cannot be made is `503 busy` or `503 locked`, and a text that does not read refuses.
-What pairing asks again about
-its invitation a renewal asks about its record: one revoked while the operator was deciding, or left
-behind by an authority recreated or deleted in that time, is answered `401 unpaired` and nothing is
-issued. **And the write asks it once more, under the writer's lock**, in the store as the write's
-own turn reads it: the record still admits its certificate, and it is still the entry the operator
-approved against, so a revocation landing after the handler last read it, or the certificate given
-up by the client on another connection, is found rather than overtaken: both are made on KeePass's
-thread, where the write reads. **So is a standing answer about the client** that arrived since the
-handler last read the store: the approval is let go, nothing is issued, and the renewal is answered
-with that answer at once, `409 forever` or `409 too early` with `notBefore` as the write's reading
-gives it, and written down as refused without asking, as an answer standing before the dialog is.
-The record is compared by its entry, where it was compared by a digest of its stored text: a record
-of the store is written once, so the same entry is the same content, `STORE.md` §627. An authority
-recreated or deleted after the handler last read it is found there as well, by the plan of the
-write, and answered `401 unpaired` with the approval used up and nothing written, held by
+reading that cannot be made is `503 busy` or `503 locked`, and a text that does not read refuses. A
+renewal asks about its record what pairing asks again about its invitation: a record revoked while
+the operator was deciding, or left behind by an authority recreated or deleted in that time, is
+answered `401 unpaired` and nothing is issued. **And the write asks it once more, under the writer's
+lock**, in the store as the write's own turn reads it: the record still admits its certificate, and
+it is still the entry the operator approved against, so a revocation landing after the handler last
+read it, or the certificate given up by the client on another connection, is found rather than
+overtaken: both are made on KeePass's thread, where the write reads. **So is a standing answer about
+the client** that arrived since the handler last read the store: the approval is let go, nothing is
+issued, and the renewal is answered with that answer at once, `409 forever` or `409 too early` with
+`notBefore` as the write's reading gives it, and written down as refused without asking, as an
+answer standing before the dialog is. The record is compared by its entry, where it was compared by
+a digest of its stored text: a record of the store is written once, so the same entry is the same
+content, `STORE.md` §627. An authority recreated or deleted after the handler last read it is found
+there as well, by the plan of the write, and answered `401 unpaired` with the approval used up and
+nothing written, held by
 `RenewalHandlerTests.An_authority_recreated_under_the_write_is_answered_unpaired_and_lets_the_approval_go`
 and
 `RenewalInRealDatabaseTests.A_renewal_whose_authority_is_recreated_before_its_write_is_answered_unpaired_with_nothing_written`.
@@ -1486,8 +1481,7 @@ several that stand, since `undecided` is for an authority that still stands. Hel
 `RenewalInRealDatabaseTests.A_renewal_whose_database_comes_to_hold_a_second_authority_before_its_write_is_answered_undecided`,
 `RenewalHandlerTests.A_store_that_comes_to_hold_the_gate_back_while_the_dialog_stands_lets_the_approval_go`,
 `RenewalHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`
-and
-`RenewalHandlerTests.A_frozen_store_answers_a_renewal_frozen_before_its_dialog`.
+and `RenewalHandlerTests.A_frozen_store_answers_a_renewal_frozen_before_its_dialog`.
 A renewal waits its turn for the screen with every pairing, since one raised inside a
 pairing's dialog would gray it out, and its connection is measured against
 `GateOptions.PairingBudget` from the moment its request is off the wire until its record is handed
@@ -1517,8 +1511,8 @@ dialog a second time, which is why a client waits on its socket at least as long
 `GateOptions.PairingBudget` before giving up on the answer, as the reference client does for a
 renewal as for a pairing. The gate holds
 the connection past that budget through a save that outlasts it, so a client that expects a slow
-save, of a large database or a database on slow storage, waits longer still. What each refusal
-means is in the route's own responses, [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) §510.
+save, of a large database or a database on slow storage, waits longer still. The meaning of each
+refusal is in the route's own responses, [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) §510.
 
 **The new record is the same client.** It carries the client key of the record that asked,
 `CA.md` §223, which the renewal's answer hands over again, so the two records name one client
