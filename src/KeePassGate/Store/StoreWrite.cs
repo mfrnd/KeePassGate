@@ -15,17 +15,20 @@ namespace KeePassGate.Store
     /// applying it is the caller's, `StoreEntries` in a database and <see cref="Applied"/> in
     /// memory. Nothing a file holds makes it throw: what does not fit is refused.
     ///
-    /// **What it restates is what the room counted.** The summary entry it writes names
-    /// `StoreInForce.After` and holds `StoreInForce.Restated`, the very sets the room of a store
-    /// is measured from, its versions as `StoreReplaced` settles them with the acts' own versions,
-    /// and the acts' own items beside them. A version of the acts takes the place of what it
-    /// replaces or keeps it, so a store judged to have room is never refused a write that adds an
-    /// item at most, and a store judged to have none is frozen: the ceilings refuse it a write
+    /// **The content it restates is the content the room counted.** The summary entry it writes
+    /// names `StoreInForce.After` and holds `StoreInForce.Restated`, the very sets the room of a
+    /// store is measured from, its versions as `StoreReplaced` settles them with the acts' own
+    /// versions, and the acts' own items beside them. A version of the acts takes the place of what
+    /// it replaces or keeps it, so a store judged to have room is never refused a write that adds
+    /// an item at most, and a store judged to have none is frozen: the ceilings refuse it a write
     /// that adds an item.
     /// </remarks>
     internal sealed class StoreWrite
     {
-        /// <summary>Why a write is refused that would take the store key out of the file, `STORE.md` §632.</summary>
+        /// <summary>
+        /// The reason for refusing a write that would take the store key out of the file,
+        /// `STORE.md` §632.
+        /// </summary>
         public const string LeavesNoKey = "the write would leave no entry holding the store key";
 
         // The identifier of the bin a start makes, or null.
@@ -43,7 +46,7 @@ namespace KeePassGate.Store
             Taken = Array.Empty<StoreAct>();
         }
 
-        /// <summary>Why nothing is written, or null for a write that is made.</summary>
+        /// <summary>The reason nothing is written, or null for a write that is made.</summary>
         public string Refused { get; private set; }
 
         /// <summary>
@@ -103,34 +106,34 @@ namespace KeePassGate.Store
         public IReadOnlyList<string> LeftOut { get; private set; }
 
         /// <summary>
-        /// What the write lifts where it seals a stopped store again, from the store it is planned
-        /// over, or null for any other write, `STORE.md` §625.
+        /// The account of what the write lifts where it seals a stopped store again, from the store
+        /// it is planned over, or null for any other write, `STORE.md` §625.
         /// </summary>
         public StoreSealed Sealed { get; private set; }
 
         /// <summary>
-        /// What the write sets aside where it starts the store again over keys found, from the
-        /// store it is planned over, or null for any other write, `STORE.md` §632.
+        /// The account of what the write sets aside where it starts the store again over keys
+        /// found, from the store it is planned over, or null for any other write, `STORE.md` §632.
         /// </summary>
         public StoreStarted Started { get; private set; }
 
         /// <summary>
-        /// What the write names where it compacts the store, from the store it is planned over, or
-        /// null for any other write, `STORE.md` §643.
+        /// The account of what the write names where it compacts the store, from the store it is
+        /// planned over, or null for any other write, `STORE.md` §643.
         /// </summary>
         public StoreCompacted Compacted { get; private set; }
 
         /// <summary>
-        /// What the write sets aside where it keeps a store among several keys found, from the
-        /// store it is planned over, or null for any other write, `STORE.md` §649.
+        /// The account of what the write sets aside where it keeps a store among several keys
+        /// found, from the store it is planned over, or null for any other write, `STORE.md` §649.
         /// </summary>
         public StoreKeptStore Kept { get; private set; }
 
         /// <summary>
-        /// How the store reads once a keep's write is applied in memory, `STORE.md` §649: what the
-        /// plan read of it to tell whether it has room, kept for whoever asks more of it, so that
-        /// nobody reads that store a second time. Null for a write that keeps no store, and for a
-        /// keep refused or with nothing to write.
+        /// The outcome of reading the store once a keep's write is applied in memory, `STORE.md`
+        /// §649: what the plan read of it to tell whether it has room, kept for whoever asks more
+        /// of it, so that nobody reads that store a second time. Null for a write that keeps no
+        /// store, and for a keep refused or with nothing to write.
         /// </summary>
         internal StoreLeft Left { get; private set; }
 
@@ -437,7 +440,7 @@ namespace KeePassGate.Store
                 (record.Kind == StoreKinds.Authority && unmade.Contains(record.Member(StoreKinds.Id)))
                 || (record.Kind == StoreKinds.Retired && unmade.Contains(record.Member(StoreKinds.AuthorityMember))));
 
-            // Where such a retirement held the store key, as a Delete pressed after a Recreate on
+            // If such a retirement held the store key, as a Delete pressed after a Recreate on
             // the same dialog holds it, the retirements left in the write hold it in its place:
             // the write is then the Delete of what stood, and never a write that leaves no entry
             // holding the key.
@@ -481,10 +484,9 @@ namespace KeePassGate.Store
 
             // A decision the store holds with no subject is carried as it is, a record of this
             // write naming its subject among them, `STORE.md` §611: the write after it reads the
-            // subject named and restates the decision by it.
-            // What the retirements, the revocations and the certificates taken away of the store
-            // and of this write take away, `STORE.md` §614, §615 and §648: a write deletes in the
-            // same write what it refuses.
+            // subject named and restates the decision by it. The values the retirements, the
+            // revocations and the certificates taken away of the store and of this write take away,
+            // `STORE.md` §614, §615 and §648: a write deletes in the same write what it refuses.
             var retired = Taking(starts ? null : inForce, added, StoreKinds.Retired, StoreKinds.AuthorityMember);
             var revoked = Taking(starts ? null : inForce, added, StoreKinds.Revoked, StoreKinds.ClientMember);
             var withdrawn = Taking(starts ? null : inForce, added, StoreKinds.Withdrawn, StoreKinds.Certificate);
@@ -554,12 +556,12 @@ namespace KeePassGate.Store
                 damagedHeads.AddRange(reading.Damaged.Where(damaged => damaged.Kind == StoreKinds.Head).Select(damaged => damaged.Hex));
             }
 
-            // What a ledger names is replaced, `STORE.md` §611: a ledger of this write and every
-            // ledger in force. Every entry present under such an identifier is deleted, the
+            // An entry a ledger names is replaced, `STORE.md` §611: a ledger of this write and
+            // every ledger in force. Every entry present under such an identifier is deleted, the
             // ledgers a compaction folds among them, and the summary entry names none of them and
             // writes no deletion record for any, since an entry that comes back is out of force by
-            // the ledger. What the summary entry restates is the store's before the ledger, so a
-            // version only a summary entry replaced restated stands after the write as before.
+            // the ledger. The content the summary entry restates is the store's before the ledger,
+            // so a version only a summary entry replaced restated stands after the write as before.
             var ledgerNamed = new HashSet<string>(
                 added.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(record => LedgerNames(record)),
                 StringComparer.Ordinal);
@@ -724,7 +726,8 @@ namespace KeePassGate.Store
         /// `STORE.md` §619; answering the identifier of the bin a start makes, or null.
         /// </summary>
         /// <param name="beside">The groups the stores a keep sets aside hold out of reach, or null for any other write.</param>
-        /// <param name="inForce">What is in force in the store written into, or null for a store a start makes.</param>
+        /// <param name="inForce">The part in force of the store written into, or null for a store a
+        /// start makes.</param>
         private static byte[] Binned(
             StoreRecycleBin bin, IEnumerable<string> beside, StoreInForce inForce, bool starts, byte[] key, List<StoreRecord> added)
         {
@@ -811,7 +814,8 @@ namespace KeePassGate.Store
         /// deletion record, `STORE.md` §623 step 2, with the values the records of this write of
         /// that kind name.
         /// </summary>
-        /// <param name="inForce">What is in force in the store, or null for a write that starts a store.</param>
+        /// <param name="inForce">The part of the store in force, or null for a write that starts a
+        /// store.</param>
         private static HashSet<string> Taking(StoreInForce inForce, IEnumerable<StoreRecord> added, string kind, string member)
         {
             var taken = new HashSet<string>(inForce == null ? Enumerable.Empty<string>() : inForce.Taken(kind), StringComparer.Ordinal);
@@ -865,8 +869,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Why a store started again does not apply to the store as this reading found it, or
-        /// null where it does: a key found that the act names no keep record for would stand
+        /// The reason a store started again does not apply to the store as this reading found it,
+        /// or null where it does: a key found that the act names no keep record for would stand
         /// beside the new key, `STORE.md` §632; and the act is the first act of its write.
         /// </summary>
         private static string StartRefused(StoreReading reading, StoreAct act, StoreGround ground)
@@ -886,10 +890,10 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How the store a keep's write leaves reads: the write applied in memory and read once,
-        /// `STORE.md` §643 and §649, taking the checked forms of the store under the key kept read
-        /// as if that key were kept, `StoreReading.AsApplied`, which every version of the store
-        /// but the write's own was read with.
+        /// The outcome of reading the store a keep's write leaves: the write applied in memory and
+        /// read once, `STORE.md` §643 and §649, taking the checked forms of the store under the key
+        /// kept read as if that key were kept, `StoreReading.AsApplied`, which every version of the
+        /// store but the write's own was read with.
         /// </summary>
         private static StoreLeft Leaves(StoreReading reading, StoreReading asIf, StoreWrite kept)
         {
@@ -901,10 +905,10 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Why no keep of the key named applies to the store as this reading found it, or null
-        /// where a keep does, `STORE.md` §649: the keys are found and judged, more than a key is
-        /// found, and the key named is found and is not already the only key that stands. What
-        /// a keep is refused for before it is composed, and again at its write.
+        /// The reason no keep of the key named applies to the store as this reading found it, or
+        /// null where a keep does, `STORE.md` §649: the keys are found and judged, more than a key
+        /// is found, and the key named is found and is not already the only key that stands. A keep
+        /// is refused for this reason before it is composed, and again at its write.
         /// </summary>
         internal static string KeepRefused(StoreReading reading, string keyName)
         {
@@ -927,11 +931,11 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Why a keep does not apply to the store as this reading found it, or null where it does,
-        /// `STORE.md` §649: <see cref="KeepRefused(StoreReading, string)"/>; the act names every
-        /// other key found, since a key found that it names nothing for would stand beside the key
-        /// kept; and it names every keep record read, since a keep record it does not name goes on
-        /// setting the key kept aside.
+        /// The reason a keep does not apply to the store as this reading found it, or null where it
+        /// does, `STORE.md` §649: <see cref="KeepRefused(StoreReading, string)"/>; the act names
+        /// every other key found, since a key found that it names nothing for would stand beside
+        /// the key kept; and it names every keep record read, since a keep record it does not name
+        /// goes on setting the key kept aside.
         /// </summary>
         internal static string KeepRefused(StoreReading reading, StoreAct act)
         {
@@ -1040,8 +1044,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// How the store a keep's write leaves reads, `STORE.md` §649: the keys that stand, its
-        /// state and why it is in that state.
+        /// The outcome of reading the store a keep's write leaves, `STORE.md` §649: the keys that
+        /// stand, its state and why it is in that state.
         /// </summary>
         internal sealed class StoreLeft
         {
@@ -1057,7 +1061,9 @@ namespace KeePassGate.Store
 
             public StoreState State { get; private set; }
 
-            /// <summary>Why the store is in its state, or null for a store that is whole.</summary>
+            /// <summary>
+            /// The reason for the store's state, or null for a store that is whole.
+            /// </summary>
             public string Reason { get; private set; }
 
             /// <summary>Whether the store is whole, frozen or not.</summary>

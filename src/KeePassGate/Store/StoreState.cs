@@ -1,8 +1,8 @@
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// What the reading makes of the store as a whole, in the order `STORE.md` §656 answers them:
-    /// a store in two of these states is in the earlier.
+    /// The states the reading gives the store as a whole, in the order `STORE.md` §656 answers
+    /// them: a store in two of these states is in the earlier.
     /// </summary>
     public enum StoreState
     {

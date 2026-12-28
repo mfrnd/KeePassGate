@@ -62,7 +62,7 @@ namespace KeePassGate.Store
     /// reads of its kind, `STORE.md` §658: an authority's content is read for its `id` and its
     /// store key and nothing else of it is kept, and the store key is held as bytes, which
     /// <see cref="Forget"/> overwrites. The text the check is computed over is held only while a
-    /// reading lasts, as bytes, and overwritten at its end. **What was asked is kept by the name
+    /// reading lasts, as bytes, and overwritten at its end. **An answer is kept by the name
     /// of the key it was asked about**, `StoreFormat.KeyName`, so a form keeps no copy of any key
     /// but the one its own content holds, and an answer is found in a single lookup however many
     /// keys a file holds.
@@ -98,7 +98,7 @@ namespace KeePassGate.Store
         public StoreVersion Version { get; private set; }
 
         /// <summary>
-        /// Why the version does not read a single way, which no check passes, or null.
+        /// The reason the version does not read a single way, which no check passes, or null.
         /// </summary>
         public string Fails { get; private set; }
 
@@ -159,14 +159,14 @@ namespace KeePassGate.Store
         public FoundKey StoreKey { get; private set; }
 
         /// <summary>
-        /// What its identifier's subject is made of, where it reads as its kind, as
+        /// The text its identifier's subject is made of, where it reads as its kind, as
         /// `StoreFormat.SubjectOf` makes it from its row.
         /// </summary>
         public string Subject { get; private set; }
 
         /// <summary>
-        /// What bytes 9 and 10 of its identifier hold, where it reads as its kind: the height or
-        /// the format number, and 0 for every other record, a version of a profile's rule among
+        /// The number bytes 9 and 10 of its identifier hold, where it reads as its kind: the height
+        /// or the format number, and 0 for every other record, a version of a profile's rule among
         /// them, whose bytes hold the tag of <see cref="Tagged"/> under each key instead.
         /// </summary>
         public int Number { get; private set; }
@@ -295,7 +295,8 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Lets go of the text, overwritten, once a reading is over. What was asked stays.
+        /// Lets go of the text, overwritten, once a reading is over. The answers already given
+        /// stay.
         /// </summary>
         public void Done()
         {
@@ -591,7 +592,10 @@ namespace KeePassGate.Store
             return Version.Strings.Length(value) > StoreFormat.MaxStringLength;
         }
 
-        /// <summary>What the core reads of a version that reads a single way, by its kind's row.</summary>
+        /// <summary>
+        /// Takes from a version that reads a single way the parts the core reads of it, by its
+        /// kind's row.
+        /// </summary>
         private void Interpret(JsonBody content, IReadOnlyList<KeyValuePair<string, JsonBody>> items)
         {
             Row = StoreKinds.Find(Kind);

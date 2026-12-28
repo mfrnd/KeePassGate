@@ -8,8 +8,8 @@ using KeePassGate.Transport;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// What tells a node of the plugin's store by what it is: the group by the prefix of its
-    /// identifier, and an entry by the names of its strings, `STORE.md` §606 and §633.
+    /// The marks that tell a node of the plugin's store by what it is: the group by the prefix of
+    /// its identifier, and an entry by the names of its strings, `STORE.md` §606 and §633.
     /// </summary>
     /// <remarks>
     /// **The bytes of the store, each written once, here**: the names of its strings, the check,
@@ -32,7 +32,7 @@ namespace KeePassGate.Store
     public static class StoreFormat
     {
         /// <summary>
-        /// What the name of every string the store writes begins with, `STORE.md` §607.
+        /// The prefix of the name of every string the store writes, `STORE.md` §607.
         /// </summary>
         public const string FieldPrefix = "KPG.";
 
@@ -46,12 +46,12 @@ namespace KeePassGate.Store
         public const string CheckField = "KPG.Mac";
 
         /// <summary>
-        /// What the name of each item of a summary entry begins with, `STORE.md` §611.
+        /// The prefix of the name of each item of a summary entry, `STORE.md` §611.
         /// </summary>
         public const string ItemPrefix = "KPG.S.";
 
         /// <summary>
-        /// What the name of each string of the statements a ledger carries begins with, numbered
+        /// The prefix of the name of each string of the statements a ledger carries, numbered
         /// as an item is, `STORE.md` §611.
         /// </summary>
         public const string CarriedPrefix = "KPG.W.";
@@ -72,12 +72,14 @@ namespace KeePassGate.Store
         public const int HeightLength = 2;
 
         /// <summary>
-        /// What ends the node in the object of a profile's rule, the profile's name following it,
-        /// `STORE.md` §609 and §617.
+        /// The character that ends the node in the object of a profile's rule, the profile's name
+        /// following it, `STORE.md` §609 and §617.
         /// </summary>
         public const char ProfileStart = '/';
 
-        /// <summary>What the tag of a profile's name is keyed over, before the name, `STORE.md` §609.</summary>
+        /// <summary>
+        /// The text the tag of a profile's name is keyed over, before the name, `STORE.md` §609.
+        /// </summary>
         /// <remarks>
         /// **The name of no kind and of no other label the store keys under.** Each kind's name
         /// labels the check of a record of that kind, `tag` labels a kind's tag, `subject` a
@@ -158,7 +160,7 @@ namespace KeePassGate.Store
         /// key and a Create after a Delete keeps it, `STORE.md` §632; what adds one is a store
         /// started again, which sets every earlier key aside and leaves it in the file, and copies
         /// that each made a first store before they met. So a database the operator keeps holds a
-        /// handful over its whole life, and this is several times that. What it rules out is the
+        /// handful over its whole life, and this is several times that. The ceiling rules out the
         /// file that brings a key for each of thousands of entries, which anybody can make, since
         /// a key is found by passing under itself: the work the reading does under each key is a
         /// check of every version of every candidate and a look at every pair of keys, and past
@@ -229,7 +231,7 @@ namespace KeePassGate.Store
         /// every key drawn before it overwritten.
         /// </summary>
         /// <remarks>
-        /// Where two kinds' tags meet under a key, a deletion record of the first reads as a
+        /// If two kinds' tags meet under a key, a deletion record of the first reads as a
         /// deletion record of the second, and a deletion of an admission the plugin makes would
         /// read as a revocation of its client. Two tags of the kinds the format holds meet about
         /// once in 250,000 draws, so the loop rarely runs twice.

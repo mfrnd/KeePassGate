@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// How the strings of a version are read: each value's length, asked before anything of it
+    /// The reader of the strings of a version: each value's length, asked before anything of it
     /// is read, and then the value.
     /// </summary>
     /// <remarks>
@@ -108,7 +108,9 @@ namespace KeePassGate.Store
     /// </summary>
     public sealed class StoreCandidate
     {
-        /// <summary>What stands between two names of a group's path, <see cref="Place"/>.</summary>
+        /// <summary>
+        /// The separator between two names of a group's path, <see cref="Place"/>.
+        /// </summary>
         public const string PathSeparator = " / ";
 
         private readonly object _title;
@@ -121,15 +123,16 @@ namespace KeePassGate.Store
         /// The object holding the entry's title where it holds one, read only where the title is
         /// asked for, `Title`; null for none.
         /// </param>
-        /// <param name="titles">How <paramref name="title"/> is read; null where there is no title.</param>
+        /// <param name="titles">The reader of <paramref name="title"/>; null where there is no
+        /// title.</param>
         /// <param name="place">
         /// The path of the group the entry sits in, worked out only where it is asked for,
         /// `Place`; null where there is no tree.
         /// </param>
         /// <param name="size">
-        /// What each version of the entry weighs against the history's size limit, by its place in
-        /// <paramref name="versions"/>, worked out only where it is asked for, `Size`; null where
-        /// there is no tree.
+        /// The weight of each version of the entry against the history's size limit, by its place
+        /// in <paramref name="versions"/>, worked out only where it is asked for, `Size`; null
+        /// where there is no tree.
         /// </param>
         public StoreCandidate(
             byte[] identifier,
@@ -185,7 +188,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What a version of the entry weighs against the history's size limit, in KeePass's own
+        /// The weight of a version of the entry against the history's size limit, in KeePass's own
         /// measure, `STORE.md` §622 and §636: the current version, 0, as an item made of it when asked
         /// would weigh, and an item of the history, from 1 for the newest, as it weighs there; 0
         /// where there is no tree. No reading asks for it.
