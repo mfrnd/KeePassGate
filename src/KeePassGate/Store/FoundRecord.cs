@@ -24,8 +24,9 @@ namespace KeePassGate.Store
         public StoreChecked Form { get; private set; }
 
         /// <summary>
-        /// The place of the version that passes: 0 for the current, and for an item of the history
-        /// its place counted from the newest, as the versions are walked, `STORE.md` §621.
+        /// The index of the version that passes, in the order the versions are walked, `STORE.md`
+        /// §621: 0 for the current version, and for an item of the history its place counted from
+        /// the newest.
         /// </summary>
         public int Index { get; private set; }
 

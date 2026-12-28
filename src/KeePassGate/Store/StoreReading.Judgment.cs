@@ -24,10 +24,10 @@ namespace KeePassGate.Store
         /// marks between keys, whatever number of keep records the file holds. The marking runs
         /// at most K rounds, each settling in at most K passes of K by K and asking each unmarked
         /// key whether a circle leads back to it, a search of K by K: of the order of K to the
-        /// fourth, about a million steps at the ceiling of 32, a few milliseconds. The part of the
-        /// store in force, whether the store is whole and the room it has: every record and every
-        /// item once, through sets, `StoreInForce`. So the reading grows with the store's entries
-        /// and their history, and with no power of them.
+        /// fourth, about a million steps at the ceiling of 32, a few milliseconds. The store's
+        /// contents in force, whether it is whole and the room it has: every record and every item
+        /// once, through sets, `StoreInForce`. So the reading grows with the store's entries and
+        /// their history, and with no power of them.
         /// </remarks>
         private sealed class Judgment
         {
@@ -74,7 +74,7 @@ namespace KeePassGate.Store
             public bool Judged { get; private set; } = true;
 
             /// <summary>
-            /// The part of the store in force, for a store that is whole or stopped.
+            /// The store's contents in force, for a store that is whole or stopped.
             /// </summary>
             public StoreInForce InForce { get; private set; }
 
@@ -390,13 +390,13 @@ namespace KeePassGate.Store
             }
 
             /// <summary>
-            /// The keys found that stand, `STORE.md` §649: by the keep records, their items
-            /// and the deletion records that tell of a keep record, less every keep record another
-            /// names in `after`.
+            /// The keys that stand among those found, `STORE.md` §649. The keep records decide it,
+            /// with their items and the deletion records that tell of a keep record, less every
+            /// keep record that another names in `after`.
             /// </summary>
             /// <remarks>
-            /// The decision rests only on which key names which, so the relations that count are
-            /// made into K by K marks first, however many keep records the file holds, and the
+            /// The result depends only on which key names which. So the relations that count are
+            /// first made into K by K marks, however many keep records the file holds, and the
             /// marking runs over those.
             /// </remarks>
             private static IReadOnlyList<int> StandingOf(int keys, IReadOnlyList<Relation> relations)

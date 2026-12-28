@@ -8,10 +8,10 @@ namespace KeePassGate.Store
     /// hexadecimal is compared by ordinal, with no text made of it.
     /// </summary>
     /// <remarks>
-    /// **The form a reading compares identifiers in**: a deletion record and a name in `after`
+    /// **A reading compares identifiers in this form**, a deletion record and a name in `after`
     /// alike, so that a hold passing over every deletion record of a file makes no text of any of
-    /// them, and only an identifier handed out, a version lost or a summary entry told of, is
-    /// written as text, `StoreInForce`.
+    /// them. Only an identifier handed out, that of a lost version or of a summary entry told of,
+    /// is written as text, `StoreInForce`.
     /// </remarks>
     internal readonly struct StoreId : IEquatable<StoreId>, IComparable<StoreId>
     {

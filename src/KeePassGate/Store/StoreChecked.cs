@@ -98,7 +98,8 @@ namespace KeePassGate.Store
         public StoreVersion Version { get; private set; }
 
         /// <summary>
-        /// The reason the version does not read a single way, which no check passes, or null.
+        /// The reason the version does not read a single way, or null when it does. A version that
+        /// fails passes no check.
         /// </summary>
         public string Fails { get; private set; }
 
@@ -159,15 +160,16 @@ namespace KeePassGate.Store
         public FoundKey StoreKey { get; private set; }
 
         /// <summary>
-        /// The text its identifier's subject is made of, where it reads as its kind, as
+        /// The text whose hash is the subject of its identifier, where it reads as its kind, as
         /// `StoreFormat.SubjectOf` makes it from its row.
         /// </summary>
         public string Subject { get; private set; }
 
         /// <summary>
-        /// The number bytes 9 and 10 of its identifier hold, where it reads as its kind: the height
-        /// or the format number, and 0 for every other record, a version of a profile's rule among
-        /// them, whose bytes hold the tag of <see cref="Tagged"/> under each key instead.
+        /// The number in bytes 9 and 10 of its identifier, where it reads as its kind: the height
+        /// or the format number, and 0 for every other record. A version of a profile's rule has 0
+        /// here as well, though its bytes hold the tag of <see cref="Tagged"/> under each key
+        /// instead.
         /// </summary>
         public int Number { get; private set; }
 
@@ -295,7 +297,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Lets go of the text, overwritten, once a reading is over. The answers already given
+        /// Overwrites the text and lets go of it once a reading is over. The answers already given
         /// stay.
         /// </summary>
         public void Done()
@@ -593,8 +595,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Takes from a version that reads a single way the parts the core reads of it, by its
-        /// kind's row.
+        /// Fills in what the core reads of a version that reads a single way, by its kind's row.
         /// </summary>
         private void Interpret(JsonBody content, IReadOnlyList<KeyValuePair<string, JsonBody>> items)
         {

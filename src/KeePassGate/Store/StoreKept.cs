@@ -37,8 +37,10 @@ namespace KeePassGate.Store
         private bool _letGo;
 
         /// <summary>Starts with no forms of its own.</summary>
-        /// <param name="lender">The holder the reading made with these takes forms from, or
-        /// null.</param>
+        /// <param name="lender">
+        /// The forms of another reading, from which the reading made with these takes forms, or
+        /// null.
+        /// </param>
         public StoreKept(StoreKept lender = null)
         {
             _lender = lender;

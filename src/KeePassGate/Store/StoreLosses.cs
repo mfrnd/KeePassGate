@@ -109,8 +109,8 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
-    /// The losses of a stopped store, gathered from a single reading, `STORE.md` §624 and §625:
-    /// the losses the seal's dialog shows and the seal is composed from.
+    /// The losses of a stopped store, gathered from a single reading, `STORE.md` §624 and §625. The
+    /// seal's dialog shows them, and the seal is composed from them.
     /// </summary>
     /// <remarks>
     /// **Every condition that holds, and not the first alone**, which the reading's own reason,
@@ -118,11 +118,11 @@ namespace KeePassGate.Store
     /// room, which it does not, whatever condition comes first, and the seal is composed from every
     /// loss the listing holds, of whichever condition.
     ///
-    /// **The decisions a deletion record alone states are told apart**: a revocation, a retirement,
-    /// a removal and a certificate taken away in force only by a deletion record, which the union
-    /// of `STORE.md` §623 step 2 keeps in force and the seal restates, so that the dialog can show
-    /// what was deleted with a record and what the seal restates; and apart from those, the same
-    /// four about a subject the file names nowhere. The seal's summary entry restates a
+    /// **A decision that a deletion record alone states is told apart**: a revocation, a
+    /// retirement, a removal and a certificate taken away in force only by a deletion record, which
+    /// the union of `STORE.md` §623 step 2 keeps in force and the seal restates, so that the dialog
+    /// can show what was deleted with a record and what the seal restates; and apart from those,
+    /// the same four about a subject the file names nowhere. The seal's summary entry restates a
     /// revocation, a retirement and a removal, by an item with no subject where the file names
     /// none, and the seal's ledger carries a certificate taken away, `STORE.md` §611.
     ///
@@ -233,7 +233,7 @@ namespace KeePassGate.Store
         public IReadOnlyList<KeyValuePair<string, string>> SetAside { get; private set; }
 
         /// <summary>
-        /// The losses of a stopped store, from a reading of it, or null for a store in any other
+        /// Gathers the losses from a reading of a stopped store. Null for a store in any other
         /// state.
         /// </summary>
         public static StoreLosses Of(StoreReading reading)

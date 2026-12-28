@@ -162,7 +162,7 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// The number of candidates that are no record and no damage under any key found, as the
-        /// measured reading counted them: the number the log names beside a state.
+        /// measured reading counted them. The log reports it beside a state.
         /// </summary>
         public int Passed { get; private set; }
 
@@ -170,8 +170,8 @@ namespace KeePassGate.Store
         /// Every entry the reading passes over, in the order the entries were walked, `STORE.md`
         /// §621 and §649: under the single key that stands, every candidate that is no record and
         /// no damage under it, an entry under a key set aside among them; every candidate where no
-        /// key is found; and none where no single key stands. The Store page lists these entries,
-        /// worked out the first time they are asked for and never by a connection.
+        /// key is found; and none where no single key stands. The Store page lists them. The list
+        /// is worked out the first time it is asked for, and never by a connection.
         /// </summary>
         internal IReadOnlyList<StoreCandidate> PassedOver
         {
@@ -184,8 +184,8 @@ namespace KeePassGate.Store
         public int ByHistory { get; private set; }
 
         /// <summary>
-        /// The part of the store in force under the store key, `STORE.md` §623, for a store that is
-        /// whole, frozen or stopped: null for a database with no store key, a store under several
+        /// The store's contents in force under the store key, `STORE.md` §623, for a store that is
+        /// whole, frozen or stopped. Null for a database with no store key, a store under several
         /// keys, and a store of a form the plugin does not read.
         /// </summary>
         internal StoreInForce InForce
@@ -336,12 +336,12 @@ namespace KeePassGate.Store
         /// judged, or the key is not found here.
         /// </summary>
         /// <remarks>
-        /// **The store it judges is the store under that key alone**: its format, whether it is
-        /// whole, its room, what is in force and the authority it serves, as the reading of a store
-        /// under a single standing key judges them. **The part it keeps of the whole file** is what
-        /// a write planned over it names of the other keys: every key found, and every keep record
-        /// read under any of them, <see cref="Found"/> and <see cref="KeptRead"/>. Its
-        /// <see cref="Standing"/> is the named key alone.
+        /// **It judges the store under that key alone**: its format, whether it is whole, its room,
+        /// what is in force and the authority it serves, as the reading of a store under a single
+        /// standing key judges them. **Of the whole file it keeps** what a write planned over it
+        /// names of the other keys: every key found, and every keep record read under any of them,
+        /// <see cref="Found"/> and <see cref="KeptRead"/>. Its <see cref="Standing"/> is the named
+        /// key alone.
         ///
         /// **A reading of its own for each key asked**, made only where the operator's choice of a
         /// store asks it, never at a connection or in the gate's hold. **It takes the checked forms
@@ -419,7 +419,7 @@ namespace KeePassGate.Store
         /// where a lender is given.
         /// </summary>
         /// <remarks>
-        /// **The forms a reading made from another takes of it** (<see cref="AsIf"/> and
+        /// **A reading made from another takes its forms** (<see cref="AsIf"/> and
         /// <see cref="AsApplied"/>): the checked form of each version the other read, found by the
         /// entry and the very objects of the version, `StoreKept`, as a gate's reading takes those
         /// of the reading before it, `STORE.md` §620. A form is taken only once that reading is
@@ -483,10 +483,10 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The answer of this reading, or a refusal where it was made from a reading let go since,
-        /// <see cref="Owned"/>: that reading overwrote the keys of the forms this took, so a key,
-        /// a record or a form holding a key is not handed out, and nothing is composed under bytes
-        /// overwritten.
+        /// Returns the answer, or refuses it where this reading was made from a reading let go
+        /// since, <see cref="Owned"/>. That reading overwrote the keys of the forms this one took,
+        /// so no key, no record and no form holding a key is handed out, and nothing is composed
+        /// under overwritten bytes.
         /// </summary>
         /// <exception cref="InvalidOperationException">
         /// The reading this was made from was let go before this was.
