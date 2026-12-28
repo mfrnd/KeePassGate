@@ -78,6 +78,12 @@ fails at the step that needs it until it is done.
     GitHub offers no check before. The ruleset waits for the threads a review opened, and a review
     that failed, was canceled or never started opened none. Not in `release gate`: the workflow
     runs on pull requests alone, so no commit on `master` has the check.
+14. **GitHub**, under Settings then Actions then General, for pull requests from forks: **Require
+    approval for all external contributors**. The gate and the code scan run the workflow files and
+    the scripts a pull request brings, so a fork's can change what either check does. Changes under
+    `.github/` and `tools/` and to `build.ps1` are read before its runs are approved.
+    `suppressions.yml` runs without an approval, and as it is on `master`. A release does not fail
+    without it.
 
 ## A rehearsal
 
