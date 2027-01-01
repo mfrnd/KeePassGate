@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -139,9 +138,10 @@ namespace KeePassGate.Tests
             // at every open.
             var crafted = Pkcs12(Written, Plain(Shrouded(Pkcs3Des(5000000), Garbage())), Sealed(Written, CertificateBag(_host.Certificate)));
 
-            var elapsed = Stopwatch.StartNew();
-            Assert.That(CertifiedKey.From(crafted), Is.Null);
-            Assert.That(elapsed.Elapsed, Is.LessThan(TimeSpan.FromSeconds(1)), elapsed.ElapsedMilliseconds + " ms");
+            var (key, worked) = ThreadWork.Timed("the refusal", () => CertifiedKey.From(crafted));
+
+            Assert.That(key, Is.Null);
+            Assert.That(worked, Is.LessThan(TimeSpan.FromSeconds(1)));
         }
 
         [Test]
