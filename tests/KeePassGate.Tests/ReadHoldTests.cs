@@ -308,23 +308,28 @@ namespace KeePassGate.Tests
                 try
                 {
                     Thread.Sleep(300);
-                    var pumped = TimeSpan.Zero;
+                    var stillReading = false;
 
+                    // The reads end by themselves only after a while, so that a pump they keep from
+                    // returning fails this rather than hanging it.
                     var ran = ui.Value.Run(() =>
                     {
-                        var clock = Stopwatch.StartNew();
-                        var ending = Start(() =>
+                        using (var returned = new ManualResetEventSlim())
                         {
-                            Thread.Sleep(3000);
-                            Volatile.Write(ref stop, 1);
-                        });
-                        Application.DoEvents();
-                        pumped = clock.Elapsed;
-                        ending.Join(Patience);
+                            var ending = Start(() =>
+                            {
+                                returned.Wait(TimeSpan.FromSeconds(6));
+                                Volatile.Write(ref stop, 1);
+                            });
+                            Application.DoEvents();
+                            stillReading = Volatile.Read(ref stop) == 0;
+                            returned.Set();
+                            ending.Join(Patience);
+                        }
                     }, Patience);
 
                     Assert.That(ran, Is.True, "work waiting among the reads started");
-                    Assert.That(pumped, Is.LessThan(TimeSpan.FromSeconds(2)), "the pump returned with reads still waiting");
+                    Assert.That(stillReading, Is.True, "the pump returned with reads still waiting");
                 }
                 finally
                 {

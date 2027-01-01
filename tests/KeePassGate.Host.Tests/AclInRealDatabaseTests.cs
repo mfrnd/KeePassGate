@@ -444,18 +444,22 @@ namespace KeePassGate.Host.Tests
                         TimeSpan.FromSeconds(30)));
                     Assert.That(entered.Wait(TimeSpan.FromSeconds(10)), Is.True, "KeePass's thread is busy");
 
-                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    // The turn ends only once it is let go below, or after 30 seconds. A walk that
+                    // asked for KeePass's thread would end after the turn, or fail as its own wait
+                    // ran out.
                     AclGrant beside;
+                    bool stillBusy;
                     try
                     {
                         beside = AclResolver.Arrives(KdbxNodes.Of(child, rules), "reader");
+                        stillBusy = !busy.IsCompleted;
                     }
                     finally
                     {
                         release.Set();
                     }
 
-                    Assert.That(clock.Elapsed, Is.LessThan(TimeSpan.FromSeconds(1)), "nothing waited for KeePass's thread");
+                    Assert.That(stillBusy, Is.True, "nothing waited for KeePass's thread");
                     Assert.That(beside.SameAs(Rules.Letters("R")), Is.True);
                     Assert.That(busy.Wait(TimeSpan.FromSeconds(30)), Is.True);
                 }
