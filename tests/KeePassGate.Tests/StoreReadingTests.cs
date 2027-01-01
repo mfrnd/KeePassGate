@@ -620,23 +620,26 @@ namespace KeePassGate.Tests
             // the version written anew. A hold passes over every deletion record, so what it costs
             // grows with them however little each costs; this holds what each costs to a fraction
             // of the hold before any renewal. Each a gate's hold, with the forms kept from the hold
-            // before it, the median of a series, both series in the same run and nothing else
+            // before it, the median of a series, both series in the same run and no other test
             // running beside them; the store whole, and nothing of it lost. Measured in Release at
             // about five times, the deletion records in the order writes above leave them, so the
             // bound is three times what a hold takes and a fraction of what each renewal cost as
-            // text and sets of text, about forty times.
+            // text and sets of text, about forty times. Compared by the processor's cycles and not
+            // by the clock, since another program that starts between the two series slows the
+            // second alone.
             var none = Holds(Renewed(0));
             var many = Holds(Renewed(RenewalsHeld));
 
             TestContext.Out.WriteLine(string.Format(
                 System.Globalization.CultureInfo.InvariantCulture,
-                "figure: a hold beside {0} versions, after no renewal {1:F2} ms, after {2} renewals {3:F2} ms, {4:F3} microseconds a renewal",
+                "figure: a hold beside {0} versions, after no renewal {1:F2} ms, after {2} renewals {3:F2} ms, {4:F3} microseconds a renewal, {5:F1} times the cycles",
                 RenewedVersions,
-                none,
+                none.Milliseconds,
                 RenewalsHeld,
-                many,
-                (many - none) * 1000 / RenewalsHeld));
-            Assert.That(many, Is.LessThan(none * HoldsApart), "a hold after the renewals against a hold after none");
+                many.Milliseconds,
+                (many.Milliseconds - none.Milliseconds) * 1000 / RenewalsHeld,
+                many.Cycles / none.Cycles));
+            Assert.That(many.Cycles, Is.LessThan(none.Cycles * HoldsApart), "a hold after the renewals against a hold after none");
         }
 
         private const string Nonce = "00112233445566778899aabbccddeeff";
@@ -651,7 +654,8 @@ namespace KeePassGate.Tests
         private const int HeldRuns = 11;
 
         /// <summary>
-        /// The most a hold after the renewals may take, as a multiple of a hold after no renewal.
+        /// The most a hold after the renewals may take, as a multiple of the cycles of a hold after
+        /// no renewal.
         /// </summary>
         private const double HoldsApart = 15;
 
@@ -776,22 +780,25 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// The median of a series of a gate's holds of this store, each reading with the forms the
-        /// hold before it kept, after a first that keeps them, in milliseconds.
+        /// The median time in milliseconds and the median cycles of a series of a gate's holds of
+        /// this store, each reading with the forms the hold before it kept, after a first that
+        /// keeps them.
         /// </summary>
-        private static double Holds((IReadOnlyList<StoreCandidate> Candidates, IReadOnlyList<byte[]> Deletions) store)
+        private static (double Milliseconds, double Cycles) Holds((IReadOnlyList<StoreCandidate> Candidates, IReadOnlyList<byte[]> Deletions) store)
         {
             var kept = new StoreKept();
             var times = new List<double>();
+            var cycles = new List<double>();
             try
             {
                 for (var run = 0; run <= HeldRuns; run++)
                 {
                     var next = new StoreKept();
                     var clock = System.Diagnostics.Stopwatch.StartNew();
-                    using (var reading = StoreReading.Of(store.Candidates, store.Deletions, kept, next))
+                    var (held, used) = ThreadWork.Counted(() => StoreReading.Of(store.Candidates, store.Deletions, kept, next));
+                    var spent = clock.Elapsed.TotalMilliseconds;
+                    using (var reading = held)
                     {
-                        var spent = clock.Elapsed.TotalMilliseconds;
                         kept.Leave(next);
                         kept = next;
                         Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
@@ -801,6 +808,7 @@ namespace KeePassGate.Tests
                         if (run > 0)
                         {
                             times.Add(spent);
+                            cycles.Add(used);
                         }
                     }
                 }
@@ -811,7 +819,8 @@ namespace KeePassGate.Tests
             }
 
             times.Sort();
-            return times[times.Count / 2];
+            cycles.Sort();
+            return (times[times.Count / 2], cycles[cycles.Count / 2]);
         }
     }
 }

@@ -22,8 +22,9 @@ namespace KeePassGate.Tests
     /// the clock. On a busy machine the clock also counts the time other programs had the
     /// processor: a reading of a quarter of a second once took 1.2 seconds by the clock and failed
     /// its bound of one. A reading waits for nothing and starts no thread, so its processor time
-    /// is all of its cost. A wait added to it would not count here. The explicit test compares two
-    /// readings by the clock, since both are too short for the steps of the processor time.
+    /// is all of its cost. A wait added to it would not count here. The explicit test compares the
+    /// processor cycles of two readings, since the steps of the processor time are too coarse for
+    /// readings of some 20 ms.
     /// </remarks>
     [TestFixture]
     public sealed class StoreReadingBoundTests
@@ -43,10 +44,10 @@ namespace KeePassGate.Tests
             var candidates = Enumerable.Range(0, count).Select(index => versions.Candidate(Authority(index))).ToList();
 
             var first = new StoreKept();
-            var (reading, firstTime) = Timed(
+            var (reading, firstTime) = ThreadWork.Timed(
                 "the first reading of " + count.ToString(CultureInfo.InvariantCulture) + " keys",
                 () => StoreReading.Of(candidates, Array.Empty<byte[]>(), new StoreKept(), first));
-            var (again, secondTime) = Timed(
+            var (again, secondTime) = ThreadWork.Timed(
                 "the second reading", () => StoreReading.Of(candidates, Array.Empty<byte[]>(), first, new StoreKept()));
 
             Assert.That(reading.State, Is.EqualTo(StoreState.Split));
@@ -92,7 +93,7 @@ namespace KeePassGate.Tests
                     StoreComposer.Ledger(key, new[] { Hex.Of(deletions[index]) }, Array.Empty<(string, string, string, string)>()))))
                 .ToList();
 
-            var (reading, time) = Timed("the reading", () => StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept()));
+            var (reading, time) = ThreadWork.Timed("the reading", () => StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept()));
 
             Assert.That(reading.InForce.Ledger.Present, Has.Count.EqualTo(8000));
             Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(3)));
@@ -115,7 +116,7 @@ namespace KeePassGate.Tests
             var first = new StoreKept();
             StoreReading.Of(candidates, Array.Empty<byte[]>(), new StoreKept(), first);
 
-            var (reading, time) = Timed("the reading", () => StoreReading.Of(candidates, Array.Empty<byte[]>(), first, new StoreKept()));
+            var (reading, time) = ThreadWork.Timed("the reading", () => StoreReading.Of(candidates, Array.Empty<byte[]>(), first, new StoreKept()));
 
             Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
             Assert.That(reading.InForce.StatementsOf(certificate), Has.Count.EqualTo(9000));
@@ -136,7 +137,7 @@ namespace KeePassGate.Tests
                 .ToList();
             var candidates = new[] { versions.Candidate(Authority(0)), versions.Candidate(removal), versions.Candidate(StoreRecords.Head(key, 1, string.Empty)) };
 
-            var (reading, time) = Timed("the reading", () => StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept()));
+            var (reading, time) = ThreadWork.Timed("the reading", () => StoreReading.Of(candidates, deletions, new StoreKept(), new StoreKept()));
 
             Assert.That(reading.InForce.RemovalsByDeletion, Has.Count.EqualTo(20000));
             Assert.That(time, Is.LessThan(TimeSpan.FromSeconds(3)));
@@ -167,7 +168,7 @@ namespace KeePassGate.Tests
             var first = new StoreKept();
             StoreReading.Of(candidates, deletions, new StoreKept(), first);
 
-            var (reading, time) = Timed("the reading", () => StoreReading.Of(candidates, deletions, first, new StoreKept()));
+            var (reading, time) = ThreadWork.Timed("the reading", () => StoreReading.Of(candidates, deletions, first, new StoreKept()));
 
             Assert.That(reading.InForce, Is.Not.Null, reading.Reason);
             Assert.That(reading.InForce.VersionsOf(row), Has.Count.EqualTo(9000));
@@ -182,7 +183,7 @@ namespace KeePassGate.Tests
             // Twenty thousand entries, each an authority under a key of its own, against twenty
             // thousand of the same shape that give no key, their identifiers not the ones their
             // contents give: what the second costs is the reading of that many versions and
-            // nothing under any key, so the first may cost it a constant more and nothing that
+            // nothing under any key, so the first may cost a few times as much and nothing that
             // grows with the keys found. Run with `dotnet test --filter` and this name, in Release.
             var versions = new StoreVersions();
             var keyed = Enumerable.Range(0, 20000).Select(index => versions.Candidate(Authority(index))).ToList();
@@ -190,16 +191,17 @@ namespace KeePassGate.Tests
                 .Select(index => versions.Candidate(Unplaced(index), Authority(index).Strings))
                 .ToList();
 
-            var keyedTime = SecondReading(keyed);
-            var keylessTime = SecondReading(keyless);
+            var (keyedTime, keyedCycles) = SecondReading(keyed);
+            var (keylessTime, keylessCycles) = SecondReading(keyless);
 
             TestContext.Out.WriteLine(string.Format(
                 CultureInfo.InvariantCulture,
-                "figure: 20000 keys, second reading {0:F0} ms, the same entries giving no key {1:F0} ms",
-                keyedTime.TotalMilliseconds,
-                keylessTime.TotalMilliseconds));
+                "figure: 20000 keys, second reading {0:F0} ms, the same entries giving no key {1:F0} ms, {2:F1} times the cycles",
+                keyedTime,
+                keylessTime,
+                keyedCycles / keylessCycles));
 
-            Assert.That(keyedTime, Is.LessThan(TimeSpan.FromTicks((keylessTime.Ticks * 2) + TimeSpan.FromMilliseconds(50).Ticks)));
+            Assert.That(keyedCycles, Is.LessThan(keylessCycles * 5));
         }
 
         [Test]
@@ -288,42 +290,28 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// The reading, and the processor time this thread spent on it, with that time and the
-        /// clock's written to the output.
+        /// The median time in milliseconds and the median cycles of five second readings, each with
+        /// the forms a first reading of its own kept, so that a cost only the second reading pays
+        /// is in every figure.
         /// </summary>
-        /// <remarks>
-        /// Windows counts the processor time of a thread in steps of about 16 ms, which is enough
-        /// for a bound of a second and not for a figure of a few milliseconds.
-        /// </remarks>
-        private static (StoreReading Reading, TimeSpan Worked) Timed(string name, Func<StoreReading> read)
+        private static (double Milliseconds, double Cycles) SecondReading(IReadOnlyList<StoreCandidate> candidates)
         {
-            using (var process = Process.GetCurrentProcess())
+            var times = new List<double>();
+            var cycles = new List<double>();
+            for (var run = 0; run < 5; run++)
             {
-                var id = (int)TestNativeMethods.GetCurrentThreadId();
-                var thread = process.Threads.Cast<ProcessThread>().Single(candidate => candidate.Id == id);
-                var before = thread.TotalProcessorTime;
+                var kept = new StoreKept();
+                StoreReading.Of(candidates, Array.Empty<byte[]>(), new StoreKept(), kept);
+
                 var clock = Stopwatch.StartNew();
-                var reading = read();
-                var elapsed = clock.Elapsed;
-                var worked = thread.TotalProcessorTime - before;
-
-                TestContext.Out.WriteLine(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "figure: {0}, {1:F0} ms by the clock, {2:F0} ms of processor time",
-                    name,
-                    elapsed.TotalMilliseconds,
-                    worked.TotalMilliseconds));
-                return (reading, worked);
+                var (_, used) = ThreadWork.Counted(() => StoreReading.Of(candidates, Array.Empty<byte[]>(), kept, new StoreKept()));
+                times.Add(clock.Elapsed.TotalMilliseconds);
+                cycles.Add(used);
             }
-        }
 
-        private static TimeSpan SecondReading(IReadOnlyList<StoreCandidate> candidates)
-        {
-            var kept = new StoreKept();
-            StoreReading.Of(candidates, Array.Empty<byte[]>(), new StoreKept(), kept);
-            var clock = Stopwatch.StartNew();
-            StoreReading.Of(candidates, Array.Empty<byte[]>(), kept, new StoreKept());
-            return clock.Elapsed;
+            times.Sort();
+            cycles.Sort();
+            return (times[times.Count / 2], cycles[cycles.Count / 2]);
         }
 
         /// <summary>An identifier no content gives, so the version under it gives no key.</summary>
