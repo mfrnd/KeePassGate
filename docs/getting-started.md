@@ -234,9 +234,9 @@ covers and what it leaves open. A copy taken earlier can hold a bin of its own, 
 stopped being the bin earlier is not recorded. So synchronize the copies before creating the
 authority, and empty or delete every other group that was a bin.
 
-**A paired database is a KDBX 4.0 file.** The authority, the programs let in, the profile names,
-the rules and the standing answers to a renewal are entries of the plugin's group, which need
-nothing above 4.0. Other programs open the file all the same, and
+**A paired database is a KDBX 4.0 file.** The authority, the programs let in, the profile names, the
+rules and the standing answers to a renewal are entries of the plugin's group, which need nothing
+above 4.0, and no request of a program changes that. Other programs open the file all the same, and
 [Other programs](other-programs.md) lists which of them can save and merge it, what saving or
 merging in the others costs, and what to check afterwards.
 

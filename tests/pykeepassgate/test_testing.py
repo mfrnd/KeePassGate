@@ -26,6 +26,7 @@ from pykeepassgate.errors import (
     GateBusy,
     NoAttachment,
     NoField,
+    NoIcon,
     RouteRefused,
     TransportError,
     UuidTaken,
@@ -39,8 +40,10 @@ from pykeepassgate.testing import (
     held,
     no_attachment,
     no_field,
+    no_icon,
     written,
 )
+from test_reference import BUILT_IN_ICON
 from timeouts import PEER_TIMEOUT
 
 
@@ -107,6 +110,14 @@ def test_a_write_is_answered_with_its_tag_in_the_body_as_the_plugin_answers_it()
     assert written('"0a1b"') == (200, '{"ok":true,"etag":"\\"0a1b\\""}')
     assert written('"0a1b"', uuid="Account") == (201, '{"uuid":"Account","etag":"\\"0a1b\\""}')
     assert written(uuid="7b1c") == (201, '{"uuid":"7b1c"}')
+    assert written(uuid="7b1c", icon_name_stored=False) == (
+        201,
+        '{"uuid":"7b1c","iconNameStored":false}',
+    )
+    assert written('"0a1b"', icon_name_stored=True) == (
+        200,
+        '{"ok":true,"etag":"\\"0a1b\\"","iconNameStored":true}',
+    )
 
 
 def test_an_access_is_answered_as_the_plugin_answers_it() -> None:
@@ -144,6 +155,20 @@ def test_a_missing_part_is_answered_as_the_plugin_answers_it(
     gate.handler = lambda path, body, certificate: no_attachment()
     with pytest.raises(NoAttachment):
         client.attachment("7b1c" * 8, "a.txt")
+
+
+def test_an_icon_the_database_does_not_hold_is_answered_as_the_plugin_answers_it(
+    gate: FakeGate, tmp_path: Path, bundle: dict[str, object]
+) -> None:
+    assert no_icon() == (409, '{"error":"no icon"}')
+
+    client = api.GateClient(
+        api.save(tmp_path / "kept", gate.port, dict(bundle)), connection_timeout=PEER_TIMEOUT
+    )
+    gate.handler = lambda path, body, certificate: no_icon()
+
+    with pytest.raises(NoIcon):
+        client.update_entry("7b1c" * 8, icon_name="invented icon")
 
 
 @pytest.mark.parametrize("tag", NO_TAGS)
@@ -473,7 +498,10 @@ def test_a_handler_can_ask_which_method_it_is_answering(
         if gate.method() == "DELETE":
             return 404, '{"error":"no such route"}'
         return 200, json.dumps(
-            {"uuid": uuid, "group": "C1" * 16, "fields": {}, "protected": [], "expires": None}
+            {
+                "uuid": uuid, "group": "C1" * 16, "fields": {}, "protected": [], "expires": None,
+                **BUILT_IN_ICON,
+            }
         )
 
     gate.handler = entry

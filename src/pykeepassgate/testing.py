@@ -232,7 +232,9 @@ def held(until: dt.datetime) -> tuple[int, str]:
     return 503, json.dumps({"error": "busy", "heldUntil": moment}, separators=(",", ":"))
 
 
-def written(etag: str | None = None, uuid: str | None = None) -> tuple[int, str]:
+def written(
+    etag: str | None = None, uuid: str | None = None, *, icon_name_stored: bool | None = None
+) -> tuple[int, str]:
     """The plugin's answer to a write that landed, with the tag it left when it gave one.
 
     `200` and `{"ok":true}`, or `201` and the `uuid` that addresses what a create made, with
@@ -241,10 +243,16 @@ def written(etag: str | None = None, uuid: str | None = None) -> tuple[int, str]
     may read. A group or an entry just made carries none. A handler returns it, as it would any
     answer. A tag that is not an entity tag, as `FakeGate.tag` holds a tag to, is refused with
     `ValueError`.
+
+    `icon_name_stored` is whether the name sent with an icon's picture was stored, which the plugin
+    answers to a create or an update of an entry naming both, and to nothing else: the client takes
+    an answer to such a write without it for an answer it cannot read.
     """
     document: dict[str, object] = {"ok": True} if uuid is None else {"uuid": uuid}
     if etag is not None:
         document["etag"] = _entity_tag(etag)
+    if icon_name_stored is not None:
+        document["iconNameStored"] = icon_name_stored
 
     return (200 if uuid is None else 201), json.dumps(document, separators=(",", ":"))
 
@@ -265,6 +273,15 @@ def no_attachment() -> tuple[int, str]:
     A handler returns it, as it would any answer.
     """
     return 404, json.dumps({"error": "no attachment"}, separators=(",", ":"))
+
+
+def no_icon() -> tuple[int, str]:
+    """The plugin's answer to a write choosing a custom icon the database does not hold.
+
+    `409 no icon`, and nothing written, which `create_entry` and `update_entry` raise as `NoIcon`.
+    A handler returns it, as it would any answer.
+    """
+    return 409, json.dumps({"error": "no icon"}, separators=(",", ":"))
 
 
 def already_created() -> tuple[int, str]:

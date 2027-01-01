@@ -631,7 +631,8 @@ namespace KeePassGate.Bridge
             VaultAsking asking,
             VaultExpiry expiry = null,
             IReadOnlyList<VaultNewField> custom = null,
-            string uuid = null)
+            string uuid = null,
+            VaultIconAsked icon = null)
         {
             // The handler refuses both before asking, so either arriving here is a defect on this
             // side, answered as `CreateField` answers an empty name rather than written: a string
@@ -750,6 +751,12 @@ namespace KeePassGate.Bridge
                     return VaultWrite.AlreadyCreated("the identifier the create key gives belonged to a node deleted for good");
                 }
 
+                var wanted = icon == null ? null : EntryIcon.Find(_database, entry, icon);
+                if (icon != null && wanted == null)
+                {
+                    return VaultWrite.NoIcon();
+                }
+
                 // After every answer the body alone decides, as `CreateField` asks it after whether
                 // its name is taken, so a body that can never be made is a conflict whatever is
                 // open, and a dialog closing turns no `503 busy` into a `409`.
@@ -766,11 +773,16 @@ namespace KeePassGate.Bridge
                 // Nothing is in the tree until here, so every refusal above leaves it as it was,
                 // and the change's undo takes the entry out with every field it was made with.
                 ExpireAsAsked(entry, group, expiry);
+                var takeIconBack = wanted == null ? null : wanted.Put(_database, entry);
                 group.AddEntry(entry, true);
 
                 return new VaultChange(
-                    VaultWrite.Created(entry.Uuid.ToHexString()),
-                    () => group.Entries.Remove(entry));
+                    VaultWrite.Created(entry.Uuid.ToHexString(), null, wanted == null ? null : wanted.NameStored),
+                    () =>
+                    {
+                        group.Entries.Remove(entry);
+                        takeIconBack?.Invoke();
+                    });
             });
         }
 
@@ -778,7 +790,8 @@ namespace KeePassGate.Bridge
             string uuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
-            VaultExpiry expiry = null)
+            VaultExpiry expiry = null,
+            VaultIconAsked icon = null)
         {
             if (expiry != null && expiry.IsAuto)
             {
@@ -811,6 +824,12 @@ namespace KeePassGate.Bridge
                     return Indistinguishable();
                 }
 
+                var wanted = icon == null ? null : EntryIcon.Find(_database, entry, icon);
+                if (icon != null && wanted == null)
+                {
+                    return VaultWrite.NoIcon();
+                }
+
                 var blocked = Blocking(entry);
                 if (blocked != null)
                 {
@@ -825,27 +844,34 @@ namespace KeePassGate.Bridge
 
                 // Skipped only for a caller that may read what it named, or when nothing was
                 // named: `VaultEntryView.Reads` has the reason.
-                var named = (fields != null && fields.Count > 0) || expiry != null;
+                var named = (fields != null && fields.Count > 0) || expiry != null || wanted != null;
+                var nameStored = wanted == null ? null : wanted.NameStored;
 
                 var reads = !named || Found(entry, tagging).Reads(fields == null ? null : fields.Keys);
 
                 if (reads
                     && AlreadyHolds(entry, fields)
-                    && AlreadyExpires(entry, expiry))
+                    && AlreadyExpires(entry, expiry)
+                    && (wanted == null || wanted.IsOn(entry)))
                 {
                     // Before `Altered`, which is the history revision this would otherwise take of
                     // an entry nothing is about to change. A body naming nothing lands here too.
-                    return VaultChange.Unchanged(VaultWrite.Done(tagging.Answers ? tag() : null));
+                    return VaultChange.Unchanged(VaultWrite.Done(tagging.Answers ? tag() : null, nameStored));
                 }
 
                 var before = new List<KeyValuePair<string, ProtectedString>>();
                 var wasExpires = entry.Expires;
                 var wasExpiryTime = entry.ExpiryTime;
+                Action takeIconBack = null;
 
                 return Altered(
                     entry,
-                    () => Write(entry, fields, expiry, before),
-                    () => VaultWrite.Done(After(asking, entry)),
+                    () =>
+                    {
+                        Write(entry, fields, expiry, before);
+                        takeIconBack = wanted == null ? null : wanted.Put(_database, entry);
+                    },
+                    () => VaultWrite.Done(After(asking, entry), nameStored),
                     () =>
                     {
                         foreach (var was in before)
@@ -862,6 +888,7 @@ namespace KeePassGate.Bridge
 
                         entry.Expires = wasExpires;
                         entry.ExpiryTime = wasExpiryTime;
+                        takeIconBack?.Invoke();
                     });
             });
         }
@@ -2041,6 +2068,12 @@ namespace KeePassGate.Bridge
             return Bin(root) != null ? null : _writer.BlockingRecycleBin(_database);
         }
 
+        /// <summary>The PNG to store for a picture a client sent, or null where it is not taken.</summary>
+        public byte[] IconPicture(byte[] sent)
+        {
+            return Bridge.IconPicture.Stored(sent);
+        }
+
         /// <summary>
         /// Whether a value written under this name would be protected, which is this database's
         /// own setting and not a list kept here.
@@ -2652,8 +2685,8 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// An entry as a view carries it: where it is, its times, its expiry and the node the
-        /// rules are asked about, with no title and no URL.
+        /// An entry as a view carries it: where it is, its times, its expiry, its icon and the node
+        /// the rules are asked about, with no title and no URL.
         /// </summary>
         /// <remarks>
         /// **A view holds a string only as one of its fields**, where the sight decides whether
@@ -2673,7 +2706,8 @@ namespace KeePassGate.Bridge
                 KdbxNodes.Of(entry, _hold, Rules),
                 false,
                 false,
-                entry.Expires ? When(entry.ExpiryTime) : (DateTimeOffset?)null);
+                entry.Expires ? When(entry.ExpiryTime) : (DateTimeOffset?)null,
+                EntryIcon.Of(_database, entry));
         }
 
         /// <summary>Whether one of an entry's strings is protected.</summary>

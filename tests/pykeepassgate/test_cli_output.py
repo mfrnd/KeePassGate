@@ -29,6 +29,7 @@ from cryptography.hazmat.primitives import serialization
 from pykeepassgate import __version__, cli, transport
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.testing import FakeGate, Issued
+from test_reference import BUILT_IN_ICON
 
 UUID = "7b1c" * 8
 GROUP = "40ac" * 8
@@ -157,6 +158,7 @@ def test_show_prints_the_values_it_may_and_names_the_rest(
             },
             "protected": ["Password"],
             "expires": None,
+            **BUILT_IN_ICON,
             **TIMES,
         },
     )
@@ -169,6 +171,7 @@ def test_show_prints_the_values_it_may_and_names_the_rest(
         **TIMES,
         "expires": None,
         "expired": False,
+        **BUILT_IN_ICON,
         "fields": {"Notes": "first\nsecond", "Title": "Invented Service"},
         "protected": ["Password"],
         "withheld": ["Password"],
@@ -180,7 +183,7 @@ def test_show_prints_no_document_for_an_entry_read_without_its_expiry(
 ) -> None:
     # A failure is never a document, and this client cannot read the answer.
     read = {"uuid": UUID, "group": GROUP, "fields": {"Title": "Invented"}, "protected": []}
-    answering(gate, read)
+    answering(gate, {**read, **BUILT_IN_ICON})
 
     assert cli.main(["show", UUID, "--directory", str(kept), "-o", "json"]) == cli.FAILED
     assert capsys.readouterr().out == ""
@@ -197,6 +200,7 @@ def test_show_prints_an_expiry_as_the_gate_writes_one(
             "fields": {},
             "protected": [],
             "expires": "2001-02-03T04:05:06Z",
+            **BUILT_IN_ICON,
         },
     )
 
@@ -205,6 +209,40 @@ def test_show_prints_an_expiry_as_the_gate_writes_one(
     shown = printed(capsys)
     assert shown["expires"] == "2001-02-03T04:05:06Z"
     assert shown["expired"] is True
+
+
+def test_show_prints_a_custom_icon_under_the_names_the_route_documents(
+    gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    icon = {"icon": "a9c6" * 8, "iconName": "invented icon", "iconSha256": "5f" * 32}
+    read: dict[str, Any] = {
+        "uuid": UUID, "group": GROUP, "fields": {}, "protected": [], "expires": None,
+    }
+    answering(gate, {**read, **icon})
+
+    assert cli.main(["show", UUID, "--directory", str(kept), "-o", "json"]) == 0
+
+    shown = printed(capsys)
+    assert {name: shown[name] for name in icon} == icon
+
+
+@pytest.mark.parametrize("stored", [True, False])
+def test_a_document_tells_whether_the_icon_s_name_was_stored(
+    gate: FakeGate, kept: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], stored: bool
+) -> None:
+    # Exit 0 either way: the entry has the picture, and the name is what the database could hold.
+    source = tmp_path / "icon.png"
+    source.write_bytes(b"invented")
+    given = ["--icon-picture", str(source), "--icon-name", "invented icon"]
+    given += ["--directory", str(kept), "-o", "json"]
+    answering(gate, {"uuid": UUID, "iconNameStored": stored})
+
+    for command in (["add"], ["update", UUID]):
+        assert cli.main([*command, *given]) == 0
+
+        captured = capsys.readouterr()
+        assert json.loads(captured.out) == {"uuid": UUID, "iconNameStored": stored}
+        assert captured.err == ""
 
 
 def test_whoami_answers_under_the_names_the_route_documents(

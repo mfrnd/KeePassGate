@@ -12,17 +12,53 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
-## 0.5.1, the plugin and the client, unreleased
+## 0.6.0, unreleased
+
+### Upgrading from 0.5
+
+Install the plugin first, on every machine that serves the database. A 0.5 PyKeePassGate goes on
+working with it, and a 0.6 PyKeePassGate refuses a 0.5 gate, `API.md` §411.
+
+### Breaking for programs and client authors
+
+- **The answer to reading an entry gains three members**, `icon`, `iconName` and `iconSha256`. The
+  0.5 routing document declared `Entry` with `additionalProperties: false`, so a program that holds
+  the answer to that schema refuses the 0.6 answer.
+- **Every entry's `ETag` changes once with the update**, because the icon is part of it now. A
+  program that kept a tag from before is answered `412` and reads the entry again.
+- **PyKeePassGate raises `ProtocolError` for an entry read without the three members**, so a
+  program's own `FakeGate` script that answers a read entry has to carry them.
+- **Two entries that differ in their icon alone are no longer equal** in PyKeePassGate, since a read
+  `Entry` holds the icon.
+- **`pykeepassgate show` prints the icon**, in one to three lines, and `show -o json` has the three
+  members.
+
+### Added
+
+- **Icons of entries.** `createEntry` and `updateEntry` take one of KeePass's built-in icons, a
+  picture, or a custom icon the database holds, by its identifier or its name. `readEntry` answers
+  the icon, its name and the SHA-256 of its picture. No right is added: `create`, `update` and `read`
+  cover it. An icon that is not there, and a name several icons have, is `409 no icon`.
+- **The picture of an icon is a PNG or an ICO such as a favicon**, of at most 512 KiB and 1024 by
+  1024 pixels. It is stored as a PNG of at most 128 by 128 pixels, and a PNG within that size and 64
+  KiB as it came, less a color profile, EXIF data and all else but the picture and short facts about
+  it. Of a favicon that holds several sizes, the picture closest to 32 pixels is taken.
+- **The name of a picture is stored only in a KDBX 4.1 database**, since a named icon would take a
+  KDBX 4.0 file to 4.1. `iconNameStored` in the answer tells whether it was. `DESIGN.md` §148.
+- **PyKeePassGate** takes `icon`, `icon_name` and `icon_picture` in `create_entry` and
+  `update_entry`, and a read `Entry` has `icon`, `icon_name` and `icon_sha256`. `on_icon_name` is
+  told whether a name was stored, and `409 no icon` is raised as `NoIcon`. The command line has
+  `--icon`, `--icon-name` and `--icon-picture`.
 
 ### Changed
 
-- **Messages of the plugin are reworded**, on the KPG tab, in its dialogs, in the window under
-  Tools and in the plugin's log. "The gate is not listening. The log says why." is now "The gate is
-  not listening. The log has the reason.", for example. No message is added or removed, and no
-  answer of the API changes. A script that searches the log for a sentence of an earlier release
+- **Messages of the plugin are reworded**, on the KPG tab, in its dialogs, in the window under Tools
+  and in the plugin's log. "The gate is not listening. The log says why." is now "The gate is not
+  listening. The log has the reason.", for example. The rewording adds and removes no message and
+  changes no answer of the API. A script that searches the log for a sentence of an earlier release
   has to be compared with the new text.
-- **Help texts and error messages of PyKeePassGate are reworded** in the same way. The classes of
-  the exceptions, their attributes and the exit codes are unchanged.
+- **Help texts and error messages of PyKeePassGate are reworded** in the same way. The rewording
+  changes no class of an exception, no attribute and no exit code.
 
 ## 0.5.0, 2026-12-28
 

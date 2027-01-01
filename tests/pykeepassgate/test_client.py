@@ -31,6 +31,7 @@ from pykeepassgate.errors import (
     GateUnavailable,
     NoAttachment,
     NoField,
+    NoIcon,
     NotAdmitted,
     PreconditionFailed,
     ProtocolError,
@@ -45,8 +46,9 @@ from pykeepassgate.errors import (
     UuidTaken,
 )
 from pykeepassgate.pairing import Pairing
-from pykeepassgate.testing import FakeGate, Issued, already_created, written
+from pykeepassgate.testing import FakeGate, Issued, already_created, no_icon, written
 from test_pairing import INVITATION
+from test_reference import BUILT_IN_ICON
 from timeouts import PEER_TIMEOUT
 
 
@@ -221,6 +223,7 @@ def test_an_empty_answer_is_an_empty_object_rather_than_a_failure(
         (405, "method not allowed", RouteRefused),
         (400, "malformed", RouteRefused),
         (409, "conflict", RouteRefused),
+        (409, "no icon", NoIcon),
         (413, "the body is over 1048576 bytes", RouteRefused),
         (500, "internal error", RouteRefused),
     ],
@@ -742,7 +745,10 @@ def test_a_head_this_client_may_not_reach_is_refused_like_any_other(
 
 #: An entry as a read answers it, for the tagged calls the budget tests make.
 TAGGED_ENTRY = json.dumps(
-    {"uuid": "7b1c" * 8, "group": "g", "fields": {}, "protected": [], "expires": None}
+    {
+        "uuid": "7b1c" * 8, "group": "g", "fields": {}, "protected": [], "expires": None,
+        **BUILT_IN_ICON,
+    }
 )
 
 #: A tagged read and a tagged write, each made with whatever budgets it is handed.
@@ -1624,7 +1630,10 @@ GROWING: dict[str, tuple[Callable[..., object], dict[str, Any]]] = {
     "entries": (lambda client, **given: client.entries(**given), {"entries": []}),
     "entry": (
         lambda client, **given: client.entry("7b1c" * 8, **given),
-        {"uuid": "7b1c" * 8, "group": "g", "fields": {}, "protected": [], "expires": None},
+        {
+            "uuid": "7b1c" * 8, "group": "g", "fields": {}, "protected": [], "expires": None,
+            **BUILT_IN_ICON,
+        },
     ),
     "fields": (lambda client, **given: client.fields("7b1c" * 8, **given), {"fields": []}),
     "field": (
@@ -2493,6 +2502,99 @@ class TestSendingACreateAgain:
         cause = raised.value.__cause__
         assert isinstance(cause, RouteRefused) and (cause.status, cause.error) == (409, "conflict")
         assert waited == [transport.FALLBACK_RETRY_AFTER]
+
+    def test_no_icon_ends_the_create_as_a_conflict_does(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # The try it answers made nothing, so on the first try it is the refusal itself. After a
+        # lost answer it is uncertain, as `conflict` is.
+        gate.handler = lambda path, body, client: no_icon()
+        with pytest.raises(NoIcon):
+            paired.create_entry(title="an invented entry", icon="a9c6" * 8)
+        assert (len(gate.requests), waited) == (1, [])
+
+        gate.lose_answers = 1
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(title="an invented entry", icon="a9c6" * 8)
+
+        assert isinstance(raised.value.__cause__, NoIcon)
+        assert (len(gate.requests), waited) == (3, [transport.FALLBACK_RETRY_AFTER])
+
+    @pytest.mark.parametrize("stored", [True, False])
+    def test_a_create_tells_once_whether_the_icon_s_name_was_stored(
+        self, gate: FakeGate, paired: GateClient, waited: list[float], stored: bool
+    ) -> None:
+        # The first answer is lost and the repeat makes the entry, so the create is sent twice and
+        # the callback still called once.
+        self._making(gate, landing=False)
+        making = gate.handler
+
+        def named(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+            status, answered = making(path, body, client)
+            return status, json.dumps({**json.loads(answered), "iconNameStored": stored})
+
+        gate.handler = named
+        gate.lose_answers = 1
+        told: list[bool] = []
+
+        paired.create_entry(
+            icon_name="invented icon", icon_picture=b"invented", on_icon_name=told.append
+        )
+
+        assert told == [stored]
+        assert len(gate.requests) == 2
+
+    def test_a_create_settled_by_its_identifier_being_taken_tells_nothing_of_the_name(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # `409 already created` has no `iconNameStored`, and nothing is made up for it.
+        made, _ = self._making(gate)
+        gate.lose_answers = 1
+        told: list[bool] = []
+
+        uuid = paired.create_entry(
+            icon_name="invented icon", icon_picture=b"invented", on_icon_name=told.append
+        )
+
+        assert list(made.values()) == [uuid]
+        assert told == []
+
+    def test_an_exception_from_on_icon_name_leaves_as_it_is_and_sends_nothing_again(
+        self, gate: FakeGate, paired: GateClient, waited: list[float]
+    ) -> None:
+        # A failure a lost connection would have is the one a repeat would be made for, and the
+        # entry is made by the time the callback is called.
+        raised = TransportError("raised by the program")
+        gate.handler = lambda path, body, client: written(uuid="7B1C" * 8, icon_name_stored=True)
+
+        def refusing(stored: bool) -> None:
+            raise raised
+
+        with pytest.raises(TransportError) as left:
+            paired.create_entry(
+                icon_name="invented icon", icon_picture=b"invented", on_icon_name=refusing
+            )
+
+        assert left.value is raised
+        assert (len(gate.requests), waited) == (1, [])
+
+    @pytest.mark.parametrize(
+        "answer",
+        [{}, {"iconNameStored": None}, {"iconNameStored": "true"}, {"iconNameStored": 1}],
+        ids=["absent", "null", "text", "a number"],
+    )
+    def test_a_201_without_a_readable_word_on_the_name_is_uncertain(
+        self, gate: FakeGate, paired: GateClient, waited: list[float], answer: dict[str, Any]
+    ) -> None:
+        # Required where the request names a picture and a name, so it is read as the identifier
+        # is, whether or not the program asked to be told.
+        gate.handler = lambda path, body, client: (201, json.dumps({"uuid": "7B1C" * 8, **answer}))
+
+        with pytest.raises(CreateUncertain) as raised:
+            paired.create_entry(icon_name="invented icon", icon_picture=b"invented")
+
+        assert isinstance(raised.value.__cause__, ProtocolError)
+        assert (len(gate.requests), waited) == (1, [])
 
     # Python's own names for a stream that ended: cspell:ignore SSLEOF
     @pytest.mark.parametrize(

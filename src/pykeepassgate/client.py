@@ -38,6 +38,7 @@ from .errors import (
     GateUnavailable,
     NoAttachment,
     NoField,
+    NoIcon,
     NotAdmitted,
     PreconditionFailed,
     ProtocolError,
@@ -51,7 +52,17 @@ from .errors import (
     TransportError,
     UuidTaken,
 )
-from .model import EXPIRES, Access, Attachment, Entry, Field, Group, Identity, made
+from .model import (
+    EXPIRES,
+    Access,
+    Attachment,
+    Entry,
+    Field,
+    Group,
+    Identity,
+    icon_name_stored,
+    made,
+)
 from .pairing import lifetime_text
 
 STATUS_PATH = "/gate/status"
@@ -77,6 +88,12 @@ INCLUDE_EXPIRED = "includeExpired"
 
 AUTO = "auto"
 """The `expires` of a create that asks for the expiry KeePass's options give every new entry."""
+
+ICON = re.compile("[0-9]|[1-5][0-9]|6[0-8]|[0-9A-Fa-f]{32}")
+"""An icon as the gate takes it: the number of a built-in icon, or a custom icon's identifier."""
+
+LARGEST_ICON_PICTURE = 524288
+"""The most bytes the gate takes as the picture of an icon."""
 
 
 def _segment(text: str) -> str:
@@ -1359,6 +1376,10 @@ class GateClient:
         fields: Mapping[str, NewField] | None = None,
         create_key: str | None = None,
         *,
+        icon: str | int | None = None,
+        icon_name: str | None = None,
+        icon_picture: bytes | None = None,
+        on_icon_name: Callable[[bool], None] | None = None,
         retry_create_timeout: transport.Given = transport.KEEP,
     ) -> str:
         """Put a new entry in a group, and answer with what addresses it, once however often sent.
@@ -1370,6 +1391,23 @@ class GateClient:
 
         KeePass does not auto-type the entry until the operator switches that on for it, since it
         picks the entry for a window by the title, which is the caller's here.
+
+        `icon`, `icon_name` and `icon_picture` choose the entry's icon, which is KeePass's built-in
+        icon `0` when none is given. `icon` is given alone: `0` to `68` for a built-in icon, as a
+        number or as text, or the identifier of a custom icon, as `Entry.icon` holds either.
+        `icon_name` alone is the exact name of a custom icon the database holds. `icon_picture` is a
+        PNG or an ICO such as a favicon, of at most 524288 bytes and 1024 by 1024 pixels, and
+        `icon_name` beside it the name to store it under. The gate stores it as a PNG of at most 128
+        by 128 pixels, and uses an icon the database holds with the same picture and name again.
+        An identifier or a name that chooses no single icon is `NoIcon`, and no entry is made.
+
+        **The gate stores a name only in a database KeePass saves as KDBX 4.1**, and elsewhere
+        stores the picture without it. `on_icon_name` is called once with whether it was stored,
+        when the answer has that. It is not called when a repeat finds the entry made by a try
+        whose answer was lost, since `409 already created` does not have it: a read entry's
+        `icon_name` does. **The entry exists by the time it is called**, so what it raises leaves
+        this call as it is and sends nothing again, and only a caller that gave a `create_key`
+        then has the identifier, from `entry_uuid`.
 
         `fields` are the custom fields the entry is made with, by name, each a `NewField`, at most
         32 of them, and the entry is made with all of them or with none, in one write, so a failure
@@ -1438,6 +1476,7 @@ class GateClient:
         if expires is not None:
             body[EXPIRES] = _expiry(expires, creating=True)
 
+        body |= _icon(icon, icon_name, icon_picture)
         if fields:
             body["fields"] = {name: _new_field(new) for name, new in fields.items()}
 
@@ -1449,7 +1488,14 @@ class GateClient:
             transport.given(retry_create_timeout, self._retry_create_timeout),
         )
 
-        return self._create(f"/groups/{_segment(group)}/entries", body, key, uuid, budget)
+        created, stored = self._create(
+            f"/groups/{_segment(group)}/entries", body, key, uuid, budget
+        )
+        # Called out here, past everything that sends a create again.
+        if stored is not None and on_icon_name is not None:
+            on_icon_name(stored)
+
+        return created
 
     def update_entry(
         self,
@@ -1461,17 +1507,25 @@ class GateClient:
         notes: str | None = None,
         expires: datetime | Literal[False] | None = None,
         *,
+        icon: str | int | None = None,
+        icon_name: str | None = None,
+        icon_picture: bytes | None = None,
+        on_icon_name: Callable[[bool], None] | None = None,
         if_match: str | None = None,
         connection_timeout: float | transport.Keep = transport.KEEP,
         retry_busy_timeout: transport.Given = transport.KEEP,
         retry_locked_timeout: transport.Given = transport.KEEP,
         retry_undecided_timeout: transport.Given = transport.KEEP,
     ) -> str | None:
-        """Change the standard fields of an entry. Only what is named is written.
+        """Change an entry's standard fields, its expiry or its icon. Only what is named is written.
 
         `expires` moves the entry's expiry to a moment, and `False` takes it off, which is how a
         program that rotates an expired password leaves it unmarked. Left out, the expiry stays
         as it is. `"auto"` is a new entry's alone and is refused here with `ValueError`.
+
+        `icon`, `icon_name`, `icon_picture` and `on_icon_name` are `create_entry`'s. With none of
+        the first three given, the icon stays as it is. The change is saved by the time
+        `on_icon_name` is called, and what it raises leaves this call in place of the tag.
 
         A new title or a new URL switches KeePass's auto-type off for the entry until the operator
         switches it on again. Nothing else here does, a new password least of all.
@@ -1482,11 +1536,14 @@ class GateClient:
         if expires is not None:
             body[EXPIRES] = _expiry(expires, creating=False)
 
+        body |= _icon(icon, icon_name, icon_picture)
+
         return self._written(
             "PUT",
             f"/entries/{_segment(uuid)}",
             body,
             if_match,
+            on_icon_name=on_icon_name,
             connection_timeout=connection_timeout,
             retry_busy_timeout=retry_busy_timeout,
             retry_locked_timeout=retry_locked_timeout,
@@ -1994,8 +2051,11 @@ class GateClient:
         create_key: str,
         uuid: str,
         budget: float | None,
-    ) -> str:
+    ) -> tuple[str, bool | None]:
         """A create of an entry, sent again for `budget` seconds while its answer may be lost.
+
+        Answers with the identifier, and with whether the name sent with an icon's picture was
+        stored, or `None` where the answer does not have that, `409 already created` among them.
 
         **`reached` is whether any try so far may have reached the gate**: a try that began
         writing its request and then failed with anything but a refusal of the gate's, since the
@@ -2042,7 +2102,8 @@ class GateClient:
                 try:
                     reply = self._exchange("POST", path, body, refusing, retry=retry, sent=sent)
                     if reply.status != 409:
-                        return made(_object(reply))
+                        answer = _object(reply)
+                        return made(answer), icon_name_stored(answer, body)
                 except Exception as failure:
                     if stopped and stopped[-1][1] is failure:
                         # Raised by `on_wait` inside a try's own wait, so it ends the call whatever
@@ -2111,7 +2172,7 @@ class GateClient:
                 # gate, it is that try having made the entry, under the identifier the key gives;
                 # before, it is the identifier taken by something nobody here knows of.
                 if reached:
-                    return uuid
+                    return uuid, None
 
                 raise UuidTaken(uuid)
         finally:
@@ -2198,6 +2259,7 @@ class GateClient:
         body: dict[str, Any] | None,
         if_match: str | None,
         *,
+        on_icon_name: Callable[[bool], None] | None = None,
         connection_timeout: float | transport.Keep,
         retry_busy_timeout: transport.Given,
         retry_locked_timeout: transport.Given,
@@ -2210,6 +2272,8 @@ class GateClient:
         is the tag of what this client may read of the whole node. `None` where the gate gave none:
         a group or an entry removed, which leaves nothing to tag, a create of a group or an entry,
         which is sent to a listing, and every write by a client the gate hands no tag to.
+
+        `on_icon_name` is `update_entry`'s, called once the whole answer has been read.
         """
         reply = self._exchange(
             method,
@@ -2222,12 +2286,14 @@ class GateClient:
             retry_locked_timeout=retry_locked_timeout,
             retry_undecided_timeout=retry_undecided_timeout,
         )
-        left = _object(reply).get("etag")
-        if left is None:
-            return None
-
-        if not isinstance(left, str):
+        answer = _object(reply)
+        left: str | None = answer.get("etag")
+        if left is not None and not isinstance(left, str):
             raise ProtocolError("the gate answered a write with a tag that is not text")
+
+        stored = icon_name_stored(answer, body or {})
+        if stored is not None and on_icon_name is not None:
+            on_icon_name(stored)
 
         return left
 
@@ -2595,6 +2661,42 @@ def _expiry(value: object, *, creating: bool) -> str:
 
     allowed = "a moment, 'auto' or False" if creating else "a moment or False"
     raise ValueError(f"an expiry is {allowed}, not {value!r}")
+
+
+def _icon(
+    icon: str | int | None, icon_name: str | None, icon_picture: bytes | None
+) -> dict[str, str]:
+    """The members a caller's choice of an icon is sent as, or a refusal to send it.
+
+    Only what can be seen without the database or the picture is refused here: the gate judges
+    whether an icon is there, and the picture.
+    """
+    if icon is not None and (icon_name is not None or icon_picture is not None):
+        raise ValueError("an icon is given alone, without icon_name or icon_picture")
+
+    if icon is not None and not ICON.fullmatch(str(icon)):
+        raise ValueError(f"an icon is a number from 0 to 68 or 32 hexadecimal digits, not {icon!r}")
+
+    if icon_name == "":
+        raise ValueError("an icon's name is never empty")
+
+    sent: dict[str, str] = {}
+    if icon is not None:
+        sent["icon"] = str(icon)
+
+    if icon_name is not None:
+        sent["iconName"] = icon_name
+
+    if icon_picture is not None:
+        if not 0 < len(icon_picture) <= LARGEST_ICON_PICTURE:
+            raise ValueError(
+                f"an icon's picture is a file of 1 to {LARGEST_ICON_PICTURE} bytes, "
+                f"not {len(icon_picture)}"
+            )
+
+        sent["iconPicture"] = base64.b64encode(icon_picture).decode("ascii")
+
+    return sent
 
 
 def _read(path: Path) -> bytes | None:
@@ -3462,5 +3564,10 @@ def _refuse(reply: transport.Response) -> None:
         for lacking in (NoField, NoAttachment):
             if error == lacking.word:
                 raise lacking()
+
+    if reply.status == 409 and error == NoIcon.word:
+        # A class of its own as well, since the remedy is another icon or the icon's picture, and
+        # nothing about the rest of the body.
+        raise NoIcon()
 
     raise RouteRefused(reply.status, error)

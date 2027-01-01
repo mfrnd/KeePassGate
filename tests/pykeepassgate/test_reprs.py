@@ -31,6 +31,7 @@ from pykeepassgate.errors import (
 )
 from pykeepassgate.model import Entry
 from pykeepassgate.testing import Authority, FakeGate, Issued
+from test_reference import BUILT_IN_ICON
 from timeouts import PEER_TIMEOUT
 
 #: A secret nobody would choose, put wherever a value can be and looked for in everything printed.
@@ -83,6 +84,7 @@ def test_no_object_this_client_reads_or_raises_prints_a_value(
             },
             "protected": ["Password", "Deploy key"],
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
     entry = paired.entry(UUID)
@@ -137,6 +139,7 @@ def test_no_object_this_client_reads_or_raises_prints_a_value(
             "fields": {"Password": SENTINEL},
             "protected": [],
             "expires": SENTINEL,
+            **BUILT_IN_ICON,
         },
     )
     printed.append(refusal(lambda: paired.entry(UUID)))
@@ -157,6 +160,7 @@ def test_no_object_this_client_reads_or_raises_prints_a_value(
             "fields": {"Übung": SENTINEL},
             "protected": [],
             "expires": None,
+            **BUILT_IN_ICON,
         }
     )
     printed.append(refusal(lambda: refs.resolve(paired, beyond, f"{SENTINEL}{{S:übung}}")))
@@ -196,6 +200,7 @@ def test_a_resolved_string_prints_whether_it_is_protected_and_not_its_value() ->
             "fields": {"Password": SENTINEL, "URL": "https://u:{PASSWORD}@host.example"},
             "protected": ["Password"],
             "expires": None,
+            **BUILT_IN_ICON,
         }
     )
 

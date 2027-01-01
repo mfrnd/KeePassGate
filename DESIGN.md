@@ -1254,8 +1254,8 @@ evaluates it, so there was no moment to look first.
 It is kept this simple, the ruling of 2026-12-24, because granular rules are hard to maintain and to
 understand.
 
-**A title, a user name, a password, a URL and a group's name are one line**, as in KeePass's own
-dialogs. A line break there, or another character KeePass would press a key for, is
+**A title, a user name, a password, a URL and the name of a group or an icon are one line**, as in
+KeePass's own dialogs. A line break there, or another character KeePass would press a key for, is
 `400 control character`: a user name of two lines moved the password typed after it into whatever
 had the focus by then. Notes and custom fields keep line breaks and tabs.
 
@@ -1354,6 +1354,116 @@ Refused as ways to do it:
   where this plugin is loaded: the same file opened without it has the renamed entry typed into the
   client's window, while the entry's own switch is in the file and holds there too. It also needs a
   mark on the entry and a way for the operator to take it off.
+
+### The icon of an entry §148
+
+**A client can give an entry an icon, and can read which icon an entry has.** An icon is one of
+KeePass's built-in icons, a picture the client sends, or a custom icon the database holds already,
+chosen by its identifier or its name. The existing verbs cover it: `create` and `update` to set it,
+`read` to see it. `openapi.yaml` §517 has the members.
+
+**A custom icon belongs to the database and not to an entry**, and that is what the rules below
+follow from. Entries and groups share icons, those a client cannot reach among them.
+
+- **No icon is changed, renamed or removed by a request.** A change would show on entries the client
+  may not write. An icon that no entry and no history of an entry uses any more stays until the
+  operator removes it, with KeePass's **Delete Unused Custom Icons**.
+- **An equal picture is used again, but only where its name is equal too.** Never used again, every
+  create would add an icon. Used again under another name, the next read would hand the client that
+  name, and with it that the picture was in the database already.
+- **A name is stored only where KeePass would save the file as KDBX 4.1 already.** KDBX 4.0 holds no
+  name of an icon, and one named icon makes KeePass write 4.1, measured with 2.62, while an icon
+  without a name leaves the file at 4.0. KeePass is asked which format it would write,
+  `EntryIcon.KeepsNames`. The answer to the request tells whether the name was stored, since the
+  client cannot know the format.
+- **The bytes of a plain PNG in KeePass's own size are stored as they came**, so a client can
+  compare the SHA-256 a read answers with a picture of its own. KeePass's icon picker encodes every
+  picture again, and a PNG sent through it came back with other bytes each time, so an icon the
+  operator added there seldom equals a picture a client sends.
+
+**A picture is a PNG or an ICO**, the ruling of 2027-01-02, so a favicon can be sent as it is.
+KeePass's icon picker takes more, and BMP, GIF, JPEG and TIFF were built first. A program converts
+any of these itself, outside the KeePass process, which is the better place for it.
+
+**KeePass loads and scales the picture**, with the calls its icon picker makes, `GfxUtil`, so an
+icon comes out as if the operator had chosen the file there. The stored picture is a PNG, as the
+picker's is. A PNG of at most 64 KiB and 128 by 128 pixels, the size the picker scales down to, is
+stored as it came, less a color profile, EXIF data and all else but the picture and short facts
+about it. Three things differ from the picker:
+
+- **Of a favicon, the picture closest to 32 pixels is taken**, the ruling of 2027-01-01, and of two
+  equally close the larger. A favicon holds a picture drawn for each size, and a large one scaled
+  down is less clear than the one drawn small, so nothing is scaled here as long as a small one is
+  there. The picker takes the largest. KeePass shows an icon at 16 pixels times the scale of the
+  screen, so 32 is shown as it is at 200 % and halved at 100 %. The size does not follow the screen,
+  since the same favicon would be another icon on another computer.
+- **A picture that is not square keeps its proportion** where the picker stretches it.
+- **The PNG holds a fixed resolution** rather than the screen's, so the same picture sent again is
+  the same PNG, and the update changes nothing.
+
+**A picture is checked before anything is written**, and outside KeePass's own thread: at most
+512 KiB, the limit of an attachment, and 1024 by 1024 pixels. KeePass itself takes any bytes for an
+icon and draws nothing where they are no picture.
+
+**Only what draws the picture is handed to KeePass's loader**, `PictureFile`. The picker trusts a file
+the operator chose, and GDI+ does whatever work a file asks for. Each rule is for a file that was
+made and measured:
+
+| Format | Rule | Without it |
+| --- | --- | --- |
+| PNG, in an ICO too | whole by its own checksums | one that was cut short is drawn as far as it goes |
+| PNG | only the chunks that draw it and short facts, and at most 100 beside the picture | 489 KB took 24 seconds, and a stored PNG of 56 KB 2.7 seconds in KeePass's window at every start |
+| ICO | the chosen picture alone, and a bitmap of at most 256 listed colors | 15,000 entries took 2.4 seconds, and 4 KB reserved 2 GB |
+
+The following is given up, and written down so that it is not rediscovered as a defect:
+
+- **A client that may write can find out whether exactly one icon has a name it guesses**, since
+  that is when the request succeeds. An icon no entry of the client's uses is found that way too,
+  and a client that may read the entry as well then reads the identifier and the digest of that
+  icon. Its name protects nothing, and choosing an icon by its name is what the operator asked for.
+  A name no icon has and a name several have are refused alike.
+- **A second picture under a name ends choosing an icon by that name**, for every client, until the
+  operator renames or deletes one of the two: no request changes an icon, and a name several icons
+  have is refused, with everything else the request names. A changed picture sent under its old name
+  does that, and a client can do it to a name another uses. The identifier, and the picture sent
+  with its name, choose the icon all the same.
+- **Nothing bounds how many icons a client that may write adds**, §142.
+- **A client also learns whether the file is KDBX 4.1**, from whether a name was stored.
+- **Windows decodes a picture a client chose inside the KeePass process**, in the check and, for a
+  PNG stored as it came, wherever KeePass draws the icon. The limits keep the picture small, and
+  nothing here defends against a defect in the decoders of the two formats.
+- **An icon named here keeps the file at KDBX 4.1**, even after the operator removes what made it
+  4.1 before.
+- **A save that fails can leave an entry naming an icon that is gone**: where the operator gave
+  another entry the added icon in the picker during that save, which takes the icon back out, or
+  where a merge inside that save deleted the icon the entry had before. A read and KeePass's entry
+  dialog then show the built-in icon stored beside it, and KeePass's entry list shows the last of
+  the built-in icons.
+- **An added icon stays after a save that fails where a merge inside that save replaced the entry**,
+  since the version of the merge is left as it is and its history can name the icon.
+- **A PNG whose checksums are right and whose picture data is nonsense is stored and shows
+  nothing.** Only a client that makes one on purpose sends it.
+- **An ICO is refused where the chosen picture is a damaged PNG**, whatever its other pictures are.
+  A bitmap in an ICO has no checksum, so damage to it is seen only where too much of it is missing,
+  and is stored otherwise.
+
+Refused as ways to do it:
+
+- **The other formats of KeePass's picker.** GDI+ does the work of a GIF, a JPEG and a TIFF before
+  anything can stop it, and each needed a parser here that finds what a file asks for. A GIF of 48
+  bytes took 1.9 GB before its size was known, a JPEG of 100 KB 22 seconds for 25,000 empty
+  segments, and a TIFF of 520 KB 32 seconds, past two earlier versions of its checks. A BMP needed
+  none, and is left out to keep the rule at two formats. An EMF and a WMF are lists of drawing
+  commands and no picture, and Windows would carry out the commands of a client inside the KeePass
+  process. SVG and WebP are formats neither KeePass nor GDI+ reads.
+- **Storing the name always.** It would take a KDBX 4.0 file to 4.1 for a name, which a request of a
+  client should not decide.
+- **Refusing a picture with a name in a KDBX 4.0 file.** The client would have to know the format
+  beforehand, and the icon is what it asked for.
+- **Serving the picture, or a list of the icons.** A digest is enough to compare, and a list would
+  show names of icons that only entries out of reach use.
+- **Encoding the picture again, as the picker does.** The digest would then match nothing the client
+  has.
 
 ## 7. Spec-first routing §118
 
@@ -3305,7 +3415,9 @@ The following is given up, and written down so that it is not rediscovered as a 
   database's memory, in the file and in the time every save takes, a request at a time, and each of
   those writes is in the audit. Every hold walks its string names and its history's as well, §119, a
   few milliseconds for each 100,000 of them. Nothing bounds how many entries and groups such a
-  client makes either.
+  client makes either, or how many icons: an update a time leaves one, §148, which outlives the
+  history that names it, and KeePass draws all of them again after each that is added, 140 ms for
+  1,000 icons of 128 by 128 pixels.
 - **A tag is taken over a caller's whole view, however large.** Every answer handing a tag out
   covers every value in sight. A value enters by
   a digest taken once for as long as KeePass keeps the value's object, §136, so the first tag

@@ -28,10 +28,12 @@ from pykeepassgate.testing import (
     identified,
     no_attachment,
     no_field,
+    no_icon,
     written,
 )
 from test_cli_output import commands
 from test_credentials import linked
+from test_reference import BUILT_IN_ICON
 
 UUID = "7b1c" * 8
 
@@ -401,6 +403,7 @@ def test_show_prints_every_string_and_marks_the_protected_strings(
             "fields": {"Title": "an invented service", "Password": "not-a-real-password"},
             "protected": ["Password"],
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
 
@@ -424,6 +427,7 @@ def test_show_marks_a_value_the_rule_withholds_as_withheld(
             "fields": {"Title": "an invented service", "Password": None},
             "protected": ["Password"],
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
 
@@ -448,6 +452,7 @@ READS: dict[str, dict[str, Any]] = {
         },
         "protected": ["Password", "Notes"],
         "expires": None,
+        **BUILT_IN_ICON,
     },
     LENDING: {
         "uuid": LENDING,
@@ -455,6 +460,7 @@ READS: dict[str, dict[str, Any]] = {
         "fields": {"Title": "an invented vault", "Password": "not-a-real-password"},
         "protected": ["Password"],
         "expires": None,
+        **BUILT_IN_ICON,
     },
 }
 
@@ -1287,6 +1293,157 @@ def test_update_refuses_an_expiry_it_cannot_send_as_an_argument(
     assert gate.requests == []
 
 
+@pytest.mark.parametrize(
+    ("given", "sent"),
+    [
+        (["--icon", "12"], {"icon": "12"}),
+        (["--icon-name", "invented icon"], {"iconName": "invented icon"}),
+    ],
+    ids=["an icon", "a name"],
+)
+def test_an_icon_or_a_name_alone_is_sent_by_add_and_update(
+    gate: FakeGate, kept: Path, given: list[str], sent: dict[str, str]
+) -> None:
+    bodies = _created(gate)
+
+    assert cli.main(["add", *given, "--directory", str(kept)]) == 0
+    assert cli.main(["update", UUID, *given, "--directory", str(kept)]) == 0
+
+    assert bodies == [sent, sent]
+
+
+@pytest.fixture
+def picture(tmp_path: Path) -> Path:
+    """A file the command line takes as a picture, whose bytes only the gate would judge."""
+    source = tmp_path / "icon.png"
+    source.write_bytes(b"an invented picture")
+    return source
+
+
+@pytest.mark.parametrize(
+    ("stored", "line"),
+    [
+        (True, "icon name: stored"),
+        (False, "icon name: not stored, since KeePass saves this database as KDBX 4.0"),
+    ],
+    ids=["stored", "not stored"],
+)
+def test_a_picture_sent_with_a_name_is_reported_with_whether_the_name_was_stored(
+    gate: FakeGate,
+    kept: Path,
+    picture: Path,
+    capsys: pytest.CaptureFixture[str],
+    stored: bool,
+    line: str,
+) -> None:
+    # No failure either way, so exit 0. `add` prints it on standard error, since its output is the
+    # identifier alone, for a script to read.
+    bodies: list[dict[str, Any]] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        bodies.append(json.loads(body))
+        return written(uuid=UUID if path.endswith("/entries") else None, icon_name_stored=stored)
+
+    gate.handler = answer
+    given = ["--icon-picture", str(picture), "--icon-name", "invented icon"]
+    given += ["--directory", str(kept)]
+
+    assert cli.main(["add", *given]) == 0
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == (f"{UUID}\n", f"{line}\n")
+
+    assert cli.main(["update", UUID, *given]) == 0
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == (f"updated {UUID}\n{line}\n", "")
+
+    for body in bodies:
+        assert body["iconName"] == "invented icon"
+        assert base64.b64decode(body["iconPicture"]) == picture.read_bytes()
+
+
+def test_a_picture_sent_without_a_name_reports_nothing_about_one(
+    gate: FakeGate, kept: Path, picture: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bodies = _bodies(gate)
+
+    given = ["--icon-picture", str(picture), "--directory", str(kept)]
+    assert cli.main(["update", UUID, *given]) == 0
+
+    assert list(bodies[-1]) == ["iconPicture"]
+    assert capsys.readouterr().out == f"updated {UUID}\n"
+
+
+@pytest.mark.parametrize("command", [["add"], ["update", UUID]], ids=["add", "update"])
+@pytest.mark.parametrize("other", ["--icon-name", "--icon-picture"])
+def test_an_icon_given_with_another_choice_of_one_is_exit_2_with_nothing_sent(
+    gate: FakeGate,
+    kept: Path,
+    picture: Path,
+    capsys: pytest.CaptureFixture[str],
+    command: list[str],
+    other: str,
+) -> None:
+    given = ["--icon", "0", other, str(picture), "--directory", str(kept)]
+
+    assert cli.main([*command, *given]) == 2
+
+    assert capsys.readouterr().err.startswith("--icon is given alone")
+    assert gate.requests == []
+
+
+@pytest.mark.parametrize("command", [["add"], ["update", UUID]], ids=["add", "update"])
+@pytest.mark.parametrize(
+    ("option", "value"),
+    [("--icon", value) for value in ("", "69", "-1", "07", "key")] + [("--icon-name", "")],
+)
+def test_an_icon_or_a_name_that_cannot_be_is_refused_as_an_argument(
+    gate: FakeGate, kept: Path, command: list[str], option: str, value: str
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main([*command, option, value, "--directory", str(kept)])
+
+    assert raised.value.code == 2
+    assert gate.requests == []
+
+
+@pytest.mark.parametrize("command", [["add"], ["update", UUID]], ids=["add", "update"])
+@pytest.mark.parametrize(
+    ("size", "message"),
+    [(None, "icon.png"), (0, "1 to 524288 bytes"), (524289, "1 to 524288 bytes")],
+    ids=["not there", "empty", "over the limit"],
+)
+def test_a_picture_that_cannot_be_sent_is_exit_2_with_nothing_sent(
+    gate: FakeGate,
+    kept: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    command: list[str],
+    size: int | None,
+    message: str,
+) -> None:
+    source = tmp_path / "icon.png"
+    if size is not None:
+        source.write_bytes(bytes(size))
+
+    given = ["--icon-picture", str(source), "--directory", str(kept)]
+    assert cli.main([*command, *given]) == 2
+
+    assert message in capsys.readouterr().err
+    assert gate.requests == []
+
+
+def test_a_picture_of_exactly_the_limit_is_sent_by_the_command(
+    gate: FakeGate, kept: Path, picture: Path
+) -> None:
+    bodies = _bodies(gate)
+    picture.write_bytes(bytes(524288))
+
+    given = ["--icon-picture", str(picture), "--directory", str(kept)]
+    assert cli.main(["update", UUID, *given]) == 0
+
+    assert len(base64.b64decode(bodies[-1]["iconPicture"])) == 524288
+
+
 def test_update_with_nothing_to_change_is_refused_before_anything_is_dialed(
     gate: FakeGate, kept: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1336,6 +1493,7 @@ def test_attachments_are_listed_with_their_sizes(
                 "fields": {"Real\n\x85Forged": "x"},
                 "protected": [],
                 "expires": None,
+                **BUILT_IN_ICON,
             },
             "Real\\n\\x85Forged: x",
         ),
@@ -1391,6 +1549,7 @@ def test_attachments_are_listed_with_their_sizes(
                 "fields": {},
                 "protected": [],
                 "expires": None,
+                **BUILT_IN_ICON,
             },
             "group: g\\nForged: x",
         ),
@@ -1434,6 +1593,7 @@ def test_show_keeps_a_value_on_the_line_of_the_field_it_belongs_to(
             },
             "protected": ["Password"],
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
 
@@ -1619,9 +1779,14 @@ def test_a_refusal_becomes_an_exit_code_rather_than_a_stack_trace(
             no_attachment(),
             "NoAttachment: the gate answered 404: no attachment",
         ),
+        (
+            ["update", UUID, "--icon-name", "invented icon"],
+            no_icon(),
+            "NoIcon: the gate answered 409: no icon",
+        ),
     ],
 )
-def test_a_part_the_entry_does_not_carry_fails_as_any_refusal_does(
+def test_a_part_or_an_icon_that_is_not_there_fails_as_any_refusal_does(
     gate: FakeGate,
     kept: Path,
     capsys: pytest.CaptureFixture[str],
@@ -2083,10 +2248,49 @@ def test_show_prints_the_expiry_and_marks_an_expired_entry(
     said: str | None,
     printed: str,
 ) -> None:
-    answering(gate, {"uuid": UUID, "group": UUID, "fields": {}, "protected": [], "expires": said})
+    answering(
+        gate,
+        {
+            "uuid": UUID, "group": UUID, "fields": {}, "protected": [], "expires": said,
+            **BUILT_IN_ICON,
+        },
+    )
 
     assert cli.main(["show", UUID, "--directory", str(kept)]) == 0
     assert printed in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("icon", "lines"),
+    [
+        (BUILT_IN_ICON, ["icon: 0"]),
+        (
+            {"icon": "a9c6" * 8, "iconName": None, "iconSha256": "5f" * 32},
+            [f"icon: {'a9c6' * 8}", f"icon sha256: {'5f' * 32}"],
+        ),
+        (
+            {"icon": "a9c6" * 8, "iconName": "first\nsecond", "iconSha256": "5f" * 32},
+            [f"icon: {'a9c6' * 8}", "icon name: first\\nsecond", f"icon sha256: {'5f' * 32}"],
+        ),
+    ],
+    ids=["built in", "without a name", "named"],
+)
+def test_show_prints_the_icon_with_the_name_and_the_digest_it_has(
+    gate: FakeGate,
+    kept: Path,
+    capsys: pytest.CaptureFixture[str],
+    icon: dict[str, Any],
+    lines: list[str],
+) -> None:
+    read: dict[str, Any] = {
+        "uuid": UUID, "group": UUID, "fields": {}, "protected": [], "expires": None,
+    }
+    answering(gate, {**read, **icon})
+
+    assert cli.main(["show", UUID, "--directory", str(kept)]) == 0
+
+    printed = capsys.readouterr().out.splitlines()
+    assert [line for line in printed if line.startswith("icon")] == lines
 
 
 def test_show_refuses_an_entry_read_without_its_expiry(
@@ -2094,7 +2298,9 @@ def test_show_refuses_an_entry_read_without_its_expiry(
 ) -> None:
     # Not "never", which would be this client answering for the gate, and not a line left out
     # either: the document requires the member, so this cannot read an answer without it.
-    answering(gate, {"uuid": UUID, "group": UUID, "fields": {}, "protected": []})
+    answering(
+        gate, {"uuid": UUID, "group": UUID, "fields": {}, "protected": [], **BUILT_IN_ICON}
+    )
 
     assert cli.main(["show", UUID, "--directory", str(kept)]) == cli.FAILED
     captured = capsys.readouterr()

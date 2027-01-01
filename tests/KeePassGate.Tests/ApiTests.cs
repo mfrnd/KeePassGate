@@ -4819,6 +4819,139 @@ namespace KeePassGate.Tests
             Assert.That(_vault.Field(_entry, "Title"), Is.EqualTo("an invented service"), "nothing was changed");
         }
 
+        [Test]
+        public void A_read_gives_the_icon_of_an_entry_and_a_listing_does_not()
+        {
+            _vault.Granting(_group, Rules.Granting(("agent", "RUL")));
+            Assert.That(Get("/entries/" + _entry).Json, Does.Contain("\"icon\":\"0\",\"iconName\":null,\"iconSha256\":null"));
+
+            _vault.KeepsIconNames = true;
+            Assert.That(Send("PUT", "/entries/" + _entry, Pictured("invented")).Status, Is.EqualTo(200));
+
+            var read = Newtonsoft.Json.Linq.JObject.Parse(Get("/entries/" + _entry).Json);
+            Assert.That((string)read["icon"], Is.EqualTo(_vault.Icons.Single().Id));
+            Assert.That((string)read["iconName"], Is.EqualTo("invented"));
+            Assert.That((string)read["iconSha256"], Does.Match("^[0-9a-f]{64}$"));
+            Assert.That(Get("/groups/" + _group + "/entries").Json, Does.Not.Contain("icon"));
+        }
+
+        [Test]
+        public void An_icon_a_read_answers_goes_back_as_it_came_on_both_routes()
+        {
+            _vault.Granting(_group, Rules.Granting(("agent", "CRU")));
+            Assert.That(Send("PUT", "/entries/" + _entry, Pictured(null)).Status, Is.EqualTo(200));
+            var custom = _vault.Icons.Single().Id;
+
+            foreach (var icon in new[] { "0", "9", "68", custom })
+            {
+                var made = Made(Send("POST", "/groups/" + _group + "/entries", Bodies.Of(("icon", icon))));
+                Assert.That(Send("PUT", "/entries/" + _entry, Bodies.Of(("icon", icon))).Status, Is.EqualTo(200), icon);
+
+                foreach (var uuid in new[] { made, _entry })
+                {
+                    Assert.That(Get("/entries/" + uuid).Json, Does.Contain("\"icon\":\"" + icon + "\""));
+                    Assert.That(_vault.Field(uuid, "icon"), Is.Null, "no member of the icon becomes a custom field");
+                }
+            }
+        }
+
+        [Test]
+        public void An_answer_tells_whether_the_name_of_a_picture_was_stored_and_only_then()
+        {
+            _vault.Granting(_group, Rules.Granting(("agent", "CRU")));
+            var entries = "/groups/" + _group + "/entries";
+
+            foreach (var keeps in new[] { true, false })
+            {
+                _vault.KeepsIconNames = keeps;
+                var told = "\"iconNameStored\":" + (keeps ? "true" : "false");
+
+                Assert.That(Send("POST", entries, Pictured("invented")).Json, Does.Contain(told));
+                Assert.That(Send("PUT", "/entries/" + _entry, Pictured("invented")).Json, Does.Contain(told));
+                Assert.That(Send("POST", entries, Pictured(null)).Json, Does.Not.Contain("iconNameStored"));
+                Assert.That(Send("PUT", "/entries/" + _entry, Bodies.Of(("icon", "3"))).Json, Does.Not.Contain("iconNameStored"));
+            }
+        }
+
+        [Test]
+        public void An_icon_that_is_not_there_is_a_conflict_with_a_word_of_its_own()
+        {
+            _vault.Granting(_group, Rules.Granting(("agent", "CU")));
+            var entries = _vault.Entries().Count;
+
+            foreach (var body in new[]
+            {
+                Bodies.Of(("iconName", "absent")), Bodies.Of(("iconName", "{TITLE}")),
+                Bodies.Of(("icon", "0123456789ABCDEF0123456789ABCDEF")),
+            })
+            {
+                foreach (var answer in new[]
+                {
+                    Send("POST", "/groups/" + _group + "/entries", body), Send("PUT", "/entries/" + _entry, body),
+                })
+                {
+                    Assert.That(answer.Status, Is.EqualTo(409), body);
+                    Assert.That(answer.Json, Is.EqualTo("{\"error\":\"no icon\"}"), body);
+                }
+            }
+
+            Assert.That(_vault.Entries().Count, Is.EqualTo(entries), "nothing was made");
+        }
+
+        [Test]
+        public void A_try_after_a_create_landed_is_told_so_though_its_icon_is_gone()
+        {
+            _vault.Granting(_group, Rules.Granting(("agent", "C")));
+            var entries = "/groups/" + _group + "/entries";
+            _clientKey = OneClient;
+            _vault.Icons.Add(VaultIcon.Custom("0123456789ABCDEF0123456789ABCDEF", "invented", new byte[1]));
+            var body = Bodies.Of(("iconName", "invented"), ("createKey", "an invented key"));
+            Made(Send("POST", entries, body));
+
+            _vault.Icons.Clear();
+
+            Assert.That(Send("POST", entries, body).Json, Is.EqualTo("{\"error\":\"already created\"}"));
+        }
+
+        [TestCase("{\"icon\":\"69\"}", TestName = "a number past the last built-in icon")]
+        [TestCase("{\"icon\":\"-1\"}", TestName = "a number with a sign")]
+        [TestCase("{\"icon\":\"07\"}", TestName = "a number with a leading zero")]
+        [TestCase("{\"icon\":\" 7\"}", TestName = "a number behind a space")]
+        [TestCase("{\"icon\":\"\"}", TestName = "an empty icon")]
+        [TestCase("{\"icon\":\"key\"}", TestName = "a word for an icon")]
+        [TestCase("{\"icon\":\"0123456789ABCDEF0123456789ABCDEG\"}", TestName = "an identifier that is none")]
+        [TestCase("{\"iconName\":\"\"}", TestName = "an empty name of an icon")]
+        [TestCase("{\"icon\":\"7\",\"iconName\":\"invented\"}", TestName = "an icon beside a name")]
+        [TestCase("{\"icon\":\"7\",\"iconPicture\":\"PNG\"}", TestName = "an icon beside a picture")]
+        [TestCase("{\"iconPicture\":\"\"}", TestName = "an empty picture")]
+        [TestCase("{\"iconPicture\":\"not base64\"}", TestName = "a picture that is no base64")]
+        [TestCase("{\"iconPicture\":\"aW52ZW50ZWQ=\"}", TestName = "base64 that is no picture")]
+        public void An_icon_this_gate_does_not_read_is_malformed_on_both_routes(string body)
+        {
+            _vault.Granting(_group, Rules.Granting(("agent", "CU")));
+            var entries = _vault.Entries().Count;
+            body = body.Replace("PNG", Picture);
+
+            foreach (var answer in new[]
+            {
+                Send("POST", "/groups/" + _group + "/entries", body), Send("PUT", "/entries/" + _entry, body),
+            })
+            {
+                Assert.That(answer.Status, Is.EqualTo(400), answer.Json);
+                Assert.That(answer.Json, Is.EqualTo("{\"error\":\"malformed\"}"));
+            }
+
+            Assert.That(_vault.Entries().Count, Is.EqualTo(entries), "nothing was made");
+            Assert.That(_vault.Icons, Is.Empty);
+        }
+
+        private static readonly string Picture = Convert.ToBase64String(Pictures.Png(System.Drawing.Color.Teal));
+
+        private static string Pictured(string name)
+        {
+            return name == null ? Bodies.Of(("iconPicture", Picture)) : Bodies.Of(("iconPicture", Picture), ("iconName", name));
+        }
+
         /// <summary>A moment with nothing below the second, which is all a `.kdbx` keeps of one.</summary>
         private static readonly DateTimeOffset Moment = new DateTimeOffset(2031, 2, 3, 4, 5, 6, TimeSpan.Zero);
 

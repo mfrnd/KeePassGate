@@ -194,7 +194,7 @@ info:
     **An update that asks for nothing writes nothing**, on all four update operations: an
     entry's, a field's, an attachment's and a group's. Every member of a group's and an entry's
     update body is optional, so `{}` asks for nothing there; so does, on all four, a body
-    naming only what the node already holds, and the expiry when it names one. The values are
+    naming only what the node already holds, the expiry and the icon among it. The values are
     compared as KeePass compares its own, a string by its text and an attachment by its bytes, and
     not by whether either is protected, which is not something a request names, and a name the
     entry does not carry is a change, since writing it adds a string. An expiry is compared
@@ -1121,6 +1121,8 @@ paths:
         expiry KeePass's options give every new entry, as KeePass's own Add Entry applies it;
         without `expires` the entry does not expire. KeePass's other defaults for a new entry are
         not applied: the database's default user name, a generated password and the group's icon.
+        An entry made without naming an icon has KeePass's built-in icon `0`, and `EntryFields`
+        describes how a body names one.
 
         **Custom fields come with the entry, under `fields`**, so that an entry and its fields
         are one write: the entry is made with every field it names or is not made, and a failure
@@ -1352,7 +1354,8 @@ paths:
         Every member is optional and only what is named is written. A field this does not declare is
         a custom one, changed through its own route. `expires` moves the entry's expiry to another
         moment or, empty, takes it off, which is what a program that rotates an expired password
-        needs to finish the job. A body naming none of them, or naming only what the entry already
+        needs to finish the job. `icon`, `iconName` and `iconPicture` change the entry's icon, as
+        `EntryFields` describes. A body naming none of them, or naming only what the entry already
         holds, writes nothing, as the description at the top explains for every update.
 
         A title or a URL that changes switches KeePass's auto-type off for the entry until the
@@ -1377,7 +1380,7 @@ paths:
         "404":
           $ref: "#/components/responses/Unreachable"
         "409":
-          $ref: "#/components/responses/Conflict"
+          $ref: "#/components/responses/NoIcon"
         "412":
           $ref: "#/components/responses/PreconditionFailed"
         "415":
@@ -2052,18 +2055,18 @@ components:
           type: string
           description: |
             A fixed word or phrase, matched whole rather than parsed, except where a response names
-            its body a sentence: the transport's refusals but its `417`, each known by its
-            status. If several words share a status, the response declaring them explains each, and
-            those are the words worth matching on, because the client has something different to do
-            next for each: `locked`, `undecided`, `busy`, `lost`, `split`, `outdated`, `stopped` and
+            its body a sentence: the transport's refusals but its `417`, each known by its status.
+            If several words share a status, the response declaring them explains each, and those
+            are the words worth matching on, because the client has something different to do next
+            for each: `locked`, `undecided`, `busy`, `lost`, `split`, `outdated`, `stopped` and
             `frozen` on a `503`; `proof` on a `401` from pairing; `no invitation` and `no exchange`
             on a `409` from pairing, and `this session`, `too early` and `forever` on a `409` from
             renewal; `malformed`, `name` and `profile` on a `400` from `pairRequest`;
-            `no such route` beside `no field` or `no attachment` on a `404` from the routes naming
-            a field or an attachment; and `not saved`, `not verified`, `not recorded` and
-            `internal error` on a `500`; and `conflict` and `already created` on a `409` from
-            `createEntry`. The rest are told apart by the status and read by a person. None of them
-            carries anything the caller sent back to it.
+            `no such route` beside `no field` or `no attachment` on a `404` from the routes naming a
+            field or an attachment; and `not saved`, `not verified`, `not recorded` and `internal error` on a
+            `500`; and `conflict`, `already created` and `no icon` on a `409` from `createEntry`,
+            the last from `updateEntry` too. The rest are told apart by the status and read by a
+            person. None of them carries anything the caller sent back to it.
 
     Identity:
       type: object
@@ -2230,6 +2233,60 @@ components:
             update included.
             This states no more than a length because `BodyCheck` implements neither `format` nor
             `enum`, and the handler holds the member to the rest.
+        # A number and an identifier cannot be taken for each other, two digits against thirty-two,
+        # so a single member carries both, and what a read answers goes back as it came. §517
+        icon:
+          type: string
+          minLength: 1
+          maxLength: 32
+          description: |
+            The icon of the entry, as a read answers it: `0` to `68` for one of KeePass's built-in
+            icons, in decimal without a leading zero, or the 32 hexadecimal digits of the
+            identifier of a custom icon the database holds. Sent alone, without `iconName` or
+            `iconPicture`. Absent together with both, it asks for nothing: a create gives the entry
+            the built-in icon `0`, and an update leaves the icon as it is. Any other text, and any
+            other combination of the three, is `400 malformed`. An identifier no icon has is
+            `409 no icon`.
+        iconName:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: |
+            **Without `iconPicture`**, the name of the custom icon the entry gets, compared exactly.
+            A name no icon has, and a name several icons have, are both `409 no icon`, and nothing
+            is written.
+
+            Another picture stored under a name that is there makes a second icon of that name, and
+            any client that may write can do that. An identifier, or the picture sent with its name,
+            still chooses the icon then.
+
+            **With `iconPicture`**, the name the picture is stored under, held to what `UnfitText`
+            describes for one line. A name is stored only where KeePass would save the database as
+            a KDBX 4.1 file already, since a named icon takes a KDBX 4.0 file to 4.1. Elsewhere the
+            picture is stored without a name, and `iconNameStored` in the answer tells which.
+        iconPicture:
+          type: string
+          minLength: 1
+          maxLength: 699052
+          description: |
+            A picture for the entry's icon, base64 encoded: a PNG or an ICO such as a favicon, of at
+            most 524288 bytes and 1024 by 1024 pixels. Anything else is `400 malformed`, and so are
+            a PNG that was cut short or damaged and a PNG of more than 100 chunks beside its
+            picture. Of an ICO the picture closest to 32 pixels is taken, and of two equally close
+            the larger.
+
+            A PNG of at most 128 by 128 pixels, the largest custom icon KeePass makes itself, and of
+            at most 65536 bytes without what is left out, is stored as it is sent, and out of an ICO
+            as it is there, so its SHA-256 is the `iconSha256` a read answers. Left out of it are a
+            color profile, compressed texts and any other data that neither draws the picture nor is
+            a short plain fact about it, and the digest is then that of the rest. Any other picture
+            is stored as a PNG made of it, scaled down in proportion to those pixels where it is
+            larger. The same bytes make the same PNG, so a client that may read the entry changes
+            nothing by sending them again, whether or not it can know the digest.
+
+            A custom icon whose bytes and name both equal the ones to be stored is used again, and
+            otherwise an icon is added to the database. No icon is ever changed, renamed or removed
+            here, since other entries may use it.
 
     # `EntryFields` and `fields`, written out rather than composed, because `BodyCheck` implements
     # no `allOf`. `EmbeddedDocumentTests` holds every member the two share to agreeing.
@@ -2261,6 +2318,21 @@ components:
           type: string
           maxLength: 20
           description: As `EntryFields` describes, `auto` included.
+        icon:
+          type: string
+          minLength: 1
+          maxLength: 32
+          description: As `EntryFields` describes.
+        iconName:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: As `EntryFields` describes.
+        iconPicture:
+          type: string
+          minLength: 1
+          maxLength: 699052
+          description: As `EntryFields` describes.
         # Read by the handler and stored nowhere, as `expires` is read and stored as an expiry, so
         # that neither becomes a custom field. `CreateKey` is the derivation, held to the client's
         # by the protocol vectors on both sides.
@@ -2443,7 +2515,8 @@ components:
 
     Entry:
       type: object
-      required: [uuid, group, created, modified, expires, fields, protected]
+      required:
+        [uuid, group, created, modified, expires, icon, iconName, iconSha256, fields, protected]
       additionalProperties: false
       properties:
         uuid:
@@ -2468,6 +2541,28 @@ components:
             the entry has expired, which is how KeePass judges one, and KeePass still shows and
             copies it: an expiry is advice to whoever uses the entry, and what keeps a client from
             one is the rules.
+        # As the expiry, the icon belongs to the entry and asks for no switch. The picture itself is
+        # not served: the digest is enough to compare it with a picture the client has.
+        icon:
+          type: string
+          description: |
+            The icon of the entry: `0` to `68` for one of KeePass's built-in icons, or the
+            identifier of a custom icon in upper case, which a request takes in either case. An
+            entry that names a custom icon the database no longer holds is answered with the
+            built-in icon stored beside it.
+        iconName:
+          type: string
+          nullable: true
+          description: |
+            The name of the custom icon, or `null` for a built-in icon and for a custom icon
+            without a name.
+        iconSha256:
+          type: string
+          nullable: true
+          description: |
+            The SHA-256 of the custom icon's picture as the database holds it, in 64 lower case
+            hexadecimal digits, or `null` for a built-in icon. An icon added in KeePass itself was
+            encoded again by KeePass, so its digest is not that of the file it was made from.
         # A value is never compiled because KeePass resolves a reference against the whole open
         # database, which knows nothing about these rules, so compiling one on the way out would
         # hand a client the value of an entry its rules do not reach, through a field of one they
@@ -2586,6 +2681,8 @@ components:
             it is the name instead, which is what addresses it.
         etag:
           $ref: "#/components/schemas/WrittenTag"
+        iconNameStored:
+          $ref: "#/components/schemas/IconNameStored"
 
     Ok:
       type: object
@@ -2596,6 +2693,15 @@ components:
           type: boolean
         etag:
           $ref: "#/components/schemas/WrittenTag"
+        iconNameStored:
+          $ref: "#/components/schemas/IconNameStored"
+
+    IconNameStored:
+      type: boolean
+      description: |
+        Whether the icon the entry now has carries the `iconName` of the request. There only where
+        the request named a picture and a name for it, and `false` where KeePass would save the
+        database as a KDBX 4.0 file, which holds no name of an icon.
 
     # In the body and not as an `ETag` header, because this is the tag of the caller's view of the
     # whole node. On the answer to a `PUT`, an `ETag` means that the representation sent was stored
@@ -2888,14 +2994,15 @@ components:
         characters, most of them Chinese or Japanese, that may be shown as a brace.
 
         `control character` is a character a `.kdbx` would hold and the text has no use for. A
-        title, a user name, a password, a URL and the name of a group, a field or an attachment are
-        one line: they hold no tab, line feed or carriage return, neither `U+2028` nor `U+2029`, and
-        none of the characters that embed, override or isolate a direction, `U+202A` to `U+202E` and
-        `U+2066` to `U+2069`. Notes and the values of custom fields may. No text holds a character
-        from `U+007F` to `U+009F`, or from `U+F020` to `U+F0FF`, where Windows keeps its symbol
-        fonts, such as a bullet copied out of Word: KeePass shows each as another character. In the
-        name of a field or an attachment, the control characters and the characters that embed,
-        override or isolate a direction are `malformed`, as the `name` of `createField` describes.
+        title, a user name, a password, a URL and the name of a group, a field, an attachment or an
+        icon are one line: they hold no tab, line feed or carriage return, neither `U+2028` nor
+        `U+2029`, and none of the characters that embed, override or isolate a direction, `U+202A`
+        to `U+202E` and `U+2066` to `U+2069`. Notes and the values of custom fields may. No text
+        holds a character from `U+007F` to `U+009F`, or from `U+F020` to `U+F0FF`, where Windows
+        keeps its symbol fonts, such as a bullet copied out of Word: KeePass shows each as another
+        character. In the name of a field or an attachment, the control characters and the
+        characters that embed, override or isolate a direction are `malformed`, as the `name` of
+        `createField` describes.
       content:
         application/json:
           schema:
@@ -3118,27 +3225,45 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
 
-    # Two words rather than a single word, because a create sent again is asking whether an earlier
-    # try landed, and `conflict` there would read as a body that can never be made, as API.md
-    # §413 sets out.
+    # `already created` is a word of its own, because a create sent again is asking whether an earlier
+    # try landed, and `conflict` there would read as a body that can never be made, as
+    # API.md §413 sets out.
     AlreadyCreated:
       description: |
-        Either of two words, and the body names which. `conflict` is as `Conflict` describes: a name
+        Any of three words, and the body names which. `conflict` is as `Conflict` describes: a name
         in the body that is taken, or that the database cannot tell from a name the entry would
-        already hold. `already created` is a `createKey` whose identifier a group or an entry of
-        this database carries, or a node deleted for good carried, and nothing is made. Sent again
-        after a try whose answer never arrived, it means an earlier try landed, and the entry is
-        under the identifier the key gives. Answered to the first try of a create, it means the
-        identifier the key gives is already taken, which is all the gate knows: make a new random
-        key and create again. The answer is about the database KeePass holds: after a
-        `500 not verified`, it does not mean the file holds the entry. It is answered wherever that
-        node is, the recycle bin and nodes this client cannot reach included, since the identifier
-        is derived from this client's own key, and it tells nothing of where the node is or whether
-        it is still there. Decided after every refusal about the body, so a body that can never be
-        made is still `400` or `conflict`, and before whether an Add Group dialog that may take the
-        group back out is open, so that dialog turns it into no `503`. A `503 busy` the writer
-        answers before the write begins, KeePass busy with something of its own or a dialog that
-        would put a copy back, still comes first.
+        already hold. `no icon` is as `NoIcon` describes, and is decided after `already created`, so
+        an earlier try that landed is still found once its icon is gone. `already created` is a
+        `createKey` whose identifier a group or an entry of this database carries, or a node deleted
+        for good carried, and nothing is made. Sent again after a try whose answer never arrived, it
+        means an earlier try landed, and the entry is under the identifier the key gives. Answered
+        to the first try of a create, it means the identifier the key gives is already taken, which
+        is all the gate knows: make a new random key and create again. The answer is about the
+        database KeePass holds: after a `500 not verified`, it does not mean the file holds the
+        entry. It is answered wherever that node is, the recycle bin and nodes this client cannot
+        reach included, since the identifier is derived from this client's own key, and it tells
+        nothing of where the node is or whether it is still there. Decided after every refusal about
+        the body, so a body that can never be made is still `400` or `conflict`, and before whether
+        an Add Group dialog that may take the group back out is open, so that dialog turns it into
+        no `503`. A `503 busy` the writer answers before the write begins, KeePass busy with
+        something of its own or a dialog that would put a copy back, still comes first.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+    # The same word for a name no icon has and for a name several icons have, since a client can do
+    # nothing different about the two.
+    NoIcon:
+      description: |
+        Either of two words, and the body names which. `conflict` is as `Conflict` describes.
+        `no icon` is an `icon` whose identifier no custom icon of the database has, or an `iconName`
+        sent without a picture that no custom icon or more than one has. Nothing is written.
+
+        **The answer tells a client that may write whether exactly one icon has a name it
+        guesses**, wherever that icon is used, and this is accepted: an icon belongs to the whole
+        database, its name protects nothing, and choosing an icon by its name is what the member is
+        for.
       content:
         application/json:
           schema:
@@ -3207,28 +3332,27 @@ components:
         all answer that client with the same tag, as the rules answer for all of them by the
         entry; a group's tag is its own.
 
-        **A tag covers what these routes serve this client, as they serve it, and nothing
-        more**: for an entry its identifier, the group it is in, when it was created and last
-        changed, every string with its name, whether it is protected and its value, every
-        attachment with its name, its size and its bytes, whatever its size,
-        and when it expires; for a group its identifier, the group it is in, its two times, its
-        name and its notes. A protected value is in it only for a client holding `read` and
-        `protected` in one rule, and for any other client enters as a mark that a value is there,
-        the same mark whatever the value is. A protected title or URL is in it as well for a
-        client holding `read` beside `list` and `protected` in one rule, since a listing of
-        entries shows that client both and a read of the entry therefore serves them. An entry's
-        attachments are in it whole for a client holding `read` and `attachments` in one rule, by
-        name and size for a client holding
-        `attachments` beside `list` and not beside `read`, and not at all for any other. The tag
-        does not cover how far a client's rules reach, only what they show: an entry holding no
-        attachment has the same tag whether or not this client may read attachments, so rules
-        widened over a node where nothing new comes into sight leave its tag as it was. The
-        identifier keeps two nodes that hold the same from sharing a tag, which would tell a
-        client so. Any change to something this client may read, made here, in KeePass, by a
-        merge or by another plugin, is a new tag. A time enters to the second, as it is served,
-        which is all a database opened again keeps of it. A rule is not in it, since no route
-        serves one, and neither is the client: two clients that may read the same of a node are
-        sent the same tag for it.
+        **A tag covers what these routes serve this client, as they serve it, and nothing more**:
+        for an entry its identifier, the group it is in, when it was created and last changed, every
+        string with its name, whether it is protected and its value, every attachment with its name,
+        its size and its bytes, whatever its size, when it expires, and its icon with the icon's
+        name and digest, so that renaming an icon changes the tag of every entry that has it; for a
+        group its identifier, the group it is in, its two times, its name and its notes. A protected
+        value is in it only for a client holding `read` and `protected` in one rule, and for any
+        other client enters as a mark that a value is there, the same mark whatever the value is. A
+        protected title or URL is in it as well for a client holding `read` beside `list` and
+        `protected` in one rule, since a listing of entries shows that client both and a read of the
+        entry therefore serves them. An entry's attachments are in it whole for a client holding
+        `read` and `attachments` in one rule, by name and size for a client holding `attachments`
+        beside `list` and not beside `read`, and not at all for any other. The tag does not cover
+        how far a client's rules reach, only what they show: an entry holding no attachment has the
+        same tag whether or not this client may read attachments, so rules widened over a node where
+        nothing new comes into sight leave its tag as it was. The identifier keeps two nodes that
+        hold the same from sharing a tag, which would tell a client so. Any change to something this
+        client may read, made here, in KeePass, by a merge or by another plugin, is a new tag. A
+        time enters to the second, as it is served, which is all a database opened again keeps of
+        it. A rule is not in it, since no route serves one, and neither is the client: two clients
+        that may read the same of a node are sent the same tag for it.
 
         **Sent to every client holding `read` on the node, and to no other.** A tag is a digest of
         content, and a tag covering a value its holder may not read would let that holder test

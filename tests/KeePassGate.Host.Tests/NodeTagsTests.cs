@@ -246,6 +246,7 @@ namespace KeePassGate.Host.Tests
         {
             // In order, each on top of the one before, so that no two of them could pass by
             // landing back on a tag already seen.
+            var icon = new PwCustomIcon(new PwUuid(true), Encoding.UTF8.GetBytes("an invented picture"));
             var changes = new List<KeyValuePair<string, Action>>
             {
                 Change("a value", () => Title(false, "renamed")),
@@ -264,6 +265,13 @@ namespace KeePassGate.Host.Tests
                 Change("a move to another group", () => Move(_entry, _database.RootGroup)),
                 Change("a modification time", () => _entry.LastModificationTime = Moment),
                 Change("a creation time", () => _entry.CreationTime = Moment),
+                Change("a built-in icon", () => _entry.IconId = PwIcon.World),
+                Change("a custom icon", () =>
+                {
+                    _database.Database.CustomIcons.Add(icon);
+                    _entry.CustomIconUuid = icon.Uuid;
+                }),
+                Change("the icon renamed", () => icon.Name = "invented"),
             };
 
             var seen = new HashSet<string> { EntryTag() };
@@ -554,6 +562,11 @@ namespace KeePassGate.Host.Tests
                 Viewed("an attachment's name", "A1", "B1", created, created, null, false, "a value", "other.txt", bytes),
                 Viewed("an attachment's bytes", "A1", "B1", created, created, null, false, "a value", "notes.txt", Encoding.UTF8.GetBytes("changed!")),
                 Viewed("an attachment's size", "A1", "B1", created, created, null, false, "a value", "notes.txt", Encoding.UTF8.GetBytes("longer than it was")),
+                Viewed("a built-in icon", "A1", "B1", created, created, null, false, "a value", "notes.txt", bytes, VaultIcon.BuiltIn(1)),
+                Viewed("a custom icon", "A1", "B1", created, created, null, false, "a value", "notes.txt", bytes, VaultIcon.Custom("C1", null, bytes)),
+                Viewed("another custom icon", "A1", "B1", created, created, null, false, "a value", "notes.txt", bytes, VaultIcon.Custom("C2", null, bytes)),
+                Viewed("an icon's name", "A1", "B1", created, created, null, false, "a value", "notes.txt", bytes, VaultIcon.Custom("C1", "invented", bytes)),
+                Viewed("an icon's picture", "A1", "B1", created, created, null, false, "a value", "notes.txt", bytes, VaultIcon.Custom("C1", null, Encoding.UTF8.GetBytes("changed!"))),
             };
 
             var tags = TestTags.Fixed;
@@ -1514,10 +1527,11 @@ namespace KeePassGate.Host.Tests
         /// An entry described by hand, with no rules behind it, for a view made by hand.
         /// </summary>
         private static VaultEntry Described(
-            string uuid, string group, DateTimeOffset created, DateTimeOffset modified, DateTimeOffset? expires)
+            string uuid, string group, DateTimeOffset created, DateTimeOffset modified, DateTimeOffset? expires, VaultIcon icon = null)
         {
             return new VaultEntry(
-                uuid, group, "an invented service", string.Empty, created, modified, null, false, false, expires);
+                uuid, group, "an invented service", string.Empty, created, modified, null, false, false, expires,
+                icon ?? VaultIcon.BuiltIn(0));
         }
 
         /// <summary>
@@ -1534,7 +1548,8 @@ namespace KeePassGate.Host.Tests
             bool guarded,
             string value,
             string attachment,
-            byte[] bytes)
+            byte[] bytes,
+            VaultIcon icon = null)
         {
             Func<byte[]> digest = () =>
             {
@@ -1545,7 +1560,7 @@ namespace KeePassGate.Host.Tests
             };
 
             var view = new VaultEntryView(
-                Described(uuid, group, created, modified, expires),
+                Described(uuid, group, created, modified, expires, icon),
                 Sights.Whole,
                 new[] { ViewFields.Of("Invented", guarded, Sights.Whole, () => value, false, Digesting(value)) },
                 new[]

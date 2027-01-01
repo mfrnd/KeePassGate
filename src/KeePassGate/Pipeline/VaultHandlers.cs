@@ -99,6 +99,25 @@ namespace KeePassGate.Pipeline
         /// </summary>
         private const string AutoExpiry = "auto";
 
+        /// <summary>
+        /// The members an entry's icon travels under, `openapi.yaml` §517: the icon itself and its
+        /// name in a read, a create and an update, the picture in the last two and its digest in a
+        /// read.
+        /// </summary>
+        private const string IconMember = "icon";
+
+        private const string IconNameMember = "iconName";
+
+        private const string IconPictureMember = "iconPicture";
+
+        private const string IconSha256Member = "iconSha256";
+
+        /// <summary>
+        /// The word a `409` carries where the database holds no custom icon the request names, or
+        /// several of the name.
+        /// </summary>
+        public const string NoIconError = "no icon";
+
         /// <summary>The query parameter that leaves expired entries out of a listing when it is `false`.</summary>
         private const string IncludeExpiredParameter = "includeExpired";
 
@@ -349,6 +368,10 @@ namespace KeePassGate.Pipeline
                         // it out, because `list` gives names.
                         json.Text(ExpiresMember, entry.Expires.HasValue ? Moments.Wire(entry.Expires.Value) : null);
 
+                        json.Text(IconMember, entry.Icon.Id);
+                        json.Text(IconNameMember, entry.Icon.Name);
+                        json.Text(IconSha256Member, entry.Icon.Sha256());
+
                         json.Object("fields");
                         foreach (var field in fields)
                         {
@@ -395,6 +418,12 @@ namespace KeePassGate.Pipeline
                 return;
             }
 
+            VaultIconAsked icon;
+            if (!Iconic(context, vault, body, out icon))
+            {
+                return;
+            }
+
             IReadOnlyList<VaultNewField> custom;
             if (!Custom(context, vault, body, out custom))
             {
@@ -418,7 +447,8 @@ namespace KeePassGate.Pipeline
                 Asking(context, false, Setting(AclVerb.Create)),
                 expiry,
                 custom,
-                Derived(context, body)));
+                Derived(context, body),
+                icon));
         }
 
         /// <summary>
@@ -577,6 +607,12 @@ namespace KeePassGate.Pipeline
                 return;
             }
 
+            VaultIconAsked icon;
+            if (!Iconic(context, vault, body, out icon))
+            {
+                return;
+            }
+
             var standard = Standard(body);
             if (!Storable(context, standard))
             {
@@ -584,7 +620,7 @@ namespace KeePassGate.Pipeline
             }
 
             Answer(context, vault.UpdateEntry(
-                Captured(context, "uuid"), standard, Asking(context, true, Setting(AclVerb.Update)), expiry));
+                Captured(context, "uuid"), standard, Asking(context, true, Setting(AclVerb.Update)), expiry, icon));
         }
 
         public static void DeleteEntry(IGateContext context)
@@ -996,7 +1032,7 @@ namespace KeePassGate.Pipeline
             var body = JsonBody.Read(context.Body);
 
             byte[] content;
-            if (!Decoded(body.Text("content"), out content))
+            if (!Decoded(body.Text("content"), MaxAttachmentBytes, out content))
             {
                 context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
                 return;
@@ -1024,7 +1060,7 @@ namespace KeePassGate.Pipeline
             var body = JsonBody.Read(context.Body);
 
             byte[] content;
-            if (!Decoded(body.Text("content"), out content))
+            if (!Decoded(body.Text("content"), MaxAttachmentBytes, out content))
             {
                 context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
                 return;
@@ -1166,10 +1202,10 @@ namespace KeePassGate.Pipeline
 
         /// <summary>The standard fields a body named, and only those it named.</summary>
         /// <remarks>
-        /// `expires` and a create's `createKey` are the strings of those bodies that are not
-        /// strings the entry holds, and <see cref="Expiring"/> and <see cref="Derived"/> read them
-        /// instead: written here, either would be a custom field. A create's `fields` is a map
-        /// rather than a string, which <see cref="Custom"/> reads.
+        /// The members in <see cref="Beside"/> are strings of those bodies that are not strings the
+        /// entry holds, and <see cref="Expiring"/>, <see cref="Iconic"/> and <see cref="Derived"/>
+        /// read them instead: written here, each would be a custom field. A create's `fields` is a
+        /// map rather than a string, which <see cref="Custom"/> reads.
         /// </remarks>
         private static IReadOnlyDictionary<string, string> Standard(JsonBody body)
         {
@@ -1183,9 +1219,7 @@ namespace KeePassGate.Pipeline
             foreach (var name in body.Names)
             {
                 var value = body.Text(name);
-                if (value != null
-                    && !string.Equals(name, ExpiresMember, StringComparison.Ordinal)
-                    && !string.Equals(name, CreateKeyMember, StringComparison.Ordinal))
+                if (value != null && !Beside.Contains(name, StringComparer.Ordinal))
                 {
                     fields[name] = value;
                 }
@@ -1247,6 +1281,64 @@ namespace KeePassGate.Pipeline
             }
 
             expiry = VaultExpiry.At(when);
+            return true;
+        }
+
+        /// <summary>The text members of a create's and an update's body that are no string of the entry.</summary>
+        private static readonly string[] Beside =
+        {
+            ExpiresMember, IconMember, IconNameMember, IconPictureMember, CreateKeyMember,
+        };
+
+        /// <summary>
+        /// Reads the icon a create or an update body asks for, or answers false once it is refused,
+        /// in which case the refusal is written.
+        /// </summary>
+        /// <remarks>
+        /// Checked here because the document cannot express it: `BodyCheck` holds each member to a
+        /// length, and nothing there compares one member with another or looks into base64.
+        ///
+        /// A name is a text a client writes only beside a picture, so only there is it held to what
+        /// such a text is held to. Alone it is compared with the names of icons and stored nowhere.
+        /// </remarks>
+        private static bool Iconic(IGateContext context, IVault vault, JsonBody body, out VaultIconAsked asked)
+        {
+            asked = null;
+
+            var icon = body == null ? null : body.Text(IconMember);
+            var name = body == null ? null : body.Text(IconNameMember);
+            var picture = body == null ? null : body.Text(IconPictureMember);
+
+            if (icon == null && name == null && picture == null)
+            {
+                return true;
+            }
+
+            byte[] sent;
+            if (icon != null)
+            {
+                asked = name == null && picture == null ? VaultIconAsked.Of(icon) : null;
+            }
+            else if (picture == null)
+            {
+                asked = VaultIconAsked.Named(name);
+            }
+            else if (Decoded(picture, PictureFile.MaxBytes, out sent) && vault.IconPicture(sent) is byte[] png)
+            {
+                if (!Storable(context, name, WrittenTextKind.Line))
+                {
+                    return false;
+                }
+
+                asked = VaultIconAsked.Pictured(png, name);
+            }
+
+            if (asked == null)
+            {
+                context.Respond(400, HttpResponse.ErrorBody(BodyCheck.Refusal));
+                return false;
+            }
+
             return true;
         }
 
@@ -1493,7 +1585,7 @@ namespace KeePassGate.Pipeline
             return false;
         }
 
-        private static bool Decoded(string base64, out byte[] content)
+        private static bool Decoded(string base64, int most, out byte[] content)
         {
             content = null;
 
@@ -1519,7 +1611,7 @@ namespace KeePassGate.Pipeline
             // the bytes, or an attachment a byte over it is taken. Refused the way the next size
             // up already is, by the document, so a client meets one answer for too large however
             // it got there.
-            if (content.Length > MaxAttachmentBytes)
+            if (content.Length > most)
             {
                 content = null;
                 return false;
@@ -2289,6 +2381,18 @@ namespace KeePassGate.Pipeline
             return new WebHeaderCollection { { "ETag", Quoted(tag) } };
         }
 
+        /// <summary>
+        /// Whether the picture of an icon was stored under the name the request gave it, where it
+        /// gave one, so that a client is not left to find the name missing at its next read.
+        /// </summary>
+        private static void NameStored(JsonWriter json, VaultWrite write)
+        {
+            if (write.IconNameStored.HasValue)
+            {
+                json.Flag("iconNameStored", write.IconNameStored.Value);
+            }
+        }
+
         /// <summary>Answers a change with the result of its write.</summary>
         /// <remarks>
         /// A refusal because nothing is there is the same 404 as a node the rules refuse, so a
@@ -2348,6 +2452,7 @@ namespace KeePassGate.Pipeline
                         json.Text("etag", Quoted(tag));
                     }
 
+                    NameStored(json, write);
                     context.Respond(200, json.Done());
                     return;
                 }
@@ -2358,6 +2463,7 @@ namespace KeePassGate.Pipeline
                     json.Text("etag", Quoted(tag));
                 }
 
+                NameStored(json, write);
                 context.Respond(Created, json.Done());
                 return;
             }
@@ -2433,8 +2539,10 @@ namespace KeePassGate.Pipeline
             {
                 // A word of its own for an identifier held already, because a client sending again
                 // a create it never saw answered is asking exactly whether an earlier try landed,
-                // and any other conflict tells it the body can never be made.
-                context.Respond(409, HttpResponse.ErrorBody(write.IsAlreadyCreated ? AlreadyCreatedError : "conflict"));
+                // and any other conflict tells it the body can never be made. Another word for an
+                // icon that is not there, which is no name taken.
+                context.Respond(409, HttpResponse.ErrorBody(
+                    write.IsAlreadyCreated ? AlreadyCreatedError : write.IsNoIcon ? NoIconError : "conflict"));
                 return;
             }
 

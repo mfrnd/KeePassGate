@@ -367,9 +367,9 @@ program that may change one entry could have the operator's own click read, chan
 the rules never let that program reach.
 
 **So the gate refuses a text KeePass would evaluate**, wherever a program writes it: a field of an
-entry or its name, a group's name and notes, the name of an attachment. The program is answered
-`placeholder` and nothing is stored. That covers KeePass's own placeholders and references, the
-placeholders other plugins have announced to KeePass, and any name of three characters or more
+entry or its name, a group's name and notes, the name of an attachment or an icon. The program is
+answered `placeholder` and nothing is stored. That covers KeePass's own placeholders and references,
+the placeholders other plugins have announced to KeePass, and any name of three characters or more
 between two percent signs that looks like a variable's, such as `%API_KEY%`, since a computer the
 database is opened on may have it. It does not cover the placeholders of a plugin that announces
 none, nor those of another program that opens the database. A link in the pane under KeePass's entry
@@ -396,12 +396,12 @@ percent sign, `${HOME}`, `{id}`, and a web address encoded in UTF-8.
 **It refuses the characters KeePass would press keys for as well.** KeePass types a line break as
 Enter, a tab as Tab and one invisible character as Delete, so a user name holding a line break would
 move the password typed after it into whatever has the focus by then. A title, a user name, a
-password, a URL and a group's name are therefore one line each, as in KeePass's own dialogs, and
-hold none of the characters that embed, override or isolate a text direction either, which can make
-an address look like another. Notes and custom fields keep line breaks and tabs, so a value over
-several lines, such as a key in PEM, belongs there or in an attachment. No text holds a character of
-Windows' symbol fonts, such as a bullet copied out of Word, since KeePass shows it as another
-character. The program is answered `control character`.
+password, a URL and the name of a group or an icon are therefore one line each, as in KeePass's own
+dialogs, and hold none of the characters that embed, override or isolate a text direction either,
+which can make an address look like another. Notes and custom fields keep line breaks and tabs, so a
+value over several lines, such as a key in PEM, belongs there or in an attachment. No text holds a
+character of Windows' symbol fonts, such as a bullet copied out of Word, since KeePass shows it as
+another character. The program is answered `control character`.
 
 **The operator answers for what is built on a program's values.** A text of the operator's own that
 takes in what a program may write puts the program's value beside something else, and two harmless
@@ -883,6 +883,18 @@ still served, because expiry is KeePass's advice to whoever uses the entry rathe
 A program holding `R` is told when an entry expires, one holding `L` may ask a listing to leave the
 expired ones out, and one holding `U` may move the date or take it off, as it would after rotating
 the password. To take a retired credential out of a program's reach, take it out of the rules.
+
+**A program may change the icon of an entry with `U`, set it with `C` and see it with `R`.** It can
+take one of KeePass's own icons, a picture it sends, such as the favicon of a website, which KeePass
+then lists among the custom icons, or a custom icon already there, by its identifier or its name. It
+changes and removes no icon, since other entries may use it. KeePass removes the icons that no entry
+and no earlier version of an entry uses, under **Tools**, **Database Tools**, **Delete Unused Custom
+Icons**. A program with `C` or `U` can find out whether an icon has a name it guesses, so an icon's
+name is no place for anything confidential. It can also store another picture under a name that is
+there, and choosing an icon by that name is then refused, since two have it. The identifier of an
+icon stays its own. A program's name for a picture is kept only where the database is saved as a
+KDBX 4.1 file already, which KeePass does once an icon has a name or a group has a tag, among other
+things.
 
 **A program reads the values as the entry stores them.** A field reference such as `{REF:P@I:...}`
 or a placeholder such as `{USERNAME}` reaches it as that text, not as the value KeePass would show

@@ -323,9 +323,9 @@ a synchronize takes the other copy's strings at an equal time and leaves it alon
 touch it; and a plugin that never calls `Touch` moves nothing. A digest of what the routes serve
 misses none of those, for whatever its caller may read. It covers what the routes serve that caller,
 as they serve it: the times to the second, which is all a file keeps of them, the strings as a read
-decodes them, and an attachment's bytes at any size, since a read hands an attachment out whatever
-its size, §412. An attachment's size stood for its bytes above the largest the gate handed out,
-while a read was held to that.
+decodes them, the expiry, the icon with its name and its digest, and an attachment's bytes at any
+size, since a read hands an attachment out whatever its size, §412. An attachment's size stood for
+its bytes above the largest the gate handed out, while a read was held to that.
 
 **It is an HMAC under a key derived from the database's host certificate**, as the database stores
 it, which no client holds: the gate key would have been the obvious choice and every paired client
@@ -740,3 +740,11 @@ create takes custom fields under `fields`, §409, and the answer about access at
 sends neither `createKey` nor `fields`, and passes over `sealed`. A program that holds an answer to
 the schemas of the 0.4 document refuses `sealed` and `clientKey`, which the release notes mark as
 breaking. A 0.5 client relies on all of these, and refuses a 0.4 gate before it asks anything else.
+
+**0.6 adds the icon of an entry.** A create and an update take `icon`, `iconName` and `iconPicture`,
+a read answers `icon`, `iconName` and `iconSha256`, a write that names a picture and a name for it
+answers `iconNameStored`, and `409 no icon` is a word of its own, `DESIGN.md` §148. PyKeePassGate
+0.5 works on with each: it sends none of the members and passes over the others. A program that
+holds an answer to the schemas of the 0.5 document refuses the three members of a read entry, which
+the release notes mark as breaking. The icon enters the tag of an entry, so every entry's tag
+changes once with the update to 0.6.

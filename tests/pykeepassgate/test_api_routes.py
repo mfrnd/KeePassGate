@@ -25,7 +25,7 @@ from pykeepassgate.client import ROOT, GateClient, NewField
 from pykeepassgate.errors import ProtocolError, RouteRefused, Withheld
 from pykeepassgate.model import Access, Attachment, Entry, Field, Fields, Group, Identity
 from pykeepassgate.testing import FakeGate, identified
-from test_reference import listing_of, operations, routing_table
+from test_reference import BUILT_IN_ICON, listing_of, operations, routing_table
 from timeouts import PEER_TIMEOUT
 
 UUID = "7b1c" * 8
@@ -331,6 +331,7 @@ def test_a_read_entry_carries_its_fields_and_names_the_protected_fields(
             },
             "protected": ["Password"],
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
 
@@ -362,6 +363,7 @@ def test_a_withheld_protected_value_stays_withheld(
             },
             "protected": ["Password"],
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
 
@@ -390,6 +392,7 @@ WITHHOLDING = {
     },
     "protected": ["Password", "Deploy key"],
     "expires": None,
+    **BUILT_IN_ICON,
 }
 
 #: Every path a caller has to a withheld value, each of which has to raise rather than hand back
@@ -914,6 +917,7 @@ def test_a_moment_that_will_not_read_is_absent(
             "protected": [],
             "created": created,
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
 
@@ -968,12 +972,20 @@ FIELDS_SENT = {
 ATTACHED = base64.b64encode(b"an invented attachment").decode("ascii")
 REPLACED = base64.b64encode(b"replaced").decode("ascii")
 
+#: A picture as the client sees one, which is bytes: whether they are a PNG is the gate's to judge.
+PICTURE = b"\x89PNG\r\n\x1a\n and nothing a decoder would take"
+PICTURE_SENT = base64.b64encode(PICTURE).decode("ascii")
+
+#: The identifier of a custom icon.
+CUSTOM = "a9c6" * 8
+
 #: A moment with nothing below the second, which is all a `.kdbx` keeps of one.
 MOMENT = datetime(2031, 2, 3, 4, 5, 6, tzinfo=UTC)
 
 #: Every call that puts a caller's value into a path or a body: the operation it is meant to be,
 #: the call, what fills the path's parameters, and the body it has to send, or None for none.
-#: Every optional argument is given, so a body missing a member the client can write is wrong.
+#: Every optional argument is given, so a body missing a member the client can write is wrong, but
+#: for `icon`, which no body holds beside the other two members about an icon.
 WIRE: list[tuple[str, Callable[[GateClient], object], dict[str, str], dict[str, Any] | None]] = [
     ("readGroup", lambda c: c.group(AWKWARD), {"uuid": AWKWARD}, None),
     ("listSubgroups", lambda c: c.subgroups(AWKWARD), {"uuid": AWKWARD}, None),
@@ -996,16 +1008,40 @@ WIRE: list[tuple[str, Callable[[GateClient], object], dict[str, str], dict[str, 
     (
         "createEntry",
         lambda c: c.create_entry(
-            AWKWARD, **STANDARD, expires="auto", fields=FIELDS, create_key="0f1e2d3c" * 4
+            AWKWARD,
+            **STANDARD,
+            expires="auto",
+            fields=FIELDS,
+            create_key="0f1e2d3c" * 4,
+            icon_name="invented icon",
+            icon_picture=PICTURE,
         ),
         {"uuid": AWKWARD},
-        {**STANDARD_SENT, "expires": "auto", "fields": FIELDS_SENT, "createKey": "0f1e2d3c" * 4},
+        {
+            **STANDARD_SENT,
+            "expires": "auto",
+            "fields": FIELDS_SENT,
+            "createKey": "0f1e2d3c" * 4,
+            "iconName": "invented icon",
+            "iconPicture": PICTURE_SENT,
+        },
     ),
     (
         "updateEntry",
-        lambda c: c.update_entry(AWKWARD, **STANDARD, expires=MOMENT),
+        lambda c: c.update_entry(
+            AWKWARD,
+            **STANDARD,
+            expires=MOMENT,
+            icon_name="invented icon",
+            icon_picture=PICTURE,
+        ),
         {"uuid": AWKWARD},
-        {**STANDARD_SENT, "expires": "2031-02-03T04:05:06Z"},
+        {
+            **STANDARD_SENT,
+            "expires": "2031-02-03T04:05:06Z",
+            "iconName": "invented icon",
+            "iconPicture": PICTURE_SENT,
+        },
     ),
     ("deleteEntry", lambda c: c.delete_entry(AWKWARD), {"uuid": AWKWARD}, None),
     ("getEntryAccess", lambda c: c.entry_access(AWKWARD), {"uuid": AWKWARD}, None),
@@ -1076,6 +1112,8 @@ ANY_ANSWER: dict[str, Any] = {
     "parent": None,
     "notes": "",
     "expires": None,
+    **BUILT_IN_ICON,
+    "iconNameStored": True,
     "group": OTHER,
     "fields": {},
     "protected": [],
@@ -1206,7 +1244,8 @@ def test_every_call_sends_what_its_operation_declares(
 
     schema = request["content"]["application/json"]["schema"]
     assert disagreements(bodies[-1], schema, document, operation) == []
-    assert set(bodies[-1]) == set(resolved(schema, document).get("properties", {})), (
+    members = set(bodies[-1]) | ({"icon"} if "iconName" in bodies[-1] else set())
+    assert members == set(resolved(schema, document).get("properties", {})), (
         "every member the gate accepts is one the client sends, given every argument"
     )
 
@@ -1271,6 +1310,7 @@ def test_a_read_entry_carries_its_expiry_or_none(gate: FakeGate, paired: GateCli
             "fields": {},
             "protected": [],
             "expires": "2001-02-03T04:05:06Z",
+            **BUILT_IN_ICON,
         },
     )
 
@@ -1279,7 +1319,13 @@ def test_a_read_entry_carries_its_expiry_or_none(gate: FakeGate, paired: GateCli
     assert retired.expires == datetime(2001, 2, 3, 4, 5, 6, tzinfo=UTC)
     assert retired.expired, "a moment in the past is an entry KeePass strikes through"
 
-    answering(gate, {"uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": None})
+    answering(
+        gate,
+        {
+            "uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": None,
+            **BUILT_IN_ICON,
+        },
+    )
 
     live = paired.entry(UUID)
 
@@ -1297,6 +1343,7 @@ def test_an_entry_expiring_later_has_not_expired(gate: FakeGate, paired: GateCli
             "fields": {},
             "protected": [],
             "expires": later.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            **BUILT_IN_ICON,
         },
     )
 
@@ -1358,7 +1405,9 @@ def test_a_read_without_its_expiry_is_an_answer_this_client_cannot_read(
     The document requires the member on every read, as it requires the title or a field's value,
     and an absent one of those is a `ProtocolError` too.
     """
-    answering(gate, {"uuid": UUID, "group": OTHER, "fields": {}, "protected": []})
+    answering(
+        gate, {"uuid": UUID, "group": OTHER, "fields": {}, "protected": [], **BUILT_IN_ICON}
+    )
 
     with pytest.raises(ProtocolError, match="no expiry"):
         paired.entry(UUID)
@@ -1369,7 +1418,13 @@ def test_an_expiry_this_client_cannot_read_is_refused_rather_than_read_as_never(
     gate: FakeGate, paired: GateClient, said: object
 ) -> None:
     """Read as never, it would report a credential the operator retired as a live one."""
-    answering(gate, {"uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": said})
+    answering(
+        gate,
+        {
+            "uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": said,
+            **BUILT_IN_ICON,
+        },
+    )
 
     with pytest.raises(ProtocolError):
         paired.entry(UUID)
@@ -1455,6 +1510,196 @@ def test_an_expiry_the_gate_would_refuse_is_never_sent(
     assert gate.requests == [], "refused before anything was dialed"
 
 
+def test_a_read_entry_carries_its_icon_with_the_name_and_the_digest_of_a_custom_icon(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    read: dict[str, Any] = {
+        "uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": None,
+    }
+    answering(gate, {**read, **BUILT_IN_ICON})
+
+    built_in = paired.entry(UUID)
+
+    assert (built_in.icon, built_in.icon_name, built_in.icon_sha256) == ("0", None, None)
+
+    answering(
+        gate, {**read, "icon": CUSTOM, "iconName": "invented icon", "iconSha256": "5f" * 32}
+    )
+
+    custom = paired.entry(UUID)
+
+    assert (custom.icon, custom.icon_name) == (CUSTOM, "invented icon")
+    assert custom.icon_sha256 == "5f" * 32
+    assert custom != built_in, "another icon is another entry, as another expiry is"
+
+
+@pytest.mark.parametrize("member", ["icon", "icon_name", "icon_sha256"])
+def test_a_listed_entry_has_no_icon_rather_than_the_built_in_icon(
+    gate: FakeGate, paired: GateClient, member: str
+) -> None:
+    listing = listing_of("entries", {"uuid": UUID, "group": OTHER, "title": "x", "url": ""})
+    answering(gate, listing)
+
+    listed = paired.entries()[0]
+
+    assert not hasattr(listed, member)
+    with pytest.raises(AttributeError, match="listed rather than read"):
+        getattr(listed, member)
+
+
+@pytest.mark.parametrize(
+    ("given", "sent"),
+    [
+        ({"icon": 0}, {"icon": "0"}),
+        ({"icon": 68}, {"icon": "68"}),
+        ({"icon": "12"}, {"icon": "12"}),
+        ({"icon": CUSTOM}, {"icon": CUSTOM}),
+        ({"icon": CUSTOM.lower()}, {"icon": CUSTOM.lower()}),
+        ({"icon": "1" * 32}, {"icon": "1" * 32}),
+        ({"icon_name": "invented icon"}, {"iconName": "invented icon"}),
+        ({"icon_picture": PICTURE}, {"iconPicture": PICTURE_SENT}),
+        (
+            {"icon_name": "invented icon", "icon_picture": PICTURE},
+            {"iconName": "invented icon", "iconPicture": PICTURE_SENT},
+        ),
+        ({}, {}),
+    ],
+    ids=[
+        "0", "68", "text", "custom", "custom in lower case", "custom of digits alone", "a name",
+        "a picture", "a picture and a name", "none",
+    ],
+)
+def test_an_icon_is_sent_as_the_document_declares_it(
+    gate: FakeGate,
+    paired: GateClient,
+    document: dict[str, Any],
+    given: dict[str, Any],
+    sent: dict[str, str],
+) -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        bodies.append(keyless(body))
+        return 200, json.dumps(ANY_ANSWER)
+
+    gate.handler = answer
+
+    paired.create_entry(title="x", **given)
+    paired.update_entry(UUID, **given)
+
+    assert bodies == [{"Title": "x", **sent}, sent]
+    schemas = document["components"]["schemas"]
+    for body, schema in zip(bodies, ("NewEntry", "EntryFields"), strict=True):
+        assert disagreements(body, schemas[schema], document, schema) == []
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        {"icon": "0", "icon_name": "invented icon"},
+        {"icon": 0, "icon_picture": PICTURE},
+        {"icon": -1},
+        {"icon": 69},
+        {"icon": True},
+        {"icon": ""},
+        {"icon_name": ""},
+        {"icon_name": "", "icon_picture": PICTURE},
+        {"icon": "69"},
+        {"icon": "-1"},
+        {"icon": "07"},
+        {"icon": " 5"},
+        {"icon": 5.0},
+        {"icon": "key"},
+        {"icon": CUSTOM[1:]},
+        {"icon_picture": b""},
+        {"icon_picture": bytes(524289)},
+    ],
+    ids=[
+        "an icon and a name", "an icon and a picture", "a number below", "a number above", "true",
+        "no identifier", "an empty name", "an empty name for a picture",
+        "a number above as text", "a number below as text", "a leading zero",
+        "a space", "a fraction", "a word", "an identifier cut short", "an empty picture",
+        "a picture over the limit",
+    ],
+)
+def test_an_icon_the_gate_would_refuse_is_never_sent(
+    gate: FakeGate, paired: GateClient, given: dict[str, Any]
+) -> None:
+    answering(gate, ANY_ANSWER)
+
+    with pytest.raises(ValueError, match="icon"):
+        paired.create_entry(title="x", **given)
+    with pytest.raises(ValueError, match="icon"):
+        paired.update_entry(UUID, **given)
+
+    assert gate.requests == [], "refused before anything was dialed"
+
+
+def test_a_picture_of_exactly_the_limit_is_sent(
+    gate: FakeGate, paired: GateClient, document: dict[str, Any]
+) -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def answer(path: str, body: str, client: bytes | None) -> tuple[int, str]:
+        bodies.append(json.loads(body))
+        return 200, json.dumps({"ok": True})
+
+    gate.handler = answer
+
+    paired.update_entry(UUID, icon_picture=bytes(524288))
+
+    schema = document["components"]["schemas"]["EntryFields"]
+    assert disagreements(bodies[-1], schema, document, "EntryFields") == []
+
+
+@pytest.mark.parametrize("stored", [True, False])
+def test_an_update_tells_whether_the_icon_s_name_was_stored_and_returns_its_tag(
+    gate: FakeGate, paired: GateClient, stored: bool
+) -> None:
+    answering(gate, {"ok": True, "etag": '"0a1b"', "iconNameStored": stored})
+    told: list[bool] = []
+
+    tag = paired.update_entry(
+        UUID, icon_name="invented icon", icon_picture=PICTURE, on_icon_name=told.append
+    )
+
+    assert (tag, told) == ('"0a1b"', [stored])
+
+
+def test_an_update_without_a_name_to_store_tells_nothing(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    answering(gate, {"ok": True})
+    told: list[bool] = []
+
+    paired.update_entry(UUID, icon_name="invented icon", on_icon_name=told.append)
+    paired.update_entry(UUID, icon_picture=PICTURE, on_icon_name=told.append)
+
+    assert told == []
+
+
+def test_an_exception_from_on_icon_name_leaves_an_update_as_it_is(
+    gate: FakeGate, paired: GateClient
+) -> None:
+    answering(gate, {"ok": True, "iconNameStored": False})
+
+    def refusing(stored: bool) -> None:
+        raise LookupError("raised by the program")
+
+    with pytest.raises(LookupError, match="raised by the program"):
+        paired.update_entry(
+            UUID, icon_name="invented icon", icon_picture=PICTURE, on_icon_name=refusing
+        )
+
+    assert len(gate.requests) == 1
+
+
+#: An entry's read, for the answers below that hold one member about its icon wrongly.
+ICON_READ = {
+    "uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": None, **BUILT_IN_ICON
+}
+
+
 #: Answers the gate never gives, one member missing or of the wrong type each, and the call that
 #: reads it. Only a plugin defect or a plugin and a client of different versions sends one.
 #: A create's answer is not among them: the write may have landed, so a `201` that will not read
@@ -1468,7 +1713,10 @@ UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
     ("names rather than groups", {"groups": ["root"]}, lambda c: c.groups()),
     ("groups that are no list", {"groups": {}}, lambda c: c.groups()),
     ("protected that is no list",
-     {"uuid": UUID, "group": OTHER, "fields": {}, "protected": {}, "expires": None},
+     {
+         "uuid": UUID, "group": OTHER, "fields": {}, "protected": {}, "expires": None,
+         **BUILT_IN_ICON,
+     },
      lambda c: c.entry(UUID)),
     ("a group with no parent", listing_of("groups", {"uuid": UUID, "name": "x"}),
      lambda c: c.groups()),
@@ -1478,14 +1726,37 @@ UNREADABLE: list[tuple[str, dict[str, Any], Callable[[GateClient], object]]] = [
      lambda c: c.entries()),
     (
         "fields that are a list",
-        {"uuid": UUID, "group": OTHER, "fields": ["Title"], "protected": [], "expires": None},
+        {
+            "uuid": UUID, "group": OTHER, "fields": ["Title"], "protected": [], "expires": None,
+            **BUILT_IN_ICON,
+        },
         lambda c: c.entry(UUID),
     ),
     (
         "a value that is a number",
-        {"uuid": UUID, "group": OTHER, "fields": {"Title": 7}, "protected": [], "expires": None},
+        {
+            "uuid": UUID, "group": OTHER, "fields": {"Title": 7}, "protected": [], "expires": None,
+            **BUILT_IN_ICON,
+        },
         lambda c: c.entry(UUID),
     ),
+    ("an icon that is a number", {**ICON_READ, "icon": 0}, lambda c: c.entry(UUID)),
+    ("an icon that is null", {**ICON_READ, "icon": None}, lambda c: c.entry(UUID)),
+    ("an icon's name that is a flag", {**ICON_READ, "iconName": False}, lambda c: c.entry(UUID)),
+    ("an icon's digest that is a number", {**ICON_READ, "iconSha256": 7},
+     lambda c: c.entry(UUID)),
+    *(
+        (
+            f"a read with no {missing}",
+            {name: value for name, value in ICON_READ.items() if name != missing},
+            lambda c: c.entry(UUID),
+        )
+        for missing in BUILT_IN_ICON
+    ),
+    ("an update with no word on the icon's name", {"ok": True},
+     lambda c: c.update_entry(UUID, icon_name="x", icon_picture=PICTURE)),
+    ("a word on the icon's name that is text", {"ok": True, "iconNameStored": "true"},
+     lambda c: c.update_entry(UUID, icon_name="x", icon_picture=PICTURE)),
     ("a listed field with no protected flag", {"fields": [{"name": "x"}]},
      lambda c: c.fields(UUID)),
     ("a field whose value is a number", {"name": "x", "value": 7, "protected": False},
@@ -1618,6 +1889,7 @@ def test_a_title_a_read_withholds_raises_and_one_it_does_not_carry_is_empty(
             "fields": {"Title": None, "URL": None},
             "protected": ["Title", "URL"],
             "expires": None,
+            **BUILT_IN_ICON,
         },
     )
 
@@ -1630,7 +1902,13 @@ def test_a_title_a_read_withholds_raises_and_one_it_does_not_carry_is_empty(
         _ = withheld.url
     assert withheld.created == datetime(2026, 3, 4, 5, 6, 7, tzinfo=UTC), "in UTC, and aware"
 
-    answering(gate, {"uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": None})
+    answering(
+        gate,
+        {
+            "uuid": UUID, "group": OTHER, "fields": {}, "protected": [], "expires": None,
+            **BUILT_IN_ICON,
+        },
+    )
 
     bare = paired.entry(UUID)
 
@@ -1648,7 +1926,11 @@ def test_a_title_a_read_withholds_raises_and_one_it_does_not_carry_is_empty(
             {"uuid": UUID, "group": UUID, "title": "x", "url": "", **times}
         ),
         lambda times: Entry.read(
-            {"uuid": UUID, "group": UUID, "fields": {}, "protected": [], "expires": None, **times}
+            {
+                "uuid": UUID, "group": UUID, "fields": {}, "protected": [], "expires": None,
+                **BUILT_IN_ICON,
+                **times,
+            }
         ),
     ],
     ids=["a read group", "a listed group", "a listed entry", "a read entry"],

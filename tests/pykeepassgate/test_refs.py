@@ -32,7 +32,7 @@ from pykeepassgate.errors import (
 )
 from pykeepassgate.model import Entry
 from pykeepassgate.testing import FakeGate
-from test_reference import REPOSITORY
+from test_reference import BUILT_IN_ICON, REPOSITORY
 from timeouts import PEER_TIMEOUT
 
 VECTORS = REPOSITORY / "tests" / "Shared" / "ReferenceVectors.json"
@@ -67,6 +67,7 @@ def answer(
         "fields": fields,
         "protected": [*withheld, *(name for name in protected if name not in withheld)],
         "expires": None,
+        **BUILT_IN_ICON,
     }
 
 

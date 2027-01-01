@@ -60,8 +60,8 @@ namespace KeePassGate.Vault
         public VaultEntry(
             string uuid, string group, string title, string url,
             DateTimeOffset created, DateTimeOffset modified, IAclNode node,
-            bool titleProtected, bool urlProtected, DateTimeOffset? expires)
-            : this(uuid, group, (Func<string>)null, null, created, modified, node, titleProtected, urlProtected, expires)
+            bool titleProtected, bool urlProtected, DateTimeOffset? expires, VaultIcon icon = null)
+            : this(uuid, group, (Func<string>)null, null, created, modified, node, titleProtected, urlProtected, expires, icon)
         {
             _title = title;
             _url = url;
@@ -73,10 +73,11 @@ namespace KeePassGate.Vault
         /// </summary>
         /// <param name="title">Reads the title, or null for a description holding none.</param>
         /// <param name="url">Reads the URL, or null for a description holding none.</param>
+        /// <param name="icon">The icon, or null for a listing, which shows none.</param>
         public VaultEntry(
             string uuid, string group, Func<string> title, Func<string> url,
             DateTimeOffset created, DateTimeOffset modified, IAclNode node,
-            bool titleProtected, bool urlProtected, DateTimeOffset? expires)
+            bool titleProtected, bool urlProtected, DateTimeOffset? expires, VaultIcon icon = null)
         {
             Uuid = uuid;
             Group = group;
@@ -88,6 +89,7 @@ namespace KeePassGate.Vault
             TitleProtected = titleProtected;
             UrlProtected = urlProtected;
             Expires = expires;
+            Icon = icon;
         }
 
         public string Uuid { get; private set; }
@@ -172,6 +174,9 @@ namespace KeePassGate.Vault
         /// gate's clock.
         /// </remarks>
         public DateTimeOffset? Expires { get; private set; }
+
+        /// <summary>The icon, as a read answers it, or null in the description a listing is made from.</summary>
+        public VaultIcon Icon { get; private set; }
 
         public IAclNode Node { get; private set; }
     }
@@ -498,6 +503,12 @@ namespace KeePassGate.Vault
         public bool IsAlreadyCreated { get; private set; }
 
         /// <summary>
+        /// A conflict of another kind: the icon the request names is not in the database, or several
+        /// have the name, `openapi.yaml` §517.
+        /// </summary>
+        public bool IsNoIcon { get; private set; }
+
+        /// <summary>
         /// The change was made and did not reach the disk.
         /// </summary>
         /// <remarks>
@@ -590,20 +601,26 @@ namespace KeePassGate.Vault
         public string Tag { get; private set; }
 
         /// <summary>
+        /// Whether the picture the request named was stored under that name, and null where the
+        /// request named no picture.
+        /// </summary>
+        public bool? IconNameStored { get; private set; }
+
+        /// <summary>
         /// The reason for this outcome, for the operator: `KdbxVault` writes it to the log when a
         /// change is refused. Never sent to a caller, who is told the kind of refusal and nothing
         /// more.
         /// </summary>
         public string Reason { get; private set; }
 
-        public static VaultWrite Done(string tag = null)
+        public static VaultWrite Done(string tag = null, bool? iconNameStored = null)
         {
-            return new VaultWrite(true, false, false, null, null) { Tag = tag };
+            return new VaultWrite(true, false, false, null, null) { Tag = tag, IconNameStored = iconNameStored };
         }
 
-        public static VaultWrite Created(string uuid, string tag = null)
+        public static VaultWrite Created(string uuid, string tag = null, bool? iconNameStored = null)
         {
-            return new VaultWrite(true, false, false, uuid, null) { Tag = tag };
+            return new VaultWrite(true, false, false, uuid, null) { Tag = tag, IconNameStored = iconNameStored };
         }
 
         /// <summary>The node did not meet what `If-Match` asked, and nothing was changed.</summary>
@@ -651,6 +668,19 @@ namespace KeePassGate.Vault
         public static VaultWrite AlreadyCreated(string reason)
         {
             return new VaultWrite(false, false, true, null, reason) { IsAlreadyCreated = true };
+        }
+
+        /// <summary>The database holds no such icon, or several of the name, and nothing was changed.</summary>
+        /// <remarks>
+        /// One reason for both, for the log as for the client, since a name a client guesses is not
+        /// worth telling apart.
+        /// </remarks>
+        public static VaultWrite NoIcon()
+        {
+            return new VaultWrite(false, false, true, null, "the database holds no custom icon the request names, or several of that name")
+            {
+                IsNoIcon = true,
+            };
         }
 
         /// <summary>Nothing was changed, because this plugin could not change it.</summary>

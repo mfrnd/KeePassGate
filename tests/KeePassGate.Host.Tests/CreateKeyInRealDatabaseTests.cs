@@ -201,11 +201,14 @@ namespace KeePassGate.Host.Tests
                     var planted = new[] { new VaultNewField(PwDefs.TitleField, "planted", false) };
                     var conflict = vault.CreateEntry(group, Named(), VaultAskings.Free, null, planted, taken);
                     var already = vault.CreateEntry(group, Named(), VaultAskings.Free, null, null, taken);
+                    var iconAbsent = vault.CreateEntry(
+                        group, Named(), VaultAskings.Free, null, null, taken, VaultIconAsked.Named("absent"));
                     var waiting = vault.CreateEntry(group, Named(), VaultAskings.Free, null, null, free);
 
                     Assert.That(conflict.IsConflict, Is.True, conflict.Reason);
                     Assert.That(conflict.IsAlreadyCreated, Is.False, "the body first");
                     Assert.That(already.IsAlreadyCreated, Is.True, "then the identifier: " + already.Reason);
+                    Assert.That(iconAbsent.IsAlreadyCreated, Is.True, "whatever icon it names: " + iconAbsent.Reason);
                     Assert.That(waiting.IsBusy, Is.True, "and only then the dialog: " + waiting.Reason);
                 }
                 finally

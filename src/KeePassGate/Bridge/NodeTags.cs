@@ -57,12 +57,12 @@ namespace KeePassGate.Bridge
     /// identifier, the group it is in, when it was created and last changed, every string with its
     /// name, whether it is served as protected and, where its caller may read it, its value, every
     /// attachment with its name and its size where its caller may list attachments and with its
-    /// bytes where its caller may read them, and when it expires; a group's covers its identifier,
-    /// the group it is in, its name, its notes and its two times. The identifier is there so that
-    /// two nodes holding the same never share a tag, which would tell a client they do. A time
-    /// enters as the wire writes it, to the second, because a file reopened keeps no more than
-    /// that: a fraction in the tag changed every tag across a reload for nothing anybody wrote. A
-    /// rule is left out, since no route serves one.
+    /// bytes where its caller may read them, when it expires, and its icon with the icon's name and
+    /// digest; a group's covers its identifier, the group it is in, its name, its notes and its two
+    /// times. The identifier is there so that two nodes holding the same never share a tag, which
+    /// would tell a client they do. A time enters as the wire writes it, to the second, because a
+    /// file reopened keeps no more than that: a fraction in the tag changed every tag across a
+    /// reload for nothing anybody wrote. A rule is left out, since no route serves one.
     ///
     /// **An entry's tag is taken of the view the routes answer from**, a
     /// <see cref="VaultEntryView"/>, and never of the entry itself, so the tag and the answer are
@@ -315,6 +315,10 @@ namespace KeePassGate.Bridge
                 }
 
                 Put(hmac, view.Entry.Expires.HasValue ? Moments.Wire(view.Entry.Expires.Value) : "never");
+
+                Put(hmac, view.Entry.Icon.Id);
+                Put(hmac, view.Entry.Icon.Name ?? string.Empty);
+                Put(hmac, view.Entry.Icon.Sha256() ?? string.Empty);
 
                 return Done(hmac);
             }
