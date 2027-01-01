@@ -457,10 +457,11 @@ with another test by `|`, only the other test ran. `StoredRulesCostTests`, in th
 explicit in the same way: it times, and counts the bytes allocated for, working out the rules
 of a reading and walking every node where every version names many others, run alone since
 allocations are counted for the whole application domain. `StoreReadingBoundTests` holds a single
-explicit test beside its gated ones: it times a second reading of 20,000 entries that each bring a
-store key against 20,000 that bring none, for the figures `STORE.md` §649 quotes. The bounds of the
-gated tests are on the processor time of the reading thread, so that a busy machine does not fail
-them.
+explicit test beside its gated ones: it compares a second reading of 20,000 entries that each bring a
+store key with 20,000 that bring none, for the figures `STORE.md` §649 quotes. A bound on the cost of
+a computation is on the work of its thread, through `ThreadWork`, so that a busy machine does not
+fail it: on the processor time for a bound of a second, and on the processor cycles for a comparison
+of short runs. A bound on a wait or a timeout is on the clock.
 
 **The cost of a write above is timed there as well**, in
 `The_time_an_OK_above_versions_that_follow_holds_the_thread`: an OK at the root group above
