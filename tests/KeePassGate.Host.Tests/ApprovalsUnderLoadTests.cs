@@ -51,6 +51,7 @@ namespace KeePassGate.Host.Tests
     [TestFixture]
     [Category(Batches.Third)]
     [NonParallelizable]
+    [Desktop]
     public sealed class ApprovalsUnderLoadTests
     {
         private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);

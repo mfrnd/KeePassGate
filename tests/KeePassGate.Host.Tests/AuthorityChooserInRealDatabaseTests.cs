@@ -117,6 +117,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        [Desktop]
         public void A_lock_closes_the_window_that_asks(bool split)
         {
             // The windows themselves, where the tests around answer for the operator: a lock has

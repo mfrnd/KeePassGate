@@ -407,6 +407,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        [Desktop]
         public void OK_on_the_dialog_writes_once_the_dialog_has_closed_and_Cancel_writes_nothing()
         {
             Seed();
@@ -471,6 +472,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        [Desktop]
         public void A_refused_OK_adds_nothing_and_is_told_once_the_dialog_has_closed()
         {
             Seed();
@@ -492,6 +494,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        [Desktop]
         public void An_OK_over_a_full_store_is_told_that_the_store_is_full_and_what_makes_room()
         {
             // `STORE.md` §643: a rule where none stood is an item more, which a store with no item
@@ -519,6 +522,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        [Desktop]
         public void The_message_after_a_refused_OK_waits_for_a_save_of_KeePass_s_own_to_end()
         {
             // KeePass saves right after an entry's dialog where it saves after every edit, and
@@ -676,6 +680,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        [Desktop]
         public void A_renewal_below_that_does_not_fit_is_named_in_the_log_by_its_node_and_told_in_no_message()
         {
             // `STORE.md` §643: the version below is left as it was, the rest of the OK is written,

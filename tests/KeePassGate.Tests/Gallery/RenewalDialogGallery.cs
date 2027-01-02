@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using KeePassGate.Pairing;
+using KeePassGate.Testing;
 using KeePassGate.Ui;
 using NUnit.Framework;
 

@@ -31,6 +31,7 @@ namespace KeePassGate.Host.Tests
     [TestFixture]
     [Apartment(ApartmentState.STA)]
     [NonParallelizable]
+    [Desktop]
     public sealed class TabOkBesideOwnSaveTests
     {
         [Test]

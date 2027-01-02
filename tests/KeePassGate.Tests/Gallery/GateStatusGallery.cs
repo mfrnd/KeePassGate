@@ -1,5 +1,6 @@
 using System.Threading;
 using KeePassGate.Diagnostics;
+using KeePassGate.Testing;
 using KeePassGate.Ui;
 using NUnit.Framework;
 
