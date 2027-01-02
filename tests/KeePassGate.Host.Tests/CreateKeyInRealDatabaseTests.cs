@@ -24,8 +24,8 @@ namespace KeePassGate.Host.Tests
     /// ask what only KeePass can answer: that a `PwEntry` takes the identifier and keeps it in the
     /// file, that the recycle bin, another group, a group of the same identifier and the deleted
     /// objects are all found, an entry of the plugin's store among them, that the identifier is
-    /// answered after the body and before an Add Group dialog that may take the group back out, and
-    /// that two tries at once meet in the writer's lock. Everything here is invented.
+    /// answered after the body and before the icon, and that two tries at once meet in the writer's
+    /// lock. Everything here is invented.
     /// </remarks>
     [TestFixture]
     public sealed class CreateKeyInRealDatabaseTests
@@ -173,51 +173,24 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_taken_identifier_is_answered_after_the_body_and_before_a_group_an_add_dialog_may_take_away()
+        public void A_taken_identifier_is_answered_after_the_body_and_before_the_icon()
         {
             // The order `AlreadyCreated` in `openapi.yaml` gives: a body that can never be made
-            // is a conflict whatever the identifier, a taken identifier is answered whatever
-            // Add Group dialog is open on the group, and only a create that could land waits
-            // for that dialog.
-            var adding = new PwGroup(true, true, "Adding", PwIcon.Folder);
-            _database.RootGroup.AddGroup(adding, true);
-            var group = adding.Uuid.ToHexString();
+            // is a conflict whatever the identifier, and a taken identifier is answered whatever
+            // icon the create names.
             var taken = CreateKey.Uuid(Client, Fresh);
             Assert.That(Create(_vault.RootAlias, taken).Ok, Is.True);
-            var free = CreateKey.Uuid(Client, Fresh + "0");
+            var count = _database.RootGroup.GetEntries(true).UCount;
 
-            using (var windows = new GlobalWindowManagerWindows())
-            using (var dialogs = new GroupDialogs(windows, NullGateLog.Instance))
-            using (var add = new KeePass.Forms.GroupForm())
-            {
-                Assert.That(dialogs.Start(), Is.True);
-                var vault = new KdbxVault(
-                    _database.Database, new DatabaseWriter(CurrentThread.Instance, Save, null, dialogs, null), TestTags.Fixed, null);
+            var planted = new[] { new VaultNewField(PwDefs.TitleField, "planted", false) };
+            var conflict = _vault.CreateEntry(_vault.RootAlias, Named(), VaultAskings.Free, null, planted, taken);
+            var iconAbsent = _vault.CreateEntry(
+                _vault.RootAlias, Named(), VaultAskings.Free, null, null, taken, VaultIconAsked.Named("absent"));
 
-                add.InitEx(adding, true, null, _database.Database);
-                KeePass.UI.GlobalWindowManager.AddWindow(add);
-                try
-                {
-                    var planted = new[] { new VaultNewField(PwDefs.TitleField, "planted", false) };
-                    var conflict = vault.CreateEntry(group, Named(), VaultAskings.Free, null, planted, taken);
-                    var already = vault.CreateEntry(group, Named(), VaultAskings.Free, null, null, taken);
-                    var iconAbsent = vault.CreateEntry(
-                        group, Named(), VaultAskings.Free, null, null, taken, VaultIconAsked.Named("absent"));
-                    var waiting = vault.CreateEntry(group, Named(), VaultAskings.Free, null, null, free);
-
-                    Assert.That(conflict.IsConflict, Is.True, conflict.Reason);
-                    Assert.That(conflict.IsAlreadyCreated, Is.False, "the body first");
-                    Assert.That(already.IsAlreadyCreated, Is.True, "then the identifier: " + already.Reason);
-                    Assert.That(iconAbsent.IsAlreadyCreated, Is.True, "whatever icon it names: " + iconAbsent.Reason);
-                    Assert.That(waiting.IsBusy, Is.True, "and only then the dialog: " + waiting.Reason);
-                }
-                finally
-                {
-                    KeePass.UI.GlobalWindowManager.RemoveWindow(add);
-                }
-            }
-
-            Assert.That(adding.Entries.UCount, Is.EqualTo(0u), "nothing was made");
+            Assert.That(conflict.IsConflict, Is.True, conflict.Reason);
+            Assert.That(conflict.IsAlreadyCreated, Is.False, "the body first");
+            Assert.That(iconAbsent.IsAlreadyCreated, Is.True, "then the identifier: " + iconAbsent.Reason);
+            Assert.That(_database.RootGroup.GetEntries(true).UCount, Is.EqualTo(count), "nothing was made");
         }
 
         [Test]

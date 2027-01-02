@@ -2109,20 +2109,20 @@ So the rules here:
   the queue's look at the stack as well, before its other answers, and the question of which
   authority to keep waits on the same answer, `CA.md` §204.
 
-  **A dialog of KeePass's own is answered inside this plugin's save too.** The save pumps
-  KeePass's messages as it blocks interaction, again once the key is derived, and then after
-  each entry it writes once fifty milliseconds have passed since the last time, and a modal
-  dialog is not part of the window it blocks, so that dialog's OK can be handled part way through
-  the save. Nearly every dialog changes only the node it holds there, or changes the tree once its
-  own modal loop has returned, which is after the save. The TAN wizard adds its entries to its
-  group from inside its OK, and an OK handled while the save walks that group moves the list the
-  walk is in. Measured on a running KeePass with twenty thousand entries in the group and OK
-  pressed through UI automation: the save threw, KeePass showed its save warning, and the write
-  was answered `500 not saved`. An OK waiting while the key was derived is handled before the
-  walk and goes into the save harmlessly, which was measured too, so the window is as long as the
-  group takes to write. So nothing is saved to a database the wizard is open on. XML Replace merges
-  into the tree from inside its OK too, and its database is refused the same way. §124 lists the
-  windows watched.
+  **A dialog of KeePass's own is answered inside this plugin's save too.** The save pumps KeePass's
+  messages as it blocks interaction, again once the key is derived, and then after each entry it
+  writes once fifty milliseconds have passed since the last time, and a modal dialog is not part of
+  the window it blocks, so that dialog's OK can be handled part way through the save. Nearly every
+  dialog changes only the node it holds there, or changes the tree once its own modal loop has
+  returned, which is after the save. The TAN wizard adds its entries to its group from inside its
+  OK, and an OK handled while the save walks that group moves the list the walk is in. Measured on a
+  running KeePass with twenty thousand entries in the group and OK pressed through UI automation:
+  the save threw, KeePass showed its save warning, and the write was answered `500 not saved`. An OK
+  waiting while the key was derived is handled before the walk and goes into the save harmlessly,
+  which was measured too, so the window is as long as the group takes to write. XML Replace merges
+  into the tree from inside its OK too: an OK handled inside a save left part of the replacement out
+  of the file, with the database marked as saved, measured in a real KeePass. So nothing is saved to
+  a database either is open on, nor under the other windows §124 lists.
 
   **KeePass's custom icon picker does the same and is not watched.** Its buttons delete and rename
   icons in the open database at once. A press handled after the save has written the icons is in
@@ -3235,25 +3235,37 @@ the cause, and opening with what the operator approved before, and is answered o
 is written, the operator refuses, or the pairing budget is used up, `PAIRING.md` §311.
 
 **And a write that a dialog would take back is refused rather than raced.** A dialog open on a node
-puts its copy back on OK, so a write to that node answers `503 busy` while it is open. A dialog that
-is adding something is about a group it does not hold, and is answered for there: a group that Add
-Entry or the TAN wizard will fill on OK is not removed while either is open, and nothing is created
-in a group whose Add Group dialog is still open, since its Cancel takes the group back out with
-whatever was put in it.
+puts its copy back on OK, so a write to that node answers `503 busy` while it is open. Add Entry
+fills a group it does not hold, so that group is not removed while the dialog is open.
 
-**A generated password with collected entropy is left open.** Generate Password under Tools puts its
-new entry into the group, then shows the entropy window where the profile collects any, and sets the
-password as that window closes, with no revision kept. A client's write to that entry's password in
-those seconds is replaced. The window is not watched, since the entry is new and only a client
-listing the group at that moment knows of it.
+**Nothing is saved to a database while one of the windows below is open on it.** Every write, every
+pairing and every renewal ends in a save, so each is answered `503 busy`, whatever it is about. This
+is the list of these windows. The other design documents and the code point to it, and the
+operator's manual has it in the operator's words, `docs/access-control.md`.
 
-These are the windows of KeePass's that the plugin watches, and what each refuses. A KeePass that
-lacks any of them, or a deadline of its lock, §119, starts no watch, and every write and every
-pairing is refused.
+- **The TAN wizard and XML Replace** change the tree from inside their OK, which can be handled part
+  way through a save of the plugin's own (§119).
+- **Edit Entries** keeps a custom icon of its own in the database where the icons of the entries
+  differ. A save writes that icon, and with it a KDBX 4.1 file.
+- **Add Group** has put its group into the tree before it opens. Its Cancel takes the group out
+  again, with whatever was created in it and without a deletion record.
+- **The window that collects entropy** stands between the two steps of Generate Password, under
+  Tools: the command has added its entry, and after the window it sets the password over whatever a
+  client wrote there, with no revision kept, or takes the entry out where no password could be made.
+  The window shows neither its database nor the command that opened it, so no open database is saved
+  while it is open.
+
+**The last three take back without marking the database**, so what a save in between wrote stayed in
+the file where the database was closed without another save, and a group that had reached another
+copy by then came back with the next synchronize. **This reverses two narrower answers**,
+`DECISIONS.md`.
+
+The plugin watches the windows above and those below, which refuse less. A KeePass that lacks any of
+them, or a deadline of its lock, §119, starts no watch, and every write and every pairing is
+refused.
 
 - **The group dialog**, Edit Group and Add Group, puts its copy of the group's name, notes and
-  custom data back on OK, so a write to that group is refused. Add Group has put its group into the
-  tree already and takes it back out on Cancel, so nothing is created in it.
+  custom data back on OK, so a write to that group is refused.
 - **The entry dialog**, one entry's and Edit Entries over several, puts its copy of the strings,
   attachments and custom data back on OK, so a write to that entry is refused, and under Edit
   Entries a write to any entry of that database. Add Entry fills its group on OK, so that group is
@@ -3269,12 +3281,6 @@ pairing is refused.
   API's would lose. The write of rules that a node dialog's close makes is not refused for the
   dialog it comes from, which holds its own node and no entry of the store, and it is refused
   where the store write of the settings dialog's OK is.
-- **The TAN wizard** fills its group on OK, so that group is not removed, and adds those entries
-  from inside its OK, which can be handled part way through a save of the plugin's own (§119), so
-  nothing is saved to its database while it is open.
-- **XML Replace** merges into the live tree from inside its OK as well, so nothing is saved to its
-  database while it is open. An OK handled inside a save left part of the replacement out of the
-  file with the database marked as saved, measured in a real KeePass.
 - **OTP Generator Settings** is handed a copy of every string of an entry, and the command that
   opened it assigns the copy to the entry on OK. The dialog holds nothing that tells which entry
   that is, so a write to any entry of that database is refused.
@@ -3314,16 +3320,17 @@ the watch of the window that refused them.
 type nested in it. Of the windows above only the entry dialog's code puts an entry's strings,
 history or attachments back, so once a write's plan exists it is refused while an entry dialog holds
 any entry the plan deletes, sets back or protects again, and while OTP Generator Settings is open on
-the database, which may hold any of them. Database Maintenance removes history items
-from entries at the press of a button and puts no copy of an entry back over a write, so no write is
-refused for it: pressed where a record counts by its history, the removal is the loss `STORE.md`
-§622 describes. Keeping an authority, which saves nothing, is written under the TAN wizard and XML
-Replace, while the store write of the settings dialog's OK is refused under either as a whole;
-neither can stand beside that dialog, each being modal. A pairing's and
-a renewal's admission, a certificate given up and a standing answer to a renewal are writes into
-the store as well: each is answered `503 busy` while an entry dialog holds an entry its plan
-deletes or sets back, the summary entry among them, with a pairing's or a renewal's approval
-held, and a standing answer held for this session instead, `PAIRING.md` §312.
+the database, which may hold any of them. Database Maintenance removes history items from entries at
+the press of a button and puts no copy of an entry back over a write, so no write is refused for it:
+pressed where a record counts by its history, the removal is the loss `STORE.md` §622 describes.
+Keeping an authority saves nothing, so a window that holds saves back does not refuse it, and Edit
+Entries does as a dialog that may hold any entry of the database. The store write of the settings
+dialog's OK is refused under each window that holds saves back, and none can stand beside that
+dialog, each being modal. A pairing's and a renewal's admission, a certificate given up and a
+standing answer to a renewal are writes into the store as well: each is answered `503 busy` while an
+entry dialog holds an entry its plan deletes or sets back, the summary entry among them, with a
+pairing's or a renewal's approval held, and a standing answer held for this session instead,
+`PAIRING.md` §312.
 
 ### C4. The plugin as its own CA puts the CA key beside the database §125
 

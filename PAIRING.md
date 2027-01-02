@@ -201,12 +201,12 @@ save pumps that thread while it runs, so a dialog posted during one, as it once 
 it and held the save, the writer and KeePass's interaction block for as long as the operator took,
 which also kept a workstation lock from locking KeePass. A turn waits for KeePass to be idle, which
 a save never is, `DESIGN.md` §119, and the dialog is shown only once nothing is saving. **A save
-this plugin is making for another client is waited for**: the request waits for it within the
-same wait it has for the screen, and answers `503 busy` only if that wait runs out first.
-**KeePass's own work is not**: its own saves, an import, XML Replace, a message box of its own or of
-Windows' and its progress window are answered `503 busy` at once, before the dialog and again just
-before it would be shown, and the TAN wizard and the XML Replace dialog before the dialog. Database
-Maintenance is not among them, `STORE.md` §626.
+this plugin is making for another client is waited for**: the request waits for it within the same
+wait it has for the screen, and answers `503 busy` only if that wait runs out first. **KeePass's own
+work is not**: its own saves, an import, XML Replace, a message box of its own or of Windows' and
+its progress window are answered `503 busy` at once, before the dialog and again just before it
+would be shown, and a window that holds the database's saves back, `DESIGN.md` §124, before the
+dialog. Database Maintenance is not among them, `STORE.md` §626.
 
 **The dialog does not take the focus, and no key approves it.** A client chooses when it comes up,
 and the operator may be typing into KeePass at that moment, so a dialog that took the focus would
@@ -924,7 +924,7 @@ Each refusal deliberately states no more than this:
 | `400 name` / `400 profile` / `400 malformed` | it could never have been issued as asked |
 | `403 refused` | the operator said no, and the invitation is spent |
 | `504 unanswered` | the dialog came up and nobody answered it. **Nothing is spent** |
-| `503 busy` | a dialog is open that would take the write back, KeePass is part way through a save, an import, a synchronize, an export or a message box of its own, or shows its progress window for work such as XML Replace, saving the database would stop to ask the operator something, such as what to do about a file on disk that is not the file KeePass read, another pairing or a renewal is already in front of the operator, so little of the pairing's time is left once the request reaches the screen, for its first dialog or for a dialog it puts to the operator again once its write found the approval stale, that the dialog would stand for under thirty seconds, a save this plugin is making for another client outlasts the wait for the screen, KeePass's thread never put the dialog up, the reading the dialog was to come up over failed, or there is no screen to ask; or the operator approved and KeePass was still busy a moment later, and then the body carries `heldUntil`, the moment the approval stops being held. **Nothing is spent**, and the client is never told which. An approval its write finds stale is answered no `503`: the same request puts the dialog to the operator again, or writes the approval again where no row reads otherwise |
+| `503 busy` | a dialog is open that would take the write back, a window holds the database's saves back, `DESIGN.md` §124, KeePass is part way through a save, an import, a synchronize, an export or a message box of its own, or shows its progress window for work such as XML Replace, saving the database would stop to ask the operator something, such as what to do about a file on disk that is not the file KeePass read, another pairing or a renewal is already in front of the operator, so little of the pairing's time is left once the request reaches the screen, for its first dialog or for a dialog it puts to the operator again once its write found the approval stale, that the dialog would stand for under thirty seconds, a save this plugin is making for another client outlasts the wait for the screen, KeePass's thread never put the dialog up, the reading the dialog was to come up over failed, or there is no screen to ask; or the operator approved and KeePass was still busy a moment later, and then the body carries `heldUntil`, the moment the approval stops being held. **Nothing is spent**, and the client is never told which. An approval its write finds stale is answered no `503`: the same request puts the dialog to the operator again, or writes the approval again where no row reads otherwise |
 | `500 not recorded` | the operator approved and the record did not reach the disk, or the file is not as KeePass last read or wrote it, so the record was taken back out; or a trigger or another plugin closed the database inside the save, and the file may hold a record for a certificate nobody was given. **The invitation is spent** |
 | `500 internal error` | the operator approved and no certificate could be issued: the authority's key would not sign, or the authority has outlived its hundred years. **The invitation is not spent**, and the client starts again from a hello. A defect once the record is saved answers it too: the database then holds the record, for a certificate nobody was given, and the invitation is spent |
 | `503 undecided` | the database holds more than one authority and the operator has not yet kept any of them. Answered before the request is read, as `503 locked` is; where a second authority arrived after the request was read, before the dialog or while the dialog stood, which closes it, §303; or, where it arrived after the dialog's last reading, when the write comes to it, and then the approval is used up. It is answered only while the authority the invitation was made under is among the authorities standing: an invitation whose authority is gone is answered `409 no invitation`, above. **Nothing is spent** either way |
@@ -1337,25 +1337,25 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   answered `403 refused`: in a turn of the writer, saved through `MainForm.SaveDatabase`, and
   believed on the flag and the file, `DESIGN.md` §119, so the file holds the answer once the dialog
   has closed. **If the write cannot be made or its save does not land**, KeePass part way through
-  work of its own, the TAN wizard or XML Replace open on the database, the file replaced by another
-  copy, an entry dialog holding an entry the write's plan touches, the summary entry among them, the
-  OTP Generator Settings dialog open on the database, the store not whole, out of room or of a form
-  the plugin does not write into, the dialogs that would take a write back not watched, the database
-  gone, the plugin's own writer still busy with another change once its wait is over, or a save that
-  left the database with unsaved changes, the change is taken back out as Approve's is, and the
-  answer holds for this session instead, answered `409 this session` until KeePass exits. **Here a
-  refusal and Approve part ways**: an approval that meets a busy KeePass or a busy writer is held
-  and written when the client asks again, while a refusal has no later request to be written on, the
-  client being answered `403 refused` at once, so every cause above holds it for this session alike.
-  The operator is told at once, by a message of the plugin's own under its name, shown once no
-  dialog of a request stands and KeePass is not part way through work of its own: "The answer to the
-  renewal was not written: " and the writer's reason, then "Renewal stays refused until KeePass
-  exits." **If the save ran and the file does not hold what KeePass wrote**, the answer is not
-  taken back out: it stays in the open database, in force, with the database marked, as a change
-  made through the API stays, and the message reads "The save of the answer to the renewal could not
-  be confirmed: " and the reason. The client is answered `403 refused` whatever came of the write,
-  and nothing waits for a later save: no listener on KeePass's saves writes an answer, and nothing
-  is told at exit. Held by `RenewalHandlerTests`,
+  work of its own, a window that holds the database's saves back, `DESIGN.md` §124, the file
+  replaced by another copy, an entry dialog holding an entry the write's plan touches, the summary
+  entry among them, the OTP Generator Settings dialog open on the database, the store not whole, out
+  of room or of a form the plugin does not write into, the dialogs that would take a write back not
+  watched, the database gone, the plugin's own writer still busy with another change once its wait
+  is over, or a save that left the database with unsaved changes, the change is taken back out as
+  Approve's is, and the answer holds for this session instead, answered `409 this session` until
+  KeePass exits. **Here a refusal and Approve part ways**: an approval that meets a busy KeePass or
+  a busy writer is held and written when the client asks again, while a refusal has no later request
+  to be written on, the client being answered `403 refused` at once, so every cause above holds it
+  for this session alike. The operator is told at once, by a message of the plugin's own under its
+  name, shown once no dialog of a request stands and KeePass is not part way through work of its
+  own: "The answer to the renewal was not written: " and the writer's reason, then "Renewal stays
+  refused until KeePass exits." **If the save ran and the file does not hold what KeePass wrote**,
+  the answer is not taken back out: it stays in the open database, in force, with the database
+  marked, as a change made through the API stays, and the message reads "The save of the answer to
+  the renewal could not be confirmed: " and the reason. The client is answered `403 refused`
+  whatever came of the write, and nothing waits for a later save: no listener on KeePass's saves
+  writes an answer, and nothing is told at exit. Held by `RenewalHandlerTests`,
   `RenewalInRealDatabaseTests.A_refusal_that_could_not_be_saved_holds_for_this_session_and_is_reported`,
   `RenewalInRealDatabaseTests.A_refusal_whose_database_closed_under_the_dialog_holds_for_this_session_and_is_reported`
   and, for a store out of room,
@@ -1407,11 +1407,11 @@ issued in its place once its record is saved; refused, with which of the four an
 refused without the dialog, by an answer given before; or unanswered.
 
 **The order is pairing's, kept exactly.** Refused with `503 busy` before anybody is disturbed while
-KeePass is part way through work of its own, the TAN wizard or XML Replace is open on the database
-or a save would stop to ask, asked again once the operator has answered, then issued, written and
-saved, and only then handed over. An entry dialog that holds an entry the write touches is met at
-the write, and so is the OTP Generator Settings dialog open on the database. Refused `503 busy` the
-second time, when KeePass is still busy a moment after the answer, the approval is held, as a
+KeePass is part way through work of its own, a window holds the database's saves back, `DESIGN.md`
+§124, or a save would stop to ask, asked again once the operator has answered, then issued, written
+and saved, and only then handed over. An entry dialog that holds an entry the write touches is met
+at the write, and so is the OTP Generator Settings dialog open on the database. Refused `503 busy`
+the second time, when KeePass is still busy a moment after the answer, the approval is held, as a
 pairing's is, keyed by the admission key and the lifetime as written, and the answer carries
 `heldUntil`: nothing is issued yet, the audit has its line when the write lands, and the renewal
 asked again before then is written without the dialog, **unless an answer refusing it stands by

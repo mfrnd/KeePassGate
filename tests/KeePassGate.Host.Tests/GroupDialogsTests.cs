@@ -82,7 +82,7 @@ namespace KeePassGate.Host.Tests
         {
             // The same names the contract tests pin, asked the way `Start` asks them: of the KeePass
             // that is loaded rather than of the constants.
-            Assert.That(GroupDialogs.Needed, Has.Count.EqualTo(10));
+            Assert.That(GroupDialogs.Needed, Has.Count.EqualTo(11));
             Assert.That(GroupDialogs.Unrecognized(typeof(GroupForm).Assembly, GroupDialogs.Needed, null), Is.Empty);
         }
 
@@ -360,6 +360,8 @@ namespace KeePassGate.Host.Tests
                         "every entry of its database, since the entry the dialog edits is unknown");
                     Assert.That(_dialogs.BlockingRemoval(_database.RootGroup), Is.Not.Null,
                         "and every group it might be filling");
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Not.Null,
+                        "and every save of its database, since it might be Edit Entries");
                 }
                 finally
                 {
@@ -416,6 +418,7 @@ namespace KeePassGate.Host.Tests
                         "the first selected entry is one this dialog will write over");
                     Assert.That(_dialogs.Blocking(second), Is.Not.Null,
                         "and so is the second");
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Does.Contain("Edit Entries"));
                 }
                 finally
                 {
@@ -425,14 +428,13 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_watch_that_never_started_refuses_removals_and_additions_too()
+        public void A_watch_that_never_started_refuses_removals_too()
         {
             // The same answer `Blocking` gives, for the same reason: an empty table means nothing
             // was noticed rather than that nothing is open.
             using (var never = new GroupDialogs(_windows, NullGateLog.Instance))
             {
                 Assert.That(never.BlockingRemoval(_database.RootGroup), Is.Not.Null);
-                Assert.That(never.BlockingAdditions(_database.RootGroup), Is.Not.Null);
             }
         }
 
@@ -464,7 +466,7 @@ namespace KeePassGate.Host.Tests
                         "the group this dialog fills on OK must stay where it is");
                     Assert.That(_dialogs.Blocking(group), Is.Null,
                         "and nothing else about it is refused, since the dialog holds none of it");
-                    Assert.That(_dialogs.BlockingAdditions(group), Is.Null);
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null);
                     Assert.That(_dialogs.BlockingRemoval(other), Is.Null, "nor anything about another group");
                 }
                 finally
@@ -500,11 +502,10 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_tan_wizard_keeps_the_group_it_will_fill_in_the_tree()
+        public void The_tan_wizard_keeps_its_database_from_being_saved()
         {
             // Tools then TAN Wizard is handed the selected group and adds one entry per TAN to it
-            // on OK. A group made for TANs is empty until then, and removed underneath, the TANs
-            // went into the recycle bin, or with no bin into a group no longer in the tree.
+            // from inside its OK, which can be handled part way through a save.
             var group = new PwGroup(true, true, "Bank", PwIcon.Folder);
             _database.RootGroup.AddGroup(group, true);
 
@@ -515,12 +516,10 @@ namespace KeePassGate.Host.Tests
 
                 try
                 {
-                    Assert.That(_dialogs.BlockingRemoval(group), Is.Not.Null,
-                        "the group the wizard fills on OK must stay where it is");
                     Assert.That(_dialogs.Blocking(group), Is.Null,
-                        "and nothing else about it is refused, since the wizard holds none of it");
+                        "the wizard holds nothing of the group it fills");
                     Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Not.Null,
-                        "but its database is not saved, since the OK adds entries inside whatever save is running");
+                        "its database is not saved, since the OK adds entries inside whatever save is running");
                     Assert.That(_dialogs.Blocking(EntryUnderRoot()), Is.Null,
                         "nor a write to an entry, since the wizard holds none");
                 }
@@ -531,8 +530,6 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and closing it lets the database be saved");
-
-            Assert.That(_dialogs.BlockingRemoval(group), Is.Null, "and closing it lets the group go again");
         }
 
         [Test]
@@ -630,41 +627,86 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void An_add_group_dialog_refuses_additions_to_its_group_and_an_edit_group_dialog_does_not()
+        public void An_add_group_dialog_keeps_its_database_from_being_saved_and_an_edit_group_dialog_does_not()
         {
             // KeePass's Add Group puts the new group into the tree before the dialog opens and takes
-            // it back out on Cancel, with no deleted object and no bin. Anything created in it in
-            // between is answered as created and dropped by the next save. Edit Group holds no list
-            // of what is inside, so adding to a group it is open on stays allowed.
-            var adding = new PwGroup(true, true, "Adding", PwIcon.Folder);
-            _database.RootGroup.AddGroup(adding, true);
-            var editing = new PwGroup(true, true, "Editing", PwIcon.Folder);
-            _database.RootGroup.AddGroup(editing, true);
+            // it back out on Cancel, with no deleted object and no bin, and with whatever was created
+            // in it. Edit Group puts back only the settings of its own group.
+            var group = new PwGroup(true, true, "Fictitious", PwIcon.Folder);
+            _database.RootGroup.AddGroup(group, true);
 
-            using (var add = new GroupForm())
-            using (var edit = GroupDialogFor(editing))
+            using (var other = TemporaryDatabase.New())
             {
-                add.InitEx(adding, true, null, _database.Database);
-                GlobalWindowManager.AddWindow(add);
-                GlobalWindowManager.AddWindow(edit);
+                foreach (var adding in new[] { true, false })
+                {
+                    using (var form = new GroupForm())
+                    {
+                        form.InitEx(group, adding, null, _database.Database);
+                        GlobalWindowManager.AddWindow(form);
+
+                        try
+                        {
+                            Assert.That(_dialogs.BlockingSaves(_database.Database), adding ? Does.Contain("Add Group") : Is.Null);
+                            Assert.That(_dialogs.BlockingSaves(other.Database), Is.Null, "another database is saved as before");
+                            Assert.That(_dialogs.Blocking(group), Is.Not.Null, "the group itself is held under either");
+                        }
+                        finally
+                        {
+                            GlobalWindowManager.RemoveWindow(form);
+                        }
+                    }
+
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and closing it lets the database be saved");
+                }
+            }
+        }
+
+        [Test]
+        public void The_window_that_collects_entropy_keeps_every_database_from_being_saved()
+        {
+            // Generate Password adds its entry before it opens this window, and the window shows
+            // neither the database nor the command that opened it.
+            using (var other = TemporaryDatabase.New())
+            using (var form = new EntropyForm())
+            {
+                GlobalWindowManager.AddWindow(form);
 
                 try
                 {
-                    Assert.That(_dialogs.BlockingAdditions(adding), Is.Not.Null,
-                        "a group its Cancel takes away takes nothing in");
-                    Assert.That(_dialogs.Blocking(adding), Is.Not.Null,
-                        "and the group itself is held, as under any group dialog");
-                    Assert.That(_dialogs.BlockingAdditions(editing), Is.Null,
-                        "a group being edited stays open to additions");
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Does.Contain("entropy"));
+                    Assert.That(_dialogs.BlockingSaves(other.Database), Is.Not.Null);
+                    Assert.That(_dialogs.Blocking(EntryUnderRoot()), Is.Null, "the window holds no entry");
                 }
                 finally
                 {
-                    GlobalWindowManager.RemoveWindow(edit);
-                    GlobalWindowManager.RemoveWindow(add);
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+
+                Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null, "and closing it lets them be saved");
+            }
+        }
+
+        [Test]
+        public void An_edit_entries_dialog_whose_database_cannot_be_read_refuses_every_save()
+        {
+            using (var other = TemporaryDatabase.New())
+            using (var form = BulkEntryDialogFor(EntryUnderRoot(), EntryUnderRoot()))
+            {
+                typeof(PwEntryForm)
+                    .GetField(KeePassContract.NodeFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance)
+                    .SetValue(form, null);
+                GlobalWindowManager.AddWindow(form);
+
+                try
+                {
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Does.Contain("Edit Entries"));
+                    Assert.That(_dialogs.BlockingSaves(other.Database), Is.Not.Null);
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
                 }
             }
-
-            Assert.That(_dialogs.BlockingAdditions(adding), Is.Null, "and closing it lets additions in again");
         }
 
         [Test]
@@ -691,6 +733,7 @@ namespace KeePassGate.Host.Tests
 
                         Assert.That(_dialogs.Blocking(unrelated), Is.Null,
                             "an entry of another database is none this dialog can write over");
+                        Assert.That(_dialogs.BlockingSaves(elsewhere.Database), Is.Null);
                     }
                     finally
                     {
@@ -722,7 +765,6 @@ namespace KeePassGate.Host.Tests
                 try
                 {
                     Assert.That(_dialogs.BlockingRemoval(_database.RootGroup), Is.Null);
-                    Assert.That(_dialogs.BlockingAdditions(_database.RootGroup), Is.Null);
                     Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null);
                     Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
                     Assert.That(_dialogs.Blocking(EntryUnderRoot()), Is.Null);
@@ -819,7 +861,6 @@ namespace KeePassGate.Host.Tests
                 _dialogs.Blocking(_database.RootGroup),
                 _dialogs.Blocking(entry),
                 _dialogs.BlockingRemoval(_database.RootGroup),
-                _dialogs.BlockingAdditions(_database.RootGroup),
                 _dialogs.BlockingSaves(_database.Database),
                 _dialogs.BlockingRecycleBin(_database.Database),
                 _dialogs.Working(),
@@ -939,6 +980,7 @@ namespace KeePassGate.Host.Tests
             }
 
             Assert.That(_dialogs.Blocking(first), Is.Null, "and lets its entries go when it closes");
+            Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null);
         }
 
         [Test]

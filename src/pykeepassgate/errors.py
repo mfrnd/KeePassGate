@@ -245,13 +245,14 @@ class GateBusy(GateUnavailable):
     """`503 busy`: KeePass is in the middle of something, and this waits until it is not.
 
     A dialog open on the group or entry being written is the usual reason: the plugin refuses a
-    write that the dialog would take straight back off again when it is accepted. Another client's
-    write ahead of this one for longer than 20 seconds, a message box open in KeePass, KeePass still
-    part way through a save or an import after the half minute a write waits for it, and a save that
-    would stop to ask the operator something are the others, and a read, or a write as it is first
-    asked about, meets it when KeePass's own thread could not be held still for it, which is KeePass
-    busy with something it does not pause in, or part way through a merge. So does a read that
-    holds that thread for more than five seconds, which can meet it again each time it is asked.
+    write that the dialog would take straight back off again when it is accepted, and every write to
+    a database while a dialog such as Add Group is open on it. Another client's write ahead of this
+    one for longer than 20 seconds, a message box open in KeePass, KeePass still part way through a
+    save or an import after the half minute a write waits for it, and a save that would stop to ask
+    the operator something are the others, and a read, or a write as it is first asked about, meets
+    it when KeePass's own thread could not be held still for it, which is KeePass busy with
+    something it does not pause in, or part way through a merge. So does a read that holds that
+    thread for more than five seconds, which can meet it again each time it is asked.
     """
 
     #: The word the gate sends with this refusal.

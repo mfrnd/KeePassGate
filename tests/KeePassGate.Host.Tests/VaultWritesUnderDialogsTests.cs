@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using KeePass.Forms;
@@ -29,9 +30,8 @@ namespace KeePassGate.Host.Tests
     /// Both halves of the rule are here, because half of it is an allowance rather than a refusal:
     /// **the node being written and only that node**. Neither dialog holds the list of what is
     /// inside a group, so an entry added to a group somebody is looking at survives that dialog's
-    /// OK and is allowed. The dialogs that add something are the exception in both directions: a
-    /// group Add Entry or the TAN wizard will fill stays in the tree, and a group Add Group may take
-    /// back out takes nothing in.
+    /// OK and is allowed. The exceptions are a group Add Entry will fill, which stays in the tree,
+    /// and a window that holds back every save of its database, `DESIGN.md` §124.
     ///
     /// The dialogs are built and initialized and never shown, as they are in `GroupDialogsTests`.
     /// The tests are about what the watcher sees from the window notification, and a modal window
@@ -407,29 +407,38 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Nothing_is_created_in_a_group_add_group_may_take_away()
+        public void Nothing_is_saved_to_a_database_whose_entries_are_edited_together()
         {
-            // Add Group puts the group into the tree before the dialog opens and takes it back out on
-            // Cancel, with no deleted object and no bin. An entry created in it in between was
-            // answered 201 and then dropped from the file by the next save.
-            var adding = new PwGroup(true, true, "Adding", PwIcon.Folder);
-            _database.Database.RootGroup.AddGroup(adding, true);
-            var uuid = adding.Uuid.ToHexString();
-
-            using (var form = new GroupForm())
+            // For entries of different icons KeePass puts an icon of its own into the database until
+            // the dialog closes. A save in between wrote it, and with it a KDBX 4.1 file.
+            var several = new[]
             {
-                form.InitEx(adding, true, null, _database.Database);
+                Entry(Created(_vault.CreateEntry(_vault.RootAlias, Named("First")))),
+                Entry(Created(_vault.CreateEntry(_vault.RootAlias, Named("Second")))),
+            };
+            several[1].IconId = PwIcon.World;
+
+            var merged = new object[] { several, _database.Database, null };
+            using (var context = (IDisposable)typeof(PwEntryForm).Assembly
+                .GetType("KeePass.Util.MultipleValues.MultipleValuesEntryContext")
+                .GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance)[0]
+                .Invoke(merged))
+            using (var form = new PwEntryForm())
+            {
+                form.InitEx((PwEntry)merged[2], PwEditMode.EditExistingEntry, _database.Database, _icons, false, false);
+                typeof(PwEntryForm).GetProperty("MultipleValuesEntryContext").SetValue(form, context, null);
+                Assert.That(_database.Database.CustomIcons, Has.Count.EqualTo(1), "the icon of KeePass's own");
+
                 GlobalWindowManager.AddWindow(form);
                 _saves = 0;
 
                 try
                 {
-                    Refused(_vault.CreateEntry(uuid, Named("Invented")), "CreateEntry");
-                    Refused(_vault.CreateGroup(uuid, "Inner", null), "CreateGroup");
+                    Refused(_vault.CreateEntry(_vault.RootAlias, Named("Another")), "CreateEntry");
+                    Refused(_vault.CreateGroup(_vault.RootAlias, "Another", null), "CreateGroup");
                     Assert.That(_saves, Is.Zero, "a refused write saves nothing");
-
-                    var beside = _vault.CreateEntry(_vault.RootAlias, Named("Beside"));
-                    Assert.That(beside.Ok, Is.True, "and the group it was added to is not refused: " + beside.Reason);
+                    Assert.That(_writer.Blocked(_database.Database), Does.Contain("Edit Entries"),
+                        "and the check a pairing makes before it spends its invitation gives the same answer");
                 }
                 finally
                 {
@@ -437,8 +446,43 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            Assert.That(adding.Entries.UCount + adding.Groups.UCount, Is.Zero,
-                "nothing went into a group whose Cancel would have taken it away");
+            Created(_vault.CreateGroup(_vault.RootAlias, "Another", null));
+        }
+
+        [TestCase(true, "Add Group")]
+        [TestCase(false, "entropy")]
+        public void Nothing_is_saved_while_KeePass_may_take_what_it_added_back_out(bool group, string named)
+        {
+            // Add Group puts its group into the tree before the dialog opens, and its Cancel takes
+            // the group out with whatever was created in it. Generate Password adds its entry before
+            // the window that collects entropy, and sets its password or takes it out after. Neither
+            // marks the database as it takes back, so what a save in between wrote stayed in the file.
+            var adding = new PwGroup(true, true, "Adding", PwIcon.Folder);
+            _database.Database.RootGroup.AddGroup(adding, true);
+            var uuid = adding.Uuid.ToHexString();
+
+            using (var form = group ? (Form)new GroupForm() : new EntropyForm())
+            {
+                (form as GroupForm)?.InitEx(adding, true, null, _database.Database);
+                GlobalWindowManager.AddWindow(form);
+                _saves = 0;
+
+                try
+                {
+                    Busy(_vault.CreateEntry(uuid, Named("Invented")), named);
+                    Busy(_vault.CreateGroup(uuid, "Inner", null), named);
+                    Busy(_vault.CreateEntry(_vault.RootAlias, Named("Beside")), named);
+                    Assert.That(_saves, Is.Zero, "a refused write saves nothing");
+                    Assert.That(_writer.Blocked(_database.Database), Does.Contain(named),
+                        "and the check a pairing makes before it spends its invitation gives the same answer");
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+
+            Created(_vault.CreateEntry(uuid, Named("Invented")));
         }
 
         [Test]
@@ -625,6 +669,12 @@ namespace KeePassGate.Host.Tests
         {
             Assert.That(write.IsBusy, Is.True, route + " answered " + write.Reason);
             Assert.That(write.Reason, Does.Contain("dialog is open"), route);
+        }
+
+        private static void Busy(VaultWrite write, string named)
+        {
+            Assert.That(write.IsBusy, Is.True, write.Reason);
+            Assert.That(write.Reason, Does.Contain(named));
         }
 
         private static string Created(VaultWrite write)

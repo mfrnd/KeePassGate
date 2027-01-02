@@ -278,14 +278,13 @@ profiles moved, gets the same dialog back in the same way, opening with the prof
 lifetime the kept approval carries. Every other request's first dialog carries no such line and opens
 with every profile checked.
 
-**KeePass's TAN wizard and its XML Replace dialog refuse the whole thing before anybody is
-disturbed**, both under Tools, open on the same database: each changes entries from inside its own
-OK, which can land part way through the save a pairing ends in, so nothing is saved to that database
-until the dialog is closed. If a pairing is reported refused for that reason, close the dialog and
-let the program ask again. **KeePass's OTP Generator Settings dialog is met after Approve instead**:
-while it is open on the same database, the approval is kept, as above, and written once the dialog
-is closed and the program asks again. KeePass's Database Maintenance dialog refuses nothing: a
-pairing is written while it is open as at any other time.
+**A dialog of KeePass's that [holds every change
+back](access-control.md#dialogs-that-hold-changes-back) refuses the whole thing before anybody is
+disturbed** while it is open, Add Group for example. If a pairing is reported refused for that
+reason, close the dialog and let the program ask again. **KeePass's OTP Generator Settings dialog is
+met after Approve instead**: while it is open on the same database, the approval is kept, as above,
+and written once the dialog is closed and the program asks again. KeePass's Database Maintenance
+dialog refuses nothing: a pairing is written while it is open as at any other time.
 
 ## The answer to the program
 

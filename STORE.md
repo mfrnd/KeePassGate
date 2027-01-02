@@ -4061,14 +4061,15 @@ no write is refused for it. No other of those windows calls anything that puts a
 removes from it. The copy that OTP Generator Settings edits is put back by the main window's command
 once the dialog has closed, and which entry it belongs to is not known, so while it is open every
 entry of its database counts as held by an entry dialog. So a write is refused `503 busy` while
-KeePass's progress window is open, and while the TAN wizard or XML Replace is open on the database
-where the write ends in a save, as every write is today; and once its plan exists, it is refused
-busy while an entry dialog holds any entry the plan deletes, sets back or protects again, the
-summary entry among them, since every write deletes the summary entry it finds. Keeping an authority
-asks nothing more of the windows: it saves nothing, so it is written while either of those two is
-open, and a group dialog holds no copy of an entry. The store write of the settings dialog's OK is
-refused under either as a whole, every act of it with it; neither can stand beside the settings
-dialog, each being modal.
+KeePass's progress window is open, and, where the write ends in a save, as every write does today,
+while a window that holds saves back is open on the database, `DESIGN.md` §124; and once its plan
+exists, it is refused busy while an entry dialog holds any entry the plan deletes, sets back or
+protects again, the summary entry among them, since every write deletes the summary entry it finds.
+Keeping an authority asks nothing more of the windows: it saves nothing, so a window that holds
+saves back does not refuse it, except Edit Entries, which may hold any entry of the database, and a
+group dialog holds no copy of an entry. The store write of the settings dialog's OK is refused while
+one of those windows is open, every act of it with it; none can stand beside the settings dialog,
+each being modal.
 
 **No write is refused under Database Maintenance, and the plugin does not watch that window**
 (measured). A pairing's and a renewal's write, a certificate given up and a standing answer given

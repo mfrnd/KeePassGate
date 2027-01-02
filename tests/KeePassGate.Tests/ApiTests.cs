@@ -3998,22 +3998,32 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_creation_made_already_is_told_so_under_a_dialog_filling_the_group()
+        public void A_create_is_busy_before_anything_else_under_a_dialog_that_holds_back_every_change()
         {
-            // Nothing is written either way, so a dialog that would make a write wait does not
-            // make the answer wait: only a creation not made yet is `503 busy`.
+            // The writer refuses before the write begins, so a create made already and a name taken
+            // wait as a create that could be made does, and are told once the dialog is closed.
             _clientKey = OneClient;
             _vault.Granting(_group, Rules.Granting(("agent", "C")));
             Made(CreateUnder(FreshKey));
-            _vault.Busy = "a dialog is open on the group";
+            var count = _vault.Entries(_group).Count;
+            var asks = new Func<Answer>[]
+            {
+                () => CreateUnder(FreshKey),
+                () => Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
+                    ("fields", Bodies.Map(("Title", new[] { ("value", "chosen-by-the-caller") }))))),
+            };
 
-            var again = CreateUnder(FreshKey);
-            var fresh = CreateUnder(AnotherFreshKey);
+            _vault.Busy = "an add group dialog is open on this database";
+            foreach (var held in asks.Concat(new Func<Answer>[] { () => CreateUnder(AnotherFreshKey) }).Select(ask => ask()))
+            {
+                Assert.That(held.Status, Is.EqualTo(503), held.Json);
+                Assert.That(held.Json, Does.Contain("busy"));
+            }
 
-            Assert.That(again.Status, Is.EqualTo(409), again.Json);
-            Assert.That(again.Json, Does.Contain(VaultHandlers.AlreadyCreatedError));
-            Assert.That(fresh.Status, Is.EqualTo(503), fresh.Json);
-            Assert.That(fresh.Json, Does.Contain("busy"));
+            _vault.Busy = null;
+            Assert.That(asks[0]().Json, Does.Contain(VaultHandlers.AlreadyCreatedError));
+            Assert.That(asks[1]().Json, Is.EqualTo(HttpResponse.ErrorBody("conflict")));
+            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(count), "nothing was made");
         }
 
         [Test]
@@ -4235,31 +4245,17 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_name_taken_is_a_conflict_before_a_dialog_filling_the_group_is_busy()
+        public void A_name_taken_on_an_entry_is_a_conflict_before_a_dialog_on_the_entry_is_busy()
         {
-            // `createField`'s order: whether a name is taken, which the body alone decides, before
-            // whether a dialog holds the node. A body that can never be made is told so at once,
-            // rather than told to wait for the dialog and told the conflict after it.
+            // Whether the name is taken is asked before whether a dialog holds the entry, so a
+            // request that can never succeed is not told to wait for the dialog first.
             _vault.Granting(_group, AllButProtected);
-            _vault.Busy = "an add entry dialog will fill this group";
+            _vault.Busy = "an entry dialog is open on the entry this would be written to";
 
-            var taken = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
-                ("fields", Bodies.Map(("Title", new[] { ("value", "chosen-by-the-caller") })))));
-            var together = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
-                ("fields", Bodies.Map(
-                    ("Caf\u00E9", new[] { ("value", "one") }),
-                    ("Cafe" + Combining, new[] { ("value", "another") })))));
-            var free = Send("POST", "/groups/" + _group + "/entries", Bodies.Of(
-                ("fields", Bodies.Map(("region", new[] { ("value", "invented-region") })))));
+            var taken = Send("POST", "/entries/" + _entry + "/fields", Bodies.Of(
+                ("name", "Title"), ("value", "chosen-by-the-caller")));
 
             Assert.That(taken.Status, Is.EqualTo(409), taken.Json);
-            Assert.That(together.Status, Is.EqualTo(409), together.Json);
-            Assert.That(free.Status, Is.EqualTo(503), "a body that can be made waits for the dialog");
-            Assert.That(_vault.Entries(_group).Count, Is.EqualTo(1), "nothing was made");
-
-            var field = Send("POST", "/entries/" + _entry + "/fields", Bodies.Of(
-                ("name", "Title"), ("value", "chosen-by-the-caller")));
-            Assert.That(field.Status, Is.EqualTo(taken.Status), "as `createField` answers a name taken");
         }
 
         [TestCase("C", TestName = "A protected field made with an entry is refused to create alone")]

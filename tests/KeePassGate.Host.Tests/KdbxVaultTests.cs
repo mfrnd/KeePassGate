@@ -851,55 +851,6 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_name_taken_is_a_conflict_while_a_dialog_will_take_the_group_away()
-        {
-            // Whether a name is taken is the body's alone to decide, so it is answered before
-            // whether a dialog is filling the group, as `CreateField` answers it. An entry that
-            // could be made still waits for the dialog.
-            var adding = new PwGroup(true, true, "Adding", PwIcon.Folder);
-            _database.RootGroup.AddGroup(adding, true);
-            var group = adding.Uuid.ToHexString();
-
-            using (var windows = new GlobalWindowManagerWindows())
-            using (var dialogs = new GroupDialogs(windows, NullGateLog.Instance))
-            using (var add = new KeePass.Forms.GroupForm())
-            {
-                Assert.That(dialogs.Start(), Is.True);
-                var writer = new DatabaseWriter(CurrentThread.Instance, Save, null, dialogs, null);
-                var vault = new KdbxVault(_database.Database, writer, TestTags.Fixed, null);
-
-                add.InitEx(adding, true, null, _database.Database);
-                KeePass.UI.GlobalWindowManager.AddWindow(add);
-                try
-                {
-                    var taken = vault.CreateEntry(group, Named("an invented service"), VaultAskings.Free, null, new[]
-                    {
-                        new VaultNewField(PwDefs.TitleField, "planted", false),
-                    });
-                    var together = vault.CreateEntry(group, Named("an invented service"), VaultAskings.Free, null, new[]
-                    {
-                        new VaultNewField("Caf\u00E9", "one", false),
-                        new VaultNewField("Cafe\u0301", "another", false),
-                    });
-                    var free = vault.CreateEntry(group, Named("an invented service"), VaultAskings.Free, null, new[]
-                    {
-                        new VaultNewField("region", "invented-region", false),
-                    });
-
-                    Assert.That(taken.IsConflict, Is.True, taken.Reason);
-                    Assert.That(together.IsConflict, Is.True, together.Reason);
-                    Assert.That(free.IsBusy, Is.True, free.Reason);
-                }
-                finally
-                {
-                    KeePass.UI.GlobalWindowManager.RemoveWindow(add);
-                }
-            }
-
-            Assert.That(adding.Entries.UCount, Is.EqualTo(0u), "nothing was made");
-        }
-
-        [Test]
         public void A_field_marked_protected_guards_the_entry_it_is_made_with()
         {
             // The rules are asked about what is stored, as `CreateField` asks them, and a change

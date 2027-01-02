@@ -944,6 +944,18 @@ refused and the log names what is missing. It keeps no count of the dialogs that
 gated the profile purge, a button on that very dialog, was kept for the tests when the purge went,
 and went too, since nothing in the plugin read it.
 
+**A window under which KeePass may take back what it added holds back every save of its database**,
+the operator's ruling of 2027-01-02: Edit Entries, Add Group and the window that collects entropy,
+beside the TAN wizard and XML Replace, `DESIGN.md` §124. **This reverses two narrower answers.**
+Under Add Group only a create in the new group was refused, since its Cancel takes that group away,
+and the entropy window was left open, since the entry is new and only a client listing its group at
+that moment knows of it. Both looked at the write and not at the save it ends in, which writes the
+whole database: what KeePass then takes back stays in the file where the database is closed without
+another save, since KeePass marks nothing as it takes back. To only document Add Group was weighed,
+its leftover being an empty group, against every client waiting while the dialog is open. One rule
+for all of them is easier to understand, and a refusal costs a client a retry, where a leftover
+costs the operator a search for its origin.
+
 ### Profiles
 
 **The profile list is the database's own names.** `GrantSheet.Available` is what the profile

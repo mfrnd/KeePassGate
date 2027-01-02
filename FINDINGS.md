@@ -1274,6 +1274,11 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
 - **KeePass's icon picker stores no picture as it came.** It decodes the file and encodes it as a PNG
   again: a PNG of 37,077 bytes became 37,080, and even a picture that had been through it once came
   out with other bytes the second time. So a digest of an icon the operator added matches no file.
+- **Edit Entries keeps a custom icon named `(Multiple values)` in the open database** where the
+  icons of the selected entries differ, and takes it out as it closes. A save in between writes it,
+  and the file is KDBX 4.1. After a Cancel the database is not modified, so the icon is still there
+  when the file is opened again, unless another save followed. `VaultWritesUnderDialogsTests`
+  refuses the save.
 - **KeePass takes any bytes as the picture of a custom icon** and draws 16 by 16 transparent pixels
   where they are no picture, with no exception. `KeePassContractTests`.
 
@@ -1570,12 +1575,21 @@ history, damages before any write, refused or not. STORE.md §626.
 
 **A dialog that is adding something is about a group it does not hold**, which a watch keyed on the
 node a dialog holds cannot see. Add Entry and the TAN wizard put what they made into their group
-only on OK, so that group is empty while they are open and an API removal would pass; Add Group puts
-its group into the tree before it opens and takes it back out on Cancel, with whatever was created
-in it. So `GroupDialogs` also notes the group each of them will fill or may take away, and the vault
-answers `503 busy` to a removal of a group Add Entry or the wizard will fill, and to anything created
-in a group whose Add Group dialog is still open. Edit Group holds nothing about what is inside, so
-creating under it stays allowed.
+only on OK, so that group is empty while they are open and an API removal would pass. So
+`GroupDialogs` also notes the group Add Entry will fill, and the vault answers `503 busy` to its
+removal; under the wizard every write is refused, `DESIGN.md` §124. Edit Group holds nothing about
+what is inside, so creating under it stays allowed.
+
+**Three commands of KeePass's keep something in the open database only for as long as their window
+is open**, and take it back without marking the database as modified: Edit Entries its icon, Add
+Group the group it adds to the tree before the dialog opens, and Generate Password the entry it adds
+before the window that collects entropy, which it takes out again where no password could be made.
+Read off KeePass 2.62's code, over every place that changes the tree, the custom icons or the root
+group of an open database. An export swaps the root group, and the master key where another is asked
+for, and raises the message count for all of it; an import, the icon picker and a change of the
+master key mark the database; and printing works on a clone. So a save under one of the three writes
+what is then taken back, `DESIGN.md` §124. `KeePassContractTests` and
+`VaultWritesUnderDialogsTests`.
 
 Equally load bearing: **KeePass's save reports nothing to its caller.** `MainForm.SaveDatabase` is
 `void`, shows its own warnings, and leaves the caller no way to ask whether anything reached the

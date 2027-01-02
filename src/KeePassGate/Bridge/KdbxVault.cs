@@ -41,11 +41,10 @@ namespace KeePassGate.Bridge
     /// of its entry, and the main window writes the edited bytes back onto the entry as the editor
     /// closes, so every entry holding an attachment of that name is refused while it is open.
     ///
-    /// **Except where the dialog is adding the group itself**, because KeePass's Add Group puts the
-    /// group into the tree before it opens and takes it back out on Cancel, and whatever was added
-    /// in between goes with it. And a group Add Entry or the TAN wizard will fill on OK cannot be
-    /// removed while either is open, since that group is empty until then and what the operator
-    /// typed would land in a group that is gone.
+    /// **Except for a window that holds back every save of its database**, which refuses every write
+    /// to it, `DESIGN.md` §124. And a group Add Entry will fill on OK cannot be removed while that
+    /// dialog is open, since the group is empty until then and what the operator typed would land in a
+    /// group that is gone.
     ///
     /// **A change to an entry keeps the entry as it was**, in the entry's own history, which is
     /// what KeePass's editor does on OK. See <see cref="Altered"/>.
@@ -418,12 +417,6 @@ namespace KeePassGate.Bridge
                     return refusal;
                 }
 
-                var blocked = BlockingAdditions(parent);
-                if (blocked != null)
-                {
-                    return VaultWrite.Busy(blocked);
-                }
-
                 var group = new PwGroup(true, true, name, PwIcon.Folder);
                 if (notes != null)
                 {
@@ -736,11 +729,10 @@ namespace KeePassGate.Bridge
                 }
 
                 // An earlier try of this create landed where the identifier its key gives is held.
-                // Asked after every answer the body alone decides and before whether an Add Group
-                // dialog may take the group back out, for the reasons below, and of the tree as
-                // this turn finds it, so that of two tries carrying one create key the second
-                // finds the first's entry, or finds it gone with a save that failed and was taken
-                // back out. The writer's own refusals come before all of it.
+                // Asked after every answer the body alone decides, and of the tree as this turn
+                // finds it, so that of two tries carrying one create key the second finds the
+                // first's entry, or finds it gone with a save that failed and was taken back out.
+                // The writer's own refusals come before all of it.
                 if (id != null && Taken(root, id))
                 {
                     return VaultWrite.AlreadyCreated("an entry or a group already carries the identifier the create key gives");
@@ -755,15 +747,6 @@ namespace KeePassGate.Bridge
                 if (icon != null && wanted == null)
                 {
                     return VaultWrite.NoIcon();
-                }
-
-                // After every answer the body alone decides, as `CreateField` asks it after whether
-                // its name is taken, so a body that can never be made is a conflict whatever is
-                // open, and a dialog closing turns no `503 busy` into a `409`.
-                var blocked = BlockingAdditions(group);
-                if (blocked != null)
-                {
-                    return VaultWrite.Busy(blocked);
                 }
 
                 // The title is the client's, so where KeePass would type the entry is as well: `Put`
@@ -1915,11 +1898,6 @@ namespace KeePassGate.Bridge
         private string BlockingRemoval(PwGroup group)
         {
             return _writer == null ? null : _writer.BlockingRemoval(group);
-        }
-
-        private string BlockingAdditions(PwGroup group)
-        {
-            return _writer == null ? null : _writer.BlockingAdditions(group);
         }
 
         /// <summary>

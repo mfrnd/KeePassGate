@@ -60,6 +60,15 @@ working with it, and a 0.6 PyKeePassGate refuses a 0.5 gate, `API.md` §411.
 - **Help texts and error messages of PyKeePassGate are reworded** in the same way. The rewording
   changes no class of an exception, no attribute and no exit code.
 
+### Fixed
+
+- **Nothing is written to a database while KeePass may still take back what it added there**, and a
+  write or a pairing answers `503 busy` until the dialog closes: **Edit Entries**, **Add Group** and
+  the **Entropy Collection** window that Generate Password opens, the last for every open database.
+  A save in between wrote an icon of KeePass's own, which turned a KDBX 4.0 file into KDBX 4.1, an
+  empty "New Group" or an entry without its password, and each stayed where the database was closed
+  without another save. `DESIGN.md` §124.
+
 ## 0.5.0, 2026-12-28
 
 ### Upgrading from 0.4

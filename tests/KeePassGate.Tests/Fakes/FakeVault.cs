@@ -131,7 +131,11 @@ namespace KeePassGate.Tests.Fakes
             _waiting = null;
         }
 
-        /// <summary>Set to make every change come back busy, as a dialog on the node does.</summary>
+        /// <summary>
+        /// Set to make every change come back busy, as a dialog on the node does. A create is about
+        /// no node a dialog can hold, so only a dialog that holds back every change refuses it, and
+        /// it answers this before anything else.
+        /// </summary>
         public string Busy { get; set; }
 
         public string RootAlias
@@ -918,6 +922,11 @@ namespace KeePassGate.Tests.Fakes
         {
             return Change(() =>
             {
+                if (Busy != null)
+                {
+                    return VaultWrite.Busy(Busy);
+                }
+
                 var parent = Find(parentUuid);
                 if (parent == null)
                 {
@@ -928,11 +937,6 @@ namespace KeePassGate.Tests.Fakes
                 if (refusal != null)
                 {
                     return refusal;
-                }
-
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
                 }
 
                 var uuid = Add(parent.Uuid, name);
@@ -1035,6 +1039,11 @@ namespace KeePassGate.Tests.Fakes
 
             return Change(() =>
             {
+                if (Busy != null)
+                {
+                    return VaultWrite.Busy(Busy);
+                }
+
                 var group = Find(groupUuid);
                 if (group == null)
                 {
@@ -1049,9 +1058,8 @@ namespace KeePassGate.Tests.Fakes
                     return refusal;
                 }
 
-                // The real vault's rule and its order: the names before whether the group is
-                // being filled, a name among the five first, as the store finds such a name, then
-                // the names against each other.
+                // The real vault's rule and its order: a name among the five first, as the store
+                // finds such a name, then the names against each other.
                 var made = new SortedDictionary<string, string>();
                 foreach (var name in Standard)
                 {
@@ -1067,7 +1075,7 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Conflict("that field is already there");
                 }
 
-                // The real vault's rule and its order: after the body and before the dialog, of
+                // The real vault's rule and its order: after the body and before the icon, of
                 // every node there is, reachable or not, and of every node removed.
                 if (uuid != null && Taken(uuid))
                 {
@@ -1084,11 +1092,6 @@ namespace KeePassGate.Tests.Fakes
                 if (icon != null && wanted == null)
                 {
                     return VaultWrite.NoIcon();
-                }
-
-                if (Busy != null)
-                {
-                    return VaultWrite.Busy(Busy);
                 }
 
                 var created = AddEntry(group.Uuid, string.Empty, uuid);
@@ -1608,9 +1611,9 @@ namespace KeePassGate.Tests.Fakes
                 {
                     Looking();
 
-                    // Not `Busy`, which each change answers itself once it has found the node, so
-                    // that a node gone or a name taken is answered first, as the real vault
-                    // answers them.
+                    // Not `Busy`, which each change answers itself: a create first of all, and any
+                    // other once it has found the node, so that a node gone or a name taken is
+                    // answered before a dialog on the node, as the real vault answers them.
                     return Blocked != null ? VaultWrite.Failed(Blocked) : change();
                 }
                 finally

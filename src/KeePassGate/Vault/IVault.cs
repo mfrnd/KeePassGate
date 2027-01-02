@@ -260,10 +260,10 @@ namespace KeePassGate.Vault
         /// The custom fields the entry is made with, or null for none, each stored as
         /// <see cref="CreateField"/> stores a field and in the same change as the entry, so the
         /// entry is made with every field or not at all. A name the database cannot tell from one
-        /// of the five, or from another name here, is <see cref="VaultWrite.Conflict"/>, answered
-        /// before whether a dialog is filling the group, as <see cref="CreateField"/> answers a
-        /// name taken. A name that is empty or that <see cref="Reserves"/> is a failure on this
-        /// side, since the handler refuses both before asking.
+        /// of the five, or from another name here, is <see cref="VaultWrite.Conflict"/>, as
+        /// <see cref="CreateField"/> answers a name taken. A name that is empty or that
+        /// <see cref="Reserves"/> is a failure on this side, since the handler refuses both before
+        /// asking.
         /// </param>
         /// <param name="uuid">
         /// The identifier the entry is made with, which the handler derives from the caller's
@@ -272,9 +272,8 @@ namespace KeePassGate.Vault
         /// recycle bin and the plugin's store included, or by a node the database records as
         /// deleted for good, is <see cref="VaultWrite.AlreadyCreated"/>. That is asked inside the
         /// change, under the writer's lock, so that two requests carrying one create key make one
-        /// entry between them, after every answer the body alone decides and before whether a
-        /// dialog is filling the group. Text that is no identifier is a failure on this side, since
-        /// the handler hands over only what it derived.
+        /// entry between them, after every answer the body alone decides. Text that is no
+        /// identifier is a failure on this side, since the handler hands over only what it derived.
         /// </param>
         /// <param name="icon">
         /// The icon of the new entry, or null for KeePass's built-in icon `0`. An icon the database

@@ -21,10 +21,10 @@ namespace KeePassGate.Pairing
     /// no proofs, because the certificate on the connection is the proof: the router has checked it
     /// chains, is current and has a record. The rest is the order that makes pairing safe, kept
     /// exactly: refused before the operator is disturbed while KeePass is part way through work of
-    /// its own, the TAN wizard or XML Replace is open on the database or the save would stop to ask
-    /// something, asked again once the operator has answered, then issued, written and saved, and
-    /// only then handed over. A dialog holding an entry the write touches is met at the write, with
-    /// the approval held. A certificate whose record never landed is handed to nobody.
+    /// its own, a window holds the database's saves back (`DESIGN.md` §124) or the save would stop
+    /// to ask something, asked again once the operator has answered, then issued, written and
+    /// saved, and only then handed over. A dialog holding an entry the write touches is met at the
+    /// write, with the approval held. A certificate whose record never landed is handed to nobody.
     ///
     /// **The old record is left as it is.** The client revokes it itself, with the old certificate,
     /// once the new one is stored, so an answer lost on the way costs nothing: the old certificate

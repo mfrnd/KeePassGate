@@ -239,10 +239,9 @@ namespace KeePassGate.Bridge
                 // group, asked about once the write's plan exists, `STORE.md` §626. No group dialog
                 // is asked: a group dialog's OK puts back no entry. Nor is Database Maintenance,
                 // which puts no entry back either, and a press of whose buttons inside this
-                // writer's save leaves the write landed, `STORE.md` §626. The TAN wizard and
-                // XML Replace are asked about the save rather than the write, since the OK of
-                // either changes entries inside a save of its database, and this write ends in a
-                // save.
+                // writer's save leaves the write landed, `STORE.md` §626. The windows that hold
+                // back every save of their database, `DESIGN.md` §124, are asked about, since this
+                // write ends in a save.
                 var open = _dialogs.BlockingSaves(database);
                 if (open != null)
                 {
@@ -338,14 +337,6 @@ namespace KeePassGate.Bridge
         public string BlockingRemoval(PwGroup group)
         {
             return _dialogs == null ? null : _dialogs.BlockingRemoval(group);
-        }
-
-        /// <summary>
-        /// The reason nothing may be put into this group right now, or null when something may.
-        /// </summary>
-        public string BlockingAdditions(PwGroup group)
-        {
-            return _dialogs == null ? null : _dialogs.BlockingAdditions(group);
         }
 
         /// <summary>
@@ -901,11 +892,11 @@ namespace KeePassGate.Bridge
         /// <remarks>
         /// **Saved at once, and never left for a later save.** Through
         /// <see cref="Change(PwDatabase, Func{VaultChange})"/>, so it waits its turn, is refused
-        /// inside an operation KeePass is running, under the TAN wizard or XML Replace and before a
-        /// save that would ask, and is believed on the flag and the file. Taken back out when the save does
-        /// not land; left where it is, with the database marked, when the file does not hold what
-        /// KeePass wrote. The caller tells the operator of either, and holds an answer that was
-        /// not written for this session.
+        /// inside an operation KeePass is running, under a window that holds saves back,
+        /// `DESIGN.md` §124, and before a save that would ask, and is believed on the flag and the
+        /// file. Taken back out when the save does not land; left where it is, with the database
+        /// marked, when the file does not hold what KeePass wrote. The caller tells the operator of
+        /// either, and holds an answer that was not written for this session.
         ///
         /// **In the turn**: the store read with every entry, the act composed over that very
         /// reading, naming in `after` the versions in <paramref name="shown"/> that still stand,
@@ -1082,8 +1073,8 @@ namespace KeePassGate.Bridge
         /// from a connection.** It still goes through the same lock as every other write, and is
         /// refused while an entry dialog holds an entry the write deletes, sets back or protects,
         /// the summary entry among them, and while KeePass is part way through something of its
-        /// own, and the operator is told why. It saves nothing, so neither the TAN wizard
-        /// nor XML Replace refuses it, `STORE.md` §626.
+        /// own, and the operator is told why. It saves nothing, so a window that only holds saves
+        /// back does not refuse it, and Edit Entries does as an entry dialog, `STORE.md` §626.
         ///
         /// **Not saved, which is operator answer 5**: the database is marked, the window shows it,
         /// and the operator saves as they would any other change. Serving starts at once all the
@@ -1146,8 +1137,8 @@ namespace KeePassGate.Bridge
                 return AuthorityChange.Refused(interrupting);
             }
 
-            // No window is asked about the database as a whole: a keep saves nothing, so no save
-            // the TAN wizard or XML Replace is inside is met. A window can take back only an entry
+            // No window is asked about the database as a whole: a keep saves nothing, so no window
+            // that holds a save back is met. A window can take back only an entry
             // the keep deletes, sets back or protects, so each of those is asked about once the
             // plan exists, `STORE.md` §626.
             var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
@@ -1457,9 +1448,7 @@ namespace KeePassGate.Bridge
             var saving = _dialogs == null ? null : _dialogs.BlockingSaves(database);
             if (saving != null)
             {
-                // Whatever the change is about, because what is refused is the save it ends in:
-                // an OK pressed in a dialog that adds to the tree from inside itself is handled
-                // part way through that save.
+                // Whatever the change is about, because what is refused is the save it ends in.
                 return VaultWrite.Busy(saving);
             }
 

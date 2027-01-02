@@ -2914,10 +2914,10 @@ def test_a_busy_renewal_is_described_by_what_the_gate_asks_about(
     assert said == (
         "the gate cannot put this renewal to the operator or write it right now: KeePass is in "
         "the middle of something of its own (an operation, a save that would stop to ask the "
-        "operator something, its TAN wizard, XML Replace or OTP Generator Settings dialog, or an "
-        "entry dialog holding an entry the write touches), another pairing or renewal is in front "
-        "of the operator, or there is no screen to ask on. An operation and another request end by "
-        "themselves. Nothing changed, and the certificate this client holds still works"
+        "operator something, or a dialog of its own that holds changes back, such as Add Group), "
+        "another pairing or renewal is in front of the operator, or there is no screen to ask on. "
+        "An operation and another request end by themselves. Nothing changed, and the certificate "
+        "this client holds still works"
     )
     assert "Database Maintenance" not in said, "that window is no cause of this refusal"
     assert "each of which ends by itself" not in said, "a dialog the operator keeps open does not"

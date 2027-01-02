@@ -477,8 +477,7 @@ namespace KeePassGate.Pipeline
         /// value and marker to the schema of a map's member, which repeats `createField`'s.
         ///
         /// Whether a name is taken, by one of the five or by another name in the body, is the
-        /// vault's to answer, inside the change and before whether a dialog is filling the group,
-        /// as `CreateField` leaves it.
+        /// vault's to answer, inside the change, as `CreateField` leaves it.
         /// </remarks>
         private static bool Custom(
             IGateContext context, IVault vault, JsonBody body, out IReadOnlyList<VaultNewField> custom)
