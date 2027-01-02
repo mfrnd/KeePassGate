@@ -154,16 +154,16 @@ jobs:
         run: ./build.ps1 -Task ${{ matrix.task }}${{ matrix.batch && format(' -Batch {0}', matrix.batch) }}
 
       # Keeps the coverage report of a check that wrote one, which not every check does. The path is
-      # the collector's own copy, a directory down; the test logger keeps another further in. `.cov`
-      # is hidden by its name, and hidden files are left out unless asked for. Kept for as long as
-      # somebody might run the failed jobs of a run again, since the floor then reads the reports of
-      # the jobs that passed the first time.
+      # the collector's own copy, a directory down from the batch's; the test logger keeps another
+      # further in. `.cov` is hidden by its name, and hidden files are left out unless asked for.
+      # Kept for as long as somebody might run the failed jobs of a run again, since the floor then
+      # reads the reports of the jobs that passed the first time.
       - name: the coverage report, for the floor
-        if: hashFiles('.cov/*/*.cobertura.xml') != ''
+        if: hashFiles('.cov/*/*/*.cobertura.xml') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.task }}${{ matrix.batch && format('-{0}', matrix.batch) }}-${{ matrix.runner }}
-          path: .cov/*/*.cobertura.xml
+          path: .cov/*/*/*.cobertura.xml
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

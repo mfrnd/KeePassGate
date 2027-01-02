@@ -44,12 +44,25 @@
     With -Task Unit, -Task Host or -Task Live alone: the batch of the tier to run, counted from 1,
     of those CI gives a runner each. No default: left off, the whole tier runs.
 
+.PARAMETER NoBuild
+    With -Batch alone: run the tests as they were last built, which is how the batches of one run
+    share a build.
+
+.PARAMETER Runners
+    The most jobs to run at the same time where the unit, host or client tests run as jobs: with
+    -Task Unit, Host, Coverage, Test and All. Defaults to the number of logical processors. Never
+    more than there are jobs.
+
+.PARAMETER Sequential
+    Run those jobs one after the other. Not together with -Runners.
+
 .PARAMETER CoverageFloor
     The percentage of the plugin's own lines the tests may not fall below. Defaults to 80.
 
 .EXAMPLE
     .\build.ps1
     .\build.ps1 -Task All
+    .\build.ps1 -Runners 4
     .\build.ps1 -Task Screenshots
     .\build.ps1 -Task Deploy -Configuration Release
     .\build.ps1 -Task Live -Configuration Release -KeePassDir "$PWD\.keepass\<earlier>" -RunInKeePassDir "$PWD\.keepass\<later>"
@@ -74,6 +87,15 @@ param(
     # The batch of a tier to run, where the whole of it is not wanted. Left off, the tier runs
     # whole.
     [int] $Batch,
+
+    # Left off, every run builds first, so that no test answers for code that has changed since.
+    [switch] $NoBuild,
+
+    # The jobs to run at the same time, at most.
+    [ValidateRange(1, [int]::MaxValue)]
+    [int] $Runners = [Environment]::ProcessorCount,
+
+    [switch] $Sequential,
 
     # The percentage the plugin's own lines may not fall below. A parameter rather than a
     # constant so that finding out where the number sits costs nothing, and moving the floor is a
@@ -129,30 +151,30 @@ if ($strays.Count -gt 0) {
     throw "notGates names $($strays -join ', '), which no task declares."
 }
 
-# **The runners CI runs each check on**, which `-ListGates` prints beside the check so that the
+# **The systems CI runs each check on**, which `-ListGates` prints beside the check so that the
 # workflow reads them from here too. This is a Windows repository and every check runs on Windows.
 # The client is a Python package that installs anywhere, so its check runs on Linux as well, which
 # is also the only place the tests of a credential file's mode can run at all: Windows answers those
 # with an ACL. A name here that is not a check is refused, as a stray in `notGates` is.
-$runners = @{ 'Client' = @('windows-latest', 'ubuntu-latest') }
+$systems = @{ 'Client' = @('windows-latest', 'ubuntu-latest') }
 
 $gates = @($declaredTasks | Where-Object { $notGates -notcontains $_ })
-$misplaced = @($runners.Keys | Where-Object { $gates -notcontains $_ })
+$misplaced = @($systems.Keys | Where-Object { $gates -notcontains $_ })
 if ($misplaced.Count -gt 0) {
-    throw "runners names $($misplaced -join ', '), which is not a check."
+    throw "systems names $($misplaced -join ', '), which is not a check."
 }
 
-# **The number of batches CI runs a tier in**, each on a runner of its own, because a run takes as
-# long as its longest job. A tier that is not here runs whole, in a single job, as every tier does
-# when the script is run by hand. `Get-BatchFilter` tells the batches apart, and `TESTING.md`
-# explains which fixtures go where.
+# **The number of batches a tier runs in**, because a run takes as long as its longest job. CI gives
+# each a runner of its own, and a run by hand makes each batch of the unit and host tiers a job of
+# `Invoke-Queue`. A tier that is not here runs whole. `Get-BatchFilter` tells the batches apart, and
+# `TESTING.md` explains which fixtures go where.
 $batches = @{ 'Unit' = 2; 'Host' = 3; 'Live' = 3 }
 
 if ($ListGates) {
     foreach ($gate in $gates) {
         $on = @('windows-latest')
-        if ($runners.ContainsKey($gate)) {
-            $on = $runners[$gate]
+        if ($systems.ContainsKey($gate)) {
+            $on = $systems[$gate]
         }
 
         foreach ($runner in $on) {
@@ -301,7 +323,7 @@ function Invoke-Build {
     # would have them testing assemblies nobody made.
     param([string] $Project = $solution)
 
-    if ($script:compiled[$Project]) {
+    if ($NoBuild -or $script:compiled[$Project]) {
         return
     }
 
@@ -514,8 +536,9 @@ function Invoke-Client {
     }
 
     Invoke-Step 'client tests' {
-        # `-rs` names each skipped test with its reason, as `Assert-Executed` does for the others.
-        uv run --frozen pytest --cov --cov-report=term-missing -q -rs
+        # `-rs` names each skipped test with its reason, as `Assert-Executed` does for the others, and
+        # `-v` every test as it ends, as the unit and host tiers do.
+        uv run --frozen pytest --cov --cov-report=term-missing -v -rs
     }
 
     # Checks the package PyPI is handed, not the files of the working tree. `uv build` builds the
@@ -544,20 +567,28 @@ function Invoke-Client {
     }
 }
 
+# A batch of the unit tier, as `Invoke-Host` is a batch of the host tier.
+#
+# **The console names every test as it ends**, which `dotnet test` leaves out unless asked, so that a
+# run shows whether it moves.
+#
+# **Each batch writes into a directory of its own.** The test logger names the directory it copies a
+# report into by the second the run started in, so two batches started together would share it.
 function Invoke-Unit {
     Invoke-Build
     $keePass = Resolve-KeePass
-    $trx = Join-Path $coverageDir 'unit.trx'
+    $results = Join-Path $coverageDir "unit-$Batch"
+    $trx = Join-Path $results 'unit.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
-    $outcomes = Reset-Outcomes 'unit'
+    $outcomes = Reset-Outcomes "unit-$Batch"
     $settings = Get-OutcomeSettings $outcomes
     $filter = Get-BatchFilter 'Unit'
 
     Invoke-Step 'unit tests' {
         dotnet test $unitTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
             $filter `
-            --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
-            --logger 'trx;LogFileName=unit.trx' `
+            --collect:'Code Coverage;Format=cobertura' --results-directory $results `
+            --logger 'trx;LogFileName=unit.trx' --logger 'console;verbosity=normal' `
             $settings
     }
 
@@ -568,17 +599,18 @@ function Invoke-Unit {
 function Invoke-Host {
     Invoke-Build
     $keePass = Resolve-KeePass
-    $trx = Join-Path $coverageDir 'host.trx'
+    $results = Join-Path $coverageDir "host-$Batch"
+    $trx = Join-Path $results 'host.trx'
     if (Test-Path $trx) { Remove-Item $trx -Force }
-    $outcomes = Reset-Outcomes 'host'
+    $outcomes = Reset-Outcomes "host-$Batch"
     $settings = Get-OutcomeSettings $outcomes
     $filter = Get-BatchFilter 'Host' 'TestCategory!=Live'
 
     Invoke-Step 'host tests' {
         dotnet test $hostTests -c $Configuration -p:KeePassDevDir=$keePass --no-build --nologo `
             $filter `
-            --collect:'Code Coverage;Format=cobertura' --results-directory $coverageDir `
-            --logger 'trx;LogFileName=host.trx' `
+            --collect:'Code Coverage;Format=cobertura' --results-directory $results `
+            --logger 'trx;LogFileName=host.trx' --logger 'console;verbosity=normal' `
             $settings
     }
 
@@ -760,12 +792,14 @@ function Reset-Outcomes {
 # one's: a line some earlier test reached would still count as covered at the same file and line,
 # and each run would read more reports than the last.
 function Invoke-Coverage {
+    param([object[]] $Beside = @())
+
     if (Test-Path $coverageDir) {
         Remove-Item $coverageDir -Recurse -Force
     }
 
-    Invoke-Unit
-    Invoke-Host
+    Invoke-Build
+    Invoke-Queue ($Beside + (Get-BatchJobs 'Host') + (Get-BatchJobs 'Unit'))
     Invoke-Floor
 }
 
@@ -777,78 +811,169 @@ function Invoke-Floor {
     }
 }
 
-# **The client is checked beside the plugin rather than before it.** Neither half reads anything
-# the other writes, and one after the other the client's minute or two was spent with every core
-# but one idle. So it runs as this same script asked for `Client`, in a process of its own, while
-# the plugin builds and its tiers run here. Its output goes to a file and is printed once the
-# plugin's half is done, in one piece rather than interleaved line by line with the other half's.
+# A job of `Invoke-Queue` for each batch of a tier: this script, asked for that batch.
 #
-# A failure on either side fails the run, and the client's is reported even when the plugin's
-# half failed too, because the second failure is the one that would otherwise surface only on
-# the next run. The process is waited for in every case, so nothing is left running.
-function Start-Client {
+# **Told where KeePass is, and not to build.** `Install-KeePass` extracts the pinned KeePass where it
+# is missing, and a build writes the assemblies the tests load, so either in one job would change
+# files under another. The caller has built first.
+function Get-BatchJobs {
+    param([string] $Tier)
+
+    $keePass = Resolve-KeePass
+    1..$batches[$Tier] | ForEach-Object {
+        [pscustomobject] @{
+            Name = "$($Tier.ToLowerInvariant())-$_"
+            Arguments = @('-Task', $Tier, '-Batch', "$_", '-NoBuild', '-Configuration', $Configuration, '-KeePassDir', $keePass)
+        }
+    }
+}
+
+# Starts a job of `Invoke-Queue` as a process of its own, with its output in files.
+function Start-QueuedJob {
+    param($Job)
+
     $directory = Join-Path $root '.tmp'
     New-Item -ItemType Directory -Force -Path $directory | Out-Null
-    $output = Join-Path $directory 'client.log'
-    $errors = Join-Path $directory 'client.err'
-    Remove-Item $output, $errors -Force -ErrorAction SilentlyContinue
+    $output = Join-Path $directory "$($Job.Name).log"
+    $errors = Join-Path $directory "$($Job.Name).err"
+    New-Item -ItemType File -Force -Path $output, $errors | Out-Null
 
-    # The PowerShell running this script, whichever it is: Windows PowerShell here, PowerShell 7
-    # on a runner. The execution policy is a Windows setting, so it is only named there.
+    # The PowerShell running this script, Windows PowerShell or PowerShell 7. An argument is quoted
+    # for any character `cmd` may act on, such as the `&` of a directory's name.
     $shell = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
-    $arguments = @('-NoProfile')
-    if ($env:OS -eq 'Windows_NT') {
-        $arguments += @('-ExecutionPolicy', 'Bypass')
+    $command = @($shell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath) + $Job.Arguments | ForEach-Object {
+        if ($_ -match '[^\w:\\./-]') { "`"$_`"" } else { $_ }
     }
-    $arguments += @('-File', "`"$PSCommandPath`"", '-Task', 'Client')
-    $process = Start-Process -FilePath $shell -ArgumentList $arguments -WorkingDirectory $root -NoNewWindow -PassThru `
-        -RedirectStandardOutput $output -RedirectStandardError $errors
+
+    # cspell:ignore PYTHONUNBUFFERED
+    #
+    # Python holds back what it writes into a file, and the client's tests would show nothing for
+    # minutes.
+    #
+    # **The files are opened by `cmd`**, because `Start-Process` opens them so that every line waits
+    # for the disk: a thousand lines took nine seconds, and the tests that write files waited too.
+    $previous = $env:PYTHONUNBUFFERED
+    $env:PYTHONUNBUFFERED = '1'
+    try {
+        $process = Start-Process -FilePath $env:ComSpec -WorkingDirectory $root -NoNewWindow -PassThru `
+            -ArgumentList "/d /s /c `"$($command -join ' ') > `"$output`" 2> `"$errors`"`""
+    }
+    finally {
+        $env:PYTHONUNBUFFERED = $previous
+    }
 
     # Read once now, because `Process.ExitCode` comes back empty for a process started this way
     # unless its handle was taken before it exited.
     $null = $process.Handle
-    return [pscustomobject] @{ Process = $process; Output = $output; Errors = $errors }
+    Write-Host "[$($Job.Name)] started" -ForegroundColor Cyan
+    [pscustomobject] @{
+        Name = $Job.Name
+        Process = $process
+        Started = Get-Date
+        Files = "$output and $errors"
+        Streams = @($output, $errors | ForEach-Object {
+            # Shared for writing, since the job writes on while this reads, and as UTF-8, which
+            # `dotnet test` writes.
+            $file = New-Object System.IO.FileStream $_, 'Open', 'Read', 'ReadWrite'
+            [pscustomobject] @{ Reader = New-Object System.IO.StreamReader $file, ([System.Text.Encoding]::UTF8); Rest = '' }
+        })
+    }
 }
 
-function Complete-Client {
-    param($Client)
+# Prints what a job has written since the last call, each line behind the job's name. A line not
+# finished yet waits for its end, or for `-Last`.
+function Write-JobOutput {
+    param($Job, [switch] $Last)
 
-    $Client.Process.WaitForExit()
+    foreach ($stream in $Job.Streams) {
+        $lines = ($stream.Rest + $stream.Reader.ReadToEnd()) -split '\r?\n'
+        $stream.Rest = if ($Last) { '' } else { $lines[-1] }
+        foreach ($line in $(if ($Last) { $lines } else { $lines | Select-Object -SkipLast 1 })) {
+            if ($line.Trim()) {
+                Write-Host "[$($Job.Name)] $line"
+            }
+        }
 
-    Write-Host ''
-    Write-Host '==> client (beside the plugin)' -ForegroundColor Cyan
-    foreach ($file in $Client.Output, $Client.Errors) {
-        if (Test-Path $file) {
-            Get-Content -LiteralPath $file | ForEach-Object { Write-Host $_ }
+        if ($Last) {
+            $stream.Reader.Dispose()
         }
     }
-
-    return $Client.Process.ExitCode
 }
 
+# **Runs the jobs at the same time, as many as there are runners**, and returns once all are done.
+# No job reads anything another writes, and one after the other most processors were idle through
+# all of them: the unit, host and client tests took about 15 minutes, and take about 7 on twelve
+# logical processors. The end to end tier needs the machine to itself, so it is no job here, and
+# `-Task All` runs it after the queue.
+#
+# **The output of every job is printed as it comes**, each line behind the name of its job, so that a
+# run shows what it is doing. The output of a job on its own stays in `.tmp`, in the files of its
+# name.
+#
+# **After a failure no further job is started, and those running are waited for**, so that the
+# failures of every started job are reported and nothing is left running.
+function Invoke-Queue {
+    param([object[]] $Jobs)
+
+    $atOnce = if ($Sequential) { 1 } else { [Math]::Min($Jobs.Count, $Runners) }
+    Write-Host ''
+    Write-Host "==> $($Jobs.Count) jobs, $atOnce at a time" -ForegroundColor Cyan
+
+    $waiting = New-Object System.Collections.Queue (, $Jobs)
+    $running = @()
+    $failed = @()
+    try {
+        while ($running.Count -gt 0 -or ($waiting.Count -gt 0 -and $failed.Count -eq 0)) {
+            while ($waiting.Count -gt 0 -and $failed.Count -eq 0 -and $running.Count -lt $atOnce) {
+                $running += Start-QueuedJob $waiting.Dequeue()
+            }
+
+            $running | ForEach-Object { Write-JobOutput $_ }
+            $done = @($running | Where-Object { $_.Process.HasExited })
+            $running = @($running | Where-Object { $done -notcontains $_ })
+            foreach ($job in $done) {
+                $job.Process.WaitForExit()
+                Write-JobOutput $job -Last
+                $minutes = ((Get-Date) - $job.Started).TotalMinutes.ToString('0.0', [System.Globalization.CultureInfo]::InvariantCulture)
+                $color = if ($job.Process.ExitCode -eq 0) { 'Green' } else { 'Red' }
+                Write-Host "[$($job.Name)] ended after $minutes minutes with exit code $($job.Process.ExitCode)" -ForegroundColor $color
+                if ($job.Process.ExitCode -ne 0) {
+                    $failed += "$($job.Name), its output in $($job.Files)"
+                }
+            }
+
+            if ($done.Count -eq 0) {
+                Start-Sleep -Milliseconds 200
+            }
+        }
+    }
+    finally {
+        # None left where the loop ended by itself. Where an error ended it, the jobs still use the
+        # build and the reports, which the next run replaces, and their output is closed, since the
+        # next run in this window creates those files again.
+        $running | ForEach-Object { $_.Streams | ForEach-Object { $_.Reader.Dispose() } }
+        $running | ForEach-Object { $_.Process.WaitForExit() }
+    }
+
+    if ($failed.Count -gt 0) {
+        $left = if ($waiting.Count -gt 0) { " Not started: $(($waiting | ForEach-Object { $_.Name }) -join ', ')." } else { '' }
+        throw "Failed: $($failed -join '; ').$left"
+    }
+}
+
+# A tier on its own, as the jobs of its batches.
+function Invoke-Tier {
+    param([string] $Tier)
+
+    Invoke-Build
+    Invoke-Queue (Get-BatchJobs $Tier)
+}
+
+# The client first: beside the others it takes the longest, and a queue is over no sooner than its
+# last job.
 function Invoke-Test {
     Invoke-Lint
-    $client = Start-Client
-    $failed = $null
-    try {
-        Invoke-Coverage
-    }
-    catch {
-        $failed = $_
-    }
-
-    $code = Complete-Client $client
-    if ($failed) {
-        if ($code -ne 0) {
-            Write-Host "The client failed too, with exit code $code." -ForegroundColor Red
-        }
-
-        throw $failed
-    }
-
-    if ($code -ne 0) {
-        throw "client failed with exit code $code."
-    }
+    Invoke-Coverage -Beside ([pscustomobject] @{ Name = 'client'; Arguments = @('-Task', 'Client') })
 }
 
 # Prints what a failed end to end run leaves behind, because on a hosted runner the console is where
@@ -1900,13 +2025,22 @@ if ($PSBoundParameters.ContainsKey('Batch') -and ($Batch -lt 1 -or $Batch -gt $b
     throw "'$Task' has no batch $Batch."
 }
 
+# Refused, because a build left out anywhere else would test, deploy or package old code.
+if ($NoBuild -and -not $Batch) {
+    throw '-NoBuild goes with -Batch alone.'
+}
+
+if ($Sequential -and $PSBoundParameters.ContainsKey('Runners')) {
+    throw '-Sequential and -Runners exclude each other: -Sequential is one job at a time.'
+}
+
 switch ($Task) {
     'KeePass' { Resolve-KeePass | Out-Null; Test-KeePassLatest }
     'Build' { Invoke-Compile }
     'Lint' { Invoke-Lint }
     'Client' { Invoke-Client }
-    'Unit' { Invoke-Unit }
-    'Host' { Invoke-Host }
+    'Unit' { if ($Batch) { Invoke-Unit } else { Invoke-Tier 'Unit' } }
+    'Host' { if ($Batch) { Invoke-Host } else { Invoke-Tier 'Host' } }
     'Coverage' { Invoke-Coverage }
     'Floor' { Invoke-Floor }
     'Test' { Invoke-Test }
