@@ -103,8 +103,11 @@ namespace KeePassGate.Host.Tests
         public void TearDown()
         {
             _targets.Dispose();
-            _ui.Dispose();
-            _database.Dispose();
+            using (_database)
+            {
+                // Throws what escaped on its thread.
+                _ui.Dispose();
+            }
         }
 
         [Test]
@@ -349,6 +352,11 @@ namespace KeePassGate.Host.Tests
                 Size = new Size(1, 1);
                 FormBorderStyle = FormBorderStyle.None;
                 Opacity = 0;
+
+                // A dialog still there after the moment held back has its button enabled.
+                var approve = new ApproveButton();
+                Controls.Add(approve);
+                HoldBack(approve);
                 _timer = new System.Windows.Forms.Timer { Interval = thinkMilliseconds };
                 _timer.Tick += delegate
                 {
