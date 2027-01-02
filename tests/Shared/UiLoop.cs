@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -10,6 +11,10 @@ namespace KeePassGate.Testing
     /// is when that loop gets round to things: it raises `Application.Idle` once its queue is
     /// empty, which is when `ControlUiThread` starts a turn, and a pump made of `DoEvents` never
     /// does.
+    ///
+    /// **The first exception WinForms catches from a window or a timer on the loop is kept and thrown
+    /// by <see cref="Dispose"/>**, so it fails the test. WinForms' answer is a dialog with a button to
+    /// press, which nobody presses in a test run, so the run would never end.
     /// </remarks>
     internal sealed class UiLoop : IDisposable
     {
@@ -17,6 +22,8 @@ namespace KeePassGate.Testing
 
         private readonly Thread _thread;
         private readonly ManualResetEventSlim _ready = new ManualResetEventSlim();
+
+        private Exception _escaped;
 
         public UiLoop()
         {
@@ -91,12 +98,22 @@ namespace KeePassGate.Testing
                 // Gone already.
             }
 
-            _thread.Join(Patience);
+            var ended = _thread.Join(Patience);
             _ready.Dispose();
+            if (_escaped != null)
+            {
+                ExceptionDispatchInfo.Capture(_escaped).Throw();
+            }
+
+            if (!ended)
+            {
+                throw new TimeoutException("the loop did not end within " + Patience);
+            }
         }
 
         private void Run()
         {
+            Application.ThreadException += (sender, e) => _escaped = _escaped ?? e.Exception;
             Control = new Control();
             Control.CreateControl();
             GC.KeepAlive(Control.Handle);
