@@ -44,8 +44,9 @@ namespace KeePassGate.Tests
 
             _targets = new FakeGateTargets(_locked);
             _log = new RecordingGateLog();
+            // Longer than the ten seconds a gate starts with, as in `GateListenerTests.SetUp`.
             _listener = new GateListener(
-                new GateOptions { Port = 0 },
+                new GateOptions { Port = 0, Timeout = TimeSpan.FromSeconds(60) },
                 new GateResolver(_targets, _log),
                 GateOperations.Router("9.9.9", new PairingHandler(
                     new InvitationBook(_log), FakePairingApproval.Approving(), null, _log)),
@@ -135,7 +136,12 @@ namespace KeePassGate.Tests
             // body it announced arrives regardless. Closing the socket over those unread bytes is
             // answered with a reset that discards the 503, which leaves the client with no answer
             // at all: the outcome the responder certificate exists to prevent.
-            using (var listener = Listening(new GateOptions { Port = 0, MaxBodyBytes = 64 }))
+            using (var listener = Listening(new GateOptions
+            {
+                Port = 0,
+                MaxBodyBytes = 64,
+                Timeout = TimeSpan.FromSeconds(60),
+            }))
             {
                 var body = new string('x', 512 * 1024);
                 var reply = GateClient.Send(
