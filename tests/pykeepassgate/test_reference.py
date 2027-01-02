@@ -11,6 +11,7 @@ adds the call, and removing one fails it until somebody removes the call.
 
 from __future__ import annotations
 
+import base64
 import inspect
 import re
 import tomllib
@@ -119,6 +120,10 @@ def listing_of(kind: str, *listed: dict[str, Any]) -> dict[str, Any]:
     """
     moments = {"created": "2026-01-02T03:04:05Z", "modified": "2026-02-03T04:05:06Z"}
     return {kind: [{**moments, **each} for each in listed], "count": len(listed)}
+
+
+#: The members of an entry's read about its icon, for an entry with the built-in icon `0`.
+BUILT_IN_ICON: dict[str, Any] = {"icon": "0", "iconName": None, "iconSha256": None}
 
 
 @pytest.fixture(scope="module")
@@ -414,6 +419,33 @@ def test_the_expiry_this_client_reads_and_writes_is_the_member_the_document_decl
     assert model_module.EXPIRES in schemas["Entry"]["required"]
     assert "expires" in inspect.signature(GateClient.create_entry).parameters
     assert "expires" in inspect.signature(GateClient.update_entry).parameters
+
+
+def test_the_icon_this_client_reads_and_writes_is_what_the_document_declares(
+    document: dict[str, Any],
+) -> None:
+    """The members of a read, the three a write chooses an icon by, and the word it is told."""
+    schemas = document["components"]["schemas"]
+    responses = document["components"]["responses"]
+    largest = schemas["EntryFields"]["properties"]["iconPicture"]["maxLength"]
+    chosen = {"icon": "icon", "iconName": "icon_name", "iconPicture": "icon_picture"}
+
+    assert set(BUILT_IN_ICON) <= set(schemas["Entry"]["required"])
+    assert largest == len(base64.b64encode(bytes(client_module.LARGEST_ICON_PICTURE)))
+    for schema, call, response in (
+        ("NewEntry", GateClient.create_entry, "AlreadyCreated"),
+        ("EntryFields", GateClient.update_entry, "NoIcon"),
+    ):
+        assert set(chosen) <= set(schemas[schema]["properties"])
+        assert {*chosen.values(), "on_icon_name"} <= set(inspect.signature(call).parameters)
+        assert f"`{api.NoIcon.word}`" in responses[response]["description"]
+
+    for answer in ("Made", "Ok"):
+        assert "iconNameStored" in schemas[answer]["properties"]
+        assert "iconNameStored" not in schemas[answer]["required"]
+
+    updated = document["paths"]["/entries/{uuid}"]["put"]["responses"]["409"]
+    assert updated == {"$ref": "#/components/responses/NoIcon"}
 
 
 def test_a_field_made_with_its_entry_is_the_member_the_document_declares(

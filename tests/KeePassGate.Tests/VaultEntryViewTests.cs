@@ -711,7 +711,8 @@ namespace KeePassGate.Tests
                 null,
                 false,
                 false,
-                null);
+                null,
+                VaultIcon.BuiltIn(0));
         }
 
         private static VaultViewAttachment Attachment(string name, int size)

@@ -79,6 +79,13 @@ words:
   # the pixel format and the color constructor the screenshots are written with
   - Argb
 
+  # the pictures an icon is made of: the data a camera adds, and the chunks of a PNG
+  - EXIF
+  - IDAT
+  - IEND
+  - IHDR
+  - PLTE
+
   # the moving picture: who the palette's median cut is named for, a color written as six hex
   # digits, GDI+'s rectangle made from its four edges, and the font its captions are set in
   - Heckbert

@@ -36,6 +36,8 @@ namespace KeePassGate.Host.Tests.Live
         private const string Title = "an invented service";
         private const string Custom = "Invented";
 
+        private static readonly byte[] Icon = Pictures.Png(System.Drawing.Color.Teal);
+
         private LiveSession _session;
 
         private LiveReply _created;
@@ -80,7 +82,8 @@ namespace KeePassGate.Host.Tests.Live
                 WaitUntilServing(keePass, process);
 
                 _created = Send(keePass, admitted, "POST", "/groups/root/entries",
-                    Bodies.Of(("Title", Title), ("Password", "not-a-real-password")));
+                    Bodies.Of(
+                        ("Title", Title), ("Password", "not-a-real-password"), ("iconPicture", Convert.ToBase64String(Icon))));
 
                 _uuid = Uuid(_created);
 
@@ -142,6 +145,22 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(made, Is.Not.Null, "the entry is not in the file");
             Assert.That(made.Strings.ReadSafe("Title"), Is.EqualTo(Title));
             Assert.That(made.Strings.ReadSafe("Password"), Is.EqualTo("not-a-real-password"));
+        }
+
+        [Test]
+        public void An_icon_added_through_the_gate_is_read_by_its_digest_and_KeePass_goes_on()
+        {
+            // KeePass redraws its list after every write, so the writes after this one redrew a list
+            // that holds the icon. `EntryIconInRealDatabaseTests` has that KeePass is told of it.
+            using (var sha256 = System.Security.Cryptography.SHA256.Create())
+            {
+                var digest = BitConverter.ToString(sha256.ComputeHash(Icon)).Replace("-", string.Empty).ToLowerInvariant();
+
+                Assert.That(_read.Body, Does.Contain("\"iconSha256\":\"" + digest + "\""));
+            }
+
+            Assert.That(_againUnread.Status, Is.EqualTo(200), _againUnread.Body);
+            Assert.That(_exited, Is.True, "KeePass did not exit cleanly");
         }
 
         [Test]

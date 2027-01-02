@@ -126,7 +126,9 @@ defects".
   name and a standing answer in the store is a 4.0 file, measured, `AdmissionInRealDatabaseTests`,
   through the pairing's own write as well. That is a format and not a gate: other programs open
   it, and what saving and merging in them does to it is measured and stated in CA.md §204 and
-  STORE.md §637. A database that 0.2 wrote keeps its keys and stays 4.1 while they are in it.
+  STORE.md §637. A database that 0.2 wrote keeps its keys and stays 4.1 while they are in it. A
+  request of a client changes the format no more than a pairing does: the name of an icon, which
+  needs 4.1, is stored only where the file is 4.1 already, `DESIGN.md` §148.
 - **The plugin's data is entries in a group of its own**, each written once under a check keyed by a
   secret the database holds, with no custom data anywhere and nothing on the operator's own entries
   or groups. [`STORE.md`](STORE.md) §601 is the contract, §604 what it reverses and on which
@@ -521,7 +523,7 @@ defects".
   as they serve it: an entry's identifier, its group, its two times to the second, every string
   with its name, whether it is protected and, where it is in sight, the SHA-256 of its value as
   a read decodes it, every attachment's name, size and the SHA-256 of its bytes, as far as
-  attachments are in sight, and its expiry; a group's identifier, its
+  attachments are in sight, its expiry and its icon; a group's identifier, its
   parent, its two times, its name and its notes. Rules stay out. **An entry's
   answer and its tag are one projection**: `IVault.View` hands back a `VaultEntryView`, the whole
   of the entry as one caller may read it, every route about an entry renders from it, and
@@ -701,6 +703,16 @@ defects".
   documents the risk. §146 has what was weighed and not taken. The text is searched as KeePass's
   entry view may show it, `FINDINGS.md` section 27, and `TESTING.md` has what to compare when
   KeePass moves.
+- **An entry's icon is set and read under the verbs there are**, as a built-in icon, a picture or an
+  icon the database holds, by its identifier or its name. No request changes or removes an icon,
+  since entries share them, and an equal picture is used again only where its name is equal too, so
+  that no client is handed the name another entry's icon has. That a client can guess the name of an
+  icon is accepted: the name protects nothing. **The plugin takes no file from KDBX 4.0 to 4.1**,
+  which a named icon does, so a name is stored only in a file that is 4.1 already, and the answer
+  tells whether it was. **A picture is a PNG or an ICO such as a favicon**, and a program converts
+  any other itself: a GIF, a JPEG and a TIFF each needed a parser of its own to keep a small file
+  from costing the KeePass process seconds or gigabytes. The operator ruled on the first two on
+  2027-01-01 and on the formats on 2027-01-02. `DESIGN.md` §148.
 - **A client's write that decides which window KeePass types an entry into switches auto-type off for
   the entry**, the operator's ruling of 2026-12-23 and `DESIGN.md` §147: a create, and a title or a
   URL that changes, since KeePass's global auto-type picks an entry by its title and, where it is

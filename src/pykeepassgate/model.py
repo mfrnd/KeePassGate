@@ -50,6 +50,18 @@ def made(body: dict[str, Any]) -> str:
     return _text(body, "uuid")
 
 
+def icon_name_stored(answer: dict[str, Any], sent: Mapping[str, Any]) -> bool | None:
+    """Whether the name `sent` with an icon's picture was stored, or `None` where none was sent.
+
+    The gate always tells for a request naming both, so an answer to such a request without the
+    member is an answer this client cannot read.
+    """
+    if not {"iconName", "iconPicture"} <= sent.keys():
+        return None
+
+    return _flag(answer, "iconNameStored")
+
+
 def _tag_of(etag: str | None, what: str, read: bool, how: str) -> str:
     """A tag the gate answered with, or the reason there is none, as `AttributeError`.
 
@@ -212,6 +224,15 @@ def _expiry(body: dict[str, Any]) -> _Expiry:
         )
 
     return _Expiry(when)
+
+
+@dataclass(frozen=True)
+class _Icon:
+    """The icon a read gave for an entry, with the name and the digest of a custom icon."""
+
+    icon: str
+    name: str | None
+    sha256: str | None
 
 
 class Fields(Mapping[str, str]):
@@ -442,7 +463,8 @@ class Entry:
     `AttributeError`, which is the point: absence is not emptiness, and a listed entry that
     answered `protected` with nothing would name nothing protected beside a `withheld` title.
     `expires` and `expired` are the same: a listing does not carry an entry's expiry, so a listed
-    entry has neither, rather than an expiry that reads as never.
+    entry has neither, rather than an expiry that reads as never. `icon`, `icon_name` and
+    `icon_sha256` are as well, rather than an icon that reads as KeePass's built-in icon `0`.
 
     **A value the rule withholds raises `Withheld`** from every one of them, the title and the URL
     of a listed entry as much as the password of a read one, and `withheld` names which. That is
@@ -461,6 +483,7 @@ class Entry:
     #: strings. Empty on a read entry, which holds both in `fields` with the rest.
     summary: Fields = field(default_factory=Fields, repr=False)
     expiry: _Expiry | None = field(default=None, repr=False)
+    read_icon: _Icon | None = field(default=None, repr=False)
     read_etag: str | None = field(default=None, repr=False, compare=False)
 
     @property
@@ -511,6 +534,31 @@ class Entry:
         return when is not None and when <= datetime.now(UTC)
 
     @property
+    def icon(self) -> str:
+        """The icon, once read: `0` to `68` for a built-in icon, or a custom icon's identifier.
+
+        Text, as `pykeepass` answers a built-in icon, and `create_entry` and `update_entry` take
+        it back as their `icon`. Beside a custom icon, `pykeepass` answers the built-in icon stored
+        with it. An identifier is in upper case here, and the gate takes either case, so it is
+        compared without case.
+        """
+        return self._icon.icon
+
+    @property
+    def icon_name(self) -> str | None:
+        """The name of the custom icon, once read, or `None` for an icon without a name."""
+        return self._icon.name
+
+    @property
+    def icon_sha256(self) -> str | None:
+        """The SHA-256 of the custom icon's picture in hex, once read, or `None` if built in.
+
+        The gate does not serve the picture itself. KeePass encodes an icon added in its own
+        dialogs again, so the digest of such an icon is not that of the file it was made from.
+        """
+        return self._icon.sha256
+
+    @property
     def protected(self) -> tuple[str, ...]:
         """The names of the strings the database protects, once this entry has been read."""
         if self.protected_names is None:
@@ -552,6 +600,17 @@ class Entry:
     def _strings(self) -> Fields:
         """The strings the gate sent for this entry: every one when read, two when listed."""
         return self.summary if self.fields is None else self.fields
+
+    @property
+    def _icon(self) -> _Icon:
+        """The icon as a read carried it, which a listing does not."""
+        if self.read_icon is None:
+            raise AttributeError(
+                "this entry was listed rather than read, so its icon is not known. "
+                "Read it with GateClient.entry() first."
+            )
+
+        return self.read_icon
 
     def _shown(self, name: str) -> str:
         """A string a listing carries as well as a read, from whichever this came from."""
@@ -602,6 +661,11 @@ class Entry:
             fields=Fields(_strings(body, "fields")),
             protected_names=_names(body, "protected"),
             expiry=_expiry(body),
+            read_icon=_Icon(
+                icon=_text(body, "icon"),
+                name=_nullable(body, "iconName"),
+                sha256=_nullable(body, "iconSha256"),
+            ),
             read_etag=etag,
         )
 

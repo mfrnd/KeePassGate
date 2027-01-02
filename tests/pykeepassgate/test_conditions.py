@@ -21,6 +21,7 @@ from pykeepassgate.errors import PreconditionFailed, ProtocolError, RouteRefused
 from pykeepassgate.model import Entry, Group
 from pykeepassgate.testing import FakeGate
 from tagged import NEXT, TAG, UUID, tagging
+from test_reference import BUILT_IN_ICON
 from timeouts import PEER_TIMEOUT
 
 GROUP: dict[str, Any] = {
@@ -38,6 +39,7 @@ ENTRY: dict[str, Any] = {
     "created": "2026-01-02T03:04:05Z",
     "modified": "2026-01-02T03:04:05Z",
     "expires": None,
+    **BUILT_IN_ICON,
     "fields": {"Title": "an invented service"},
     "protected": [],
 }

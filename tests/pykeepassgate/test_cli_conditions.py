@@ -18,6 +18,7 @@ from pykeepassgate import cli
 from pykeepassgate import credentials as credentials_module
 from pykeepassgate.testing import FakeGate
 from tagged import NEXT, TAG, UUID, tagging
+from test_reference import BUILT_IN_ICON
 
 
 @pytest.fixture
@@ -96,6 +97,7 @@ def test_an_attachment_from_a_file_is_written_under_the_tag_too(
                 "fields": {"Title": "x"},
                 "protected": [],
                 "expires": None,
+                **BUILT_IN_ICON,
             },
         ),
         (["field", UUID, "Title"], {"name": "Title", "value": "x", "protected": False}),

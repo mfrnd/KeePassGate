@@ -126,7 +126,8 @@ namespace KeePassGate.Host.Tests
         /// entry's own values, a string's value, an attachment's bytes, what pairing and renewal
         /// send, and a create key, which the identifier of the entry it makes is derived from
         /// with the caller's client key, so that no caller chooses which node it is, `API.md`
-        /// §413. `name` is held apart, by the route it arrives on.
+        /// §413. The icon of an entry is there too: its identifier and its name are those of an icon.
+        /// `name` is held apart, by the route it arrives on.
         /// </summary>
         /// <remarks>
         /// A member missing from this list fails the shape of its operation, so a body that comes
@@ -136,6 +137,7 @@ namespace KeePassGate.Host.Tests
         {
             "Name", "Notes", "Title", "UserName", "Password", "URL", "expires",
             "value", "protected", "content", "lifetime", "proof", "profiles", "createKey",
+            "icon", "iconName", "iconPicture",
         };
 
         private const string Profile = "agent";

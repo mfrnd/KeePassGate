@@ -63,6 +63,7 @@
     <Compile Include="..\Shared\UiLoop.cs" Link="Shared\UiLoop.cs" />
     <Compile Include="..\Shared\OnScreen.cs" Link="Shared\OnScreen.cs" />
     <Compile Include="..\Shared\ProfileRows.cs" Link="Shared\ProfileRows.cs" />
+    <Compile Include="..\Shared\Pictures.cs" Link="Shared\Pictures.cs" />
   </ItemGroup>
 
   <ItemGroup>

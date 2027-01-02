@@ -635,6 +635,14 @@ which the next section is about.
 neither, since a listing does not carry the expiry. `client.entries(include_expired=False)` leaves
 the expired ones out, judged by the gate as KeePass judges one.
 
+**`entry.icon` is the icon of a read entry**: `"0"` to `"68"` for one of KeePass's built-in icons,
+or the identifier of a custom icon, in upper case. The gate takes an identifier in either case, so a
+program compares it without case. `entry.icon_name` is the custom icon's name, or `None` for an icon
+without a name, and `entry.icon_sha256` the SHA-256 of its picture in hex, or `None` for a built-in
+icon. The gate does not serve the picture, and the digest is enough to compare it with a picture at
+hand. An icon added in KeePass itself was encoded again by KeePass, so its digest is not that of the
+file it was made from. A listed entry has none of the three.
+
 ```shell
 pykeepassgate groups
 pykeepassgate groups --under <uuid>
@@ -647,10 +655,10 @@ pykeepassgate show <uuid>
 `groups` lists every group and needs `L` on the root group, and `groups --under` lists the groups
 directly inside one group and needs `L` on that group. No listing holds the recycle bin, a group
 that was the bin, or the plugin's own group. `group` reads one group, its notes included, which
-needs `R` on it. `show` prints every string the entry holds, one to a line, and when it expires:
-notes written over several lines print on one, with `\n` where each break was. The protected strings
-arrive only when the rule grants `protected`. It and `field`, below, are the two commands that put a
-password on a terminal.
+needs `R` on it. `show` prints when the entry expires, its icon and every string it holds, one to a
+line: notes written over several lines print on one, with `\n` where each break was. The protected
+strings arrive only when the rule grants `protected`. It and `field`, below, are the two commands
+that put a password on a terminal.
 
 ## Follow a reference as KeePass would
 
@@ -745,6 +753,8 @@ rather than to KeePass's compiler.
 ## Write
 
 ```python
+import pathlib
+
 uuid = client.create_entry(
     group=api.ROOT,
     title="Invented Service",
@@ -760,6 +770,8 @@ uuid = client.create_entry(
 
 client.update_entry(uuid, notes="Made by the build agent.")
 client.update_entry(uuid, password="...", expires=False)
+picture = pathlib.Path("icon.png").read_bytes()
+client.update_entry(uuid, icon_name="Invented Service", icon_picture=picture)
 client.delete_entry(uuid)
 ```
 
@@ -768,6 +780,7 @@ pykeepassgate add --title "Invented Service" --username agent-invented --passwor
 pykeepassgate add --title "Invented Service" --field Environment=staging --protected-field "Deploy key"
 pykeepassgate update <uuid> --url https://invented.invalid
 pykeepassgate update <uuid> --password --expires never
+pykeepassgate update <uuid> --icon-name "Invented Service" --icon-picture icon.png
 pykeepassgate remove <uuid>
 ```
 
@@ -796,6 +809,59 @@ expiry off, as rotating an expired password wants. Left out, a new entry does no
 update leaves the expiry as it is. A moment is sent in UTC to the second, and one with no time zone
 is refused with `ValueError` before anything is sent, because which instant it names would be a
 guess.
+
+**The icon is chosen in one of three ways**, on a create and on an update alike. Left out, a new
+entry has KeePass's built-in icon `0`, and an update leaves the icon as it is.
+
+- `icon` is `0` to `68` for a built-in icon, as a number or as text, or the identifier of a custom
+  icon the database holds, as `entry.icon` gives either. It is given alone.
+- `icon_name` is the exact name of a custom icon the database holds.
+- `icon_picture` is the bytes of a picture, and `icon_name` beside it the name to store it under. An
+  icon the database holds with the same picture and the same name is used again. No icon is ever
+  changed or removed.
+
+**The picture is a PNG or an ICO such as a favicon**, at most 524288 bytes and 1024 by 1024 pixels.
+The gate stores a PNG of at most 128 by 128 pixels, and of at most 65536 bytes without what is left
+out, as it is sent, less a color profile, EXIF data and all else but the picture and short facts
+about it. It makes a PNG of any other picture, scaled down to those pixels where it is larger, and
+`icon_sha256` is then the SHA-256 of that PNG. Sending the same file again changes nothing. Of a
+favicon that holds several sizes, the gate takes the picture closest to 32 pixels, and scales it
+only where it is over 128. Any other format, a damaged PNG and a picture over 1024 pixels are
+`RouteRefused`, `400 malformed`: convert a JPEG, a GIF, an SVG or a WebP to a PNG first.
+
+**To find out without writing whether an entry has a picture**, compare `icon_sha256` with the
+SHA-256 of a PNG prepared for it: at most 128 by 128 pixels and 65536 bytes, and without metadata.
+The gate stores such a file byte for byte. The digest of any other picture is that of the PNG the
+gate makes of it, which the client cannot know beforehand. The name is not compared: in a KDBX 4.0
+database `icon_name` is always `None`.
+
+An identifier no custom icon has, and a name that none has or several have, is `NoIcon`, and nothing
+is written. A changed picture under the same name is a second icon of that name, and `icon_name`
+alone is then `NoIcon`. `icon` beside another of the three, any other `icon`, an empty name and a
+picture that is empty or too large are a `ValueError` before anything is sent.
+
+**The gate stores the name of an icon only where KeePass saves the database as KDBX 4.1**, since an
+icon with a name would raise a KDBX 4.0 file to 4.1. Elsewhere the picture is stored without the
+name, and the write succeeds. `on_icon_name` is a function called with whether the name was stored,
+once, when the answer to a picture with a name arrives:
+
+```python
+def told(stored: bool) -> None:
+    print("the icon has its name" if stored else "the icon was stored without its name")
+
+client.update_entry(uuid, icon_name="Invented Service", icon_picture=picture, on_icon_name=told)
+```
+
+It is not called when `create_entry` finds the entry made by a try whose answer was lost, because
+the answer it finds that by does not have it; `client.entry(uuid).icon_name` does. The entry is
+written by the time it is called, so an exception it raises leaves the call as it is, and nothing is
+sent again.
+
+`add` and `update` take the three as `--icon`, `--icon-name` and `--icon-picture FILE`. A choice
+the library refuses with `ValueError`, and a file that does not read, is exit 2 with nothing sent.
+Whether a name was stored is no failure either way, so the exit code is `0`: `update` prints it as
+`icon name: stored` or `icon name: not stored` with the reason, `add` prints the same line on
+standard error, since its output is the identifier alone, and `-o json` has it as `iconNameStored`.
 
 **KeePass does not auto-type an entry a program made**, and stops where a program changes the title
 or the URL, until the operator switches auto-type on again for that entry, since KeePass picks the
@@ -946,8 +1012,8 @@ than 20 seconds behind others is `GateBusy`.
 ## Texts the gate refuses
 
 **The gate refuses a text KeePass would do something with**, in every call that writes a text: a
-field of an entry or its name, a group's name and notes, the name of an attachment. The call raises
-`RouteRefused` with `.status` `400`, nothing is written, and `.error` names the reason:
+field of an entry or its name, a group's name and notes, the name of an attachment or an icon. The
+call raises `RouteRefused` with `.status` `400`, nothing is written, and `.error` names the reason:
 
 - **`placeholder`**: KeePass would evaluate the text rather than keep it. It holds a placeholder
   such as `{USERNAME}`, a reference to another entry, or a name between two percent signs that looks
@@ -961,13 +1027,13 @@ field of an entry or its name, a group's name and notes, the name of an attachme
   writes](access-control.md#limits-on-a-programs-writes) lists what else an honest
   program is refused.
 - **`control character`**: the text holds a character it has no use for. A title, a user name, a
-  password, a URL and the name of a group are one line: no tab, no line break, none at the end
-  either, so take off the line break that reading a file or the output of another program often
-  leaves there, and none of the characters that embed, override or isolate a direction, which can
-  come along when text is copied. Notes and custom fields take all of these, so a value over several
-  lines, such as a key in PEM, goes there or into an attachment. No text holds a character from
-  `U+007F` to `U+009F` or of a symbol font, `U+F020` to `U+F0FF`, such as a bullet copied out of
-  Word.
+  password, a URL and the name of a group or an icon are one line: no tab, no line break, none at
+  the end either, so take off the line break that reading a file or the output of another program
+  often leaves there, and none of the characters that embed, override or isolate a direction, which
+  can come along when text is copied. Notes and custom fields take all of these, so a value over
+  several lines, such as a key in PEM, goes there or into an attachment. No text holds a character
+  from `U+007F` to `U+009F` or of a symbol font, `U+F020` to `U+F0FF`, such as a bullet copied out
+  of Word.
 
 The name of a field or an attachment takes none of these characters either, and a field's name no
 brace: the answer is `malformed` or `control character`. **A text the entry already holds is refused
@@ -1306,10 +1372,11 @@ reads the same in every code page, which makes it the safer form for a script.
 `entries` leave it out and name it in `withheld`, as `entry.withheld` does in the library, beside
 `protected` for the values the database protects. A member the gate did not send is left out rather
 than printed as nothing, so a listed entry carries no `expires`, and `show` prints `null` when the
-entry never expires. Members are named as the gate names them, so `whoami -o json` prints what `GET
-/gate/whoami` answered. A write prints what it addressed, such as `{"uuid": "..."}` from `add`. A
-read of one group, entry, field or attachment prints its tag as `etag`, and a write the tag it left,
-where the gate gave one, for [`--if-match`](#write-against-what-was-read).
+entry never expires, and for the name or the SHA-256 an icon does not have. Members are named as the
+gate names them, so `whoami -o json` prints what `GET /gate/whoami` answered. A write prints what it
+addressed, such as `{"uuid": "..."}` from `add`. A read of one group, entry, field or attachment
+prints its tag as `etag`, and a write the tag it left, where the gate gave one, for
+[`--if-match`](#write-against-what-was-read).
 
 **A refusal is never a document.** It is the sentence on standard error and the exit code, `1` or
 `2`, or from `add` `3` for a create left uncertain and `4` for an identifier taken, whichever
@@ -1386,6 +1453,7 @@ except api.RouteRefused:
 | `PreconditionFailed` | A request made with `if_match` that the gate did not serve, so nothing was read or changed: `412`. Most often the node no longer holds what the tag states: another client, the operator in KeePass, a merge or a plugin changed it after the tag was taken, and what mends it is reading the node again, which hands back its tag as it is now, and deciding again whether the change still makes sense. A tag is taken over what this client may read of the node, so rules widened or narrowed over what it sees answer the same once. The same `412` answers any `if_match` from a client the gate hands no tag to, which holds no `read` on the node; what mends that is sending none. An `if_match` the gate could not read, a tag without its quotes or a weak tag, would be answered the same, and this client refuses it with `ProtocolError` before it is sent. Not retried, since asking again asks the same question of the same node. It is a `RouteRefused` with `.status` `412`, so a caller catching that already catches this. |
 | `NoField` | From `field`, `update_field` and `strip_field`: the entry is there and this client reached it, and no field of that name is there for it, `404 no field`. It is raised for a name the entry does not hold, a standard field it lacks among them, and for a name beginning `KPG.`, which the plugin keeps for itself. From `update_field` and `strip_field` the field may also be there and protected, where this client's rules do not let it set the value or take the field away, answered as an absence so that the refusal and the absence read alike. The entry need not be read again to learn that the entry is there. If the entry holds no such name, which a read of the entry shows, add the field with `create_field` or go on without it, except under a name beginning `KPG.`, which no client can create, as [Fields and attachments](#fields-and-attachments) describes. A protected field this client may not change is the operator's to open, and `create_field` is refused for it. An entry that is not there or not reachable is still `RouteRefused` with `404 no such route`. It is a `RouteRefused` with `.status` `404`, so a caller catching that already catches this. |
 | `NoAttachment` | The same, from `attachment`, `update_attachment` and `strip_attachment`, for an attachment the entry does not hold, `404 no attachment`: add the attachment with `create_attachment`, or go on without it. It is a `RouteRefused` with `.status` `404`. |
+| `NoIcon` | From `create_entry` and `update_entry`: the database holds no custom icon with the identifier given as `icon`, or none or several with the name given as `icon_name` without a picture, `409 no icon`, and nothing was written. Choose an icon the database holds, or send the picture as `icon_picture`. It is a `RouteRefused` with `.status` `409`. |
 | `RouteRefused` | The gate refused it. `.status` tells which: a `404` other than `NoField` and `NoAttachment` is absent or not reachable and nothing can be done, while `400` and `409` are about the request itself, `400 placeholder` and `400 control character` about [what a text may hold](#texts-the-gate-refuses), and `413` is a request whose body is over the 1 MiB the gate takes, which `.error` tells in a sentence. `500` is none of those: the gate failed, and the operator's KeePass is where to look. After `500 not saved` nothing was left written that sending it again would duplicate. `500 internal error` is usually a write never attempted, but a defect once the change is saved answers it too, with the change left in place, so read what it changed before sending it again. After `500 not verified` the change may be on the disk, so look first, and where the file holds something else, every write to the database is `GateBusy` until the operator saves it in KeePass, as [Wait out a refusal](#wait-out-a-refusal-instead-of-reporting-it) explains. `500 not recorded` is told only to `pair` and `renew`: the operator approved, the gate could not confirm that the file holds the record, and nothing was handed over, so asking again puts the dialog in front of the operator again; a renewing client's certificate still works, and a pairing's invitation is spent. `500 internal error` to either hands nothing over as well, though the database may then hold a record of a certificate nobody has. |
 | `Withheld` | A protected value this client may not read, from every way of reading one: the database protects it, and the rule that lets this client read or list the entry does not grant `P`. The message names the field; the operator can add `P` to that rule. The rest of the answer stands, and `entry.withheld` or `field.withheld` states the same without a `try`: `{name: entry.fields[name] for name in entry.fields if name not in entry.withheld}` reads every value this client may read. |
 | `Unresolved` | From `refs.resolve` and `refs.resolve_entry` alone: a value they will not give as KeePass would, and the message tells why. A reference searching by anything but a whole identifier, a reference to an entry this client cannot read, a placeholder KeePass replaces and the resolver does not, references going round in a circle or deeper than KeePass follows, or a value that takes more work than `refs.SECONDS` and `refs.CHARACTERS` allow. Use the value as stored, refer by identifier, or ask the operator to let this client read the entry referred to. |
@@ -1409,8 +1477,8 @@ except api.RouteRefused:
 | `TransportError` | No whole answer arrived: nothing is listening, the socket a `dial` handed back could not be used, closed or never connected, the handshake failed, which a paragraph below explains, or the connection broke or timed out once the request was on its way. After a read, send it again. After a write, the change may have landed, so look before sending it again: read or list what it changed, where the rules allow that, or ask the operator. A create of an entry is sent again by `create_entry` itself, and is `CreateUncertain` once it may have landed. |
 | `CreateUncertain` | From `create_entry`: a try of the create may have reached the gate and its answer was lost, and the repeats `retry_create_timeout` allows ran out, or its answer would not read, or was a `500` other than `not saved`, so whether the entry was made is not known. A `TransportError`, carrying `.create_key` and `.uuid` and no value of the entry, with how the last try failed as its `__cause__`. Read the entry by `.uuid` where the rules allow, or call `create_entry` again with `create_key=` that key: the entry is made if no try made it, and `UuidTaken` is an earlier try having made it, as [Write](#write) explains. |
 | `UuidTaken` | From `create_entry`, on the first try of a create: the identifier its create key gives is already taken, which is all the gate knows, `409 already created`, and nothing was made. `.uuid` is that identifier. Call again without a key, which makes a new key. Given the key a `CreateUncertain` carried, it is that create's earlier try having made the entry, under `.uuid`. `send` raises the same answer as `RouteRefused`. |
-| `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, a key password, a create key, a `dial`, an `on_wait` or the verbs `Access.allows` is asked about. The message names it, and never repeats a password. Correct it in the calling program. |
-| `AttributeError` | Something this client never read, which is absence and not emptiness: a listed entry's `username`, `password`, `notes`, `protected`, `expires` or `custom()`, a listed group's `notes`, a listed field's `value`, a listed attachment's `content`, or the `etag` of a group or an entry only listed. Read the node first. The `etag` of an answer the gate gave no tag for is this as well, and asking again does not change it: the gate hands a tag to every client holding `read` on the node and to no other, which the message states. A withheld value is never this, so `getattr` with a default and `hasattr` cannot turn one into a default. |
+| `ValueError` | A setting or an argument that could not work, refused where it is given and before anything is dialed, stored or spent: a port, a host, a timeout, a retry budget, a response limit, a lifetime, a profile's name, an expiry, an icon, a key password, a create key, a `dial`, an `on_wait` or the verbs `Access.allows` is asked about. The message names it, and never repeats a password. Correct it in the calling program. |
+| `AttributeError` | Something this client never read, which is absence and not emptiness: a listed entry's `username`, `password`, `notes`, `protected`, `expires`, `icon`, `icon_name`, `icon_sha256` or `custom()`, a listed group's `notes`, a listed field's `value`, a listed attachment's `content`, or the `etag` of a group or an entry only listed. Read the node first. The `etag` of an answer the gate gave no tag for is this as well, and asking again does not change it: the gate hands a tag to every client holding `read` on the node and to no other, which the message states. A withheld value is never this, so `getattr` with a default and `hasattr` cannot turn one into a default. |
 | `KeyError` | A name `entry.fields` or `entry.custom()` does not hold, as from any mapping. `get` answers its default for that, and for nothing else. |
 | `TypeError` | A `dial` that handed back something other than a connected stream socket, such as a datagram socket, which is a mistake in the program's own `dial`; what it handed back is closed first, if it can be. A socket it handed back already closed or never connected is a `TransportError`, whose message is that the socket could not be used rather than that a handshake failed, and is closed as well. Also an `on_wait` that handed back a coroutine, a generator, an async generator or another awaitable, which this client never awaits or iterates, in place of the wait it was called for, with the refusal as its `__context__`: a coroutine or a generator that has not started is closed first, and nothing is slept. While a renewal gives the old certificate up, it is `stopped_by` on the `Renewal` instead. |
 
@@ -1806,9 +1874,11 @@ unless `sealed=True`, so a test can play a group that lets other profiles in und
 refuses such a group. `no_field()` and `no_attachment()` are its `404` to a route naming a field or
 an attachment that an entry reached does not hold, which this client raises as `NoField` and
 `NoAttachment`, where a gate nobody scripted answers every path `404 no such route`, as the plugin
-answers an entry that is not there. `already_created()` is its `409 already created` to a create
-whose key gives an identifier already taken, which this client raises as `UuidTaken` on a create's
-first try.
+answers an entry that is not there. `no_icon()` is its `409` to a write choosing a custom icon the
+database does not hold, which is `NoIcon`, and `written(icon_name_stored=...)` has the
+`iconNameStored` that the answer to a picture with a name always has. `already_created()` is its
+`409 already created` to a create whose key gives an identifier already taken, which this client
+raises as `UuidTaken` on a create's first try.
 **And it loses answers when told to**: `gate.lose_answers` is how many answers to throw away once
 the handler has answered, closing the connection with nothing written, which a client meets as a
 connection that broke once its request was sent, and which a create is sent again for. A script

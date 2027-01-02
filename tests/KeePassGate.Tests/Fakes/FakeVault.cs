@@ -4,6 +4,7 @@ using System.Linq;
 using KeePassGate.Acl;
 using KeePassGate.Diagnostics;
 using KeePassGate.Testing;
+using KeePassGate.Pipeline;
 using KeePassGate.Vault;
 
 namespace KeePassGate.Tests.Fakes
@@ -227,6 +228,12 @@ namespace KeePassGate.Tests.Fakes
         public string RootUuid
         {
             get { return _root.Uuid; }
+        }
+
+        /// <summary>A PNG as it came, and no other picture, which takes KeePass to read.</summary>
+        public byte[] IconPicture(byte[] sent)
+        {
+            return PictureFile.IsPng(sent) ? sent : null;
         }
 
         /// <summary>
@@ -713,6 +720,9 @@ namespace KeePassGate.Tests.Fakes
                 view.Entry.Expires.HasValue
                     ? view.Entry.Expires.Value.UtcTicks.ToString(System.Globalization.CultureInfo.InvariantCulture)
                     : "never",
+                view.Entry.Icon.Id,
+                view.Entry.Icon.Name,
+                view.Entry.Icon.Sha256(),
             };
 
             foreach (var field in view.Fields)
@@ -1007,7 +1017,8 @@ namespace KeePassGate.Tests.Fakes
             VaultAsking asking,
             VaultExpiry expiry = null,
             IReadOnlyList<VaultNewField> custom = null,
-            string uuid = null)
+            string uuid = null,
+            VaultIconAsked icon = null)
         {
             // The real vault's rule: refused by the handler first, so a failure on this side.
             if (custom != null && custom.Any(field => field == null || string.IsNullOrEmpty(field.Name) || Reserves(field.Name)))
@@ -1068,6 +1079,13 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.AlreadyCreated("the identifier the create key gives belonged to a node deleted for good");
                 }
 
+                bool? nameStored;
+                var wanted = Icon(icon, out nameStored);
+                if (icon != null && wanted == null)
+                {
+                    return VaultWrite.NoIcon();
+                }
+
                 if (Busy != null)
                 {
                     return VaultWrite.Busy(Busy);
@@ -1115,7 +1133,9 @@ namespace KeePassGate.Tests.Fakes
                     entry.Expires = expiry.When;
                 }
 
-                return VaultWrite.Created(created);
+                entry.Icon = wanted ?? entry.Icon;
+
+                return VaultWrite.Created(created, null, nameStored);
             });
         }
 
@@ -1123,7 +1143,8 @@ namespace KeePassGate.Tests.Fakes
             string uuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
-            VaultExpiry expiry = null)
+            VaultExpiry expiry = null,
+            VaultIconAsked icon = null)
         {
             if (expiry != null && expiry.IsAuto)
             {
@@ -1152,6 +1173,13 @@ namespace KeePassGate.Tests.Fakes
                     return VaultWrite.Conflict("that field is already there");
                 }
 
+                bool? nameStored;
+                var wanted = Icon(icon, out nameStored);
+                if (icon != null && wanted == null)
+                {
+                    return VaultWrite.NoIcon();
+                }
+
                 var refused = Refused(tagging, () => Found(entry, tagging));
                 if (refused != null)
                 {
@@ -1176,7 +1204,9 @@ namespace KeePassGate.Tests.Fakes
                     entry.Expires = expiry.When;
                 }
 
-                return VaultWrite.Done(Left(asking, entry));
+                entry.Icon = wanted ?? entry.Icon;
+
+                return VaultWrite.Done(Left(asking, entry), nameStored);
             });
         }
 
@@ -1664,6 +1694,42 @@ namespace KeePassGate.Tests.Fakes
             return uuid != null && _open && _entries.TryGetValue(uuid, out entry) ? entry : null;
         }
 
+        /// <summary>The custom icons, of which the real vault adds to the database's own.</summary>
+        public List<VaultIcon> Icons { get; } = new List<VaultIcon>();
+
+        /// <summary>Whether the real database would be a KDBX 4.1 file, which holds names of icons.</summary>
+        public bool KeepsIconNames { get; set; }
+
+        /// <summary>
+        /// The icon asked for, or null for none, which a caller that asked for one answers as an
+        /// icon that is not there. `EntryIconInRealDatabaseTests` tests the real choice.
+        /// </summary>
+        private VaultIcon Icon(VaultIconAsked asked, out bool? nameStored)
+        {
+            nameStored = null;
+
+            if (asked == null)
+            {
+                return null;
+            }
+
+            if (asked.BuiltIn.HasValue)
+            {
+                return VaultIcon.BuiltIn(asked.BuiltIn.Value);
+            }
+
+            if (asked.Picture != null)
+            {
+                nameStored = asked.Name == null ? (bool?)null : KeepsIconNames;
+                var added = VaultIcon.Custom(Identifier(), KeepsIconNames ? asked.Name : null, asked.Picture);
+                Icons.Add(added);
+                return added;
+            }
+
+            var found = Icons.Where(icon => asked.Uuid != null ? icon.Id == asked.Uuid : icon.Name == asked.Name).ToList();
+            return found.Count == 1 ? found[0] : null;
+        }
+
         private string Identifier()
         {
             _next++;
@@ -1745,6 +1811,8 @@ namespace KeePassGate.Tests.Fakes
             /// <summary>When it expires, or null when it does not, as the real vault describes one.</summary>
             public DateTimeOffset? Expires { get; set; }
 
+            public VaultIcon Icon { get; set; } = VaultIcon.BuiltIn(0);
+
             /// <summary>The entry as the real vault describes one.</summary>
             public VaultEntry Describe()
             {
@@ -1769,7 +1837,7 @@ namespace KeePassGate.Tests.Fakes
                 return new VaultEntry(
                     Uuid, Group, (string)null, null,
                     DateTimeOffset.MinValue, DateTimeOffset.MinValue, Node,
-                    false, false, Expires);
+                    false, false, Expires, Icon);
             }
         }
 

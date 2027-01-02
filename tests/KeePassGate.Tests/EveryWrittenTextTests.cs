@@ -74,6 +74,9 @@ namespace KeePassGate.Tests
             }
         }
 
+        /// <summary>The picture a name of an icon is stored with.</summary>
+        private static readonly string Picture = Convert.ToBase64String(Pictures.Png(System.Drawing.Color.Teal));
+
         /// <summary>The strings the database keeps as text, by their operation and member.</summary>
         private static readonly Slot[] Texts =
         {
@@ -86,6 +89,10 @@ namespace KeePassGate.Tests
             new Slot("createEntry Password", Kind.Line, "POST", "/groups/GROUP/entries", text => Bodies.Of(("Password", text))),
             new Slot("createEntry URL", Kind.Line, "POST", "/groups/GROUP/entries", text => Bodies.Of(("URL", text))),
             new Slot("createEntry Notes", Kind.Lines, "POST", "/groups/GROUP/entries", text => Bodies.Of(("Notes", text))),
+            new Slot("createEntry iconName", Kind.Line, "POST", "/groups/GROUP/entries",
+                text => Bodies.Of(("iconName", text), ("iconPicture", Picture))),
+            new Slot("updateEntry iconName", Kind.Line, "PUT", "/entries/ENTRY",
+                text => Bodies.Of(("iconName", text), ("iconPicture", Picture))),
             new Slot("createEntry fields", Kind.Name, "POST", "/groups/GROUP/entries",
                 text => Bodies.Of(("fields", Bodies.Map((text, new[] { ("value", "invented") }))))),
             new Slot("createEntry fields value", Kind.Lines, "POST", "/groups/GROUP/entries",
@@ -104,12 +111,14 @@ namespace KeePassGate.Tests
 
         /// <summary>
         /// The strings of the same operations that the database keeps as no text: words the handler
-        /// reads, the bytes of an attachment, and the key an identifier is derived from.
+        /// reads, the bytes of an attachment and of an icon, and the key an identifier is derived
+        /// from.
         /// </summary>
         private static readonly string[] Others =
         {
             "createEntry expires", "createEntry createKey", "createEntry fields protected", "updateEntry expires",
             "createField protected", "createAttachment content", "updateAttachment content",
+            "createEntry icon", "createEntry iconPicture", "updateEntry icon", "updateEntry iconPicture",
         };
 
         private TestAuthority _authority;

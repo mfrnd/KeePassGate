@@ -1268,6 +1268,14 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
   takes the other copy's strings at an equal time and leaves the time alone; and a move stamps only
   `LocationChanged`. `FINDINGS.md` has the table, `NodeTagsTests` drives the merge and the
   reload, and `spikes/entity-tags` holds the probes.
+- **The name of a custom icon takes a file from KDBX 4.0 to 4.1**, and so does its modification
+  time. An icon with neither leaves the file at 4.0. `EntryIconInRealDatabaseTests` compares each
+  condition of `KdbxFile.GetMinKdbxVersion` with the version in the file KeePass 2.62 saves.
+- **KeePass's icon picker stores no picture as it came.** It decodes the file and encodes it as a PNG
+  again: a PNG of 37,077 bytes became 37,080, and even a picture that had been through it once came
+  out with other bytes the second time. So a digest of an icon the operator added matches no file.
+- **KeePass takes any bytes as the picture of a custom icon** and draws 16 by 16 transparent pixels
+  where they are no picture, with no exception. `KeePassContractTests`.
 
 ### KeePass's thread and its dialogs
 

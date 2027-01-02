@@ -64,7 +64,9 @@ from typing import Any, Literal, NoReturn, TextIO, TypedDict
 from . import api, compatibility, pairing, refs, transport
 from .client import (
     CLOCK_LEEWAY,
+    ICON,
     IDENTITY_PATH,
+    LARGEST_ICON_PICTURE,
     STATUS_PATH,
     _Encrypted,
     _naming_renewal,
@@ -713,6 +715,7 @@ def _parser() -> argparse.ArgumentParser:
             "the expiry KeePass's options give a new entry. Left off, the entry does not expire."
         ),
     )
+    _icon_options(add)
     add.add_argument(
         "--password",
         action="store_true",
@@ -772,7 +775,9 @@ def _parser() -> argparse.ArgumentParser:
     _dialed(add)
     add.set_defaults(run=_add)
 
-    update = commands.add_parser("update", help="change an entry's standard fields")
+    update = commands.add_parser(
+        "update", help="change an entry's standard fields, its expiry or its icon"
+    )
     update.add_argument("uuid", type=_addressed, help="the entry's identifier")
     update.add_argument("--title", help="the new title")
     update.add_argument("--username", help="the user name")
@@ -786,6 +791,7 @@ def _parser() -> argparse.ArgumentParser:
             "to remove the expiry. Left off, the expiry stays as it is."
         ),
     )
+    _icon_options(update)
     update.add_argument(
         "--password",
         action="store_true",
@@ -1119,6 +1125,78 @@ def _valued(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _icon_options(parser: argparse.ArgumentParser) -> None:
+    """The three ways an entry's icon is chosen, which `_icon_picture` holds to each other."""
+    parser.add_argument(
+        "--icon",
+        metavar="ID",
+        type=_icon_given,
+        help=(
+            "the icon, as show prints it: 0 to 68 for a built-in icon, or the identifier of a "
+            "custom icon. Given without the two options below"
+        ),
+    )
+    parser.add_argument(
+        "--icon-name",
+        metavar="NAME",
+        type=_addressed,
+        help=(
+            "the custom icon with exactly this name. With --icon-picture, the name to store the "
+            "picture under, which the gate keeps only in a database KeePass saves as KDBX 4.1"
+        ),
+    )
+    parser.add_argument(
+        "--icon-picture",
+        metavar="FILE",
+        type=Path,
+        help=(
+            "a picture to use as the icon: a PNG or an ICO such as a favicon, at most "
+            f"{LARGEST_ICON_PICTURE} bytes and 1024 by 1024 pixels"
+        ),
+    )
+
+
+def _icon_picture(arguments: argparse.Namespace) -> bytes | None:
+    """The picture `--icon-picture` names, or `None` without one, read before anything is dialed.
+
+    With `_icon_given`, every choice of an icon the library refuses with `ValueError` is refused
+    before that, with exit 2. One byte over the limit is enough to refuse a file by, so no more is
+    read of it.
+    """
+    named = arguments.icon_name is not None or arguments.icon_picture is not None
+    if arguments.icon is not None and named:
+        raise _Refused("--icon is given alone, without --icon-name or --icon-picture")
+
+    if arguments.icon_picture is None:
+        return None
+
+    try:
+        with arguments.icon_picture.open("rb") as file:
+            picture: bytes = file.read(LARGEST_ICON_PICTURE + 1)
+    except OSError as error:
+        raise _Refused(str(error)) from error
+
+    if not 0 < len(picture) <= LARGEST_ICON_PICTURE:
+        raise _Refused(f"--icon-picture takes a picture of 1 to {LARGEST_ICON_PICTURE} bytes")
+
+    return picture
+
+
+def _name_stored(document: dict[str, object], stored: list[bool]) -> list[str]:
+    """Add to a document whether the icon's name was stored, and answer with the line for it.
+
+    `stored` holds what `on_icon_name` was called with, and nothing where the gate told nothing.
+    """
+    if not stored:
+        return []
+
+    document["iconNameStored"] = stored[0]
+    if stored[0]:
+        return ["icon name: stored"]
+
+    return ["icon name: not stored, since KeePass saves this database as KDBX 4.0"]
+
+
 def _conditioned(parser: argparse.ArgumentParser) -> None:
     """The tag a write is made under, which `-o json` printed from a read as `etag`."""
     parser.add_argument(
@@ -1301,6 +1379,16 @@ def _addressed(text: str) -> str:
         raise argparse.ArgumentTypeError(
             "text UTF-8 cannot encode names nothing the gate holds"
         ) from None
+
+    return text
+
+
+def _icon_given(text: str) -> str:
+    """An icon by its number or its identifier, refused here as the library would refuse it."""
+    if not ICON.fullmatch(text):
+        raise argparse.ArgumentTypeError(
+            "an icon is a number from 0 to 68 or the 32 hexadecimal digits of an identifier"
+        )
 
     return text
 
@@ -2384,6 +2472,17 @@ def _show(arguments: argparse.Namespace) -> int:
     document["expires"] = None if entry.expires is None else _moment(entry.expires)
     document["expired"] = entry.expired
 
+    # A built-in icon has neither a name nor a digest, and a custom icon may have no name: `null`
+    # in a document, and no line here, where a word for it would read as a name.
+    lines.append(f"icon: {entry.icon}")
+    if entry.icon_name is not None:
+        lines.append(f"icon name: {entry.icon_name}")
+    if entry.icon_sha256 is not None:
+        lines.append(f"icon sha256: {entry.icon_sha256}")
+    document["icon"] = entry.icon
+    document["iconName"] = entry.icon_name
+    document["iconSha256"] = entry.icon_sha256
+
     for name in sorted(strings):
         guarded = " (protected)" if name in protected else ""
         # A value is escaped as a name is, since one line per field is what this output promises:
@@ -2419,6 +2518,8 @@ def _add(arguments: argparse.Namespace) -> int:
         )
         return 2
 
+    picture = _icon_picture(arguments)
+
     client = _open(arguments)
     # Made here rather than by the library, so that whatever stops the create, Ctrl+C among it,
     # leaves the key and the identifier to name. Asked before a secret is read, so a key that
@@ -2444,6 +2545,7 @@ def _add(arguments: argparse.Namespace) -> int:
 
         fields[name] = api.NewField(value, protected=protected)
 
+    stored: list[bool] = []
     try:
         made = client.create_entry(
             group=arguments.group,
@@ -2455,6 +2557,10 @@ def _add(arguments: argparse.Namespace) -> int:
             expires=arguments.expires,
             fields=fields,
             create_key=key,
+            icon=arguments.icon,
+            icon_name=arguments.icon_name,
+            icon_picture=picture,
+            on_icon_name=stored.append,
             retry_create_timeout=(
                 transport.KEEP
                 if arguments.retry_create_timeout is None
@@ -2466,14 +2572,22 @@ def _add(arguments: argparse.Namespace) -> int:
         # that never left makes the entry, which is what was asked for.
         raise _Unsettled(key, uuid) from interrupt
 
+    document: dict[str, object] = {"uuid": made}
+    told = _name_stored(document, stored)
+
     # The identifier alone, so `$(pykeepassgate add ...)` is what addresses the new entry.
     try:
-        _emit(arguments, {"uuid": made}, [made])
+        _emit(arguments, document, [made])
     except _Unwritten:
         # The entry is made, so a script that cannot read its identifier would make it again.
         _report(f"create key: {key}")
         _report(f"uuid: {made}")
         raise
+
+    if arguments.output == "plain":
+        # On standard error, for the same reason.
+        for line in told:
+            _report(line)
 
     return 0
 
@@ -2504,14 +2618,25 @@ def _custom(arguments: argparse.Namespace) -> list[tuple[str, str | None, bool]]
 def _update(arguments: argparse.Namespace) -> int:
     # Refused before anything is dialed. The library writes nothing for a body naming nothing,
     # and a command that reports success for that is one a script cannot tell from a change.
-    named = (arguments.title, arguments.username, arguments.url, arguments.notes, arguments.expires)
+    named = (
+        arguments.title,
+        arguments.username,
+        arguments.url,
+        arguments.notes,
+        arguments.expires,
+        arguments.icon,
+        arguments.icon_name,
+        arguments.icon_picture,
+    )
     if all(value is None for value in named) and not arguments.password:
         _report(
-            "update needs something to change: --title, --username, --url, --notes, --expires "
-            "or --password",
+            "update needs something to change: --title, --username, --url, --notes, --expires, "
+            "--icon, --icon-name, --icon-picture or --password",
         )
         # Exit 2, which a shell reads as the arguments having been wrong.
         return 2
+
+    picture = _icon_picture(arguments)
 
     client = _open(arguments)
 
@@ -2520,6 +2645,7 @@ def _update(arguments: argparse.Namespace) -> int:
         # Read rather than argued, as `add` reads one.
         password = _secret("New password: ")
 
+    stored: list[bool] = []
     etag = client.update_entry(
         arguments.uuid,
         title=arguments.title,
@@ -2528,10 +2654,16 @@ def _update(arguments: argparse.Namespace) -> int:
         url=arguments.url,
         notes=arguments.notes,
         expires=arguments.expires,
+        icon=arguments.icon,
+        icon_name=arguments.icon_name,
+        icon_picture=picture,
+        on_icon_name=stored.append,
         if_match=arguments.if_match,
     )
 
-    _emit(arguments, _left({"uuid": arguments.uuid}, etag), [f"updated {arguments.uuid}"])
+    document = _left({"uuid": arguments.uuid}, etag)
+    told = _name_stored(document, stored)
+    _emit(arguments, document, [f"updated {arguments.uuid}", *told])
     return 0
 
 

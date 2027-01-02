@@ -284,5 +284,14 @@ namespace KeePassGate
         /// picture KeePass kept would take the picture from KeePass's own window.
         /// </remarks>
         public const string RefreshPictureProperty = "B16x16_Reload_Page";
+
+        /// <summary>
+        /// The private method of `KdbxFile` that answers the least format a database can be saved
+        /// in, which KeePass saves it in. It answers a `uint` and takes nothing.
+        /// </summary>
+        public const string LeastFormatMethod = "GetMinKdbxVersion";
+
+        /// <summary>KDBX 4.1 as that method writes it, the major version in the upper half.</summary>
+        public const uint FormatWithIconNames = 0x00040001;
     }
 }

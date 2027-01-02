@@ -110,6 +110,7 @@ PICKLED: dict[type[Exception], Exception] = {
     errors.PreconditionFailed: errors.PreconditionFailed("precondition failed"),
     errors.NoField: errors.NoField(),
     errors.NoAttachment: errors.NoAttachment(),
+    errors.NoIcon: errors.NoIcon(),
     errors.CreateUncertain: errors.CreateUncertain("0f1e2d3c" * 4, "A9C6" * 8),
     errors.UuidTaken: errors.UuidTaken("A9C6" * 8),
 }
@@ -225,6 +226,16 @@ def test_a_part_an_entry_does_not_carry_is_a_refused_route_with_a_class_per_word
         refused = kind()
         assert (refused.status, refused.error) == (404, word)
         assert str(refused) == f"the gate answered 404: {word}"
+
+
+def test_an_icon_the_database_does_not_hold_is_a_refused_route_with_a_class_of_its_own() -> None:
+    # Under `RouteRefused`, so a caller that catches every `409` catches it, and told from the
+    # `conflict` of a taken name, which another icon does not settle.
+    refused = errors.NoIcon()
+
+    assert errors.NoIcon.__bases__ == (errors.RouteRefused,)
+    assert (refused.status, refused.error) == (409, "no icon")
+    assert str(refused) == "the gate answered 409: no icon"
 
 
 def test_a_create_left_unsettled_is_a_transport_error_and_carries_how_to_settle_it() -> None:

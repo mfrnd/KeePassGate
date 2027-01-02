@@ -465,6 +465,32 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void KeePass_still_decides_the_format_of_a_file_by_a_method_that_takes_nothing()
+        {
+            // Without it no name of an icon is stored, `EntryIcon.KeepsNames`, and the test there
+            // compares its answer with the version KeePass writes.
+            var method = typeof(KeePassLib.Serialization.KdbxFile).GetMethod(
+                KeePassContract.LeastFormatMethod, BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null);
+
+            Assert.That(method, Is.Not.Null, KeePassContract.LeastFormatMethod + " is gone from `KdbxFile`");
+            Assert.That(method.ReturnType, Is.EqualTo(typeof(uint)));
+        }
+
+        [Test]
+        public void KeePass_still_takes_a_broken_picture_for_an_icon_and_draws_nothing()
+        {
+            // The reason a picture is decoded before it is stored, `IconPicture`: nothing in KeePass
+            // refuses it, and an icon of 16 by 16 transparent pixels is what the operator sees.
+            var icon = new KeePassLib.PwCustomIcon(new KeePassLib.PwUuid(true), new byte[] { 1, 2, 3 });
+
+            using (var drawn = new System.Drawing.Bitmap(icon.GetImage()))
+            {
+                Assert.That(drawn.Width, Is.EqualTo(16));
+                Assert.That(drawn.GetPixel(8, 8).A, Is.Zero);
+            }
+        }
+
+        [Test]
         public void An_attachment_still_cannot_be_changed_once_it_is_made()
         {
             // `NodeTags` keeps a digest of an attachment's bytes, hashed once per object, on the

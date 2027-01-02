@@ -641,6 +641,28 @@ class NoAttachment(RouteRefused):
         return type(self), ()
 
 
+class NoIcon(RouteRefused):
+    """`409 no icon`: the database holds no custom icon a write chose, so nothing was written.
+
+    Raised by `create_entry` and `update_entry` for an `icon` whose identifier no custom icon has,
+    and for an `icon_name` given without a picture that no custom icon has or several have, which
+    the gate answers alike. Choose an icon the database holds, or send the picture itself as
+    `icon_picture`. A `RouteRefused`, so a caller that catches every refusal already catches this
+    refusal, with `status` `409`.
+    """
+
+    #: The word the gate sends with this refusal.
+    word: ClassVar[str] = "no icon"
+
+    def __init__(self) -> None:
+        """Keep the status and the word, which are all this refusal carries."""
+        super().__init__(409, self.word)
+
+    def __reduce__(self) -> tuple[type[RouteRefused], tuple[object, ...]]:
+        """Pickled as what it was, since this constructor takes nothing."""
+        return type(self), ()
+
+
 class UuidTaken(GateError):
     """The first try of a create found the identifier its create key gives already taken.
 

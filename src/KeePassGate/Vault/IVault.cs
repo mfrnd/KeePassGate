@@ -62,6 +62,12 @@ namespace KeePassGate.Vault
         bool IsOpen { get; }
 
         /// <summary>
+        /// The PNG to store for a picture a client sent as an icon, or null for bytes that are no
+        /// picture that is taken. The database is not asked and nothing is stored.
+        /// </summary>
+        byte[] IconPicture(byte[] sent);
+
+        /// <summary>
         /// Whether a value written under this name would be one the database protects.
         /// </summary>
         /// <remarks>
@@ -270,13 +276,20 @@ namespace KeePassGate.Vault
         /// dialog is filling the group. Text that is no identifier is a failure on this side, since
         /// the handler hands over only what it derived.
         /// </param>
+        /// <param name="icon">
+        /// The icon of the new entry, or null for KeePass's built-in icon `0`. An icon the database
+        /// does not hold, or a name several have, is <see cref="VaultWrite.NoIcon"/>, answered after
+        /// whether the identifier is taken, so that a try after the create landed is told so even
+        /// once the icon is gone.
+        /// </param>
         VaultWrite CreateEntry(
             string groupUuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
             VaultExpiry expiry = null,
             IReadOnlyList<VaultNewField> custom = null,
-            string uuid = null);
+            string uuid = null,
+            VaultIconAsked icon = null);
 
         /// <summary>
         /// Sets the strings named on an entry, and one it already holds keeps the protection it had.
@@ -287,11 +300,16 @@ namespace KeePassGate.Vault
         /// on this side, as it does an empty name for a new field.
         /// </param>
         /// <param name="asking">As <see cref="UpdateGroup"/> takes it, about the entry.</param>
+        /// <param name="icon">
+        /// The icon the entry has from now on, or null to leave it as it is, refused as
+        /// <see cref="CreateEntry"/> refuses it.
+        /// </param>
         VaultWrite UpdateEntry(
             string uuid,
             IReadOnlyDictionary<string, string> fields,
             VaultAsking asking,
-            VaultExpiry expiry = null);
+            VaultExpiry expiry = null,
+            VaultIconAsked icon = null);
 
         /// <summary>Removes an entry, to the recycle bin when the database keeps one.</summary>
         /// <param name="asking">As <see cref="DeleteGroup"/> takes it, about the entry.</param>

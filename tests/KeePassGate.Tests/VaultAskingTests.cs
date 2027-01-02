@@ -233,7 +233,8 @@ namespace KeePassGate.Tests
                 null,
                 false,
                 false,
-                null);
+                null,
+                VaultIcon.BuiltIn(0));
         }
     }
 }
