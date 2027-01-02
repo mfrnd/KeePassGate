@@ -2,12 +2,11 @@ using System;
 using System.Globalization;
 using System.Text;
 using System.Threading;
-using KeePassGate.Testing;
 using NUnit.Framework;
 using NUnit.Framework.Interfaces;
 
 // The visible window station's name in lower case: cspell:ignore winsta
-namespace KeePassGate.Tests
+namespace KeePassGate.Testing
 {
     /// <summary>
     /// Holds the desktop for each test that shows a window, which takes the activation from

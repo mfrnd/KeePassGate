@@ -11,7 +11,7 @@ fails in a way that names its own cause.
 | **Client** | `tests/pykeepassgate` | Python, and `uv` to arrange it | under a minute on Linux, two to three minutes on Windows | PyKeePassGate against stand-ins, its protocol code against vectors the plugin produced, and its resolver against vectors KeePass produced |
 
 ```powershell
-.\build.ps1                     # the prose, the client tier, then unit and host
+.\build.ps1                     # the prose, then the client, unit and host tiers at the same time
 .\build.ps1 -Task Live          # the end to end tier
 .\build.ps1 -Task All           # everything
 .\build.ps1 -Task Screenshots   # retake the pictures in docs/
@@ -1123,12 +1123,12 @@ certificate loaded with its key and without `EphemeralKeySet` writes that key th
 with the identity a pairing hands over, and so does every other test run on the account, in any
 logon session. A test asserting that no key reached the disk asks
 `PrivateKeyFiles.AssertNoneWritten`, which counts a file only when the key in it is a key the test
-made, read once the file has lived 50 ms, so a file written beside the test and read acquits it,
-and nothing needs a lock. A file that goes before it can be read clears nothing, though, so the
-attempt is made again, and the fixtures of the same tier write and delete such files throughout:
-unmarked, the key tests failed on every attempt in a full unit tier. A run in another logon session
-is held off by no mark, and fails such a test only by writing and deleting keys that fast in every
-attempt of it.
+made, read once the file has lived 50 ms, so a file written beside the test and read acquits it, and
+nothing needs a lock. A file that goes before it can be read clears nothing, though, so the attempt
+is made again, and the fixtures of the same tier write and delete such files throughout: unmarked,
+the key tests failed on every attempt in a full unit tier. Another test process, a batch beside this
+one or a run in another logon session, is held off by no mark, and fails such a test only by writing
+and deleting keys that fast in every attempt of it.
 
 **No test outside the end to end tier reads or moves the real pointer, takes the foreground or
 synthesizes input**, so that the unit tier and the host tier pass on a desktop of their own, where
@@ -1148,19 +1148,30 @@ holding both already enabled, which is every process Git Bash run elevated start
 ACL that fails only when started from there is meeting them, and `FINDINGS.md` has what that
 measured.
 
-**The host tier stays one test after another**, and that is a choice rather than an omission. Its
-fixtures drive KeePass's own statics, which belong to the whole process as much as anything above
-does, and the plugin reads them. A mark forgotten there would fail now and then rather than
-plainly, and the tier takes about ten minutes either way.
+**The host tier runs one test after another inside a process**, and that is a choice rather than an
+omission. Its fixtures drive KeePass's own statics, which belong to the whole process as much as
+anything above does, and the plugin reads them. A mark forgotten there would fail now and then
+rather than plainly. Its batches are processes of their own, each with its own statics, so they run
+at the same time, below.
 
-**And the client tier runs beside both.** `build.ps1` starts it as a process of its own while the
-plugin builds and its tiers run, prints its output once they are done, and fails if either half did.
+**The batches of the unit and host tiers and the client tier run at the same time**, each as a job
+of `build.ps1` in a process of its own. The jobs wait in a queue, and as many run as `-Runners`
+allows, by default the number of logical processors. `-Sequential` runs them one after the other.
+The two exclude each other. The build comes before the queue, and the test jobs run with `-NoBuild`,
+so that none writes an assembly another has loaded. Every line a job prints appears at once, behind
+the job's name, and every test is a line, so a job that is stuck or in a long test shows. The output
+of a job on its own is in `.tmp`, as `host-2.log` and `host-2.err`. After a failure no further job
+is started, and those running are waited for, so that each of their failures is reported.
+
 A machine that busy can keep the client's tests off the processor for seconds at a time, so every
 wait they make on a peer in their own process, the stand-in gate or a peer a test writes for itself,
 is `PEER_TIMEOUT` from `tests/pykeepassgate/timeouts.py`, at both ends of a connection to a peer a
 test writes, and a test about a timeout gives its own, short and beside what it asserts. The
 stand-in's own end waits for the stand-in's default, which is what a program's tests meet, and
 `test_testing.py` holds that default no shorter than `PEER_TIMEOUT`.
+
+**The end to end tier is no job of the queue, because it needs the machine to itself.** It types
+into a KeePass on the desktop, so `-Task All` runs it once the queue is done, as a whole.
 
 ## The coverage floor
 
@@ -1189,16 +1200,17 @@ part of `-Task Coverage` after the tiers. A report that never arrived can only l
 task reads whatever reports are there, so run by hand it answers for every run since `.cov` was last
 emptied.
 
-## Batches of the test tiers in CI
+## Batches of the test tiers
 
-A run in CI takes as long as its longest job, so `build.ps1 -ListGates` has the unit, host and end
-to end tiers run in batches, each on a runner of its own with `-Batch`. A batch after the first is
-the fixtures in the category of its number, `Batches` in `tests/Shared`, and the first batch is
-every test in none of those. So a new fixture needs no category and runs in the first batch, and
-moving a category changes which runner a test runs on and nothing it is held to. A fixture carries
-at most a single category of these, since it runs in the batch of each it carries, and a nested
-fixture carries its own. Without `-Batch`, as in every run on a developer's machine, a tier runs
-whole.
+A run takes as long as its longest job, so the unit, host and end to end tiers are split into
+batches. In CI, `build.ps1 -ListGates` names each batch as a job on a runner of its own, run with
+`-Batch`. In a run by hand, each batch of the unit and host tiers is a job of the queue, as "Checks
+that run in parallel" explains, and the end to end tier runs whole. A batch after the first is the
+fixtures in the category of its number, `Batches` in `tests/Shared`, and the first batch is every
+test in none of those. So a new fixture needs no category and runs in the first batch, and moving a
+category changes which job a test runs in and nothing it is held to. A fixture carries at most a
+single category of these, since it runs in the batch of each it carries, and a nested fixture
+carries its own.
 
 **The fixtures are chosen by time.** The longest fixtures of a tier, as many as take four fifths of
 its time, are dealt out, the longest first and each to the batch with the least so far, and the
@@ -1225,9 +1237,10 @@ There is CI, and `master` requires its `gate passed` check before a pull request
 "The build and the checks on GitHub" below explains. That check passes once every check
 `build.ps1 -ListGates` names has passed, the end to end tier among them, and the coverage floor over
 their reports, so the default `.\build.ps1` is what each commit is held to and not the whole gate.
-The default runs the prose checks, the client's checks beside the rest, the build, and both test
-tiers with the coverage floor, which is `-Task Coverage` on its own; `-Task All` adds the end to end
-tier. Nothing stops a push to a branch that skipped any of them: only the merge is stopped.
+The default runs the prose checks, the build, then the client's checks and both test tiers at the
+same time, and the coverage floor, and all of it but the prose and the client is `-Task Coverage` on
+its own; `-Task All` adds the end to end tier. Nothing stops a push to a branch that skipped any of
+them: only the merge is stopped.
 
 **Every commit of a branch can be held to the gate in CI as well**, each on its own tree and all at
 once, by `.github/workflows/per-commit.yml`, which runs the default `.\build.ps1` at every commit
@@ -1279,7 +1292,7 @@ gives it, and the workflow builds one job per line, so a task added to the scrip
 for one, is checked without anybody editing `.github/workflows/gate.yml`. Every check runs on
 Windows, and the client's on Linux as well, under PowerShell 7. The unit, host and end to end tiers
 get a line for each batch, since a run takes as long as its longest job, and "Batches of the test
-tiers in CI" explains the batches. The jobs are never written there and neither is where they run,
+tiers" explains the batches. The jobs are never written there and neither is where they run,
 but for the job `coverage floor`, which has to wait for the tiers' reports, so what changes in that
 file is the commit each action is pinned to, as its header explains.
 

@@ -41,6 +41,9 @@ fetches the pinned KeePass itself.
 .\build.ps1 -Task All      # the default and the end to end tests
 ```
 
+The unit, host and client tests run at the same time; `-Runners <n>` limits how many, and
+`-Sequential` runs them one after the other.
+
 A change to prose alone needs `Lint`. A change to behavior needs the end to end tests before a push.
 
 ## Security

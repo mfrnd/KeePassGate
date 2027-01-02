@@ -61,8 +61,11 @@ namespace KeePassGate.Tests
         {
             _log = new RecordingGateLog();
             _targets = new FakeGateTargets(_first);
+            // The gate drops a client that sends nothing for the ten seconds it starts with, and a
+            // busy machine can hold a client of a test back for longer in the middle of its
+            // request. The tests about the gate's limits set their own.
             _listener = new GateListener(
-                new GateOptions { Port = 0 },
+                new GateOptions { Port = 0, Timeout = TimeSpan.FromSeconds(60) },
                 new GateResolver(_targets, _log),
                 GateOperations.Router("9.9.9"),
                 _log);
@@ -730,7 +733,12 @@ namespace KeePassGate.Tests
             // closed while they are unread is reset by the stack, and the reset discards the 413
             // already delivered, leaving a transport failure the caller cannot tell from a stopped
             // gate or a wrong port.
-            var options = new GateOptions { Port = 0, MaxBodyBytes = 64 };
+            var options = new GateOptions
+            {
+                Port = 0,
+                MaxBodyBytes = 64,
+                Timeout = TimeSpan.FromSeconds(60),
+            };
             using (var listener = new GateListener(
                 options, new GateResolver(_targets, _log), GateOperations.Router("9.9.9"), _log))
             {

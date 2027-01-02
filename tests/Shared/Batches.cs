@@ -1,8 +1,8 @@
 namespace KeePassGate.Testing
 {
     /// <summary>
-    /// The categories that put a tier's longest fixtures on a runner of their own in CI,
-    /// `build.ps1 -Batch`. Every fixture without a category here runs in the first batch.
+    /// The categories that put a tier's longest fixtures into a job of their own, `build.ps1 -Batch`.
+    /// Every fixture without a category here runs in the first batch.
     /// </summary>
     /// <remarks>
     /// The choice of fixtures for each category is only about time, and `TESTING.md` explains how

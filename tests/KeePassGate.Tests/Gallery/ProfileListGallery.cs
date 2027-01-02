@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Threading;
+using KeePassGate.Testing;
 using KeePassGate.Ui;
 using NUnit.Framework;
 
