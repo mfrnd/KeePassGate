@@ -408,9 +408,9 @@ def _refuse(reply: transport.Response) -> None:
         #
         # The causes the message for `busy` names are the ones the gate asks about, in three places:
         #
-        # - The writer's `Blocked` finds KeePass in an operation of its own, the TAN wizard or XML
-        #   Replace open on this database, or a save that would stop to ask the operator something.
-        #   It looks at no group dialog and not at Database Maintenance.
+        # - The writer's `Blocked` finds KeePass in an operation of its own, a window open that
+        #   holds the saves of this database back (`DESIGN.md` §124), or a save that would stop to
+        #   ask the operator something. It looks neither at Edit Group nor at Database Maintenance.
         # - The screen cannot take the dialog, because another pairing or renewal is in front of the
         #   operator or because there is no screen.
         # - The write is refused for the same reasons as in `Blocked`, and also while the OTP
@@ -428,9 +428,9 @@ def _refuse(reply: transport.Response) -> None:
             busy=(
                 "the gate cannot put this pairing to the operator or write it right now: KeePass "
                 "is in the middle of something of its own (an operation, a save that would stop "
-                "to ask the operator something, its TAN wizard, XML Replace or OTP Generator "
-                "Settings dialog, or an entry dialog holding an entry the write touches), another "
-                "pairing or renewal is in front of the operator, or there is no screen to ask on. "
+                "to ask the operator something, or a dialog of its own that holds changes back, "
+                "such as Add Group), another pairing or renewal is in front of the operator, or "
+                "there is no screen to ask on. "
                 "An operation and another request end by themselves. The invitation is still good, "
                 "but this exchange is not: start again from a hello"
             ),

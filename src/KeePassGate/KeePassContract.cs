@@ -75,9 +75,9 @@ namespace KeePassGate
         /// <remarks>
         /// KeePass puts a new group into the tree before it shows the dialog and takes it back out
         /// on Cancel, with no deleted object and no recycle bin, so whatever was put into it in
-        /// between goes with it. A KeePass that renames this leaves every group dialog taken for
-        /// an Add Group, which refuses additions to a group being edited rather than allowing them
-        /// into one that may vanish.
+        /// between goes with it, and a save in between writes a group that may be gone. A KeePass that
+        /// renames this leaves every group dialog taken for an Add Group, which refuses every save of
+        /// its database.
         /// </remarks>
         public const string GroupFormCreatingField = "m_bCreatingNew";
 
@@ -127,13 +127,12 @@ namespace KeePassGate
         /// <summary>The dialog behind Tools then TAN Wizard.</summary>
         /// <remarks>
         /// It is given the selected group when it opens and adds one entry per TAN to that group on
-        /// OK, so while it is open the group is usually empty and holds nothing of what it is about
-        /// to receive. Removed underneath, the TANs go into the recycle bin, or with no bin into a
-        /// group that is no longer in the tree and never reaches the file.
+        /// OK, while the click is handled, so nothing is saved to the database of that group while it
+        /// is open, `DESIGN.md` §124.
         /// </remarks>
         public const string TanWizardFormTypeName = "KeePass.Forms.TanWizardForm";
 
-        /// <summary>The group that wizard fills on OK.</summary>
+        /// <summary>The group that wizard fills on OK, which tells the database it is open on.</summary>
         public const string TanWizardFormGroupField = "m_pgStorage";
 
         /// <summary>
@@ -171,6 +170,13 @@ namespace KeePassGate
 
         /// <summary>The database of the entry that dialog's copy came from.</summary>
         public const string OtpGeneratorFormDatabaseField = "m_pd";
+
+        /// <summary>The window that collects entropy for a password or a key file.</summary>
+        /// <remarks>
+        /// Generate Password under Tools adds its entry to the tree before it opens this window, and
+        /// sets the password or takes the entry out once it has closed.
+        /// </remarks>
+        public const string EntropyFormTypeName = "KeePass.Forms.EntropyForm";
 
         /// <summary>
         /// The tab strip on the group and entry dialogs, which both call it what the database

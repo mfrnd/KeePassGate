@@ -606,9 +606,8 @@ namespace KeePassGate.Pairing
             }
 
             // Before the operator is disturbed. The challenge is already spent by now, so a
-            // client turned away here needs a fresh hello rather than a second try. The TAN wizard
-            // or XML Replace open on this database would change entries inside the save the record
-            // ends in.
+            // client turned away here needs a fresh hello rather than a second try. The record
+            // ends in a save, which a window of `DESIGN.md` §124 may hold back.
             var blocked = Blocked(target);
             if (blocked != null)
             {
@@ -870,12 +869,12 @@ namespace KeePassGate.Pairing
             var target = connection.Target;
             var invitation = connection.Invitation;
 
-            // Asked again, because the answer before the dialog is as old as the dialog. The TAN
-            // wizard opened while the operator was reading, or KeePass saving, is found here
-            // while it can still be a `503` that spends nothing. A lock while the dialog stands
-            // closes the dialog instead, `PAIRING.md` §308, as a close of its database does, and a
-            // lock or a close after it takes the held approval away, which ends this wait as the
-            // lock it is.
+            // Asked again, because the answer before the dialog is as old as the dialog. A window
+            // that holds saves back, opened while the operator was reading, or KeePass saving, is
+            // found here while it can still be a `503` that spends nothing. A lock while the dialog
+            // stands closes the dialog instead, `PAIRING.md` §308, as a close of its database does,
+            // and a lock or a close after it takes the held approval away, which ends this wait as
+            // the lock it is.
             var blocked = Settled(target, _options.ApprovalSettle, Blocked, () => _held.Holds(held));
             if (!_held.Holds(held))
             {

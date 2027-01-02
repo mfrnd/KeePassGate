@@ -382,15 +382,15 @@ paths:
         certificate once a renewal's new identity is stored. Revoking the client, which the Clients
         page's X does, is another act: it refuses every certificate the client holds. A write that
         does not land is taken back out. It is answered in the words every write is: `503 busy`
-        covers an entry dialog open on an entry the write changes, and the TAN wizard, XML Replace
-        or OTP Generator Settings open on the database, and nothing was written, so asking again is
-        safe. A plugin's store that came to hold the gate back by the time of the write is answered
-        its word under `503`, as a connection is, and nothing was written; so is a second authority
-        standing by then, as `undecided`. A store with no room for its next write that a compaction
-        would give it, or with none left to record the certificate given up, is answered
-        `503 frozen` before anything is written, and the certificate stays admitted until the
-        operator gives the store room. `401 unpaired` is also the answer when the certificate
-        stopped being admitted in the instant between this connection and its write.
+        covers an entry dialog open on an entry the write changes, OTP Generator Settings open on
+        the database, and a dialog of KeePass's that holds back every change to it, and nothing was
+        written, so asking again is safe. A plugin's store that came to hold the gate back by the
+        time of the write is answered its word under `503`, as a connection is, and nothing was
+        written; so is a second authority standing by then, as `undecided`. A store with no room for
+        its next write that a compaction would give it, or with none left to record the certificate
+        given up, is answered `503 frozen` before anything is written, and the certificate stays
+        admitted until the operator gives the store room. `401 unpaired` is also the answer when the
+        certificate stopped being admitted in the instant between this connection and its write.
         `x-kpg-verb: none`, because a rule sets what a profile may do to groups and entries and this
         is neither: a client the rules let reach nothing may still give up the admission it holds.
       x-kpg-verb: none
@@ -2831,24 +2831,22 @@ components:
         attachment back onto the entry it came from, and since nothing tells which entry that is,
         every entry holding an attachment of that name is answered `busy` while it is open, and so
         is every entry of a database whose OTP Generator Settings dialog is open, for the same
-        reason; a dialog that is adding something is answered for where it adds, so a group that Add
-        Entry or the TAN wizard will fill on OK is not removed while either is open, and nothing is
-        created in a group whose Add Group dialog is still open, since its Cancel takes the group
-        back out with whatever was put in it, and a removal that would make the database's first
-        recycle bin waits while the database settings dialog is open, since its OK puts back the
-        choice of a bin. And nothing at all is written to a database the TAN
-        wizard or XML Replace is open on, since the OK of either changes entries from inside
-        whatever save is running when it is pressed, and every write ends in a save. Another change
-        is already being written, or the user interface did not answer in time: a write waits up to
-        20 seconds for the one ahead of it and up to 30 more for KeePass's own thread to take it,
-        which it does once that thread is idle, so `busy` for either can take close to a minute to
-        arrive, and a client waiting less gives up on a write that may still land. A message box, or
-        any other dialog of Windows' own open in KeePass, is answered at once instead, since
-        KeePass's thread takes nothing while one is open. One KeePass has started is bounded by its
-        save rather than by these waits, and is answered when the save is over, which takes as long
-        as the database's size and its storage make it; for a database KeePass opened from a URL the
-        storage is a server, and a save waits for each of its requests to be answered or to time
-        out, with nothing that bounds the whole.
+        reason; a group that Add Entry will fill on OK is not removed while that dialog is open, and
+        a removal that would make the database's first recycle bin waits while the database settings
+        dialog is open, since its OK puts back the choice of a bin. And nothing at all is written
+        while a dialog of KeePass's is open that holds back every change, Add Group for example:
+        every write ends in a save, which would meet what that dialog changes as it is accepted, or
+        write what KeePass may take back out as it closes. Another change is already being written,
+        or the user interface did not answer in time: a write waits up to 20 seconds for the one
+        ahead of it and up to 30 more for KeePass's own thread to take it, which it does once that
+        thread is idle, so `busy` for either can take close to a minute to arrive, and a client
+        waiting less gives up on a write that may still land. A message box, or any other dialog of
+        Windows' own open in KeePass, is answered at once instead, since KeePass's thread takes
+        nothing while one is open. One KeePass has started is bounded by its save rather than by
+        these waits, and is answered when the save is over, which takes as long as the database's
+        size and its storage make it; for a database KeePass opened from a URL the storage is a
+        server, and a save waits for each of its requests to be answered or to time out, with
+        nothing that bounds the whole.
         And a save that would stop and ask: KeePass answers three conditions with a question on the
         operator's screen rather than by writing, which are saving disallowed by policy, a database
         with no file yet, and a file on disk that is not the one KeePass read, and a request from an
@@ -3158,9 +3156,10 @@ components:
         protected value this client may not set, which `protected` decides, and on `stripField` a
         protected field this client may not take away, as `stripField` describes, so that a
         refusal there reads as the absence beside it: the field may then be there. Decided before
-        any `If-Match` is asked, and before a dialog open on the entry, so neither a condition nor
-        a dialog turns it into a `412` or a `503`. A `head` answers the status alone, with no word,
-        as it answers every `404`.
+        any `If-Match` is asked, and before a dialog that holds only this entry, so neither turns it
+        into a `412` or a `503`. A `503 busy` the writer answers before the write begins, KeePass
+        busy with something of its own or a dialog that holds back every change, still comes first.
+        A `head` answers the status alone, with no word, as it answers every `404`.
       content:
         application/json:
           schema:
@@ -3171,8 +3170,8 @@ components:
       description: |
         Either of two words, and the body names which. `no such route` is the entry, as
         `Unreachable` describes. `no attachment` is the entry reached and no attachment under this
-        name. Decided before any `If-Match` is asked and before a dialog open on the entry, as
-        `NoField` is, and a `head` answers the status alone.
+        name. Decided before any `If-Match` is asked and before a dialog that holds only this entry,
+        and after the same `503 busy`, as `NoField` is, and a `head` answers the status alone.
       content:
         application/json:
           schema:
@@ -3243,10 +3242,9 @@ components:
         entry. It is answered wherever that node is, the recycle bin and nodes this client cannot
         reach included, since the identifier is derived from this client's own key, and it tells
         nothing of where the node is or whether it is still there. Decided after every refusal about
-        the body, so a body that can never be made is still `400` or `conflict`, and before whether
-        an Add Group dialog that may take the group back out is open, so that dialog turns it into
-        no `503`. A `503 busy` the writer answers before the write begins, KeePass busy with
-        something of its own or a dialog that would put a copy back, still comes first.
+        the body, so a body that can never be made is still `400` or `conflict`. A `503 busy` the
+        writer answers before the write begins, KeePass busy with something of its own or a dialog
+        that holds back every change, still comes first.
       content:
         application/json:
           schema:

@@ -232,15 +232,15 @@ namespace KeePassGate.Host.Tests
             var type = KeePassAssembly.GetType(KeePassContract.TanWizardFormTypeName, false);
 
             Assert.That(type, Is.Not.Null,
-                KeePassContract.TanWizardFormTypeName + " is gone, so the group it fills is never "
-                + "recognized and can be removed underneath it.");
+                KeePassContract.TanWizardFormTypeName + " is gone, so the wizard is never "
+                + "recognized and its OK can add entries inside a save.");
             Assert.That(typeof(Form).IsAssignableFrom(type), Is.True);
 
             var field = type.GetField(
                 KeePassContract.TanWizardFormGroupField, BindingFlags.NonPublic | BindingFlags.Instance);
 
             Assert.That(field, Is.Not.Null,
-                "Without this, no group may be removed while the wizard is open, which is safe and useless.");
+                "Without this, no open database is saved while the wizard is open, which is safe and useless.");
             Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwGroup)));
         }
 
@@ -318,8 +318,26 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(field, Is.Not.Null,
                 KeePassContract.GroupFormCreatingField + " is gone, so every group dialog is taken for "
-                + "Add Group and nothing may be added to a group while one is open on it.");
+                + "Add Group and no database is saved while one is open on it.");
             Assert.That(field.FieldType, Is.EqualTo(typeof(bool)));
+        }
+
+        [Test]
+        public void Add_Group_and_Generate_Password_still_add_before_their_window_and_may_take_back()
+        {
+            // The reason nothing is saved under either, `DESIGN.md` §124. A list of KeePass's is
+            // generic, so its removal is looked for by the list the command asks the group for.
+            var main = typeof(KeePass.Forms.MainForm);
+            var group = typeof(KeePassLib.PwGroup);
+            var addGroup = main.GetMethod("OnGroupAdd", BindingFlags.NonPublic | BindingFlags.Instance);
+            var generate = main.GetMethod("OnToolsPwGenerator", BindingFlags.NonPublic | BindingFlags.Instance);
+
+            Assert.That(Calls(addGroup, group.GetMethod("AddGroup", new[] { group, typeof(bool) })), Is.True);
+            Assert.That(Calls(addGroup, group.GetProperty("Groups").GetGetMethod()), Is.True);
+            Assert.That(
+                Calls(generate, group.GetMethod("AddEntry", new[] { typeof(KeePassLib.PwEntry), typeof(bool) })), Is.True);
+            Assert.That(Calls(generate, typeof(KeePass.Forms.EntropyForm).GetMethod("CollectEntropyIfEnabled")), Is.True);
+            Assert.That(Calls(generate, group.GetProperty("Entries").GetGetMethod()), Is.True);
         }
 
         [Test]

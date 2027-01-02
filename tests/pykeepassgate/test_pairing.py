@@ -460,10 +460,9 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
     # On this route, before the dialog and at the write, the gate answers `busy` for work of
-    # KeePass's own, a save that would ask, the TAN wizard, the XML Replace and the OTP Generator
-    # Settings dialog, an entry dialog holding an entry the write touches, another request in front
-    # of the operator, and no screen. A group dialog and Database Maintenance are not among them, so
-    # a message guessing at either sends whoever reads it looking for a window that cannot be the
+    # KeePass's own, a save that would ask, a dialog that holds changes back, another request in
+    # front of the operator, and no screen. Edit Group and Database Maintenance are not among them,
+    # so a message guessing at either sends whoever reads it looking for a window that cannot be the
     # cause. The message describes only the causes that end by themselves as doing so, since a
     # dialog the operator keeps open does not.
     pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
@@ -477,14 +476,13 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
     assert said == (
         "the gate cannot put this pairing to the operator or write it right now: KeePass is in "
         "the middle of something of its own (an operation, a save that would stop to ask the "
-        "operator something, its TAN wizard, XML Replace or OTP Generator Settings dialog, or an "
-        "entry dialog holding an entry the write touches), another pairing or renewal is in front "
-        "of the operator, or there is no screen to ask on. An operation and another request end by "
-        "themselves. The invitation is still good, but this exchange is not: start again from a "
-        "hello"
+        "operator something, or a dialog of its own that holds changes back, such as Add Group), "
+        "another pairing or renewal is in front of the operator, or there is no screen to ask on. "
+        "An operation and another request end by themselves. The invitation is still good, but "
+        "this exchange is not: start again from a hello"
     )
     assert "Database Maintenance" not in said
-    assert "group dialog" not in said
+    assert "Edit Group" not in said
     assert "each of which ends by itself" not in said, "a dialog the operator keeps open does not"
     assert "list of profiles" not in said, "the list of profiles is no cause of this refusal"
 

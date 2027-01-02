@@ -530,12 +530,25 @@ made against a database that is being written, which ends with half of somebody'
 or a change a program was told had been saved not being there. So a change waits for KeePass to
 finish, for up to half a minute, and answers "busy" when KeePass is still at it after that. While
 KeePass is waiting for an answer to a message box, a change answers "busy" at once, since nothing
-happens on that thread until the box is closed. While KeePass's TAN wizard or its XML Replace dialog
-is open on the database, every change answers "busy" too, since either changes entries from inside
-its own OK, which can land part way through the save the change ends in. While KeePass's OTP
-Generator Settings dialog is open on the database, every change to an entry answers "busy", since
-its OK puts back a copy of an entry and nothing tells which entry that is. Every refusal of this
-kind tells the program to come back in two seconds.
+happens on that thread until the box is closed.
+
+### Dialogs that hold changes back
+
+**Every change to a database answers "busy" while one of these is open on it**, since the save that
+keeps a change would meet what the dialog does or write something KeePass may take back:
+
+- **Add Group**, whose Cancel takes the new group out again.
+- **Edit Entries**, for several entries at once, which keeps an icon of its own in the database.
+- **TAN Wizard** and **XML Replace**, which change entries while their OK is handled.
+- **Entropy Collection**, which **Generate Password** and the creation of a key file open where
+  mouse and keyboard input is collected. It holds back changes to every open database.
+
+Pairing, a renewal and giving up a certificate are changes too. While **OTP Generator Settings** is
+open on the database, every change to an entry answers "busy", since its OK puts back a copy of an
+entry and nothing tells which entry that is. Each refusal tells the program to come back in two
+seconds, so such a dialog is best not left open.
+
+### Removals and the switches
 
 **Neither switch applies to `S` or `D`.** Removing something shows nobody anything, and a rule
 that may remove an entry already takes everything in it. So `...S....` removes an attachment on its

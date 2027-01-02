@@ -24,13 +24,12 @@ namespace KeePassGate.Bridge
     /// screen would be destroyed by that dialog's OK exactly as a group's name would, so the same
     /// refusal covers both, per node rather than wholesale.
     ///
-    /// **Three dialogs are about a group whose place in the tree is still being decided**, which
-    /// the node a dialog holds cannot reveal. Add Entry and the TAN wizard fill a group on OK that
-    /// they hold nothing of, which `BlockingRemoval` answers, and Add Group has put a group into
-    /// the tree that its Cancel takes back out, which `BlockingAdditions` answers. **The TAN wizard
-    /// is answered for its whole database as well**, because it adds those entries from inside its
-    /// own OK, which can be handled part way through a save of the plugin's own, and
-    /// `BlockingSaves` is that question. XML Replace merges from inside its OK the same way.
+    /// **Add Entry fills a group on OK that it holds nothing of**, which the node a dialog holds
+    /// cannot reveal. `BlockingRemoval` is that question.
+    ///
+    /// **Some windows hold back every save of their database**, which `BlockingSaves` answers: a
+    /// save would meet what the window's OK changes, or write what KeePass keeps in the database
+    /// only while the window is open. `DESIGN.md` §124 lists them.
     ///
     /// **KeePass's attachment editor holds an attachment and not the entry it came from.** The main
     /// window keeps the entry while the editor is open and writes the edited bytes back onto it
@@ -75,11 +74,11 @@ namespace KeePassGate.Bridge
         private readonly IGateLog _log;
         private readonly object _lock = new object();
         private readonly Dictionary<Form, PwGroup> _open = new Dictionary<Form, PwGroup>();
-        private readonly HashSet<Form> _creating = new HashSet<Form>();
         private readonly Dictionary<Form, PwGroup> _filling = new Dictionary<Form, PwGroup>();
 
-        // The dialogs whose own OK changes the tree while it runs, by the top of that tree.
-        private readonly Dictionary<Form, PwGroup> _changing = new Dictionary<Form, PwGroup>();
+        // The windows under which their database is not saved, by the top of its tree, or null for a
+        // window whose database is not known, under which no database is.
+        private readonly Dictionary<Form, PwGroup> _holdingSaves = new Dictionary<Form, PwGroup>();
 
         private readonly Dictionary<Form, PwEntry> _openEntries = new Dictionary<Form, PwEntry>();
         private readonly Dictionary<Form, string> _editing = new Dictionary<Form, string>();
@@ -140,6 +139,7 @@ namespace KeePassGate.Bridge
             KeePassContract.DataEditorFormTypeName,
             KeePassContract.XmlReplaceFormTypeName,
             KeePassContract.OtpGeneratorFormTypeName,
+            KeePassContract.EntropyFormTypeName,
         }.Concat(KeePassContract.MainFormLockDeadlineFields).ToArray();
 
         /// <summary>
@@ -307,9 +307,6 @@ namespace KeePassGate.Bridge
         /// that costs nothing: a group holding an entry is not empty, and nothing removes one that
         /// is not. The exception is a version shown from an entry that has moved since: it names
         /// the group the entry was in, which is refused a removal while the version is shown.
-        ///
-        /// **The TAN wizard is the same case**: it is handed the selected group and adds one entry
-        /// per TAN to it on OK, and a group made for TANs is empty until then.
         /// </remarks>
         public string BlockingRemoval(PwGroup group)
         {
@@ -355,18 +352,16 @@ namespace KeePassGate.Bridge
         /// KeePass's messages while it runs, as it blocks interaction and then while it writes the
         /// entries, so a modal dialog's OK pressed meanwhile is handled part way through the save.
         /// Most dialogs change only the node they hold, or change the tree after their own modal
-        /// loop has returned, which is after the save.
+        /// loop has returned, which is after the save. A dialog that changes the tree from inside
+        /// its OK meets the save in the middle.
         ///
-        /// **The TAN wizard adds its entries to its group from inside its own OK**, so a save
-        /// walking that group's entries at that moment meets a list that moved under it: the save
-        /// throws, KeePass shows its save warning, and the write is answered `500 not saved`. So
-        /// nothing is saved to the wizard's database while it is open, whatever the write is
-        /// about. The database refused is the database whose tree holds the group it fills, and
-        /// a wizard whose group could not be read refuses every database.
+        /// **And some windows have something in the database that may leave it again as they
+        /// close**, which a save in between writes. KeePass does not mark the database as it takes
+        /// back, so no save need follow to put the file right.
         ///
-        /// **XML Replace merges into the tree from inside its own OK**, so its database is refused
-        /// the same way: an OK handled part way through a save left entries replaced in memory and
-        /// not in the file, with the database marked as saved.
+        /// `DESIGN.md` §124 lists the windows of either kind, with what each does. A window whose
+        /// database cannot be told refuses every database, and a dialog that may be Edit Entries or
+        /// Add Group is taken to be that dialog.
         /// </remarks>
         public string BlockingSaves(PwDatabase database)
         {
@@ -387,70 +382,17 @@ namespace KeePassGate.Bridge
                     return Unnoted;
                 }
 
-                foreach (var pair in _changing)
+                foreach (var pair in _holdingSaves)
                 {
                     if (pair.Value == null)
                     {
-                        return Named(pair.Key) + " is open, and which database its OK changes could not be read";
+                        return Named(pair.Key) + " is open, and nothing is saved until it closes, since "
+                               + "which database it is open on is not known";
                     }
 
                     if (ReferenceEquals(pair.Value, database.RootGroup))
                     {
-                        return Named(pair.Key) + " is open on this database, and its OK changes entries inside "
-                               + "whatever save is running when it is pressed";
-                    }
-                }
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// The reason nothing may be put into this group right now, or null when something may.
-        /// </summary>
-        /// <remarks>
-        /// **Asked only of a group that is about to receive something**, and answered only by Add
-        /// Group. Edit Group holds no list of what is inside a group, so adding to one is safe and
-        /// stays allowed. Add Group is the other case: KeePass puts the new group into the tree
-        /// before the dialog opens and takes it back out on Cancel, with no deleted object and no
-        /// recycle bin, so an entry created in it in between is answered as created and then
-        /// dropped from the file by the next save.
-        /// </remarks>
-        public string BlockingAdditions(PwGroup group)
-        {
-            if (group == null)
-            {
-                return null;
-            }
-
-            lock (_lock)
-            {
-                if (!_started)
-                {
-                    return "the dialogs are not being watched";
-                }
-
-                if (_unnoted.Count > 0)
-                {
-                    return Unnoted;
-                }
-
-                foreach (var pair in _open)
-                {
-                    if (!_creating.Contains(pair.Key))
-                    {
-                        continue;
-                    }
-
-                    if (pair.Value == null)
-                    {
-                        return "an Add Group dialog is open, and which group it is adding could not be read";
-                    }
-
-                    if (ReferenceEquals(pair.Value, group))
-                    {
-                        return "an Add Group dialog is open on this group, and its Cancel takes the group "
-                               + "away with whatever was put in it";
+                        return Named(pair.Key) + " is open on this database, and nothing is saved until it closes";
                     }
                 }
             }
@@ -693,9 +635,8 @@ namespace KeePassGate.Bridge
                 // KeePass's alive. Nothing is answered from them any more: every question asks
                 // whether the watch runs first, and refuses where it does not.
                 _open.Clear();
-                _creating.Clear();
                 _filling.Clear();
-                _changing.Clear();
+                _holdingSaves.Clear();
                 _openEntries.Clear();
                 _editing.Clear();
                 _openBulk.Clear();
@@ -728,7 +669,7 @@ namespace KeePassGate.Bridge
                             _open[form] = group;
                             if (creating)
                             {
-                                _creating.Add(form);
+                                _holdingSaves[form] = Top(group);
                             }
                         }
 
@@ -751,8 +692,7 @@ namespace KeePassGate.Bridge
                         var filled = Behind<PwGroup>(form, KeePassContract.TanWizardFormGroupField);
                         lock (_lock)
                         {
-                            _filling[form] = filled;
-                            _changing[form] = Top(filled);
+                            _holdingSaves[form] = Top(filled);
                         }
 
                         break;
@@ -783,7 +723,7 @@ namespace KeePassGate.Bridge
                         var replaced = Behind<PwDatabase>(form, KeePassContract.XmlReplaceFormDatabaseField);
                         lock (_lock)
                         {
-                            _changing[form] = replaced?.RootGroup;
+                            _holdingSaves[form] = replaced?.RootGroup;
                         }
 
                         break;
@@ -793,6 +733,14 @@ namespace KeePassGate.Bridge
                         lock (_lock)
                         {
                             _openBulk[form] = holding;
+                        }
+
+                        break;
+
+                    case KeePassContract.EntropyFormTypeName:
+                        lock (_lock)
+                        {
+                            _holdingSaves[form] = null;
                         }
 
                         break;
@@ -835,9 +783,8 @@ namespace KeePassGate.Bridge
                 lock (_lock)
                 {
                     _open.Remove(form);
-                    _creating.Remove(form);
                     _filling.Remove(form);
-                    _changing.Remove(form);
+                    _holdingSaves.Remove(form);
                     _openEntries.Remove(form);
                     _editing.Remove(form);
                     _openBulk.Remove(form);
@@ -870,6 +817,10 @@ namespace KeePassGate.Bridge
                     return "the XML Replace dialog";
                 case KeePassContract.OtpGeneratorFormTypeName:
                     return "the OTP Generator Settings dialog";
+                case KeePassContract.GroupFormTypeName:
+                    return "an Add Group dialog";
+                case KeePassContract.EntropyFormTypeName:
+                    return "the window that collects entropy";
                 default:
                     return "an Edit Entries dialog";
             }
@@ -886,6 +837,7 @@ namespace KeePassGate.Bridge
                 lock (_lock)
                 {
                     _openBulk[form] = selected;
+                    _holdingSaves[form] = selected?.RootGroup;
 
                     // The kind of entry dialog could not be told, so it is taken to
                     // be both: Add Entry fills a group on OK, and that group cannot be told.
@@ -1019,8 +971,8 @@ namespace KeePassGate.Bridge
         /// Whether a group dialog is Add Group, and true when that cannot be read.
         /// </summary>
         /// <remarks>
-        /// True refuses additions to the group an Edit Group is open on, which costs a retry. False
-        /// would allow them into a group that Cancel may take away, which costs what was added.
+        /// True holds back the saves of a database an Edit Group is open on, which costs a retry. False
+        /// would allow an entry into a group that Cancel may take away, which costs the entry.
         /// </remarks>
         private bool Creating(Form form)
         {

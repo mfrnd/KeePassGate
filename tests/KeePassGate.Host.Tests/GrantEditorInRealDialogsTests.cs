@@ -436,6 +436,41 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void OK_on_Add_Group_writes_the_new_group_s_rule_though_the_open_dialog_held_saves_back()
+        {
+            // KeePass takes the dialog off its list of windows in its own handler of the close,
+            // subscribed before the plugin's, so the plugin's write no longer meets the dialog.
+            Seed();
+            var group = GroupUnderRoot("Fictitious");
+
+            using (var windows = new GlobalWindowManagerWindows())
+            using (var dialogs = new GroupDialogs(windows, _log))
+            using (var window = new Form())
+            using (var dialog = new GroupForm())
+            {
+                Assert.That(dialogs.Start(), Is.True);
+                dialog.InitEx(group, true, null, _database.Database);
+                KeePass.UI.GlobalWindowManager.AddWindow(dialog);
+                Assert.That(dialogs.BlockingSaves(_database.Database), Is.Not.Null);
+
+                var prompt = new Telling();
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => { }, null, dialogs, _log);
+                var factory = new GrantPanelFactory(new NodeDialogs(_log, writer), null, null, prompt, window, null);
+                using (var panel = (GrantPanel)factory.CreatePanel(dialog))
+                {
+                    panel.SetGrant("reader", ".R......");
+                    dialog.DialogResult = DialogResult.OK;
+                    typeof(Form).GetMethod("OnFormClosed", BindingFlags.NonPublic | BindingFlags.Instance)
+                        .Invoke(dialog, new object[] { new FormClosedEventArgs(CloseReason.None) });
+                }
+
+                Assert.That(prompt.Told, Is.Zero);
+            }
+
+            Assert.That(VerbMask.Of(Read().At(NodeOf(group)).Row("reader").Grants), Is.EqualTo(".R......"));
+        }
+
+        [Test]
         public void A_refused_OK_adds_nothing_and_is_told_once_the_dialog_has_closed()
         {
             Seed();
